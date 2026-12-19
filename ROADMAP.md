@@ -6,10 +6,10 @@ Generated from `web/roadmap.json`: edit it, then run `npm run roadmap` in `web/`
 
 _Regional styles, buildings, colours, materials and visual detail._
 
-- More colours on Ligurian facades, Maritime shingles and Greek shutters.
 - Better neighbouring styles in the workshop for Scandinavia, Eastern Europe, Greece, Britain and the Andes.
 - Grass roofs on some houses in Norway and the Faroe Islands.
 - Steep thatched farmhouses in Japanese mountain villages.
+- Brightly painted front doors on Irish and Georgian homes.
 
 ## Town life
 
@@ -35,6 +35,7 @@ _Ideas that would need a server or an account. Always optional: offline play sta
 
 | Date | Area | Change | Commit |
 |---|---|---|---|
+| 2026-12-19 | Architecture and look | More colours on Ligurian facades, Maritime shingles and Greek shutters. *Requested by a player.* | 8f494ca |
 | 2026-12-19 | Play and interface | Towns on the globe as small dots, named on hover or tap. *Requested by a player.* | 8fb9b8e |
 | 2026-12-19 | Architecture and look | Japanese styles for Kyoto, Hokkaido and Okinawa. *Requested by a player.* | 3737ba0 |
 | 2026-12-19 | Architecture and look | Nordic houses in several colours. *Requested by a player.* | e1eda80 |
