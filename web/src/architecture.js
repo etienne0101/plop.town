@@ -25,6 +25,20 @@ export const nordicPaints=[
  [0x7c909b,0xf4efe4],[0x4f6b58,0xf2ead6]
 ]
 export const nordicPaint=lead=>nordicPaints[(Math.imul(lead+53,0x9e3779b1)>>>16)%nordicPaints.length]
+// Other painted homes, one choice per property. Ligurian facades in ochre,
+// salmon, terracotta and pale yellow behind green shutters. Maritime
+// shingles weathered grey or cedar beside red, mustard, blue and green
+// clapboard with white trim. Greek whitewash with shutters mostly blue, then
+// turquoise, green and oxblood, and a few ochre or pink island facades.
+export const facadePaints={
+ ligure:[[0xdc916b,0x244c42],[0xe7a96b,0x2f5a46],[0xe9c27a,0x244c42],[0xd77a5c,0x2a4f40],
+  [0xefb69a,0x355b4c],[0xc9654a,0x24463c],[0xf0d6a8,0x3a5a52],[0xe58f58,0x234b40]],
+ maritime:[[0x648396,0xffedcb],[0x8a8a83,0xf5f1e6],[0x9c7a5c,0xf4ecda],[0xa8433a,0xf6eedc],
+  [0xe3b640,0xf8f2e2],[0x2f5b7c,0xf6f0e2],[0x4f7a5a,0xf3ecd9],[0xeee8da,0x2f3b46]],
+ greek:[[0xfff7ea,0x315e87],[0xfdf6e8,0x2b5a86],[0xfbf4e6,0x2e74a8],[0xfff7ea,0x3d8f99],
+  [0xfaf2e4,0x4f7a4c],[0xfdf6ea,0x8e3b2f],[0xf1d9a8,0x3f5d4a],[0xf2c8b3,0x315e87]]
+}
+export const facadePaint=(style,lead)=>{const p=facadePaints[style];return p?.[(Math.imul(lead+97,0x9e3779b1)>>>16)%p.length]}
 // Painted tin roofs of Hokkaido houses: mostly blue, then red, green, brown
 // and slate. One colour per property.
 export const hokkaidoRoofs=[0x3d6d8a,0x35607c,0x46789a,0xa4423a,0x93392f,0x4f7a5c,0x6b4a3a,0x5b6f7d]
@@ -100,7 +114,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
   const paris=style.id==='paris'&&!noble&&!works
   const flemish=style.id==='flamand'&&!noble&&!works
   const breton=id==='home'&&style.id==='breton'
-  const paint=id==='home'&&style.id==='red'?nordicPaint(lead):null
+  const paint=id!=='home'?null:style.id==='red'?nordicPaint(lead):facadePaint(style.id,lead)??null
   const tin=id==='home'&&style.id==='hokkaido'?hokkaidoRoof(lead):null
   // Machiya: straight posts without braces, wooden lattices on ground floor windows.
   const machiya=style.id==='jp'&&!noble&&!works
