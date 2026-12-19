@@ -1,3 +1,4 @@
+import {groundProfile,lowerFacade} from './foundations.js'
 import {cathedral} from './cathedral.js'
 import {motif} from './ornaments.js'
 import {garden} from './gardens.js'
@@ -377,7 +378,8 @@ export function landscapes(camp,grid,height,put,setLot,terrain){
    const sx=(along?deep:wide)*fill
    const sz=arch?Math.min((along?wide:deep)*fill,sx*.58):(Math.min((along?wide:deep)*fill,sx*2.15))
    const sy=rise
-   const level=Math.max(...lots.map(i=>height[i]))+.103
+   const profiles=new Map(lots.map(i=>[i,groundProfile(i,height,grid,terrain?.sample)]))
+   const level=Math.max(...lots.map(i=>Math.max(height[i]+.103,profiles.get(i).high+.025)))
    const global=(shape,x,y,z,a,h,b,color,turn=0,art,roll=0)=>{
     setLot(art!=null?-50000-art:(shape===4||shape===1||shape===10||shape===8)&&(color===style.roof||color===0x3c5266)?-1.375:shape===0&&Math.max(a*sx,b*sz,h*sy)>.41?-1.25:-1)
     const u=Math.cos(angle),v=Math.sin(angle),cross=turn===Math.PI/2
@@ -400,10 +402,20 @@ export function landscapes(camp,grid,height,put,setLot,terrain){
      place(2,x,s*.23,z,s*.57,s*.74,s*.57,i%2?0x487036:0x658332)
      place(2,x-.04,s*.46,z,s*.44,s*.56,s*.43,0x87a240)
     }
-    const base=height[i]-.21
+    const ground=profiles.get(i),base=ground.low-.16
     const ready=progress>=(n+.5)/lots.length
     const surface=paved?0xdbc499:0x859849
-    put(0,X(i),base,Y(i),1,y-base,1,ready||progress>.12?surface:0xa98759)
+    const exposed=ready&&y-ground.low>.24
+    put(0,X(i),base,Y(i),1,y-base-(exposed?.04:0),1,exposed?stone:ready||progress>.12?surface:0xa98759)
+    if(exposed){
+     put(0,X(i),y-.04,Y(i),1,.04,1,surface)
+     for(let side=0;side<4;side++){
+      if(profiles.has(l.neighbors[side]))continue
+      const u=[1,0,-1,0][side],v=[0,1,0,-1][side]
+      const at=(shape,a,b,width,h,depth,color,out)=>put(shape,X(i)+u*out+v*a,b,Y(i)+v*out-u*a,width,h,depth,color,Math.atan2(u,v))
+      lowerFacade(at,y,ground.edge(side),ivory,stone,central,1,4)
+     }
+    }
     if(!ready){
      if(n%3===0)for(let j=0;j<3;j++)box(-.23,.058*j,.25,.36,.055,.126,wood)
      box(-.44,0,-.44,.038,.23,.038,ivory)

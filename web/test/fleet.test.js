@@ -15,3 +15,16 @@ test('les bateaux partent, naviguent le long du chenal puis accostent',()=>{
  assert.deepEqual(dusk[1].geometry.coordinates.map(v=>+v.toFixed(3)),[0,0])
  assert.equal(dusk[1].properties.people,2)
 })
+
+import {along} from '../src/fleet.js'
+test('Return voyages reuse the same route and turn at the same waypoints',()=>{
+ const path=[[0,0],[0,1],[1,1],[1,2]]
+ for(const t of [0,.25,.5,.75,1]){
+  const forward=along(path,1-t),reverse=along(path,t,true)
+  assert.deepEqual(reverse.at,forward.at)
+  assert.ok(Math.abs(Math.abs(forward.bearing-reverse.bearing)-180)<.001)
+ }
+ const bend=[[0,0],[1,0],[1,1]]
+ assert.equal(Math.abs(along(bend,.5,true).bearing),180)
+ assert.equal(along(bend,.51,true).bearing,-90)
+})

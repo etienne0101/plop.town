@@ -2,9 +2,14 @@
 // contents of cells in place because the renderer keeps that reference.
 export function edits(c){
  const past=[],future=[]
- let before
- const snapshot=()=>structuredClone({cells:c.cells,corners:c.corners??{},zones:c.zones??{},stock:c.stock,pop:c.pop,style:c.style})
- function begin(){before??=snapshot()}
+ let before,lot
+ // A single home edit cannot change neighbours, zones or free-drawn corners.
+ const snapshot=()=>structuredClone({
+  cells:lot==null?c.cells:{[lot]:c.cells[lot]??null},
+  corners:lot==null?c.corners??{}:{},zones:lot==null?c.zones??{}:{},
+  stock:c.stock,pop:c.pop,style:c.style
+ })
+ function begin(i){if(!before){lot=i;before=snapshot()}}
  function end(){
   if(!before)return
   const after=snapshot()

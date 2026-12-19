@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>À propos de Plop Town</title>
 <meta name="description" content="Plop Town est un jeu de construction de ville gratuit et open source. Chacun peut proposer des idées, des dessins ou du code.">
-<meta name="theme-color" content="#f8f0dd">
+<meta name="theme-color" content="#ffffff">
 <meta name="robots" content="max-image-preview:large">
 <link rel="icon" href="/house.svg" type="image/svg+xml">
 <link rel="canonical" href="https://plop.town/fr/about/">
@@ -40,49 +40,21 @@
     "@type": "VideoGame"
   }
 }</script>
+<script>
+function openRoadmap(){if(location.hash==='#roadmap')location.replace('/fr/roadmap/')}
+addEventListener('hashchange',openRoadmap)
+openRoadmap()
+</script>
 </head>
 <body>
 <header><a href="/?lang=fr"><img src="/house.svg" width="52" height="52" alt="">Plop Town</a><a lang="en" href="/about/">English</a></header>
+<nav class="tabs"><a href="/fr/about/" aria-current="page">À propos</a><a href="/fr/">Guide</a><a href="/fr/roadmap/">Feuille de route</a><a href="/fr/updates/">Nouveautés</a></nav>
 <main>
 <h1>À propos de Plop Town</h1>
 <p class="lead">Et si, au lieu d’inventer de nouvelles façons de faire payer les joueurs, le jeu se construisait grâce à leurs contributions ?</p>
 <p>Plop Town est gratuit et open source. Tout le monde peut jouer sans compte. Aucun bâtiment ni outil ne nécessite d’achat.</p>
 <p>Une photo de toiture, le croquis d’une place ou quelques lignes de code peuvent aider à représenter une région plus fidèlement.</p>
-<nav><a class="play" href="/?lang=fr">Jouer</a><a href="/fr/">Guide</a><a href="https://github.com/etienne0101/plop.town/issues/new">Proposer une idée</a><a href="https://github.com/etienne0101/plop.town">Code source</a></nav>
-<!-- roadmap:start -->
-<h2 id="roadmap">Roadmap</h2>
-<h3>Architecture and look</h3>
-<ul class="roadmap">
-<li>Better neighbouring styles in the workshop for Scandinavia, Eastern Europe, Greece, Britain and the Andes.</li>
-<li>Grass roofs on some houses in Norway and the Faroe Islands.</li>
-<li>Steep thatched farmhouses in Japanese mountain villages.</li>
-<li>Brightly painted front doors on Irish and Georgian homes.</li>
-</ul>
-<h3>Town life</h3>
-<ul class="roadmap">
-<li>Walkers shelter under arcades and porches when it rains.</li>
-<li>Running water in fountains.</li>
-</ul>
-<h3>Play and interface</h3>
-<ul class="roadmap">
-<li>Smooth towns on modest phones.</li>
-<li>Bigger dots on the globe for bigger towns. <em>Later</em></li>
-</ul>
-<h3>Online, optional</h3>
-<ul class="roadmap">
-<li>Optional sign-in to an AI assistant that suggests ideas for a town. <em>Later</em></li>
-</ul>
-<h3>Recently added</h3>
-<ul class="roadmap">
-<li>More colours on Ligurian facades, Maritime shingles and Greek shutters. <em>Requested by a player</em> <time datetime="2026-12-19">Dec 19</time></li>
-<li>Towns on the globe as small dots, named on hover or tap. <em>Requested by a player</em> <time datetime="2026-12-19">Dec 19</time></li>
-<li>Japanese styles for Kyoto, Hokkaido and Okinawa. <em>Requested by a player</em> <time datetime="2026-12-19">Dec 19</time></li>
-<li>Nordic houses in several colours. <em>Requested by a player</em> <time datetime="2026-12-19">Dec 19</time></li>
-<li>Stone fountains on pedestrian and Roman squares. <time datetime="2026-12-18">Dec 18</time></li>
-<li>Roomier spots outlined in green when a site is too cramped. <em>Requested by a player</em> <time datetime="2026-12-18">Dec 18</time></li>
-</ul>
-<p>Have an idea? <a href="https://github.com/etienne0101/plop.town/issues/new">Share it</a>.</p>
-<!-- roadmap:end -->
+<nav><a class="play" href="/?lang=fr">Jouer</a><a class="road" href="/fr/roadmap/">Feuille de route</a><a href="https://github.com/etienne0101/plop.town/issues/new">Proposer une idée</a><a href="https://github.com/etienne0101/plop.town">Code source</a></nav>
 <h2>Confidentialité</h2>
 <p>Nous comptons les ouvertures du jeu et leur provenance générale avec Cloudflare et PostHog (États-Unis). Par défaut, chaque ouverture est indépendante, sans identifiant permanent. Tu peux désactiver ce comptage dans les réglages.</p>
 <p>Avec ton accord, le jeu transmet à PostHog tes actions et les erreurs techniques avec un identifiant aléatoire du navigateur. Tu peux retirer ton accord dans les réglages. Les messages que tu choisis d’envoyer sont traités séparément.</p>

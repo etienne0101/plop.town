@@ -11,9 +11,9 @@ const plans={
  'Terrace':['111','111','111'],'Patio':['222','212','222'],'Cross':['.1.','111','.1.'],
  'Townhouse':['2222','2222'],'Tower and wings':['311','1..','11.']
 }
-export async function workshop(initial){
+export async function workshop(initial,host){
  const {village}=await import('./village.js')
- if(document.querySelector('.studio'))return
+ if(!host.isConnected)return
  const root=document.createElement('div')
  root.className='studio'
  const options=Object.keys(plans).map(k=>'<option value="'+k+'">' +label(k)+'</option>').join('')+
@@ -21,28 +21,13 @@ export async function workshop(initial){
  root.innerHTML=`<div class="preview"></div><header><h1>${label('Architecture workshop')}</h1>
  <select aria-label="Style">${Object.entries(styles).map(([id,t])=>'<option value="'+id+'">'+t.name+'</option>').join('')}</select>
  <select aria-label="Plan">${options}</select>
- <select class="footprint" aria-label="${label('Footprint')}" hidden><option value="compare">${label('Compare sizes')}</option>${[[1,1],[2,2],[2,3],[3,4],[4,4],[5,5],[8,8],[10,10],[12,12],[15,12]].map(([w,d])=>'<option value="'+w+'x'+d+'">'+w+' × '+d+' · '+w*d+' '+label(w*d>1?'plots':'plot')+'</option>').join('')}</select><button type="button" class="exit-workshop">${label('Return to game')}</button></header>
+ <select class="footprint" aria-label="${label('Footprint')}" hidden><option value="compare">${label('Compare sizes')}</option>${[[1,1],[2,2],[2,3],[3,4],[4,4],[5,5],[8,8],[10,10],[12,12],[15,12]].map(([w,d])=>'<option value="'+w+'x'+d+'">'+w+' × '+d+' · '+w*d+' '+label(w*d>1?'plots':'plot')+'</option>').join('')}</select></header>
  <div class="notes">${label("Free preview · Left-click to build or add a floor · Right-click to remove · Drag to pan or rotate · Scroll to zoom")}</div>`
- const previous=document.activeElement
- const background=[...document.querySelectorAll('body > :is(main,header,aside,section):not([inert])')]
  let view
- function escape(event){
-  if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close()}
- }
  function close(){
-  document.removeEventListener('keydown',escape,true)
-  try{view?.dispose()}finally{
-   root.remove()
-   for(const element of background)element.inert=false
-   previous?.focus()
-  }
+  try{view?.dispose()}finally{root.remove()}
  }
- const exit=root.querySelector('.exit-workshop')
- exit.onclick=close
- document.addEventListener('keydown',escape,true)
- for(const element of background)element.inert=true
- document.body.append(root)
- exit.focus()
+ host.append(root)
  try{
  const [palette,plan,size]=root.querySelectorAll('select')
  const notes=root.querySelector('.notes'),help=notes.textContent
@@ -178,5 +163,6 @@ export async function workshop(initial){
  size.onchange=reset
  palette.onchange=()=>{camp.style=palette.value;view.redraw()}
  reset()
+ return close
  }catch(error){close();throw error}
 }

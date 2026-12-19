@@ -2,7 +2,7 @@
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden}
 main{position:absolute;inset:0;background:radial-gradient(ellipse at 65% 50%,#133344,#050e16 72%)}
-body>header,aside,#dock,#tools,dialog{background:#0e232bf5;border:1px solid var(--line);box-shadow:0 14px 36px #01141b33;backdrop-filter:blur(18px);border-radius:16px}
+body>header,aside,#dock,#tools,.pin,dialog{background:#0e232bf5;border:1px solid var(--line);box-shadow:0 14px 36px #01141b33;backdrop-filter:blur(18px);border-radius:16px}
 header,#stock,#stock div,.brand,.row,.day,.camp,.caption,footer,#tools{display:flex;align-items:center;justify-content:space-between;gap:12px}
 body>header{position:absolute;inset:16px 20px auto;padding:13px 19px}
 .brand{font:21px Georgia;letter-spacing:.2em;color:var(--light)}
@@ -32,16 +32,7 @@ input{cursor:text}select,option{background:#1a3038}
 #tools{position:absolute;top:110px;right:20px;padding:5px;gap:1px;border-radius:12px}
 #tools button{border:none;background:transparent;font-size:14px}
 #tools button:hover{background:#ffffff16}
-/* A town on the globe: a small disc, with its name in a bubble above. */
-.pin,.pin:hover:not(:disabled){width:28px;height:28px;padding:0;border:none;border-radius:50%;background:none;display:grid;place-items:center}
-.pin::before{content:'';width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid var(--ink);box-shadow:0 1px 4px #01141b80;transition:scale .15s}
-.pin span{position:absolute;bottom:calc(100% - 3px);left:50%;translate:-50% 0;padding:4px 10px;border-radius:10px;background:#0e232bf5;border:1px solid var(--line);box-shadow:0 6px 16px #01141b44;color:var(--gold);font-size:13px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
-.pin:focus-visible,.pin.named{z-index:2;outline:none}
-.pin:focus-visible::before,.pin.named::before{scale:1.3}
-.pin:focus-visible::before{box-shadow:0 0 0 3px var(--light)}
-.pin:focus-visible span,.pin.named span{opacity:1}
-@media(hover:hover){.pin:hover{z-index:2}.pin:hover::before{scale:1.3}.pin:hover span{opacity:1}}
-@media(prefers-reduced-motion:reduce){.pin::before,.pin span{transition:none}}
+.pin{padding:7px 13px;color:var(--gold);font-size:14px}
 #message:not(:empty){position:fixed;bottom:24%;left:50%;transform:translateX(-50%);padding:12px 24px;background:var(--ink);border-radius:10px;box-shadow:0 4px 25px #0003}
 #dock:empty{display:none}
 #dock{position:absolute;bottom:16px;left:20px;right:20px;padding:13px 17px 6px}
@@ -149,7 +140,7 @@ dialog.post{width:min(650px,96vw)}
 
 /* A small instrument panel around the map. No live blur over WebGL. */
 :root{--pine:#102c2b;--rim:#dabb7959;--coin:#f1c773;--inset:inset 0 1px #fff1,0 3px 8px #10231e32}
-body>header,aside,#dock,#tools{backdrop-filter:none}
+body>header,aside,#dock,#tools,.pin{backdrop-filter:none}
 body>header{inset:12px 14px auto;padding:7px 12px;border-radius:10px;background:var(--pine)}
 .brand{font-size:16px;gap:8px}.brand svg{width:30px}
 #stock{gap:clamp(8px,1.65vw,30px);font-variant-numeric:tabular-nums}
@@ -315,32 +306,6 @@ dialog.confirm footer{position:static;display:flex;justify-content:flex-end;gap:
 button.danger{background:#a5432f;border-color:#c9654c;color:#fff3ea}
 button.danger:hover{background:#b94d36}
 
-dialog.stats{width:min(980px,96vw)}
-dialog.stats header{display:flex;justify-content:space-between;align-items:center}
-dialog.stats h2{font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:22px 0 10px}
-dialog.stats h3{font-size:14px;margin:16px 0 8px;color:#fff2d8}
-dialog.stats table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-dialog.stats th,dialog.stats td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-dialog.stats th:first-child{text-align:left}
-dialog.stats thead th{font-size:12px;font-weight:600;opacity:.7}
-dialog.stats tr.active th,dialog.stats tr.active td{color:var(--gold)}
-dialog.stats tfoot th,dialog.stats tfoot td{font-weight:700;border-bottom:0}
-dialog.stats .legend{font-size:12px;opacity:.68;margin:8px 0 0}
-dialog.stats details{border:1px solid var(--line);border-radius:10px;padding:4px 16px 12px;margin-bottom:10px;background:#ffffff05}
-dialog.stats summary{display:flex;justify-content:space-between;gap:12px;cursor:pointer;padding:10px 0}
-dialog.stats summary span{opacity:.75;font-size:13px}
-.meter{display:flex;height:10px;border-radius:5px;background:#ffffff12;overflow:hidden;margin:6px 0 10px}
-.meter i{display:block;background:#7fbf8f}
-.meter i.short{background:#d8774f}
-.meter i.spare{background:#7fbf8f55}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.split ul{list-style:none;padding:0;margin:0}
-.split li{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;border-bottom:1px dashed #ffffff14}
-.split li.head{font-weight:700;font-size:13px;border-bottom:1px solid var(--line)}
-dialog.stats p.warn{color:#f0a487;font-size:13px}
-dialog.stats p.ok{color:#9fd3a9;font-size:13px}
-@media (max-width:700px){.split{grid-template-columns:1fr}dialog.stats table{font-size:12px}}
-
 /* Camp navigation · warm light panels. The actions sit on two rows so
    nothing spills out of the left column. */
 .inside{--panel:linear-gradient(172deg,#fffdf8,#f7f0e1);--rim:#d8c49c;--coin:#b07a22;--inset:inset 0 1px #fff,0 4px 14px #3a2a0f1f;--ink:#2f2a20;--muted:#756c5a}
@@ -386,7 +351,7 @@ dialog.stats p.ok{color:#9fd3a9;font-size:13px}
 /* Compact camp HUD. Keep the centre of the field entirely clickable. */
 .inside{--gutter:10px;--pine:#173e38;--panel:linear-gradient(166deg,#fffdf3eb,#f6efddd9);--rim:#fff8dfad;--inset:inset 0 1px #fff9,0 2px 7px #182a222b}
 .inside #village:before,.inside #village:after{height:min(13vh,110px);opacity:.68}
-.inside aside{width:175px;z-index:3}
+.inside aside{width:196px;z-index:3}
 .inside .campbar{height:39px;border-radius:8px;padding:2px 5px;gap:4px}
 .inside .identity{padding-left:7px}
 .inside .identity b{font-size:15px;line-height:1.06}
@@ -472,12 +437,9 @@ dialog.stats p.ok{color:#9fd3a9;font-size:13px}
 .weather .solar input{appearance:none;width:100%;max-width:none;height:10px;border-radius:10px;margin:5px 0;background:linear-gradient(90deg,#192642,#fba98e,#ffe990,#ee8052,#192642);accent-color:#90512c}
 .hours{display:flex;justify-content:space-between}
 .inside .movement .hours button{font-size:10px;padding:4px 2px}
-.settings details,.camp-list{margin:9px 0;border:1px solid #94866a55;border-radius:12px;background:#9887600a}
-.settings details[open]{padding:0 14px 14px;overflow:auto}
-.settings summary,.camp-list summary{padding:16px;cursor:pointer;font-weight:600}
-.settings details[open]>summary{padding-inline:0}
-.settings summary:hover,.camp-list summary:hover{background:#c6a05d1c}
-.settings input[type=search]{width:100%;padding:10px;margin:0 0 12px}
+.camp-list{margin:9px 0;border:1px solid #94866a55;border-radius:12px;background:#9887600a}
+.camp-list summary{padding:16px;cursor:pointer;font-weight:600}
+.camp-list summary:hover{background:#c6a05d1c}
 @media(max-width:760px){
  .inside .movement{top:83px;right:var(--gutter)}
  .inside .movement button{padding-inline:4px}
@@ -524,7 +486,7 @@ dialog.stats p.ok{color:#9fd3a9;font-size:13px}
 @media(max-width:850px),(max-height:580px){
  .inside{--gutter:7px}
  .inside>header{top:7px}
- .inside aside{top:7px;left:7px;width:min(39vw,174px);max-height:none}
+ .inside aside{top:7px;left:7px;width:min(46vw,184px,calc(100vw - 195px));max-height:none}
  .inside .campbar{width:100%;max-width:none}
  .inside .identity{grid-template-columns:minmax(0,1fr) auto;overflow:hidden}
  .inside .identity b{font-size:13px}
@@ -666,7 +628,6 @@ body:not(.inside) aside h1{margin:0;font:normal 29px/1.15 Georgia,serif;letter-s
 body:not(.inside) aside :is(p,.row span,small,.camp span){color:#655c47}
 body:not(.inside) aside p{margin:9px 0;font-size:15px}
 body:not(.inside) aside .error{color:#8c391c}
-body:not(.inside) aside .room-hint{color:#3d6a4c}
 body:not(.inside) aside :is(button,select,input){min-height:44px;border-color:var(--edge)}
 body:not(.inside) aside :is(select,option,input){min-width:0;background:#fffef8;color:#393425}
 body:not(.inside) :is(aside,#tools,header) button:hover:not(:disabled){background:#f5e8cc}
@@ -760,3 +721,15 @@ body:not(.inside) aside .metrics-choice input{min-height:16px;padding:0}
  .inside .belt .switch .chosen{min-width:32px}
  .inside .belt .switch svg{flex-shrink:0}
 }
+.inside #tools .sun button.explore-globe{width:auto;height:auto;pointer-events:auto;display:flex;align-items:center;gap:6px;margin-top:6px;padding:4px 0;background:transparent;color:#235950;font-size:12px;text-decoration:underline}
+.terrain-key{display:grid;gap:5px;margin:10px 0;font-size:14px}
+.terrain-key span{display:flex;align-items:center;gap:8px}
+.terrain-key span:before{content:"";width:13px;height:13px;border-radius:3px;flex:none;background:#0b8f64}
+.terrain-key .blocked:before{background:#be341c}
+.terrain-key .possible:before{background:#ffc533;border:1px solid #ad781d}
+.terrain-key small{font-size:12px}
+#map .suggestion{width:30px;height:30px;padding:0;border:4px solid #fff9e7;background:#fdc942;border-radius:50%;box-shadow:0 0 0 2px #5a4218,0 3px 8px #35281280}
+#map .suggestion:before{content:"";display:block;margin:auto;width:8px;height:8px;background:#513e23;border-radius:50%}
+.terrain-key .basement:before{background:#105ea6}
+.sun-calendar{color:#62543c;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
+body:not(.inside) aside .room-hint{color:#3d6a4c}

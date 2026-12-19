@@ -79,10 +79,25 @@ test('the mix follows shore, passers-by, wealth, local shops, pause and altitude
  assert.ok(hear(15,[],1,true).surf&&!hear(15,[],1,true).voices)
  assert.ok(Object.values(hear(15,crowd,.08)).every(x=>!x))
  let seed=17
- for(const name in hear(15)){
+ for(const name of ['wood','hooves','silver','china','forge']){
   const {data}=track(name,()=>((seed=Math.imul(seed,16807)>>>0)/4294967296))
   assert.ok(data.every(x=>Number.isFinite(x)&&Math.abs(x)<1))
   assert.ok(data.some(x=>Math.abs(x)>.012))
   assert.equal(Math.abs(data[0]),0);assert.equal(Math.abs(data.at(-1)),0)
+ }
+})
+
+test('crowd levels respond to visible people and stay silent on empty streets',()=>{
+ const bins=soundMap({lots:[{x:0,z:0}]},{cells:{0:{id:'bakery',h:1}}})
+ const hear=visible=>neighbourhoodSound(bins,null,{x:0,z:0},1,[],false,visible).voices
+ assert.equal(hear(0),0)
+ assert.ok(hear(1)<hear(4)&&hear(4)<hear(20)&&hear(20)<hear(80))
+ assert.ok(hear(168)<=1)
+})
+test('construction pitch varies for repeated taps and follows building scale',async()=>{
+ const {plopPitch}=await import('../src/ambience.js')
+ for(let i=0;i<16;i++){
+  assert.notEqual(plopPitch('home',i),plopPitch('home',i+1))
+  assert.ok(plopPitch('castle',i)<plopPitch('home',i))
  }
 })

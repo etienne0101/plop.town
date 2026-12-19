@@ -9,7 +9,7 @@ const sitemap=read('robots.txt').match(/^Sitemap: (https:\/\/\S+)$/m)?.[1]
 assert.ok(sitemap)
 const origin=new URL(sitemap).origin
 const urls=[...read(new URL(sitemap).pathname).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1])
-assert.deepEqual(urls.sort(),['/','/about/','/fr/','/fr/about/','/guide/'].map(path=>origin+path))
+assert.deepEqual(urls.sort(),['/','/about/','/fr/','/fr/about/','/fr/roadmap/','/fr/updates/','/guide/','/roadmap/','/updates/'].map(path=>origin+path))
 const titles=new Set(), descriptions=new Set()
 for(const url of urls){
  const html=read(new URL(url).pathname+'index.html')
@@ -42,9 +42,15 @@ for(const url of urls){
  }
  if(url!==origin+'/'){
   const locale=url.startsWith(origin+'/fr/')?'fr':'en'
+  const tabs=html.match(/<nav class="tabs">([\s\S]*?)<\/nav>/)?.[1]
+  assert.ok(tabs,'Missing navigation on '+url)
+  const links=[...tabs.matchAll(/<a href="([^"]+)"([^>]*)>([^<]+)<\/a>/g)]
+  const expected=locale==='fr'?['/fr/about/','/fr/','/fr/roadmap/','/fr/updates/']:['/about/','/guide/','/roadmap/','/updates/']
+  assert.deepEqual(links.map(m=>m[1]),expected,url)
+  assert.deepEqual(links.filter(m=>m[2].includes('aria-current="page"')).map(m=>m[1]),[new URL(url).pathname],url)
   assert.equal(data.inLanguage,locale)
   assert.ok(html.includes('<html lang="'+locale+'">'))
-  const paths=url.endsWith('/about/')?['/about/','/fr/about/']:['/guide/','/fr/']
+  const paths=url.endsWith('/updates/')?['/updates/','/fr/updates/']:url.endsWith('/roadmap/')?['/roadmap/','/fr/roadmap/']:url.endsWith('/about/')?['/about/','/fr/about/']:['/guide/','/fr/']
   for(const [lang,path] of [['en',paths[0]],['fr',paths[1]]]){
    assert.ok(html.includes('hreflang="'+lang+'" href="'+origin+path+'"'))
   }

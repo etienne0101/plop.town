@@ -65,6 +65,7 @@ function crossings(water,labels,groups,start,target,max,r){
 }
 // The origin moves the preferred centre of the camp inside the survey, in
 // cells. Spot suggestions use it to test nearby places without new tiles.
+const slopeAt=(h,i)=>Math.fround(100*Math.hypot(h[i+1]-h[i-1],h[i+N]-h[i-N])/(2*S))
 export function shape(field,rules,[ox,oy]=[0,0]){
  const {water,h,cover}=field, target=Math.round(rules.area*1e6/(S*S))
  const incline=new Float32Array(h.length)
@@ -72,7 +73,7 @@ export function shape(field,rules,[ox,oy]=[0,0]){
  const r=i=>Math.hypot(X(i)-ox,Y(i)-oy)
  let anchor=-1
  for(const i of dry){
-  incline[i]=100*Math.hypot(h[i+1]-h[i-1],h[i+N]-h[i-N])/(2*S)
+  incline[i]=slopeAt(h,i)
   if(incline[i]<=rules.slope&&(anchor<0||r(i)<r(anchor)))anchor=i
  }
  if(anchor<0||r(anchor)>22)throw Error("Aucune berge aménageable à moins de 275 m. Vise une plaine proche.")
@@ -97,7 +98,11 @@ export function shape(field,rules,[ox,oy]=[0,0]){
   if(trial.land.length<target)lo=mid
   else {site=trial;hi=mid}
  }
- if(site.land.length<target*.90||site.land.length>target*1.23)throw Error("Surface continue insuffisante. Essaie une rive plus large ou un terrain moins escarpé.")
+ if(site.land.length<target*.90||site.land.length>target*1.23){
+  const error=Error("Surface continue insuffisante. Essaie une rive plus large ou un terrain moins escarpé.")
+  if(site.land.length<target)error.available=site.land.length*S*S/1e6
+  throw error
+ }
  const {land,bridges}=site, mask=new Uint8Array(h.length)
  let min=Infinity,max=-Infinity,trees=0,stones=0,wet=0,slope=0
  for(const i of land){
@@ -304,4 +309,69 @@ export function extendToward(c,camps,rules,point){
    Math.hypot(X(i)-X(other.site.anchor),Y(i)-Y(other.site.anchor))*S/1000),path:[project(c.center,X(j),Y(j)),project(other.center,X(i),Y(i))]})
  }
  return {site,links:[...links.values()]}
+}
+// A downhill wall can support one exposed storey on an interior ledge.
+// Never extend the claim or grant the same exception to streets.
+export function basementSite(field,site,inside,i){
+ if(!inside[i]||field.water[i]||site.mask[i])return false
+ const {h,water}=field
+ let low=h[i],high=low,access=false
+ for(const d of dirs){
+  const j=i+d
+  if(water[j])return false
+  if(site.mask[j])access=true
+  low=Math.min(low,h[j]);high=Math.max(high,h[j])
+ }
+ // Opposite samples are two cells apart. Check for cliffs separately
+ // from the estimated drop across the footprint of one building.
+ return access&&Math.max(high-h[i],h[i]-low)<=S*.5&&high-low<=S*.8
+}
+
+// A valid preview uses the actual construction mask, including its holes.
+// On rejection rank alternate centres by the surrounding gentle, vacant
+// ground. Only the next survey can establish continuity beyond this grid.
+export function suitability(center,field,rules,camps,site){
+ const {water,h}=field,colors=new Uint8Array(N*N)
+ const inside=site&&territory(site)
+ const blocked=site?null:neighbours({center},camps).blocked
+ // Skip isolated pockets when even the best patch is mostly unusable.
+ let best=-1,score=25*rules.area
+ for(const i of ids){
+  if(water[i]||Math.abs(X(i))>=M-1||Math.abs(Y(i))>=M-1)continue
+  if(site?.mask[i])colors[i]=1
+  else if(site&&basementSite(field,site,inside,i))colors[i]=4
+  else if(blocked?.[i]||slopeAt(h,i)>rules.slope||site&&Math.abs(h[i]-h[site.anchor])>rules.range)colors[i]=2
+  else if(!site)colors[i]=3
+ }
+ if(site)for(const ends of site.bridges)for(const i of ends)colors[i]=0
+ if(!site){
+  // Leave room for the proposed camp around its centre, especially
+  // when the rejected survey overlapped an existing holding.
+  const clearance=1000*Math.sqrt(rules.area/Math.PI)/S
+  const occupied=blocked.some(Boolean)
+  function crowded(x,y){
+   if(!occupied)return false
+   for(let v=-Math.floor(clearance);v<=clearance;v++){
+    if(Math.abs(y+v)>M)continue
+    const span=Math.floor(Math.sqrt(clearance**2-v*v))
+    const row=C+(y+v)*N
+    for(let u=Math.max(-M,x-span);u<=Math.min(M,x+span);u++)if(blocked[row+u])return true
+   }
+   return false
+  }
+  // Sample at 50 m intervals. Favour broad patches over isolated ledges.
+  for(let y=-64;y<=64;y+=4)for(let x=-64;x<=64;x+=4){
+   const i=C+x+y*N,d=Math.hypot(x,y)
+   if(colors[i]!==3||d<24)continue
+   let quality=0
+   for(let v=-32;v<=32;v+=4)for(let u=-32;u<=32;u+=4){
+    if(Math.abs(x+u)>M||Math.abs(y+v)>M)continue
+    const j=i+u+v*N
+    if(colors[j]===3&&Math.abs(h[i]-h[j])<=rules.range)quality+=1/(1+(u*u+v*v)/256)
+   }
+   quality-=d*.04
+   if(quality>score&&!crowded(x,y)){score=quality;best=i}
+  }
+ }
+ return {colors,alternative:best<0?null:project(center,X(best),Y(best))}
 }

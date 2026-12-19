@@ -9,13 +9,13 @@ import {isStreet} from './streets.js'
 // frontage wins close calls, but a deliberate turn always leaves it.
 export function guidedLot(grid,cells,hit,previous){
  const lot=grid.lots[hit.i]
- if(!lot.open&&!lot.gentle||cells[hit.i]&&!isStreet(cells[hit.i].id))return hit
+ if(!lot.open&&!lot.gentle&&!lot.basement||cells[hit.i]&&!isStreet(cells[hit.i].id))return hit
  const prev=grid.lots[previous],street=isStreet(cells[hit.i]?.id)
  const options=new Set([hit.i,...lot.neighbors,...lot.corners.flatMap(p=>p.faces)])
  let best=Infinity,i=hit.i
  for(const j of options){
   const l=grid.lots[j]
-  if(!l?.open&&!l?.gentle||cells[j])continue
+  if(!l?.open&&!l?.gentle&&!l?.basement||cells[j])continue
   const near=l.neighbors.filter(k=>isStreet(cells[k]?.id))
   const d=Math.hypot(hit.x-l.x,hit.z-l.z)
   if(d>(street?1.58:1.04)||street&&!near.length)continue

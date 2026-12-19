@@ -193,3 +193,16 @@ test('a failed relay never falls back to direct capture',async()=>{
  await metrics.flush()
  assert.deepEqual(urls,['/_audience'])
 })
+
+test('an unconfirmed sharing proposal stays local and a refusal survives reload',async()=>{
+ const {metrics,calls,options}=setup()
+ assert.equal(metrics.undecided(),true)
+ metrics.track('stats_opened')
+ await metrics.flush()
+ assert.equal(calls.length,0)
+ metrics.optIn(false)
+ const next=insights(options)
+ assert.equal(next.undecided(),false)
+ assert.equal(next.enabled(),false)
+ assert.equal(calls.length,0)
+})

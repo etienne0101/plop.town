@@ -53,3 +53,85 @@ test('sur un fleuve sinueux, le tracé arrondi reste sur l’eau',async()=>{
  }
  assert.ok(dry>0,'sans masque, le lissage coupait les méandres')
 })
+
+import {traceRiver} from '../src/channel.js'
+test('River routes recover subpixel bends from reversed vector lines and keep exact endpoints',()=>{
+ const centre=x=>60+10*Math.sin(x/5)
+ const line=Array.from({length:W},(_,x)=>[x,centre(x)])
+ const m=river(centre,3)
+ // Transpose the river so that it runs from left to right.
+ const mask=m.map((_,i)=>m[Math.floor(i/W)+i%W*W])
+ const wet=([x,y])=>!!mask[Math.round(x)+Math.round(y)*W]
+ const pts=channelPath(mask,W,60*W,119+Math.round(centre(119))*W)
+ const traced=traceRiver(pts,[line.toReversed()],50,wet)
+ assert.deepEqual(traced[0],pts[0])
+ assert.deepEqual(traced.at(-1),pts.at(-1))
+ assert.ok(traced.length<pts.length)
+ for(let i=1;i<traced.length;i++){
+  const [x,y]=traced[i-1],[u,v]=traced[i]
+  assert.ok(u>=x)
+  for(let j=x;j<u;j+=.25){
+   const h=y+(v-y)*(j-x)/(u-x)
+   assert.ok(wet([j,h]))
+   if(j>3&&j<116)assert.ok(50*Math.abs(h-centre(j))<10)
+  }
+ }
+})
+
+import {channelRoute,RIVER,SEA,LAKE} from '../src/channel.js'
+
+function crossing(breaks,kind=RIVER,meters=20){
+ const w=420,mask=new Uint8Array(w*w)
+ for(let y=205;y<=215;y++){
+  mask.fill(kind,w*y,w*(y+1))
+  for(const [x,length] of breaks)mask.fill(0,w*y+x,w*y+x+length)
+ }
+ return {w,mask,meters,start:w*210+5,end:w*210+405}
+}
+
+test('River and fjord breaks use a metric limit, with both banks preserved after smoothing',()=>{
+ for(const type of [RIVER,SEA]){
+  const input=crossing([[105,5],[170,10]],type)
+  const path=channelRoute(input)
+  for(const bank of [104,110,169,180])assert.ok(path.some(([x])=>x===bank))
+  assert.throws(()=>channelRoute(crossing([[170,11]],type)),/chenal/)
+  assert.throws(()=>channelRoute(crossing([[170,1]],type,201)),/chenal/)
+ }
+})
+
+test('Three interruptions in five kilometres are blocked, while spaced clusters are allowed',()=>{
+ for(const breaks of [[[20,6],[150,8],[268,5]],[[20,6],[271,6],[301,8],[351,6]]]){
+  const input=crossing(breaks)
+  assert.throws(()=>channelRoute(input),/chenal/)
+  assert.throws(()=>channelRoute({...input,start:input.end,end:input.start}),/chenal/)
+ }
+ assert.ok(channelRoute(crossing([[20,6],[150,8],[310,5]])).length>=8)
+})
+
+test('Never leap from one lake to another or use a pond to relay a river crossing',()=>{
+ assert.throws(()=>channelRoute(crossing([[110,1]],LAKE)),/chenal/)
+ assert.ok(channelRoute(crossing([],LAKE)).length>=2)
+ const input=crossing([[110,3],[125,3]])
+ for(let y=205;y<=215;y++)input.mask.fill(LAKE,y*input.w+113,y*input.w+125)
+ assert.throws(()=>channelRoute(input),/chenal/)
+})
+
+test('An open detour around a long peninsula beats even a one-cell land shortcut',()=>{
+ const w=200,mask=new Uint8Array(w*w).fill(SEA)
+ for(let y=0;y<180;y++)mask[y*w+100]=0
+ const input={mask,w,start:10*w+92,end:10*w+108,meters:20}
+ const route=channelRoute(input)
+ assert.ok(route.some(([,y])=>Math.round(y)>=180))
+ for(let i=1;i<route.length;i++){
+  const [x,y]=route[i-1],[u,v]=route[i]
+  if(x<=100&&u>=100&&u>x)assert.ok(y+(v-y)*(100-x)/(u-x)>=179.5)
+ }
+})
+
+test('Diagonal dry cells count at their full physical length',()=>{
+ const w=32,mask=new Uint8Array(w*w)
+ for(let i=0;i<w;i++)if(i!==12)mask[i*w+i]=RIVER
+ const input={mask,w,start:0,end:w*w-1,meters:150}
+ assert.throws(()=>channelRoute(input),/chenal/)
+ assert.ok(channelRoute({...input,meters:140}).length>=4)
+})

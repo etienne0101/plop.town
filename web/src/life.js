@@ -1,3 +1,5 @@
+import {activitySample,hoursPerSecond,localTime} from './rhythm.js'
+import {label} from './labels.js'
 import {ambience} from './ambience.js'
 import {vehicleScale,maxDelay} from './rightOfWay.js'
 import {skyGLSL} from './sky.js'
@@ -331,6 +333,10 @@ function backdrop(renderer,overlay,sky){
      }
      #endif
      gl_FragColor.a=1.;
+     if(depthValue>=1.&&horizon<1.){
+      if(disc.z>0.)gl_FragColor.rgb=sunlight(gl_FragColor.rgb,coords);
+      if(nightFall>.4&&skyMode==0)gl_FragColor.rgb+=starlight(coords.x*pixel.y/pixel.x+heading,coords.y-horizon)*smoothstep(.4,1.,nightFall);
+     }
      #if SKY > 0 || GROUND_MIST == 1
       gl_FragColor.rgb=skyLight(gl_FragColor.rgb,coords,depthValue);
      #endif
@@ -364,11 +370,11 @@ function backdrop(renderer,overlay,sky){
  }
 }
 
-export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,camera,sample,paint,draw,save,demo,wear,neighbourhood}){
+export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,camera,sample,paint,draw,drawPending,save,demo,wear,neighbourhood}){
  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
  const sky={skyMode:{value:0},skyTime:{value:0},cloudCover:{value:0},horizon:{value:1},
-  impact:{value:new T.Vector3(0,0,-1)},heading:{value:0},eye:{value:new T.Vector3()},pixel:{value:new T.Vector2()},
-  fogMap:{value:null},vapour:{value:null},bankHeight:{value:0},breeze:{value:0}}
+  impact:{value:new T.Vector3(0,0,-1)},disc:{value:new T.Vector3()},sunset:{value:0},heading:{value:0},eye:{value:new T.Vector3()},pixel:{value:new T.Vector2()},
+  fogMap:{value:null},wideShore:paint.wideShore,vapour:{value:null},bankHeight:{value:0},bankDensity:{value:.55},breeze:{value:0}}
  const overlay=new T.Scene(),people=figures(overlay)
  const sun=new T.DirectionalLight(0xffefce,2.1)
  sun.position.set(-4,7,3)
@@ -380,15 +386,15 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  <details class="destinations"><summary>Accès</summary><div class="exits"></div></details>
  <select class="atlas" aria-label="Quartiers et attractivité"><option value="">Quartiers</option><option value="home">Habitat</option><option value="shop">Commerces</option><option value="visit">Tourisme</option><option value="central">Centralité</option></select>
  <button class="density" aria-pressed="false">Flux</button></div>
- <small></small><div class="legend" hidden>Peu <i></i> Fréquenté</div>`
+ <small></small><button class="clear-overlay" hidden></button><div class="legend" hidden>Peu <i></i> Fréquenté</div>`
  root.append(hud)
- const climate=weather(hud,scene,overlay,draw,grid,camp,sample,sky,paint.coast,peaks,horizon)
+ const climate=weather(hud,scene,overlay,draw,grid,camp,sample,sky,paint.coast,peaks,horizon,demo?null:game)
  const background=backdrop(renderer,overlay,sky)
  const sound=ambience(climate.sound,grid,camp,paint.coast,focus,camera)
  const surf=breakers(overlay,grid,sample,{...paint,night:climate.dark})
  let waves=false
  const get=s=>hud.querySelector(s)
- let time=atHour(7.6),paused=false,heat=false,plan,gates=[],signs=[],last=0,frame=0,visible=0,stale=true,previous=''
+ let time=atHour(7.6),paused=false,heat=false,plan,gates=[],signs=[],last=0,frame=0,visible=0,stale=true,previous=-1
  const point=new T.Vector3()
  function connections(){
   const n=Object.keys(camp.gates??{}).length
@@ -412,6 +418,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
     const t=focus.length?focus[turn++%focus.length]:null
     if(t){
      time=Math.max(0,t.start+t.crossing-3)
+     if(climate.linked())climate.setHour(clockHour(time))
      status()
     }
     if(heat)get('.density').click()
@@ -449,13 +456,17 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  }
  let night=false
  function status(){
-  const hour=night?(20+time*8/cycle)%24:clockHour(time),minutes=Math.floor(hour*6)*10
-  const title=String(Math.floor(minutes/60)).padStart(2,'0')+' h '+String(minutes%60).padStart(2,'0')
-  if(previous===title)return
-  previous=title
-  get('.period').textContent=title
+  const hour=climate.linked()?climate.hour:night?(22+time*8/cycle)%24:clockHour(time),minutes=climate.linked()?Math.round(hour*60)%1440:Math.floor(hour*12)*5
+  if(previous===minutes)return
+  previous=minutes
+  get('.period').textContent=String(Math.floor(minutes/60)).padStart(2,'0')+' h '+String(minutes%60).padStart(2,'0')
+  if(!demo){
+   const clock=document.querySelector('#tools .clock')
+   if(clock)clock.textContent=get('.period').textContent
+  }
   if(night)get('small').textContent='Vie nocturne'
   else if(plan.trips.length)get('small').textContent=(plan.urban.event?plan.urban.event+' · ':'')+plan.employed+' / '+camp.pop+' en emploi · '+plan.carts+' convois'
+  else get('small').textContent='Relie maisons et emplois par une rue.'
   get('.period').title=get('small').textContent+' · Passer au créneau suivant'
   get('small').title='Habitants affectés à un emploi accessible. Journée animée indépendante du bouton Jour suivant.'
  }
@@ -465,12 +476,21 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  let pending=0
  const idle=typeof requestIdleCallback==='function'
  function population(){
+  // The renderer can only schedule light changes after village setup.
+  if(!plan&&game.pace===4&&!demo)setPace()
+  climate.sync()
   if(!plan)return replan()
   if(pending)return
   pending=idle?requestIdleCallback(()=>{pending=0;replan();draw()},{timeout:250}):setTimeout(()=>{pending=0;replan();draw()},40)
  }
  const atlas=get('.atlas')
- const updateMap=()=>paint.density(heat?plan.flow:null,plan.urban.areas,atlas.value)
+ const off=get('.clear-overlay')
+ function updateMap(){
+  off.hidden=!heat
+  if(heat)off.textContent=(atlas.value?atlas.selectedOptions[0].textContent:label('Traffic'))+' ×'
+  paint.density(heat?plan.flow:null,plan.urban.areas,atlas.value)
+ }
+ off.onclick=()=>{atlas.value='';atlas.onchange()}
  let rounds=[]
  let diners=[],onscreen=[],fast=false
  function replan(){
@@ -529,42 +549,27 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
    link.textContent=(gate.water?'⚓ ':gate.ground?'⇢ ':'↗ ')+gate.name+(trips.length?'  ·  ↓ '+arrivals+'  ↑ '+(trips.length-arrivals):'')
    link.title=arrivals+' arrivées, '+(trips.length-arrivals)+' départs · '+(gate.water?'Voir le port':gate.ground?'Chemin naturel':'Voir le boulevard')
   }
-  const centres=new Map()
-  for(const p of urban.areas.values()){
-   if(!camp.cells[p.i])continue
-   if(!centres.has(p.name)||p.score>centres.get(p.name).score)centres.set(p.name,p)
-  }
-  for(const link of hud.querySelectorAll('.district'))link.remove()
-  get('.destinations').hidden=!gates.length&&!centres.size
-  function focus(i,name){
-   const button=document.createElement('button')
-   button.className='district';button.textContent=name
-   button.onclick=()=>{
-    const {x,z}=grid.lots[i]
-    get('.destinations').open=false
-    hud.dispatchEvent(new CustomEvent('gate',{detail:{x,z,district:true}}))
-   }
-   get('.exits').append(button)
-  }
-  if(urban.host)focus(urban.host.i,'✦ '+urban.event)
-  for(const p of centres.values())focus(p.i,p.name+' · '+p.score+'/100')
+  get('.destinations').hidden=true
   plan.carts=plan.trips.filter(t=>t.cargo).length
-  if(!plan.trips.length)get('small').textContent='Relie maisons et emplois par une rue.'
   updateMap()
-  previous='';status()
+  previous=-1;status()
   stale=true
   if(!frame)frame=requestAnimationFrame(tick)
  }
  const motion=new WeakMap(),delayed=new Set()
  let moved=-Infinity,shown=null
  function show(rebuild=false,light=false){
-  if(night!==(climate.dark.value>=.5)){
-   night=!night
-   delayed.clear();previous='';status()
+  const linked=climate.linked(),hour=climate.hour
+  const late=linked?hour>=22||hour<6:climate.dark.value>=.5
+  if(linked)time=late?((hour+2)%24)*cycle/8:atHour(hour)
+  if(night!==late){
+   night=late
+   delayed.clear();previous=-1
   }
+  if(linked||previous<0)status()
   if(rebuild){
    waves=!!surf?.update(camera)
-   if((waves||climate.active())&&!frame)frame=requestAnimationFrame(tick)
+   if((waves||climate.active()||climate.linked()&&!paused)&&!frame)frame=requestAnimationFrame(tick)
    fast=light;onscreen=[]
    if(camera.zoom>.74)for(const seat of diners){
     point.set(seat.x,seat.y,seat.z).project(camera)
@@ -643,19 +648,20 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
    if(visible>=maxActors)break
    if(night?seat.venue==='bar'?seat.seed%3!==0:seat.venue==='restaurant'&&time<cycle*.4&&seat.seed%3===0:occupiedSeat(seat,clockHour(time))){people.diner(seat,time);visible++}
   }
-  sound?.listen(actors,paused)
-  if(!waves&&!climate.active()&&!old&&!visible&&!rebuild)return
-  if(!waves&&!visible&&!climate.active()){renderer.render(scene,camera);stale=true;return}
+  sound?.listen(actors,paused,visible)
+  if(!waves&&!climate.active()&&sky.disc.value.z===0&&!old&&!visible&&!rebuild)return
+  const panorama=sky.horizon.value<1&&(sky.disc.value.z>0||climate.dark.value>.4)
+  if(!waves&&!visible&&!climate.active()&&!panorama){renderer.render(scene,camera);stale=true;return}
   people.finish()
   sky.breeze.value=calm||camera.zoom<.34?0:performance.now()*.001
-  if(stale&&!sky.skyMode.value&&!sky.bankHeight.value&&performance.now()-moved<250)return background.direct(scene,overlay,camera)
+  if(stale&&!panorama&&!sky.skyMode.value&&!sky.bankHeight.value&&performance.now()-moved<250)return background.direct(scene,overlay,camera)
   if(stale){background.capture(scene,camera);stale=false}
   renderer.render(overlay,camera)
  }
  let pace=16.7,previousFrame=0
  function tick(t){
   frame=0
-  if(!climate.active()&&(paused||!waves&&!plan.trips.length&&!plan.night.trips.length&&!plan.posts.size&&!diners.length&&!rounds.length))return
+  if(!climate.active()&&(paused||!climate.linked()&&!waves&&!plan.trips.length&&!plan.night.trips.length&&!plan.posts.size&&!diners.length&&!rounds.length))return
   frame=requestAnimationFrame(tick)
   // Figures move at 60 fps while frames keep pace, and fall back to
   // 30 fps on a loaded or hot machine. The town stays cached.
@@ -664,14 +670,18 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   // A live backdrop filter can cost more than the cached city on a
   // constrained compositor. Retain the gradients and drop only the blur.
   if(t-last<(!visible&&climate.slow()?48:visible||climate.active()?pace>20?32:15:waves?48:100))return
-  const dt=last?Math.min(.066,(t-last)/1000):0
+  const dt=last?Math.min(.125,(t-last)/1000):0
   last=t
-  if(fast||document.hidden||document.querySelector(demo?'dialog[open]':'.studio,dialog[open]'))return
+  if(fast||document.hidden||document.querySelector(demo?'dialog[open]:not(.management)':'.studio,dialog[open]:not(.inspecting)'))return
   if(waves)surf.step(t)
   if(climate.active())climate.step(dt)
-  if(!paused){time=(time+dt)%cycle;status()}
-  // The camera already drew this frame, with the figures.
-  if(shown===document.timeline.currentTime)return
+  if(!paused){
+   const delta=dt*hoursPerSecond(game.pace,cycle)
+   if(climate.linked()){climate.advance(delta);status()}
+   else{time=(time+delta*cycle/16)%cycle;status()}
+  }
+  // The full pass includes the figures, whichever callback runs first.
+  if(shown===document.timeline.currentTime||drawPending())return
   if(climate.active()||camera.zoom>.245&&!heat)show()
  }
  get('.run').onclick=()=>{
@@ -680,6 +690,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   if(!paused&&!frame){last=previousFrame=0;frame=requestAnimationFrame(tick)}
  }
  get('.period').onclick=()=>{
+  if(climate.linked())return climate.setHour([5,8,12,17,19,22].find(h=>h>climate.hour+.1)??0)
   const hour=clockHour(time)
   time=night?(time+cycle/4)%cycle:atHour([8,12,17,19].find(h=>h>hour+.1)??6.8);status();draw()
  }
@@ -696,9 +707,35 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   heat=!heat;get('.density').setAttribute('aria-pressed',String(heat))
   get('.legend').hidden=!heat;updateMap();draw()
  }
+ function snapshot(){
+  if(pending){
+   ;(idle?cancelIdleCallback:clearTimeout)(pending)
+   pending=0;replan()
+  }
+  return activitySample(plan,camp,game.day)
+ }
+ function setPace(){
+  if(game.pace===4){
+   game.solarCycle=true
+   climate.sync()
+   climate.setHour(localTime(camp))
+  }
+  if(paused)get('.run').click()
+  previous=-1;draw()
+ }
  connections()
  return {
-  connections,population,show,climate,
+  connections,population,show,climate,snapshot,setPace,plop:sound?.plop,paused:()=>paused,
+  recordDay(){
+   const records=camp.activityHistory??=[]
+   records.push(snapshot())
+   if(records.length>90)records.shift()
+  },
+  overlay(key){
+   if(key==='flow'){if(!heat||atlas.value)get('.density').click()}
+   else{atlas.value=key;atlas.onchange()}
+  },
+
   get metric(){return atlas.value},
   gates:()=>gates,
   onGate:fn=>hud.addEventListener('gate',e=>fn(e.detail)),
@@ -709,7 +746,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
    const score=atlas.value||'score'
    const prefix=p.name+' · '+(atlas.value?atlas.selectedOptions[0].textContent:'Attrait')+' '+p[score]+'/100'
    const peak=plan.peak.get(i)
-   return [prefix,p.event,value,peak?'Pic à '+(6+peak.indexOf(Math.max(...peak)))+' h':''].filter(Boolean).join(' · ')
+   return [prefix,value,peak?'Pic à '+(6+peak.indexOf(Math.max(...peak)))+' h':''].filter(Boolean).join(' · ')
   },
   detail(i){
    const f=plan.flow.get(i)

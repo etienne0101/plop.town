@@ -1,4 +1,4 @@
-// Builds ROADMAP.md and the roadmap section of both About pages from
+// Builds ROADMAP.md and the roadmap and update pages from
 // web/roadmap.json, so one edit updates every copy.
 //   node scripts/roadmap.mjs          write the files
 //   node scripts/roadmap.mjs --check  fail if a copy is out of date
@@ -10,11 +10,13 @@ const web=join(dirname(fileURLToPath(import.meta.url)),'..')
 export const paths={
  data:join(web,'roadmap.json'),
  markdown:join(web,'..','ROADMAP.md'),
- en:join(web,'public','about','index.html'),
- fr:join(web,'public','fr','about','index.html')
+ en:join(web,'public','roadmap','index.html'),
+ fr:join(web,'public','fr','roadmap','index.html'),
+ newsEn:join(web,'public','updates','index.html'),
+ newsFr:join(web,'public','fr','updates','index.html')
 }
 const start='<!-- roadmap:start -->',end='<!-- roadmap:end -->'
-// The roadmap is public and stays in English on every page.
+
 const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 const escape=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
 const short=d=>{const [,m,dd]=d.split('-').map(Number);return months[m-1]+' '+dd}
@@ -40,14 +42,14 @@ export function markdown({categories,items}){
   ...finished(items).map(i=>'| '+i.done+' | '+title[i.category]+' | '+i.text+notes(i)+' | '+i.commit+' |'),''].join('\n')
 }
 
-export function section({categories,items}){
- const notes=i=>[i.by==='player'?asked:'',tag[i.status]||''].filter(Boolean).map(t=>' <em>'+t+'</em>').join('')
- const li=(i,extra='')=>'<li>'+escape(i.text)+notes(i)+extra+'</li>'
- const list=(title,rows)=>rows.length?['<h3>'+escape(title)+'</h3>','<ul class="roadmap">',...rows,'</ul>']:[]
- return [start,'<h2 id="roadmap">Roadmap</h2>',
-  ...categories.flatMap(c=>list(c.title,inArea(items,c).map(i=>li(i)))),
-  ...list('Recently added',finished(items).slice(0,6).map(i=>li(i,' <time datetime="'+i.done+'">'+short(i.done)+'</time>'))),
-  '<p>Have an idea? <a href="https://github.com/etienne0101/plop.town/issues/new">Share it</a>.</p>',end].join('\n')
+export function section({categories,items},fr=false,news=false){
+ const notes=i=>[i.by==='player'?(fr?'Idée de joueur':asked):'',(fr?{doing:'En cours',later:'Plus tard'}:tag)[i.status]].filter(Boolean).map(t=>' <em>'+t+'</em>').join('')
+ const li=(i,extra='')=>'<li>'+escape(fr&&i.fr||i.text)+notes(i)+extra+'</li>'
+ const list=(title,rows)=>rows.length?['<h2>'+escape(title)+'</h2>','<ul class="roadmap">',...rows,'</ul>']:[]
+ if(news)return [start,'<ul class="roadmap">',...finished(items).map(i=>li(i,' <time datetime="'+i.done+'">'+(fr?i.done:short(i.done))+'</time>')),'</ul>',end].join('\n')
+ return [start,
+  ...categories.flatMap(c=>list(fr&&c.fr||c.title,inArea(items,c).map(i=>li(i)))),
+  '<p><a href="https://github.com/etienne0101/plop.town/issues/new">'+(fr?'Proposer une idée':'Share an idea')+'</a></p>',end].join('\n')
 }
 export function place(html,block){
  const a=html.indexOf(start),b=html.indexOf(end)
@@ -58,8 +60,10 @@ export function build(read=p=>readFileSync(p,'utf8')){
  const data=JSON.parse(read(paths.data))
  return {
   [paths.markdown]:markdown(data),
+  [paths.newsEn]:place(read(paths.newsEn),section(data,false,true)),
+  [paths.newsFr]:place(read(paths.newsFr),section(data,true,true)),
   [paths.en]:place(read(paths.en),section(data)),
-  [paths.fr]:place(read(paths.fr),section(data))
+  [paths.fr]:place(read(paths.fr),section(data,true))
  }
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){

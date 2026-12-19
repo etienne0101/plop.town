@@ -1,3 +1,4 @@
+import {icon} from './hud.js'
 import {catalog} from './game.js'
 import {channel,pageProperties} from './audience.js'
 
@@ -45,7 +46,7 @@ export function insights({token,region,language,compact,store,privacy,send=fetch
  const id=()=>crypto.randomUUID()
  const pending=new Set(),errors=new Set()
  let user,session,started,last,first,queue=[],timer
- let audience=false
+ let audience=false,undecided=false
  function message(event,distinct_id,props,time=now()){
   return {uuid:id(),event,timestamp:new Date(time).toISOString(),properties:{
    distinct_id,$geoip_disable:true,$ip:'0.0.0.0',$process_person_profile:false,app:'plop.town',schema_version:2,
@@ -123,6 +124,7 @@ export function insights({token,region,language,compact,store,privacy,send=fetch
   let value
   try{
    value=store.getItem(key)
+   undecided=value==null
    audience=production&&store.getItem(audienceKey)==null
   }catch{audience=false}
   if(value===user)return
@@ -138,7 +140,7 @@ export function insights({token,region,language,compact,store,privacy,send=fetch
   else void sendBasic(send,source)
  }
  return {
-  configured,canMeasure,enabled:()=>!!user,flush,track,
+  configured,canMeasure,enabled:()=>!!user,undecided:()=>undecided,flush,track,
   production,audienceEnabled:()=>audience,
   setAudience(enabled){
    if(!canMeasure||!production)return
@@ -152,14 +154,14 @@ export function insights({token,region,language,compact,store,privacy,send=fetch
    if(event.storageArea===store&&(event.key===key||event.key===audienceKey||event.key===null))sync()
   },
   optIn(yes){
-   if(!canMeasure||!!user===yes)return
+   if(!canMeasure||!undecided&&!!user===yes)return
    if(!yes){
     reset()
-    try{store.removeItem(key)}catch{}
+    try{store.setItem(key,'off');undecided=false}catch{}
     return
    }
    const value=id()
-   try{store.setItem(key,value)}catch{return}
+   try{store.setItem(key,value);undecided=false}catch{return}
    start(value,true)
   },
   build(tool,success,day,mode='grid'){
@@ -196,28 +198,35 @@ export function insights({token,region,language,compact,store,privacy,send=fetch
 }
 
 export function syncControls(metrics){
- for(const box of document.querySelectorAll('.metrics-choice input'))box.checked=metrics.enabled()
+ for(const box of document.querySelectorAll('.metrics-choice input'))box.checked=metrics.enabled()||metrics.undecided()
+ for(const button of document.querySelectorAll('.confirm-sharing'))button.hidden=!metrics.undecided()
  for(const box of document.querySelectorAll('.audience-choice input'))box.checked=metrics.audienceEnabled()
 }
 export function consentControl(container,metrics,language){
  if(!metrics.canMeasure)return
  const label=document.createElement('label'),box=document.createElement('input')
  label.className='metrics-choice'
- box.type='checkbox';box.checked=metrics.enabled()
+ // Preselect sharing as a proposal only. Never transmit details until confirmed.
+ box.type='checkbox';box.checked=metrics.enabled()||metrics.undecided()
  box.onchange=()=>{
   metrics.optIn(box.checked)
   syncControls(metrics)
  }
  label.append(box,language==='fr'?'Partager mes actions de jeu et les erreurs techniques avec PostHog (identifiant aléatoire).':
   'Share gameplay actions and technical errors with PostHog (random ID).')
- container.append(label)
+ const confirm=document.createElement('button')
+ confirm.type='button';confirm.className='confirm-sharing'
+ confirm.hidden=!metrics.undecided()
+ confirm.textContent=language==='fr'?'Confirmer le partage':'Confirm sharing'
+ confirm.onclick=()=>{metrics.optIn(box.checked);syncControls(metrics)}
+ container.append(label,confirm)
 }
 
 export function feedbackControls(container,metrics,language){
  const t=(fr,en)=>language==='fr'?fr:en
  const bar=document.createElement('div')
  bar.className='feedback-tools'
- bar.innerHTML='<button type="button" data-feedback="bug">'+t('Signaler un bug','Report a bug')+'</button><button type="button" data-feedback="idea">'+t('Proposer une idée','Request a feature')+'</button>'
+ bar.innerHTML='<button type="button" data-feedback="bug">'+icon('bug')+t('Signaler un bug','Report a bug')+'</button><button type="button" data-feedback="idea">'+icon('idea')+t('Proposer une idée','Request a feature')+'</button>'
  container.after(bar)
  if(metrics.canMeasure&&metrics.production){
   const label=document.createElement('label'),box=document.createElement('input')
@@ -229,7 +238,7 @@ export function feedbackControls(container,metrics,language){
   bar.append(label)
  }
  consentControl(bar,metrics,language)
- for(const button of bar.querySelectorAll('button'))button.onclick=()=>{
+ for(const button of bar.querySelectorAll('[data-feedback]'))button.onclick=()=>{
   const kind=button.dataset.feedback,modal=document.createElement('dialog')
   modal.className='feedback';modal.setAttribute('aria-labelledby','feedback-title')
   const prompt=kind==='bug'?t('Que s’est-il passé ? Comment le reproduire ?','What happened? How can we reproduce it?'):t('Que veux-tu pouvoir faire ?','What would you like to do?')

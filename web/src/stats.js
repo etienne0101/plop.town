@@ -1,70 +1,153 @@
-import {pastureYield} from './pastures.js'
-import {portionsPerLot} from './provisions.js'
-import {census,byType,maxShelters,perShelter} from './society.js'
+import {census,byType} from './society.js'
 import {production,keys} from './game.js'
+import {district} from './provisions.js'
+import {isStreet} from './streets.js'
+import {label as t} from './labels.js'
+import {icon,resource} from './hud.js'
 
-// Statistics: one row per camp, then supply and demand for each camp.
-// Workplaces create the demand for housing, homes and noble seats the offer.
-const glyphs=['♠','⬟','▤','⬢','◆']
-const plural=(n,word,many=word+'s')=>n+' '+(n>1?many:word)
-function bar(have,need,label){
- const top=Math.max(have,need,1),short=Math.max(0,need-have)
- return '<div class="meter" role="img" aria-label="'+label+' : offre '+have+', demande '+need+'"><i style="width:'+(100*Math.min(have,need)/top)+'%"></i>'+
-  (short?'<i class="short" style="width:'+(100*short/top)+'%"></i>':'')+(have>need?'<i class="spare" style="width:'+(100*(have-need)/top)+'%"></i>':'')+'</div>'
-}
-function details(g,c,open,esc){
- const s=census(g,c),{elite}=s
- const l=c.balance
- const materials=l?.materials?'<h3>Dernier jour</h3><table><thead><tr><th></th><th>Production</th><th>Échanges</th><th>Chantiers</th><th>Export</th><th>Solde</th></tr></thead><tbody>'+
-  l.materials.map(({made,trade,works,net},i)=>'<tr><th>'+keys[i]+'</th>'+[made,trade,-works,-l.externalGoods[i],net].map(n=>'<td>'+(n>0?'+':'')+n+'</td>').join('')+'</tr>').join('')+'</tbody></table>':''
- const food='<h3>Vivres · '+(c.food??0)+' portions en réserve</h3>'+(l?
-  bar(l.consumed,l.need,'Repas servis')+
-  '<div class="split"><ul><li>Récolte <b>+'+l.harvest+'</b></li><li>Importations <b>+'+l.imported+'</b></li><li>Vers les camps <b>−'+l.exported+'</b></li><li>Hors territoire <b>−'+(l.outside??0)+'</b></li></ul>'+
-  '<ul><li>Repas servis <b>'+l.consumed+' / '+l.need+'</b></li><li>Touristes arrivés <b>'+l.tourists+'</b></li><li>Étudiants arrivés <b>'+l.students+'</b></li></ul></div>'+
-  (l.arrival?'<p>Escale extérieure · '+l.arrival.tourists+' touristes · '+l.arrival.food+' portions · '+l.arrival.goods.map((n,k)=>n?keys[k]+' +'+n:'').filter(Boolean).join(' ')+'</p>':'')+
-  (l.livestock?'<p>Élevages · '+l.livestock+' portions comprises dans la récolte.</p>':'')+
-  (l.externalGoods?.some(Boolean)?'<p>Matériaux exportés hors territoire · '+l.externalGoods.map((q,k)=>q?keys[k]+' '+q:'').filter(Boolean).join(' · ')+'</p>':'')+
-  (l.freight?'<p>Départs hors territoire · '+l.river+' unités par bateau, '+(l.freight-l.river)+' par terre.</p>':'')+
-  (l.need>l.consumed?'<p class="warn">Il manque '+(l.need-l.consumed)+' portions. Agrandis les prés ou les potagers, ou relie le camp à un producteur.</p>':''):
-  '<p>Bilan disponible au prochain jour.</p>')+
-  '<p>Chaque case de potager achevée fournit '+portionsPerLot+' portions par jour. Une parcelle de prairie en fournit '+pastureYield+'. Les repas locaux passent avant les camps reliés, puis le surplus est exporté.</p>'
- const jobs=byType(g,s.jobs).map(r=>'<li><span>'+esc(r.name)+(r.count>1?' ×'+r.count:'')+'</span><b>'+r.slots+'</b></li>').join('')||'<li><span>Aucun lieu de travail</span><b>0</b></li>'
- const homes=[['Colons du camp',g.rules.settlers],['Maisons',s.homes.home],['Manoirs',s.homes.manor],['Châteaux',s.homes.castle]].filter(([,n],k)=>n||!k)
-  .map(([name,n])=>'<li><span>'+name+'</span><b>'+n+'</b></li>').join('')
- const notables=byType(g,elite.sources).map(r=>'<li><span>'+esc(r.name)+(r.count>1?' ×'+r.count:'')+'</span><b>'+r.slots+'</b></li>').join('')
- let verdict
- if(s.unhoused)verdict='<p class="warn">'+plural(s.unhoused,'travailleur')+' sans logement : '+plural(s.shelters,'abri')+' de fortune autour des ateliers'+(s.shelters>=maxShelters?' (étendue maximale atteinte)':'')+'. Construire des maisons les remplace.</p>'
- else verdict='<p class="ok">Tous les emplois trouvent un logement'+(s.housing>s.demand?' · '+(s.housing-s.demand)+' places libres':'')+'.</p>'
- let noble=''
- if(elite.demand||elite.supply){
-  noble='<h3>Notables · manoirs et châteaux</h3>'+bar(elite.supply,elite.demand,'Demeures nobles')+
-   '<div class="split"><ul><li class="head"><span>Demande (familles)</span><b>'+elite.demand+'</b></li>'+notables+'</ul>'+
-   '<ul><li class="head"><span>Offre (familles)</span><b>'+elite.supply+'</b></li><li><span>Manoir · 1 par domaine</span></li><li><span>Château · 2 par étage</span></li></ul></div>'+
-   (elite.demand>elite.supply?'<p class="warn">'+plural(elite.demand-elite.supply,'famille')+' de notables cherche'+(elite.demand-elite.supply>1?'nt':'')+' une demeure. Un manoir ou un château les attire.</p>':
-    '<p class="ok">Notables logés : leurs quartiers s’animent de promeneurs.</p>')
+// Align by game day. Camps founded later contribute only from their first day.
+export function series(camps){
+ const samples=[0]
+ for(const c of camps){
+  samples[0]+=c.pop
+  const history=c.populationHistory??[]
+  for(let i=1;i<=history.length;i++)samples[i]=(samples[i]??0)+history.at(-i)
  }
- return '<details '+(open?'open':'')+'><summary><b>'+esc(c.name)+'</b><span>'+c.pop+' hab. · '+s.housing+' places · '+s.demand+' emplois</span></summary>'+materials+food+
-  '<h3>Logement · offre et demande</h3>'+bar(s.housing,s.demand,'Logement')+
-  '<div class="split"><ul><li class="head"><span>Demande · emplois</span><b>'+s.demand+'</b></li>'+jobs+'</ul>'+
-  '<ul><li class="head"><span>Offre · places</span><b>'+s.housing+'</b></li>'+homes+'</ul></div>'+verdict+noble+'</details>'
+ return samples.reverse()
 }
-export function statistics(g,dialog,current,esc){
- const rows=g.camps.map(c=>{
-  const s=census(g,c),income=production(g,c)
-  return {c,s,income}
- })
- const sum=k=>rows.reduce((n,r)=>n+k(r),0)
- const cell=v=>'<td>'+v+'</td>'
- const table='<table><thead><tr><th>Camp</th><th>Habitants</th><th>Logements</th><th>Emplois</th><th>Sans-logis</th><th>Notables</th><th>Production par jour</th></tr></thead><tbody>'+
-  rows.map(({c,s,income})=>'<tr'+(c===current?' class="active"':'')+'><th>'+esc(c.name)+'</th>'+cell(c.pop)+cell(s.housing)+cell(s.demand)+cell(s.unhoused||'·')+
-   cell(s.elite.demand||s.elite.supply?s.elite.supply+' / '+s.elite.demand:'·')+cell(income.map((v,j)=>v?glyphs[j]+' '+v:'').filter(Boolean).join('  ')||'·')+'</tr>').join('')+
-  '</tbody>'+(rows.length>1?'<tfoot><tr><th>Total</th>'+cell(sum(r=>r.c.pop))+cell(sum(r=>r.s.housing))+cell(sum(r=>r.s.demand))+cell(sum(r=>r.s.unhoused)||'·')+cell(sum(r=>r.s.elite.supply)+' / '+sum(r=>r.s.elite.demand))+
-   cell(keys.map((_,j)=>sum(r=>r.income[j])).map((v,j)=>v?glyphs[j]+' '+v:'').filter(Boolean).join('  '))+'</tr></tfoot>':'')+'</table>'
- const order=current?[current,...g.camps.filter(c=>c!==current)]:g.camps
- dialog.className='stats'
- dialog.innerHTML='<form method="dialog"><header><div><small class="kicker">JOUR '+g.day+' · '+plural(g.camps.length,'camp')+'</small><h1>Statistiques</h1></div><button value="close">Fermer</button></header><section>'+
-  (g.camps.length?'<h2>Tous les camps</h2>'+table+'<p class="legend">Chaque emploi demande un logement (une place). Notables : offre / demande de familles, créée par l’université et les commerces de prestige. Un abri de fortune loge '+perShelter+' personnes, '+maxShelters+' abris au plus par camp.</p><h2>'+(current?'Camp actif':'Détail par camp')+'</h2>'+order.map((c,k)=>details(g,c,k===0,esc)).join(''):'<p>Aucun camp fondé.</p>')+
-  '</section></form>'
- dialog.onclose=()=>{dialog.onclose=null;dialog.className=''}
- dialog.showModal()
+function chart(values,day,num,key='Population',days=null,graph='people'){
+ const last=values.length-1,low=Math.min(...values),high=Math.max(...values)
+ const x=i=>last?i*1000/last:500,y=v=>high===low?75:137-124*(v-low)/(high-low)
+ const line=values.map((v,i)=>x(i).toFixed(2)+','+y(v).toFixed(2)).join(' ')
+ const caption=i=>t('Day')+' '+(days?.[i]??day-last+i)+' · '+num(values[i])
+ const delta=values[last]-values[0]
+ return `<figure class="population">
+  <figcaption>${icon(graph)}${t(key)}<b>${last?'Δ '+(delta>0?'+':'')+num(delta):''}</b><output>${caption(last)}</output></figcaption>
+  <div class="plot">
+   <svg role="img" aria-label="${caption(0)} → ${caption(last)}" viewBox="0 0 1000 150" preserveAspectRatio="none">
+    <defs><pattern id="hatch-${key.replaceAll(' ','-')}" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 6 0" stroke="#2049b2" opacity=".28"/></pattern></defs>
+    ${last?`<polygon points="0,150 ${line} 1000,150" fill="url(#hatch-${key.replaceAll(' ','-')})"/><polyline points="${line}" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`:''}
+   </svg>
+   <i style="left:${x(last)/10}%;top:${y(values[last])/1.5}%"></i>
+   ${last?`<input type="range" min="0" max="${last}" value="${last}" aria-label="${t(key)}" aria-valuetext="${caption(last)}">`:`<small>${t('Advance a day to see the trend.')}</small>`}
+  </div>
+  <div class="axis">${caption(0)}<span>${last?caption(last):''}</span></div></figure>`
+}
+function chartEvents(host,values,day,num,days=null){
+ const range=host.querySelector('.plot input')
+ if(!range)return
+ const low=Math.min(...values),high=Math.max(...values),dot=host.querySelector('.plot i')
+ function show(i){
+  const text=t('Day')+' '+(days?.[i]??day-values.length+1+i)+' · '+num(values[i])
+  range.value=i;range.setAttribute('aria-valuetext',text)
+  host.querySelector('output').textContent=text
+  dot.style.left=100*i/(values.length-1)+'%'
+  dot.style.top=(low===high?50:(137-124*(values[i]-low)/(high-low))/1.5)+'%'
+ }
+ range.oninput=()=>show(+range.value)
+ range.onpointermove=e=>{if(e.pointerType==='mouse')show(Math.round(Math.max(0,Math.min(1,e.offsetX/range.clientWidth))*(values.length-1)))}
+}
+const table=(heads,rows)=>`<div class="data-scroll"><table><thead><tr>${heads.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${
+ rows.map(([title,...cells])=>'<tr><th>'+title+'</th>'+cells.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
+}</tbody></table></div>`
+const heading=(graph,name)=>'<h2>'+icon(graph)+t(name)+'</h2>'
+function activityPanel(host,c,activity,num,inspect){
+ const rows=[...c.activityHistory??[],activity.snapshot()]
+ const days=rows.map(r=>r.day)
+ const modes=[['flow','Traffic','ways'],['home','Housing','buildings'],['shop','Shops','shops'],['visit','Tourism','monument'],['central','Centrality','focus']]
+ const chartModes=[...modes,['score','Attractiveness','stats'],['cycles','Bicycle traffic','route'],['deliveries','Freight traffic','wagon'],['employed','Employed','industry']]
+ host.innerHTML='<div class="traffic-heading">'+heading('district','Traffic and appeal')+
+  '<details class="info"><summary aria-label="'+t('More information')+'">i</summary><p translate="no">'+
+  t('Each street plot crossed counts as one passage. Appeal scores are averages out of 100 across occupied plots. Trends cover days advanced in this camp.')+
+  '</p></details></div>'+
+  '<div class="map-options">'+modes.map(([id,title,graph])=>'<button data-map="'+id+'">'+icon(graph)+t(title)+' ↗</button>').join('')+'</div>'+
+  '<div class="trends">'+chartModes.map(([id,title,graph])=>chart(rows.map(r=>r[id]),days.at(-1),num,title,days,graph)).join('')+'</div>'
+ for(const b of host.querySelectorAll('[data-map]'))b.onclick=()=>inspect(b)
+ host.querySelectorAll('figure').forEach((figure,i)=>chartEvents(figure,rows.map(r=>r[chartModes[i][0]]),days.at(-1),num,days))
+}
+export function statistics(g,host,current,esc,num,activity,close,inspect){
+ if(!g.camps.length){host.textContent=t('No camps yet.');return}
+ const camps=current?[current]:g.camps
+ const rows=camps.map(c=>({c,s:census(g,c),profile:district(c),income:production(g,c),cells:Object.values(c.cells),zones:Object.values(c.zones??{})}))
+ if(!current)host.innerHTML=`<label class="scope">${icon('district')}${t('Camp')}
+  <select><option value="-1">${t('All camps')} (${rows.length})</option>
+   ${camps.map((c,i)=>'<option value="'+i+'">'+esc(c.name)+'</option>').join('')}</select></label>`
+ const report=document.createElement('div')
+ host.append(report)
+ function render(index){
+  const selected=index<0?rows:[rows[index]],towns=selected.map(r=>r.c)
+  const sum=f=>selected.reduce((n,r)=>n+f(r),0)
+  const total=f=>num(sum(f))
+  const ledger=k=>total(({c})=>c.balance?.[k]??0)
+  const amount=(k,j)=>sum(({c})=>c.balance?.materials?.[j]?.[k]??0)
+  const list=items=>'<dl>'+items.map(([key,value])=>'<div><dt>'+t(key)+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'
+  const count=id=>total(({cells})=>cells.filter(c=>c.id===id).length)
+  const links=routes=>(routes??[]).filter(r=>towns.includes(g.camps[r.a])||towns.includes(g.camps[r.b]))
+  const roads=links(g.roads),sea=links(g.shipping),paths=links(g.trails),trips=links(g.transit).filter(m=>m.due>g.day)
+  const km=routes=>routes.length+' · '+num(routes.reduce((n,r)=>n+r.km,0))+' km'
+  const values=series(towns)
+  const available=towns.some(c=>c.balance)
+  const metrics=[['people','Residents',total(r=>r.c.pop)],['buildings','Housing',total(r=>r.s.housing)],['industry','Jobs',total(r=>r.s.demand)],['farms','Food reserves',total(r=>r.c.food??0)]]
+  const comparison=index<0&&rows.length>1?heading('district','Camps')+table([t('Camp'),t('Residents'),t('Housing'),t('Jobs'),t('Housing shortage'),t('Food reserves'),'km²'],
+   rows.map(({c,s},i)=>['<button data-camp="'+i+'">'+esc(c.name)+' ↗</button>',...[c.pop,s.housing,s.demand,s.unhoused,c.food??0,c.site.area].map(num)])):''
+  const materials=towns.some(c=>c.balance?.materials)
+  const stock=table([t('Resource'),t('Stock'),t('Production / day'),...(materials?[t('Produced'),t('Trade'),t('Construction'),t('Exports'),t('Net')]:[])],
+   keys.map((name,j)=>[resource(j)+name,total(r=>r.c.stock[j]),total(r=>r.income[j]),...(materials?
+    [amount('made',j),amount('trade',j),-amount('works',j),-sum(({c})=>c.balance?.externalGoods?.[j]??0),amount('net',j)].map(n=>n>0?'+'+num(n):num(n||0)):[])]))
+  const area=sum(r=>r.c.site.area)
+  const density=area?num(Math.round(sum(r=>r.c.pop)/area)):'·'
+  const jobs=byType(g,selected.flatMap(r=>r.s.jobs))
+  const patrons=byType(g,selected.flatMap(r=>r.s.elite.sources))
+  const arrivals=towns.flatMap(c=>c.balance?.arrival?[c.balance.arrival]:[])
+  const inventory=new Map()
+  for(const {cells} of selected)for(const cell of cells){
+   const item=inventory.get(cell.id)??[0,0]
+   item[0]++;item[1]+=cell.h??0;inventory.set(cell.id,item)
+  }
+  const section=(graph,name,items)=>'<div>'+heading(graph,name)+list(items)+'</div>'
+  report.innerHTML='<div class="figures">'+metrics.map(([graph,title,value])=>`<div>${icon(graph)}${t(title)}<strong>${value}</strong></div>`).join('')+'</div>'+
+   chart(values,g.day,num)+comparison+(activity?'<div class="activity-panel"></div>':'')+
+   heading('industry',materials?'Supplies · last day':'Supplies')+stock+
+   '<div class="data-grid">'+
+   section('buildings','Housing',[
+    ['Settlers',num(g.rules.settlers*selected.length)],['House capacity',total(r=>r.s.homes.home)],['Manor capacity',total(r=>r.s.homes.manor)],['Castle capacity',total(r=>r.s.homes.castle)],
+    ['Housing shortage',total(r=>r.s.unhoused)],['Makeshift shelters',total(r=>r.s.shelters)],['People sheltered',total(r=>r.s.camped)],['Noble homes / demand',total(r=>r.s.elite.supply)+' / '+total(r=>r.s.elite.demand)]
+   ])+
+   (available?section('farms','Food · last day',[
+    ['Harvest',ledger('harvest')],['From livestock',ledger('livestock')],['Imports',ledger('imported')],['To other camps',ledger('exported')],['Outside the empire',ledger('outside')],
+    ['Meals served / needed',ledger('consumed')+' / '+ledger('need')],['Tourists arriving',ledger('tourists')],['Students arriving',ledger('students')]
+   ]):'<div>'+heading('farms','Food')+'<p>'+t('Daily totals appear after the next day.')+'</p></div>')+
+   section('district','Territory',[
+    ['Area',num(area)+' km²'],['Residents / km²',density],['Occupied plots',total(r=>r.cells.length)],['Street plots',total(r=>r.cells.filter(c=>isStreet(c.id)).length)],
+    ['Automatic bridges',total(r=>r.c.site.bridges.length)],['Construction sites',total(r=>r.zones.filter(z=>z.done<z.days).length)],['Completed projects',total(r=>r.zones.filter(z=>z.done>=z.days).length)],['Books',total(r=>r.c.books)]
+   ])+
+   section('network','Connections',[
+    ['Roads',km(roads)],['Water routes',km(sea)],['Natural trails',km(paths)],['Port plots',count('port')],['Paused',roads.concat(sea).filter(r=>r.paused).length],['In transit',trips.length],['Freight by water',ledger('river')],['Freight by land',num(sum(r=>(r.c.balance?.freight??0)-(r.c.balance?.river??0)))]
+   ])+'</div>'+
+   '<div class="data-grid">'+
+   section('shops','Visitors and education',[
+    ['Tourist destinations',total(r=>r.profile.tourists.length)],['Visitor appeal',total(r=>r.profile.appeal)],['Study places',total(r=>r.profile.places)],['Knowledge received',total(r=>r.c.plans.length)]
+   ])+
+   section('farms','Daily demand and supply',[
+    ['Food production',total(r=>r.profile.yieldToday)],['Kitchen demand',total(r=>r.profile.meals)],['Travellers in transit',num(trips.reduce((n,r)=>n+(r.visitors??0),0))],['Food in transit',num(trips.reduce((n,r)=>n+(r.food??0),0))]
+   ])+'</div>'+
+   (arrivals.length?heading('back','Outside arrivals')+table([t('Camp'),t('Tourists arriving'),t('Food'),...keys],towns.filter(c=>c.balance?.arrival).map(c=>{
+    const trip=c.balance.arrival
+    return [esc(c.name),num(trip.tourists),num(trip.food),...trip.goods.map(num)]
+   })):'' )+
+   (patrons.length?heading('monument','Noble households')+table([t('Type'),t('Count'),t('Demand')],patrons.map(j=>[esc(j.name),num(j.count),num(j.slots)])):'')+
+   (jobs.length?heading('shops','Workplaces')+table([t('Type'),t('Count'),t('Jobs')],jobs.map(j=>[esc(j.name),num(j.count),num(j.slots)])):'')+
+   (inventory.size?heading('grid','Built environment')+table([t('Type'),t('Plots'),t('Levels')],[...inventory].sort((a,b)=>b[1][0]-a[1][0]).map(([id,[n,h]])=>[esc(g.catalog[id]?.name??id),num(n),num(h)])):'')
+  chartEvents(report.querySelector('figure'),values,g.day,num)
+  if(activity)activityPanel(report.querySelector('.activity-panel'),current,activity,num,inspect)
+ }
+ const picker=host.querySelector('select')
+ if(picker){
+  picker.onchange=()=>render(+picker.value)
+  report.onclick=e=>{
+   const button=e.target.closest('[data-camp]')
+   if(button){picker.value=button.dataset.camp;render(+picker.value);picker.focus();picker.scrollIntoView({block:'nearest'})}
+  }
+ }
+ render(current?0:-1)
 }

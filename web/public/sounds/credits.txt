@@ -1,0 +1,15 @@
+Plop Town ambient recordings
+All four sources are CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+Excerpts were filtered, normalized, crossfaded and encoded as mono MP3.
+
+Rain: gentle rainfall.wav, rasunter255
+https://freesound.org/people/rasunter255/sounds/416227/
+
+Surf: 200906 Water waves lapping, lake, gentle, close, PEC 9am.flac, TRP
+https://freesound.org/people/TRP/sounds/568819/
+
+Breeze: Leaves_Rustling_Edited.wav, AmberdeMeillon
+https://freesound.org/people/AmberdeMeillon/sounds/443065/
+
+Crowd: People talking (Adults & Children), Breviceps
+https://freesound.org/people/Breviceps/sounds/473586/

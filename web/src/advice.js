@@ -4,6 +4,7 @@ import {reason} from './game.js'
 import {isStreet} from './streets.js'
 import {crossesStreet} from './roadside.js'
 import {shops} from './commerce.js'
+import {label} from './labels.js'
 import {icon} from './hud.js'
 
 const tones=['#437241','#60578b','#28738a','#ac542d','#805039','#7b732c','#915574','#87642b','#45665f']
@@ -88,16 +89,16 @@ export function guidePlan(game,c,grid,urban){
 export function neighbourhoodGuide(root,game,camp,grid,camera,sample,select,focus,draw){
  const panel=document.createElement('section'),layer=document.createElement('div')
  panel.className='ideas'
- panel.innerHTML='<button class="ideas-title" aria-expanded="true">'+icon('district',17)+'<span>Vie des quartiers</span><b>−</b></button><div></div>'
+ panel.innerHTML='<button class="ideas-title" aria-expanded="false">'+icon('idea',17)+'<span>'+label('Game tips')+'</span><b>+</b></button><div hidden></div>'
  const title=panel.firstChild,list=panel.lastChild
  layer.className='neighbourhoods'
  layer.innerHTML='<svg width="100%" height="100%"><path fill="#0b24294d" fill-rule="evenodd"/><path stroke-width="2.5" stroke-linejoin="round"/></svg><div></div>'
  const svg=layer.firstChild,[shade,glow]=svg.children
  root.append(layer,panel)
- let active=null,labels=[]
+ let active=null,labels=[],latest
  const v=new Vector3()
  function layout(){
-  if(!active&&!labels.length)return
+  if(list.hidden||!active&&!labels.length)return
   camera.updateMatrixWorld()
   const w=root.clientWidth,h=root.clientHeight
   const point=({x,z},lift=0)=>{
@@ -125,10 +126,15 @@ export function neighbourhoodGuide(root,game,camp,grid,camera,sample,select,focu
   list.hidden=!list.hidden;title.lastChild.textContent=list.hidden?'+':'−'
   title.setAttribute('aria-expanded',String(!list.hidden))
   if(active)select('nav')
-  clear();draw()
+  if(list.hidden){clear();layer.hidden=true}
+  else update(latest)
+  draw()
  }
  function update(urban){
+  latest=urban
   clear()
+  layer.hidden=list.hidden
+  if(list.hidden)return
   const data=guidePlan(game,camp,grid,urban)
   layer.lastChild.replaceChildren()
   labels=data.labels.map(({i,type,name})=>{

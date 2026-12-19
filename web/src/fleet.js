@@ -5,20 +5,30 @@ import {seaLink} from './ports.js'
 // (0 to 1) is the time of day, so a boat leaves port on its departure day
 // and ties up during its arrival day.
 const rad=Math.PI/180
+// Routes are replaced as a whole on recalculation. Share the distance
+// index across vessels in both directions and let closed routes expire.
+const distances=new WeakMap()
 function measure(path){
- const lengths=[0]
+ if(distances.has(path))return distances.get(path)
+ const lengths=new Float64Array(path.length)
  for(let i=1;i<path.length;i++){
   const [x,y]=path[i-1],[u,v]=path[i]
-  lengths.push(lengths[i-1]+Math.hypot((u-x)*Math.cos((y+v)*rad/2),v-y))
+  lengths[i]=lengths[i-1]+Math.hypot((u-x)*Math.cos((y+v)*rad/2),v-y)
  }
+ distances.set(path,lengths)
  return lengths
 }
-export function along(path,t){
- const lengths=measure(path),goal=Math.max(0,Math.min(1,t))*lengths.at(-1)
- let i=1
- while(i<path.length-1&&lengths[i]<goal)i++
+export function along(path,t,reverse=false){
+ const lengths=measure(path),goal=Math.max(0,Math.min(1,reverse?1-t:t))*lengths.at(-1)
+ let i=1,end=path.length-1
+ while(i<end){
+  const mid=(i+end)>>1
+  if(lengths[mid]<goal||reverse&&lengths[mid]===goal)i=mid+1
+  else end=mid
+ }
  const [x,y]=path[i-1],[u,v]=path[i],span=lengths[i]-lengths[i-1]||1,k=(goal-lengths[i-1])/span
- const bearing=Math.atan2((u-x)*Math.cos(y*rad),v-y)/rad
+ const direction=reverse?-1:1
+ const bearing=Math.atan2(direction*(u-x)*Math.cos((reverse?v:y)*rad),direction*(v-y))/rad
  return {at:[x+(u-x)*k,y+(v-y)*k],bearing}
 }
 export function voyages(g,phase){
@@ -26,11 +36,10 @@ export function voyages(g,phase){
  for(const m of [...(g.transit??[]),...(g.mail??[])]){
   if(!m.sea||m.received||m.sent==null||m.due<g.day||m.sent>g.day)continue
   const line=seaLink(g,m.a,m.b)
-  if(!line?.path?.length)continue
-  const path=line.a===m.a?line.path:[...line.path].reverse()
+  if(!(line?.path?.length>=2))continue
   // Ties up at about 2 p.m. on the arrival day, then stays at the quay.
   const raw=(g.day-m.sent+phase)/(m.due-m.sent+.6),t=Math.min(1,raw)
-  const {at,bearing}=along(path,t)
+  const {at,bearing}=along(line.path,t,line.a!==m.a)
   const cargo=(m.food||0)+(m.goods??[]).reduce((n,q)=>n+q,0)
   boats.push({type:'Feature',properties:{bearing,cargo,people:m.visitors||0,docked:raw>=1?1:0},geometry:{type:'Point',coordinates:at}})
  }

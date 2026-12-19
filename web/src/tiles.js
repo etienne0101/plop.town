@@ -34,11 +34,12 @@ async function readTile(url,dem){
  if(cache.size>16)cache.delete(cache.keys().next().value)
  return result
 }
-export async function survey(center,style){
+export async function survey(center,style,wide=false){
+ const zoom=wide?11:13,tiles=2**zoom
  const [height,vector]=await Promise.all(['terrain_rgb','maptiler_planet_v4'].map(k=>json(style.sources[k].url)))
- const lat=center[1]*Math.PI/180, cx=(center[0]+180)/360*8192,cy=(1-Math.asinh(Math.tan(lat))/Math.PI)*4096
+ const lat=center[1]*Math.PI/180, cx=(center[0]+180)/360*tiles,cy=(1-Math.asinh(Math.tan(lat))/Math.PI)*tiles/2
  if(Math.abs(center[1])>79)throw Error('Hors de la zone de relevé disponible.')
- const scale=40075016.69*Math.cos(lat)/8192/S
+ const scale=40075016.69*Math.cos(lat)/tiles/S/(wide?6:1)
  const h=new Float32Array(N*N),water=new Uint8Array(N*N),cover=water.slice(),ground=water.slice()
  // Canvases 0-3 keep the original cover (water, wood, rock, sand or
  // wetland). Canvases 4-9 refine the ground for the natural landscape.
@@ -47,7 +48,7 @@ export async function survey(center,style){
  const heightTiles=new Map(), tasks=[]
  const margin=N/2/scale+.005
  for(let x=Math.floor(cx-margin);x<=cx+margin;x++)for(let y=Math.floor(cy-margin);y<=cy+margin;y++)tasks.push((async()=>{
-  const [dem,tile]=await Promise.all([load(height.tiles[0],x,y,true),load(vector.tiles[0],x,y,false)])
+  const [dem,tile]=await Promise.all([load(height.tiles[0],x,y,true,zoom),load(vector.tiles[0],x,y,false,zoom)])
   heightTiles.set(x+','+y,dem)
   for(const [name,targets] of Object.entries(layers)){
    let layer=tile.layers[name]

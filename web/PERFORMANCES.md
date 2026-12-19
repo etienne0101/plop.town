@@ -1,5 +1,29 @@
 # Town rendering and memory
 
+## Placement and management integration
+
+Working tree based on c646ec2, Chromium 149.0.7827.55, ANGLE Metal on Apple M3, 1440 × 900 at DPR 2. One warmup and three measured runs of `SYNC=1 DPR=2 SIZES=6x8,12x16,18x24 node scripts/heavy.mjs` with traffic. Each value is the median across runs.
+
+| Occupied plots | Rotation | p95 | Home edit | Street edit | Build | Memory |
+|---:|---:|---:|---:|---:|---:|---:|
+| 440 | 16.6 ms | 17.9 ms | 3 ms | 6 ms | 308 ms | 56.21 MB |
+| 1,328 | 16.6 ms | 18.0 ms | 6 ms | 21 ms | 254 ms | 76.47 MB |
+| 2,792 | 16.7 ms | 17.7 ms | 7 ms | 30 ms | 330 ms | 106.16 MB |
+
+In a separate pointer test on the dense fixture, `node scripts/placement.mjs` measured 15.2 ms median from release to scene submission and 30.8 ms to the following frame. These timings exclude physical display latency. M1 and physical mobile devices remain unverified.
+
+## Solar lighting and basement previews
+
+Local working tree based on 9275a63, Chromium 149.0.7827.55 with ANGLE Metal on Apple M3. The table reports the median of three runs of `SYNC=1 DPR=2 node scripts/heavy.mjs` at 1440 × 900 with traffic. Memory covers JavaScript and backing storage after collection. The scene and overlay share a draw when the animation clock and camera request the same frame.
+
+| Occupied plots | Rotation | p95 | Home edit | Street edit | Build | Memory |
+|---:|---:|---:|---:|---:|---:|---:|
+| 440 | 16.7 ms | 19.8 ms | 2 ms | 31 ms | 367 ms | 54.2 MB |
+| 1,328 | 16.7 ms | 17.7 ms | 8 ms | 45 ms | 890 ms | 74.6 MB |
+| 2,792 | 16.7 ms | 18.3 ms | 9 ms | 55 ms | 729 ms | 104.2 MB |
+
+Individual runs varied. The densest scene recorded p95 values of 24.2, 17.6 and 18.3 ms. This benchmark covers normal town rotation. It does not measure horizon views or mobile devices.
+
 ## December 16, 2026 · isolated Node measurements
 
 Run `node scripts/memory.mjs` from web. Node 22.23.2, fresh process per scene, heap and ArrayBuffer delta after collection. The packed data is included in the retained figure. These numbers exclude browser and GPU costs and cannot be added to the measurements below.

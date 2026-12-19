@@ -17,6 +17,7 @@ _Walkers, traffic, weather, water, animals and animation._
 
 - Walkers shelter under arcades and porches when it rains.
 - Running water in fountains.
+- More varied recordings for rain, wind, village crowds and craft workshops. *Requested by a player.*
 
 ## Play and interface
 
@@ -30,6 +31,13 @@ _Building tools, workshop, globe, menus, controls and smooth play on every devic
 _Ideas that would need a server or an account. Always optional: offline play stays complete._
 
 - Optional sign-in to an AI assistant that suggests ideas for a town. *Later.*
+
+## Cloud edition
+
+_Optional online features for saving and sharing towns._
+
+- Save your towns in the cloud and share your creations. *Later.*
+- Multiplayer mode in real time. *Later.*
 
 ## Done
 

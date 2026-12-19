@@ -274,7 +274,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
       if(j===h-1)bay(.473,.269,.035,.248,0x495362,.67)
      }
      if(venue&&!hall&&porch==null&&(!j||j<h-(cells[i].homes??0))){
-      venueFront(id,detail,pane,shop.color,style,wall,!j&&i===entrance&&d===doorSide,j?.5:.5+lift,j>0,streetFacing||d===(doors.get(entrance)??N))
+      venueFront(id,detail,pane,shop.color,style,wall,!j&&!lower&&i===entrance&&d===doorSide,j?.5:.5+lift,j>0,streetFacing||d===(doors.get(entrance)??N))
       continue
      }
      if((paris||flemish||corner)&&frontage(detail,pane,paris,flemish,j,h,wall,rich&&streetFacing,corner))continue

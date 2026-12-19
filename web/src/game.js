@@ -13,7 +13,7 @@ export const factors={
  Forêt:[1.65,.8,.65,1,.85],Plaine:[1,1,1,1,1],Rocailles:[.65,1.65,.65,1.4,1.2],Alluvions:[.85,.7,1.8,.7,1]
 }
 export const bounds={goldCost:['Or par extension',1,500,1],woodKm:['Bois par km',0,99,1],stoneKm:['Pierre par km',0,99,1],speed:['Calèche (km / jour)',1,60,1],area:['Surface cible (km²)',.5,1.3,.1],slope:['Pente maximale (%)',3,45,1],range:['Écart vertical au centre (m)',5,150,1],bridgeGrade:['Pente maximale des rampes (%)',1,100,1],stoneLimit:['Pierre jusqu’à (cases)',0,80,1],span:['Portée des ponts (m)',30,1000,10],settlers:['Habitants initiaux',1,50,1],expand:['Population pour un autre camp',0,200,1],housing:['Habitants par maison',1,20,1],floors:['Étages autorisés',1,7,1]}
-export const defaults={goldCost:10,woodKm:4,stoneKm:6,speed:12,area:1,slope:18,range:55,bridgeGrade:25,stoneLimit:13,span:500,settlers:6,expand:18,housing:4,floors:7}
+export const defaults={goldCost:10,woodKm:4,stoneKm:6,speed:12,area:1,slope:30,range:55,bridgeGrade:25,stoneLimit:13,span:500,settlers:6,expand:18,housing:4,floors:7}
 const row=(name,cost,pop=0,requires='',yielding=null)=>({name,cost:[...cost,...Array(5-cost.length).fill(0)],pop,requires,yielding,open:false,enabled:true})
 export const catalog={
  home:row('Maison',[6,3]), saw:row('Scierie',[4,6],0,'',[0,9]), quarry:row('Carrière',[8],0,'',[1,8]),
@@ -38,7 +38,7 @@ export const catalog={
 // Thirty house blocks, a sawmill, a quarry and twelve dirt paths.
 const startingStock=[192,108,0,0,0]
 export function initial(){
- return {sevenLevels:true,roads:[],transit:[],mail:[],day:1,stock:[...startingStock],rules:{...defaults},catalog:structuredClone(catalog),camps:[],rates:structuredClone(factors),expandFree:false}
+ return {solarCycle:true,slopeUpdated:true,sevenLevels:true,roads:[],transit:[],mail:[],day:1,stock:[...startingStock],rules:{...defaults},catalog:structuredClone(catalog),camps:[],rates:structuredClone(factors),expandFree:false}
 }
 export function floors(camp,id){
  if(id!=='home')return Object.values(camp.cells).reduce((n,c)=>n+(c.id===id?usableFloors(c):0),0)
@@ -68,6 +68,10 @@ export function production(g,c){
 export function advance(g){
  const updated=new Set(),outputs=new Map(),opening=new Map()
  for(const c of g.camps){
+  // Completed days only. Today's population can still change with undo.
+  c.populationHistory??=[]
+  c.populationHistory.push(c.pop)
+  if(c.populationHistory.length>364)c.populationHistory.shift()
   const income=production(g,c)
   outputs.set(c,income)
   const stock=c.stock??g.stock
@@ -214,7 +218,7 @@ export function build(g,c,i,id,vertical=false,grid,edge,part=0){
  const lots=line?[]:footprint(i,id,vertical)
  for(const j of lots){
   if(id==='port'&&grid&&(grid.lots[j]?.bank||c.field.water[grid.lots[j]?.r])&&(prev?.id==='port'||(portOf(c)==null?berth(c,grid.lots[j]):wingAt(c,grid,grid.lots[j]))))continue
-  if(grid?!(grid.lots[j]?.open||grid.lots[j]?.gentle&&(id==='cycleway'||id==='pasture'||terrace(id)||canArch({id}))):!c.site.mask[j]||c.site.bridges.some(b=>b.includes(j))||c.field.water[j])return 'Emprise non constructible'
+  if(grid?!(grid.lots[j]?.open||grid.lots[j]?.basement&&(canArch({id})||id==='quarry'||id==='gold')||grid.lots[j]?.gentle&&(id==='cycleway'||id==='pasture'||terrace(id)||canArch({id}))):!c.site.mask[j]||c.site.bridges.some(b=>b.includes(j))||c.field.water[j])return 'Emprise non constructible'
   if(isStreet(id)&&c.cells[j])return 'Emplacement déjà occupé'
  }
  let dock=id==='port'&&!prev&&berth(c,grid?.lots[i])
@@ -266,6 +270,12 @@ export function migrate(g){
  if(!g.sevenLevels&&g.rules?.floors===5)g.rules.floors=7
  g.sevenLevels=true
  g.rules={...defaults,...g.rules}
+ // Upgrade only the previous default once. Keep player-defined limits.
+ if(!g.slopeUpdated&&g.rules.slope===18)g.rules.slope=defaults.slope
+ g.slopeUpdated=true
+ if(![0,1,2,3,4].includes(g.pace))g.pace=1
+ g.solarCycle=g.solarCycle!==false
+ if(!Number.isFinite(g.solarHour)||g.solarHour<0||g.solarHour>=24)delete g.solarHour
  // Bridges were limited to 140 m: lift old saves to the new 500 m span.
  if(!g.longBridges){g.rules.span=Math.max(g.rules.span,defaults.span);g.longBridges=true}
  g.rules.floors=Math.min(7,g.rules.floors)
@@ -281,6 +291,14 @@ export function migrate(g){
  g.camps.forEach((c,i)=>{
   c.stock??=g.stock.map(v=>Math.floor(v/n)+Number(i<v%n))
   c.books??=0;c.plans??=[]
+  if(c.activityHistory){
+   const valid=['day','flow','cycles','deliveries','employed','home','shop','visit','central','score']
+   c.activityHistory=Array.isArray(c.activityHistory)?c.activityHistory.slice(-90).filter(r=>
+    valid.every(k=>Number.isFinite(r?.[k]))&&r.day>=1&&r.day<g.day):[]
+  }
+  const series=c.populationHistory
+  c.populationHistory=Array.isArray(series)&&series.every(n=>Number.isSafeInteger(n)&&n>=0)
+   ?series.slice(Math.max(0,series.length-Math.min(364,g.day-1))):[]
  })
  return g
 }

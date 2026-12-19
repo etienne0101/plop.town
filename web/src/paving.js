@@ -52,6 +52,9 @@ export function paving(camp,material,grid,scape){
   }
   volume.needsUpdate=true
  }
+ // The untouched ground never changes between construction actions.
+ const empty=new Uint8Array(pixels.length)
+ for(const lot of grid.lots)empty[4*lot.i+3]=lot.open?9:lot.basement||lot.gentle?16:0
  let showing=false
  let groundUse=camp.cells
  function repaint(patch=null,base=groundUse){
@@ -59,9 +62,11 @@ export function paving(camp,material,grid,scape){
   const cells=patch?Object.assign(Object.create(groundUse),patch):groundUse
   const junctions=new Set(),affected=new Set()
   if(patch){pixels.set(saved);linkPixels.set(linkSaved)}
+  else{pixels.set(empty);linkPixels.fill(0)}
   for(const key of Object.keys(cells)){
    const i=+key
    affected.add(i)
+   if(!patch&&(kindOf(cells,i)||cells[i].oblique))for(const j of grid.lots[i].neighbors)if(j>=0&&j!=null)affected.add(j)
    if(cells[i].id!=='boulevard')continue
    for(const v of grid.lots[i].corners){
     if(v.edges.filter(e=>hasEdge(cells,e,'boulevard')).length>=2)junctions.add(v)
@@ -69,8 +74,7 @@ export function paving(camp,material,grid,scape){
    }
   }
   if(patch)for(const i of [...affected])for(const j of grid.lots[i]?.corners.flatMap(v=>v.faces)??[])if(j!=null&&j>=0)affected.add(j)
-  const update=patch?affected:grid.lots.keys()
-  for(const i of update){
+  for(const i of affected){
    const lot=grid.lots[i],p=cells[i],k=4*i,type=kindOf(cells,i)
    const bends=lot.corners.reduce((m,v,j)=>m+(junctions.has(v)?1<<j:0),0)
    const curves=!p&&bends?cycleCorners(lot,cells):0
@@ -97,12 +101,29 @@ export function paving(camp,material,grid,scape){
     }
    })
    if((type===3||type===7)&&(p?.profile||paint.areas?.get(i)?.score>51))pixels[k+1]|=64
-   pixels[k+3]=Number(lot.open)+(patch&&(patch[i]||pixels[k]!==saved[k])?4:0)
+   // Keep nearby building hints in spare bits of the existing plot texture.
+   const hint=p||bends||pixels[k]?0:lot.open?8:lot.basement||lot.gentle?16:0
+   pixels[k+3]=hint+Number(lot.open)+(patch&&(patch[i]||pixels[k]!==saved[k])?4:0)
 
   }
   if(!patch){saved.set(pixels);linkSaved.set(linkPixels)}
   links.needsUpdate=true
   showing=!!patch
+  texture.needsUpdate=true
+ }
+ // Placing a house changes one build hint. Improved streets can also
+ // cross a district threshold, but no road topology or junction changes.
+ function home(i,base){
+  clear()
+  groundUse=base
+  const k=4*i+3
+  saved[k]=pixels[k]=Number(grid.lots[i].open)
+  for(const [j,area] of paint.areas){
+   const pos=4*j,type=saved[pos]
+   if(type!==3&&type!==7)continue
+   const profile=base[j]?.profile||area.score>51
+   saved[pos+1]=pixels[pos+1]=(saved[pos+1]&191)|(profile?64:0)
+  }
   texture.needsUpdate=true
  }
  function mark(lots){
@@ -116,7 +137,7 @@ export function paving(camp,material,grid,scape){
  const lamps=new Uint8Array(rows*256*2)
  const pools=new T.DataTexture(lamps,256,rows,T.RGFormat)
  pools.needsUpdate=true
- const paint={coast,shore,frost:{value:0},snow:{value:0},night:{value:0},
+ const paint={coast,shore,wideShore:{value:shore},frost:{value:0},snow:{value:0},night:{value:0},
   resetLights(){lamps.fill(0);pools.needsUpdate=true},
   lamp(i,x,z){lamps[2*i]=Math.round(128+240*x);lamps[2*i+1]=Math.round(128+240*z)}
  }
@@ -135,6 +156,7 @@ export function paving(camp,material,grid,scape){
       totalEmissiveRadiance+=vec3(.3,.138,.031)*glow*glow;
      }
     }`)
+  shader.uniforms.wideShore=paint.wideShore
   shader.uniforms.shore={value:shore};shader.uniforms.seaColor={value:new T.Color(waterColor)}
   shader.uniforms.thematic=thematic
   shader.uniforms.volume={value:volume}
@@ -148,7 +170,7 @@ export function paving(camp,material,grid,scape){
    uniform float snow,night,frost;
    uniform sampler2D pools;
    uniform vec3 seaColor;
-   uniform sampler2D shore;
+   uniform sampler2D shore,wideShore;
    uniform sampler2D lots;
    uniform sampler2D links;
    uniform sampler2D volume;
@@ -219,13 +241,26 @@ export function paving(camp,material,grid,scape){
    }
   `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
     vec2 p=parcel;
-    int cellId=int(plot+.5);
+    int cellId=max(0,int(plot+.5));
     ivec4 dataLot=ivec4(texelFetch(lots,ivec2(cellId%256,cellId/256),0)*255.+.5);
+    if(plot<0.)dataLot=ivec4(0);
+    int siteHint=dataLot.w>>3;
+    dataLot.w=dataLot.w&7;
     float nearView=1.-smoothstep(.022,.092,length(fwidth(parcel)));
     float grain=(hashLot(floor(worldPoint.xz*52.))-.5)*(1.-smoothstep(.005,.024,length(fwidth(worldPoint.xz))));
     float edge=max(abs(p.x),abs(p.y));
     if(dataLot.w==1) diffuseColor.rgb*=1.+.15*grain*nearView;
     vec2 coastRG=texture2D(shore,worldPoint.xz/145.+.5).rg;
+    if(plot<0.){
+     float radius=max(abs(worldPoint.x),abs(worldPoint.z));
+     // Break up the coarser survey along the distant shoreline.
+     vec2 q=worldPoint.xz;
+     float region=smoothstep(71.,98.,radius);
+     vec2 offset=vec2(fieldNoise(q*.098),fieldNoise(q*.145+17.))-.5;
+     coastRG=mix(coastRG,texture2D(wideShore,(q+offset*4.)/870.+.5).rg,region);
+     diffuseColor.rgb*=1.+region*(.36*offset.x+.22*offset.y-.11);
+     nearView=0.;
+    }
     float wet=coastRG.r;
     diffuseColor.rgb=landscapeColor(diffuseColor.rgb,worldPoint,coastRG,grain,nearView,length(transformDirectionByInverseViewMatrix(normalize(vNormal),viewMatrix).xz));
     if(frost>0. && wet<.43){
@@ -343,7 +378,7 @@ export function paving(camp,material,grid,scape){
      float drift=.79+.11*sin(worldPoint.x*2.+worldPoint.z)+.1*grain;
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.91,.99),snow*drift*(kind==0||kind==8?1.:.56));
     }
-    if(thematic){
+    if(thematic&&plot>=0.){
      float score=texelFetch(volume,ivec2(cellId%256,cellId/256),0).r;
      if(score>0.){
       vec3 hue=mix(vec3(.67,.133,.078),vec3(.96,.71,.28),smoothstep(.03,.52,score));
@@ -358,13 +393,17 @@ export function paving(camp,material,grid,scape){
      float reach=1.-smoothstep(2.3,4.7,length(worldPoint.xz-cursor.xy));
      float px=max(fwidth(edge),1e-4);
      float line=1.-smoothstep(px*.6,px*1.8,.5-edge);
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.95,.8),.62*reach*line*cursor.z);
+     if(cursor.z<1.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.95,.8),.62*reach*line*cursor.z);
+     else if(siteHint>0){
+      vec3 hint=siteHint==1?vec3(.09,.77,.37):vec3(.12,.58,1.);
+      diffuseColor.rgb=mix(diffuseColor.rgb,hint,reach*(.39+.4*line));
+     }
     }
     if(any(lessThan(abs(vec4(plot)-hoverLots),vec4(.25))))
       diffuseColor.rgb=mix(diffuseColor.rgb,hoverColor,.38+.52*smoothstep(.46,.49,edge));
   `)
  }
- return Object.assign(paint,{texture,hover,tint,cursor,repaint,clear,mark,density,dispose(){pools.dispose();shore.dispose();texture.dispose();volume.dispose();links.dispose()}})
+ return Object.assign(paint,{texture,hover,tint,cursor,repaint,home,clear,mark,density,dispose(){pools.dispose();shore.dispose();texture.dispose();volume.dispose();links.dispose()}})
 }
 
 // Two RGBA texels describe the four shared corners of each plot.

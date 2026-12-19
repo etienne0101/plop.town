@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About Plop Town</title>
 <meta name="description" content="Plop Town is a free, open source city builder. Anyone can contribute ideas, sketches or code.">
-<meta name="theme-color" content="#f8f0dd">
+<meta name="theme-color" content="#ffffff">
 <meta name="robots" content="max-image-preview:large">
 <link rel="icon" href="/house.svg" type="image/svg+xml">
 <link rel="canonical" href="https://plop.town/about/">
@@ -47,49 +47,21 @@ function legacyFrenchLink(){
 addEventListener('hashchange',legacyFrenchLink)
 legacyFrenchLink()
 </script>
+<script>
+function openRoadmap(){if(location.hash==='#roadmap')location.replace('/roadmap/')}
+addEventListener('hashchange',openRoadmap)
+openRoadmap()
+</script>
 </head>
 <body>
 <header><a href="/?lang=en"><img src="/house.svg" width="52" height="52" alt="">Plop Town</a><a lang="fr" href="/fr/about/">Français</a></header>
+<nav class="tabs"><a href="/about/" aria-current="page">About</a><a href="/guide/">Guide</a><a href="/roadmap/">Roadmap</a><a href="/updates/">What’s new</a></nav>
 <main>
 <h1>About Plop Town</h1>
 <p class="lead">What if the work that goes into designing new paywalls went into building a game anyone could help improve?</p>
 <p>Plop Town is free and open source. Anyone can play without an account. Every building and tool is available without a purchase.</p>
 <p>A photo of a roof, a sketch of a square or a few lines of code can help make a region look more like home.</p>
-<nav><a class="play" href="/?lang=en">Play</a><a href="/guide/">Guide</a><a href="https://github.com/etienne0101/plop.town/issues/new">Share an idea</a><a href="https://github.com/etienne0101/plop.town">Source code</a></nav>
-<!-- roadmap:start -->
-<h2 id="roadmap">Roadmap</h2>
-<h3>Architecture and look</h3>
-<ul class="roadmap">
-<li>Better neighbouring styles in the workshop for Scandinavia, Eastern Europe, Greece, Britain and the Andes.</li>
-<li>Grass roofs on some houses in Norway and the Faroe Islands.</li>
-<li>Steep thatched farmhouses in Japanese mountain villages.</li>
-<li>Brightly painted front doors on Irish and Georgian homes.</li>
-</ul>
-<h3>Town life</h3>
-<ul class="roadmap">
-<li>Walkers shelter under arcades and porches when it rains.</li>
-<li>Running water in fountains.</li>
-</ul>
-<h3>Play and interface</h3>
-<ul class="roadmap">
-<li>Smooth towns on modest phones.</li>
-<li>Bigger dots on the globe for bigger towns. <em>Later</em></li>
-</ul>
-<h3>Online, optional</h3>
-<ul class="roadmap">
-<li>Optional sign-in to an AI assistant that suggests ideas for a town. <em>Later</em></li>
-</ul>
-<h3>Recently added</h3>
-<ul class="roadmap">
-<li>More colours on Ligurian facades, Maritime shingles and Greek shutters. <em>Requested by a player</em> <time datetime="2026-12-19">Dec 19</time></li>
-<li>Towns on the globe as small dots, named on hover or tap. <em>Requested by a player</em> <time datetime="2026-12-19">Dec 19</time></li>
-<li>Japanese styles for Kyoto, Hokkaido and Okinawa. <em>Requested by a player</em> <time datetime="2026-12-19">Dec 19</time></li>
-<li>Nordic houses in several colours. <em>Requested by a player</em> <time datetime="2026-12-19">Dec 19</time></li>
-<li>Stone fountains on pedestrian and Roman squares. <time datetime="2026-12-18">Dec 18</time></li>
-<li>Roomier spots outlined in green when a site is too cramped. <em>Requested by a player</em> <time datetime="2026-12-18">Dec 18</time></li>
-</ul>
-<p>Have an idea? <a href="https://github.com/etienne0101/plop.town/issues/new">Share it</a>.</p>
-<!-- roadmap:end -->
+<nav><a class="play" href="/?lang=en">Play</a><a class="road" href="/roadmap/">Roadmap</a><a href="https://github.com/etienne0101/plop.town/issues/new">Share an idea</a><a href="https://github.com/etienne0101/plop.town">Source code</a></nav>
 <h2>Privacy</h2>
 <p>We count game opens and broad traffic sources through Cloudflare and PostHog (US). By default each open stands alone, with no persistent player ID. You can switch off future counts in Settings.</p>
 <p>Only if you opt in, the game sends PostHog your actions and technical errors with a random browser ID. You can withdraw at any time in Settings. Reports you choose to submit are separate.</p>

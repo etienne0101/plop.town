@@ -1,6 +1,7 @@
+import {contourGrid} from './contours.js'
 // Finite implementation of the construction described in the Sylves tutorial.
 // Doubled axial coordinates identify triangle midpoints across chunk seams.
-import {C,M,N,X,Y,dirs,territory} from './land.js'
+import {C,M,N,X,Y,dirs,territory,basementSite} from './land.js'
 import {centres} from './parcels.js'
 
 const side=2.29, root=Math.sqrt(3)/2, radius=4
@@ -148,13 +149,15 @@ export const sample=(field,x,z)=>{
 export function townMesh(camp,legacy=false){
  const seed=camp.meshSeed??=Math.round(camp.center[0]*1e5)^Math.imul(Math.round(camp.center[1]*1e5),3307)
  const hubs=camp.hubs??=centres(camp)
- return legacy?assemble(camp,tessellate(seed),hubs,.095):assemble(camp,lattice(seed,camp.meshAngle??=heading(camp,seed)),hubs,.3)
+ const adapt=!legacy&&camp.contourGrid===1?contourGrid(camp):null
+ return legacy?assemble(camp,tessellate(seed),hubs,.095):assemble(camp,lattice(seed,camp.meshAngle??=heading(camp,seed)),hubs,.3,adapt)
 }
-function assemble(camp,faces,hubs,twist){
+function assemble(camp,faces,hubs,twist,adapt){
  const {field,site}=camp
  const vertices=new Set(faces.flat())
  for(const p of vertices){
   p.faces=[];p.edges=[]
+  if(adapt)continue
   const {x,z}=p
   // A low-frequency deflection toward local contours keeps parcels convex.
   const h=(a,b)=>sample(field.h,x+a,z+b)
@@ -179,6 +182,11 @@ function assemble(camp,faces,hubs,twist){
   const mid=Math.ceil(76*1.25)+.5
   for(const p of vertices){
    const u=p.col-mid,v=p.row-mid
+   if(adapt){
+    adapt(p,u,v)
+    order[p.id]=p.col+p.row
+    continue
+   }
    order[p.id]=p.x+p.z
    p.x+=(co*u-si*v-p.x)*blend
    p.z+=(si*u+co*v-p.z)*blend
@@ -206,6 +214,7 @@ function assemble(camp,faces,hubs,twist){
    })
   }
   if(!lot.open&&inside[r]&&!blocked.has(r)&&!field.water[r]){
+   lot.basement=basementSite(field,site,inside,r)
    const adjacent=[r-1,r+1,r-N,r+N]
    const h=field.h[r]
    lot.stair=adjacent.every(j=>!field.water[j]&&Math.abs(field.h[j]-h)<=5)

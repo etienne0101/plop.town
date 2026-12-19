@@ -47,23 +47,26 @@ export function strikeTarget(peaks,camera,turn){
 // depth is linear, so cloud banks and bolts can stay anchored in town space.
 export const skyGLSL=`
  const int skyMode=SKY;
- uniform float skyTime,nightFall,cloudCover,horizon,heading;
+ uniform float skyTime,nightFall,cloudCover,horizon,heading,sunset;
  uniform mat4 clipToTown;
- uniform vec3 eye,impact;
+ uniform vec3 eye,impact,disc;
  uniform vec2 pixel;
  uniform sampler2D vapour;
  varying vec2 cloudUV;
  varying vec4 flash;
  ${fogGLSL}
  float mistNoise(vec2 p){return texture2D(vapour,p).r;}
+ vec3 starlight(float x,float h){
+  vec2 star=vec2(x,h)*235.;
+  float light=fract(sin(dot(floor(star),vec2(31.7,87.1)))*7133.1);
+  return vec3(.48,.64,.86)*smoothstep(.978,1.,light)*(1.-smoothstep(.02,.26,length(fract(star)-.5)))*smoothstep(.02,.2,h);
+ }
  vec3 northernSky(vec2 uv){
   float h=uv.y-horizon;
   float x=uv.x*pixel.y/pixel.x+heading;
   float t=.087*skyTime;
   vec3 sky=mix(vec3(.027,.079,.114),vec3(.003,.008,.032),smoothstep(-.02,.29,h));
-  vec2 star=vec2(x,h)*235.;
-  float light=fract(sin(dot(floor(star),vec2(31.7,87.1)))*7133.1);
-  sky+=vec3(.48,.64,.86)*smoothstep(.978,1.,light)*(1.-smoothstep(.02,.26,length(fract(star)-.5)))*smoothstep(.02,.2,h);
+  sky+=starlight(x,h);
   float drift=x+.052*sin(4.7*x+t)+.023*cos(13.*x-.73*t);
   float arc=.095+.039*cos(drift*5.+t)+.026*sin(drift*11.-t)+.014*sin(32.*drift+t);
   float y=h-arc,fold=drift+y*(.14+.15*sin(x*6.+t));
@@ -105,6 +108,18 @@ export const skyGLSL=`
   float corona=exp(-dist*142.)*.47+exp(-dist*22.)*.16;
   return rgb+vec3(.66,.82,1.)*(2.3*bolt+corona*smoothstep(0.,.022,y))*pulse*(1.-smoothstep(.4,.8,y));
  }
+ vec3 sunlight(vec3 rgb,vec2 uv){
+  vec2 offset=(uv-disc.xy)*vec2(pixel.y/pixel.x,1.);
+  float r=length(offset);
+  float radius=min(.026,(1.-horizon)*.14);
+  float disk=1.-smoothstep(radius-pixel.y,radius+pixel.y,r);
+  float glow=.58*exp(-r*13.)+.38*exp(-r*34.);
+  float altitude=smoothstep(horizon,1.,uv.y);
+  vec3 zenith=mix(vec3(.17,.46,.78),vec3(.17,.12,.26),sunset);
+  vec3 sky=mix(rgb,zenith,altitude*.77*disc.z);
+  sky=mix(sky,vec3(1.,.56,.18),glow*disc.z);
+  return mix(sky,vec3(1.,.98,.79),disk*disc.z);
+ }
  vec3 skyLight(vec3 rgb,vec2 uv,float depth){
   bool emptySky=depth>=1.;
   if(skyMode==3&&emptySky&&horizon<1.&&uv.y>=horizon-.03)return northernSky(uv);
@@ -115,14 +130,16 @@ export const skyGLSL=`
   if(skyMode==0||skyMode==3)return rgb;
   bool storm=skyMode==2;
   // Use a common cloud plane, including above the far edge of the terrain.
-  vec2 weather=texture2D(vapour,cloudUV).ba;
+  vec2 broad=texture2D(vapour,mat2(.241,.153,-.153,.241)*cloudUV).rg;
+  vec2 weather=texture2D(vapour,cloudUV+.29*broad).ba;
+  weather=mix(weather,vec2(broad.x,1.-broad.x),.37);
   float cloud=weather.x;
   if(!emptySky){
    float shade=smoothstep(.32,.64,cloud);
    rgb*=storm?mix(vec3(.559,.652,.818),vec3(.286,.397,.6),shade):
               mix(vec3(1.035),vec3(.53,.63,.76),shade);
   }
-  float cover=emptySky?1.:cloudCover;
+  float cover=emptySky?1.:cloudCover*(storm?.81:.68);
   if(cover>0.){
    float face=weather.y;
    vec3 stratus=storm?mix(vec3(.028,.044,.081),vec3(.32,.4,.54),face):

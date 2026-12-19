@@ -32,11 +32,11 @@ A player should be able to spend ten minutes arranging a square, watch the rain,
 
 ## Roadmap
 
-`web/roadmap.json` is the only roadmap source. After editing it, run `npm run roadmap` in `web/` to update ROADMAP.md and both About pages.
+`web/roadmap.json` is the only roadmap source. After editing it, run `npm run roadmap` in `web/` to update ROADMAP.md and the English and French Roadmap and What’s new pages.
 
 - Put each item in the category whose scope fits best. Add a category only when several items fit none, and keep the list short.
 - Use `todo` for what comes next, `doing` while in progress, `later` for ideas with no plan yet and `done` with the date and commit. Other dates and `priority` are optional.
-- Write one short English sentence about what players will notice. Name no one. Mark a player request with `"by": "player"`.
+- Write one short English sentence about what players will notice and include its French translation in `fr`. Name no one. Mark a player request with `"by": "player"`.
 - Group related items when you pick work, and mark them done in the same change.
 
 ## Commits and pull requests

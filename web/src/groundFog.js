@@ -76,28 +76,38 @@ export function groundFog(grid,camp,sample,coast){
 }
 
 export const fogGLSL=`
- uniform sampler2D fogMap;
- uniform float bankHeight;
+ uniform sampler2D fogMap,wideShore;
+ uniform float bankHeight,bankDensity;
  vec3 groundMist(vec3 rgb,vec3 world,vec3 eye){
   // The end of the view ray is the visible surface, including walls.
   // Sample partway towards the eye too, so a low view catches wisps
   // between the buildings. No hard intersection with a horizontal plane.
   vec2 floorData=texture2D(fogMap,world.xz/145.+.5).rg;
+  float outside=smoothstep(70.,92.,max(abs(world.x),abs(world.z)));
+  if(outside>0.){
+   float sea=texture2D(wideShore,world.xz/870.+.5).r;
+   floorData=mix(floorData,vec2(world.y,smoothstep(.38,.62,sea)),outside);
+  }
   float h=bankHeight;
   float reach=h*.48/max(.19,eye.y);
   vec3 mid=world+eye*reach;
   float front=eye.y<.5?texture2D(fogMap,mid.xz/145.+.5).r:floorData.r;
-  vec2 wind=vec2(-.010,.0035)*skyTime;
+  front=mix(front,floorData.r,outside);
+  vec2 wind=vec2(-.007,.0023)*skyTime;
   vec2 p=mix(world.xz,mid.xz,.55);
-  vec3 pattern=texture2D(vapour,p*.026+wind*.41).rgb;
+  // A wide, rotated envelope breaks the periodicity of the fine wisps.
+  vec3 large=texture2D(vapour,mat2(.0024,-.0019,.0019,.0024)*p+wind*.23).rgb;
+  vec3 pattern=texture2D(vapour,p*vec2(.011,.018)+wind+.22*large.rg).rgb;
   float curl=pattern.g;
-  float n=dot(pattern,vec3(.58,.32,.10));
+  float n=dot(pattern,vec3(.36,.16,.08))+dot(large,vec3(.25,.15,0.));
   float marine=max(0.,floorData.g);
-  float roof=h*(.42+1.14*curl+.27*marine);
+  float roof=h*(.46+1.14*curl+.43*marine);
   float veil=1.-smoothstep(-.28,1.19,(world.y-floorData.r)/roof);
   float wisp=1.-smoothstep(-.12,1.42,(mid.y-front)/roof);
-  float bank=smoothstep(.305,.71,n+.075*floorData.g);
-  float amount=bank*(.49*veil+.25*wisp)*mix(1.12,.84,eye.y);
+  float threshold=mix(.77,.25,bankDensity);
+  float bank=smoothstep(threshold-.12,threshold+.16,n+.065*floorData.g);
+  float amount=bank*(.55*veil+.29*wisp)*mix(1.12,.89,eye.y)*(.55+.53*bankDensity+.18*marine);
+  amount=min(.89,amount)*smoothstep(0.,.17,bankDensity)*(1.-smoothstep(108.,320.,length(p)));
   vec3 colour=mix(vec3(.73,.816,.86),vec3(.092,.15,.242),nightFall);
   return mix(rgb,colour*(.77+.34*curl),amount);
  }

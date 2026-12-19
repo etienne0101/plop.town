@@ -190,3 +190,28 @@ test('une rue diagonale ne supprime pas la coupole et le portique des autres tra
  assert.equal(parts.filter(([s,,,,w])=>s===6&&w===.073).length,4)
  geo.dispose()
 })
+
+test('Basements reclaim interior ledges for buildings and monuments, keeping roads and water protected',async()=>{
+ const {zonePlan}=await import('../src/zones.js')
+ const {suitability}=await import('../src/land.js')
+ const c=camp(),r=hub.r,g=initial()
+ c.site={...site,mask:site.mask.slice()}
+ c.site.mask[r]=0
+ c.field={...field,h:field.h.slice(),water:field.water.slice()}
+ c.field.h[r-1]=-4.5;c.field.h[r+1]=4.5
+ const grid=townMesh(c),l=grid.lots.find(plot=>plot.r===r)
+ assert.ok(l.basement&&!l.open&&!l.gentle)
+ assert.equal(suitability(c.center,c.field,g.rules,[],c.site).colors[r],4)
+ for(const id of ['home','college','cafe','saw','gold','quarry','manor','fortress']){
+  g.catalog[id].open=true
+  c.stock.fill(200)
+  assert.equal(buildingDraft(g,c,grid,id,path(l)).error,undefined,id)
+ }
+ assert.equal(zonePlan(grid,{},l,l,'monument','museum',[0]).error,'')
+ assert.ok(zonePlan(grid,{},l,l,'garden','wild',[0]).error)
+ assert.ok(buildingDraft(g,c,grid,'roman',path(l)).error)
+ c.field.water[r]=1
+ assert.ok(!townMesh(c).lots[l.i].basement)
+ c.field.water[r]=0;c.field.h[r]=12
+ assert.ok(!townMesh(c).lots[l.i].basement)
+})

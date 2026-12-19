@@ -188,3 +188,51 @@ test('sur une pente, le mur descend sous le terrain et les portes suivent le sol
   geo?.dispose()
  }
 })
+
+test('single-lot history restores a new house and a floor above a shop without touching other lots',()=>{
+ const g=initial(),c=camp(),history=edits(c)
+ const shop=lot(1),home=lot(0)
+ c.cells[shop]={id:'bakery',h:1}
+ c.cells[lot(-1)]={id:'home',h:1}
+ const other=c.cells[lot(-1)]
+ const stock=c.stock.slice()
+ for(const i of [home,shop]){
+  history.begin(i)
+  assert.equal(build(g,c,i,'home',false,grid),'')
+  history.end()
+ }
+ assert.equal(c.cells[shop].homes,1)
+ assert.ok(history.move())
+ assert.deepEqual(c.cells[shop],{id:'bakery',h:1})
+ assert.ok(history.move())
+ assert.equal(c.cells[home],undefined)
+ assert.deepEqual(c.stock,stock)
+ assert.ok(history.move(true)&&history.move(true))
+ assert.equal(c.cells[home].h,1)
+ assert.equal(c.cells[shop].h,2)
+ assert.equal(other,c.cells[lot(-1)])
+})
+
+test('incremental home painting matches fresh paving including preview clearing and street upgrades',async()=>{
+ const {paving}=await import('../src/paving.js')
+ const {landscape}=await import('../src/biomes.js')
+ const c=camp(),street=lot(0),home=lot(1)
+ const paint=paving(c,{},grid,landscape(c))
+ c.cells[street]={id:'avenue',h:1}
+ paint.areas=new Map([[street,{score:20}]])
+ paint.repaint()
+ const before=paint.texture.image.data.slice()
+ paint.mark([home])
+ c.cells[home]={id:'home',h:1}
+ paint.areas.get(street).score=60
+ paint.home(home,c.cells)
+ const local=paint.texture.image.data.slice()
+ assert.notEqual(local[4*home+3],before[4*home+3])
+ paint.repaint()
+ assert.deepEqual(local,paint.texture.image.data)
+ delete c.cells[home]
+ paint.areas.get(street).score=20
+ paint.repaint()
+ assert.deepEqual(before,paint.texture.image.data)
+ paint.dispose()
+})

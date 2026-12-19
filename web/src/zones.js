@@ -68,7 +68,7 @@ export function zonePlan(grid,cells,a,b,id,kind,unit){
  let error=''
  for(let v=0;v<depth;v++)for(let u=0;u<width;u++){
   const l=grid.lotAt(left+u,top+v)
-  if(!l?.open||cells[l.i])error='La zone doit être entièrement libre et constructible.'
+  if(!(l?.open||id==='monument'&&l?.basement)||cells[l.i])error='La zone doit être entièrement libre et constructible.'
   else if(crossesStreet(l,cells))error='La rue traverse ce terrain. Décale la zone d’une case.'
   if(l)lots.push(l.i)
  }

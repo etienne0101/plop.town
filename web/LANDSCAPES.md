@@ -1,6 +1,6 @@
 # Landscapes and weather
 
-In Weather, enable fog independently of precipitation. On phones open the overflow menu first. Distant haze controls atmospheric perspective. Ground fog starts at 5 m and can vary from 1 to 15 m.
+In Weather, enable fog independently of precipitation. On phones open the overflow menu first. Distant haze controls atmospheric perspective. Ground fog starts at 5 m and can vary from 1 to 15 m. Density independently controls how much of the landscape the banks cover.
 
 ## Terrain
 
@@ -13,7 +13,7 @@ In Weather, enable fog independently of precipitation. On phones open the overfl
 - Horizon view preserves target and direction. [Auroras](src/sky.js) belong only on visible sky. Clouds move in world space. Lightning favours visible high points.
 - [Fog](src/groundFog.js) combines surface depth with terrain height. Density falls up façades and rises over water.
 - Grass shares trunk batches. Foliage bending weights use cached alpha. Wind reuses existing animation frames.
-- [Ambient sound](src/ambience.js) stays inactive at zero volume. A worker synthesizes loops on demand and the mix follows the view.
+- [Ambient sound](src/ambience.js) stays inactive at zero volume. The mix follows visible characters and the shoreline. [CC0 recordings](public/sounds/credits.txt) are decoded on demand. A worker generates small shop and hoofbeat accents.
 
 ## Historical rendering comparison
 

@@ -1,26 +1,207 @@
 {
   "categories": [
-    {"id": "look", "title": "Architecture and look", "scope": "Regional styles, buildings, colours, materials and visual detail."},
-    {"id": "life", "title": "Town life", "scope": "Walkers, traffic, weather, water, animals and animation."},
-    {"id": "play", "title": "Play and interface", "scope": "Building tools, workshop, globe, menus, controls and smooth play on every device."},
-    {"id": "online", "title": "Online, optional", "scope": "Ideas that would need a server or an account. Always optional: offline play stays complete."}
+    {
+      "id": "look",
+      "title": "Architecture and look",
+      "scope": "Regional styles, buildings, colours, materials and visual detail.",
+      "fr": "Architecture et décors"
+    },
+    {
+      "id": "life",
+      "title": "Town life",
+      "scope": "Walkers, traffic, weather, water, animals and animation.",
+      "fr": "Vie en ville"
+    },
+    {
+      "id": "play",
+      "title": "Play and interface",
+      "scope": "Building tools, workshop, globe, menus, controls and smooth play on every device.",
+      "fr": "Jeu et interface"
+    },
+    {
+      "id": "online",
+      "title": "Online, optional",
+      "scope": "Ideas that would need a server or an account. Always optional: offline play stays complete.",
+      "fr": "En ligne, au choix"
+    },
+    {
+      "id": "cloud",
+      "title": "Cloud edition",
+      "scope": "Optional online features for saving and sharing towns.",
+      "fr": "Version cloud"
+    }
   ],
   "items": [
-        {"id": "rain-shelter", "category": "life", "status": "todo", "priority": 2, "asked": "2026-12-18", "text": "Walkers shelter under arcades and porches when it rains."},
-    {"id": "living-fountains", "category": "life", "status": "todo", "priority": 3, "asked": "2026-12-18", "text": "Running water in fountains."},
-    {"id": "style-neighbours", "category": "look", "status": "todo", "priority": 3, "asked": "2026-12-18", "text": "Better neighbouring styles in the workshop for Scandinavia, Eastern Europe, Greece, Britain and the Andes."},
-    {"id": "nordic-sod-roofs", "category": "look", "status": "todo", "priority": 3, "asked": "2026-12-19", "text": "Grass roofs on some houses in Norway and the Faroe Islands."},
-    {"id": "gassho-farms", "category": "look", "status": "todo", "priority": 3, "asked": "2026-12-19", "text": "Steep thatched farmhouses in Japanese mountain villages."},
-    {"id": "painted-doors", "category": "look", "status": "todo", "priority": 3, "text": "Brightly painted front doors on Irish and Georgian homes."},
-    {"id": "phone-check", "category": "play", "status": "todo", "priority": 3, "asked": "2026-12-18", "text": "Smooth towns on modest phones."},
-    {"id": "globe-dot-size", "category": "play", "status": "later", "asked": "2026-12-19", "text": "Bigger dots on the globe for bigger towns."},
-    {"id": "assistant-ideas", "category": "online", "status": "later", "asked": "2026-12-19", "text": "Optional sign-in to an AI assistant that suggests ideas for a town."},
-    {"id": "coloured-facades", "category": "look", "status": "done", "by": "player", "asked": "2026-12-18", "done": "2026-12-19", "commit": "8f494ca", "text": "More colours on Ligurian facades, Maritime shingles and Greek shutters."},
-    {"id": "globe-dots", "category": "play", "status": "done", "by": "player", "asked": "2026-12-18", "done": "2026-12-19", "commit": "8fb9b8e", "text": "Towns on the globe as small dots, named on hover or tap."},
-    {"id": "japanese-style", "category": "look", "status": "done", "by": "player", "done": "2026-12-19", "commit": "3737ba0", "text": "Japanese styles for Kyoto, Hokkaido and Okinawa."},
-    {"id": "nordic-colours", "category": "look", "status": "done", "by": "player", "done": "2026-12-19", "commit": "e1eda80", "text": "Nordic houses in several colours."},
-    {"id": "fountains", "category": "look", "status": "done", "done": "2026-12-18", "commit": "8809edc", "text": "Stone fountains on pedestrian and Roman squares."},
-    {"id": "roomy-spots", "category": "play", "status": "done", "by": "player", "done": "2026-12-18", "commit": "9da6647", "text": "Roomier spots outlined in green when a site is too cramped."},
-    {"id": "district-reasons", "category": "play", "status": "done", "by": "player", "done": "2026-12-18", "commit": "9da6647", "text": "District ideas explain each suggested building."}
+    {
+      "id": "coloured-facades",
+      "category": "look",
+      "status": "done",
+      "asked": "2026-12-18",
+      "text": "More colours on Ligurian facades, Maritime shingles and Greek shutters.",
+      "fr": "Plus de couleurs pour les façades ligures, les bardeaux des Maritimes et les volets grecs.",
+      "by": "player",
+      "done": "2026-12-19",
+      "commit": "8f494ca"
+    },
+    {
+      "id": "rain-shelter",
+      "category": "life",
+      "status": "todo",
+      "priority": 2,
+      "asked": "2026-12-18",
+      "text": "Walkers shelter under arcades and porches when it rains.",
+      "fr": "Les passants s’abritent sous les arcades et les porches quand il pleut."
+    },
+    {
+      "id": "living-fountains",
+      "category": "life",
+      "status": "todo",
+      "priority": 3,
+      "asked": "2026-12-18",
+      "text": "Running water in fountains.",
+      "fr": "De l’eau qui coule dans les fontaines."
+    },
+    {
+      "id": "style-neighbours",
+      "category": "look",
+      "status": "todo",
+      "priority": 3,
+      "asked": "2026-12-18",
+      "text": "Better neighbouring styles in the workshop for Scandinavia, Eastern Europe, Greece, Britain and the Andes.",
+      "fr": "Des styles voisins plus pertinents dans l’atelier pour la Scandinavie, l’Europe de l’Est, la Grèce, la Grande-Bretagne et les Andes."
+    },
+    {
+      "id": "nordic-sod-roofs",
+      "category": "look",
+      "status": "todo",
+      "priority": 3,
+      "asked": "2026-12-19",
+      "text": "Grass roofs on some houses in Norway and the Faroe Islands.",
+      "fr": "Des toits végétalisés sur certaines maisons en Norvège et aux îles Féroé."
+    },
+    {
+      "id": "gassho-farms",
+      "category": "look",
+      "status": "todo",
+      "priority": 3,
+      "asked": "2026-12-19",
+      "text": "Steep thatched farmhouses in Japanese mountain villages.",
+      "fr": "Des fermes aux toits de chaume pentus dans les villages de montagne japonais."
+    },
+    {
+      "id": "phone-check",
+      "category": "play",
+      "status": "todo",
+      "priority": 3,
+      "asked": "2026-12-18",
+      "text": "Smooth towns on modest phones.",
+      "fr": "Des villes fluides sur les téléphones modestes."
+    },
+    {
+      "id": "globe-dot-size",
+      "category": "play",
+      "status": "later",
+      "asked": "2026-12-19",
+      "text": "Bigger dots on the globe for bigger towns.",
+      "fr": "Des points plus grands sur le globe pour les grandes villes."
+    },
+    {
+      "id": "assistant-ideas",
+      "category": "online",
+      "status": "later",
+      "asked": "2026-12-19",
+      "text": "Optional sign-in to an AI assistant that suggests ideas for a town.",
+      "fr": "Connexion facultative à un assistant IA qui suggère des idées pour la ville."
+    },
+    {
+      "id": "globe-dots",
+      "category": "play",
+      "status": "done",
+      "by": "player",
+      "asked": "2026-12-18",
+      "done": "2026-12-19",
+      "commit": "8fb9b8e",
+      "text": "Towns on the globe as small dots, named on hover or tap.",
+      "fr": "Sur le globe, le nom des villes apparaît au survol ou au toucher des points."
+    },
+    {
+      "id": "japanese-style",
+      "category": "look",
+      "status": "done",
+      "by": "player",
+      "done": "2026-12-19",
+      "commit": "3737ba0",
+      "text": "Japanese styles for Kyoto, Hokkaido and Okinawa.",
+      "fr": "Des styles japonais pour Kyoto, Hokkaido et Okinawa."
+    },
+    {
+      "id": "nordic-colours",
+      "category": "look",
+      "status": "done",
+      "by": "player",
+      "done": "2026-12-19",
+      "commit": "e1eda80",
+      "text": "Nordic houses in several colours.",
+      "fr": "Des maisons nordiques de plusieurs couleurs."
+    },
+    {
+      "id": "fountains",
+      "category": "look",
+      "status": "done",
+      "done": "2026-12-18",
+      "commit": "8809edc",
+      "text": "Stone fountains on pedestrian and Roman squares.",
+      "fr": "Des fontaines en pierre sur les places piétonnes et romaines."
+    },
+    {
+      "id": "roomy-spots",
+      "category": "play",
+      "status": "done",
+      "by": "player",
+      "done": "2026-12-18",
+      "commit": "9da6647",
+      "text": "Roomier spots outlined in green when a site is too cramped.",
+      "fr": "Des emplacements plus spacieux marqués en vert quand le site est trop étroit."
+    },
+    {
+      "id": "district-reasons",
+      "category": "play",
+      "status": "done",
+      "by": "player",
+      "done": "2026-12-18",
+      "commit": "9da6647",
+      "text": "District ideas explain each suggested building.",
+      "fr": "Les idées de quartier expliquent chaque suggestion de bâtiment."
+    },
+    {
+      "id": "field-recordings",
+      "category": "life",
+      "status": "todo",
+      "by": "player",
+      "text": "More varied recordings for rain, wind, village crowds and craft workshops.",
+      "fr": "Des enregistrements plus variés pour la pluie, le vent, les foules et les ateliers du village."
+    },
+    {
+      "id": "cloud-saves",
+      "category": "cloud",
+      "status": "later",
+      "text": "Save your towns in the cloud and share your creations.",
+      "fr": "Sauvegarder ses villes dans le cloud et partager ses créations."
+    },
+    {
+      "id": "multiplayer",
+      "category": "cloud",
+      "status": "later",
+      "text": "Multiplayer mode in real time.",
+      "fr": "Mode multijoueur en temps réel."
+    },
+    {
+      "id": "painted-doors",
+      "category": "look",
+      "status": "todo",
+      "priority": 3,
+      "text": "Brightly painted front doors on Irish and Georgian homes.",
+      "fr": "Des portes d’entrée aux couleurs vives pour les maisons irlandaises et géorgiennes."
+    }
   ]
 }

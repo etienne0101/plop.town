@@ -71,3 +71,16 @@ test('deux territoires ne peuvent pas se recouvrir',()=>{
  assert.ok(overlaps([1.001,47],site,camp))
  assert.equal(overlaps([1.04,47],site,camp),false)
 })
+
+test('The 30 percent slope default upgrades old defaults once and preserves custom limits',()=>{
+ const g=initial()
+ assert.equal(g.rules.slope,30)
+ delete g.slopeUpdated
+ g.rules.slope=18
+ assert.equal(migrate(g).rules.slope,30)
+ g.rules.slope=18
+ assert.equal(migrate(g).rules.slope,18)
+ delete g.slopeUpdated
+ g.rules.slope=26
+ assert.equal(migrate(g).rules.slope,26)
+})
