@@ -107,6 +107,7 @@ export async function globe(onPick,onError,onCamp){
  map.on('resize',frame)
  let old=[],active=false,settlements=[],roads=[],shipping=[],natural=[]
  const click=e=>{
+  quiet()
   // Ignore clicks on the sky, where unprojection snaps to the horizon.
   if(map.project(e.lngLat).dist(e.point)>3)return
   // A tap inside a suggested spot previews its middle, where it fits best.
@@ -207,11 +208,23 @@ export async function globe(onPick,onError,onCamp){
   old.forEach(m=>m.remove())
   old=settlements.map(c=>{
    const i=camps.indexOf(c)
-   const el=document.createElement('button')
-   el.textContent='◆ '+c.name;el.className='pin'
-   el.onclick=e=>{e.stopPropagation();onCamp(i)}
+   const el=document.createElement('button'),name=document.createElement('span')
+   el.className='pin';el.setAttribute('aria-label',c.name)
+   name.textContent=c.name;name.setAttribute('aria-hidden','true')
+   el.append(name)
+   el.onclick=e=>{
+    e.stopPropagation()
+    if(touch.matches&&!el.classList.contains('named')){quiet(el);el.classList.add('named');return}
+    onCamp(i)
+   }
    return new maplibregl.Marker({element:el}).setLngLat(project(c.center,X(c.site.anchor),Y(c.site.anchor))).addTo(map)
   })
+ }
+ // Towns are small discs named on hover or keyboard focus. Without hover,
+ // a first tap names the town and a second tap opens it.
+ const touch=matchMedia('(hover: none)')
+ function quiet(keep){
+  for(const m of old){const el=m.getElement();if(el!==keep)el.classList.remove('named')}
  }
  // Boats sail along their channel through the game day: one day lasts
  // fourteen seconds on the globe. Redraw at about ten frames a second.
