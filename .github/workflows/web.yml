@@ -71,7 +71,16 @@ jobs:
           node-version: '22.x'
       - if: steps.ready.outputs.go == 'true'
         run: npm ci
+      # Secrets pasted with a trailing newline or space would break the
+      # account ID check and the style URL, so both steps trim them first.
       - if: steps.ready.outputs.go == 'true'
-        run: npm run build
+        run: |
+          export VITE_MAPTILER_STYLE="$(printf %s "$VITE_MAPTILER_STYLE" | tr -d '[:space:]')"
+          export VITE_POSTHOG_TOKEN="$(printf %s "$VITE_POSTHOG_TOKEN" | tr -d '[:space:]')"
+          export VITE_POSTHOG_REGION="$(printf %s "$VITE_POSTHOG_REGION" | tr -d '[:space:]')"
+          npm run build
       - if: steps.ready.outputs.go == 'true'
-        run: npx --yes wrangler@4 deploy
+        run: |
+          export CLOUDFLARE_API_TOKEN="$(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]')"
+          export CLOUDFLARE_ACCOUNT_ID="$(printf %s "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]')"
+          npx --yes wrangler@4 deploy
