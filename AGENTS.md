@@ -29,3 +29,21 @@ A player should be able to spend ten minutes arranging a square, watch the rain,
 - Pause invisible work. Release GPU resources, listeners and loops on scene changes. Scale back decorative effects first. Preserve simulation, controls and readability.
 - Keep globe and town imports lazy. Assess the cost of dependencies and external services. Avoid per-frame network requests. Never commit keys, environment files, exported games or local builds.
 - Run relevant checks and report missing coverage. CI cannot verify visual quality or real-device frame pacing.
+
+## Roadmap
+
+`web/roadmap.json` is the only roadmap source. After editing it, run `npm run roadmap` in `web/` to update ROADMAP.md and both About pages.
+
+- Put each item in the category whose scope fits best. Add a category only when several items fit none, and keep the list short.
+- Use `todo` for what comes next, `doing` while in progress, `later` for ideas with no plan yet and `done` with the date and commit. Other dates and `priority` are optional.
+- Write one short English sentence about what players will notice. Name no one. Mark a player request with `"by": "player"`.
+- Group related items when you pick work, and mark them done in the same change.
+
+## Commits and pull requests
+
+Write as if thousands of people contribute.
+
+- Use one plain English subject line that says what changes. Add a body only when the reason is not obvious.
+- Keep pull requests short and factual, following the template.
+- Include no personal information: no names, contact details, private context or who asked.
+- Never paste prompts, chat logs or spoken instructions. Restate the need in your own words.

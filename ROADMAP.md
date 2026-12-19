@@ -1,24 +1,42 @@
 # Plop Town roadmap
 
-Generated from `web/roadmap.json`: edit it, then run `npm run roadmap` in `web/`.
+Generated from `web/roadmap.json`: edit it, then run `npm run roadmap` in `web/`. See [how to add an item](AGENTS.md#roadmap).
 
-## Next
+## Architecture and look
 
-- Towns on the globe as small dots, named on hover or tap. *Requested by a player.*
+_Regional styles, buildings, colours, materials and visual detail._
+
 - More colours on Ligurian facades, Maritime shingles and Greek shutters.
-- Walkers shelter under arcades and porches when it rains.
-- Running water in fountains.
 - Better neighbouring styles in the workshop for Scandinavia, Eastern Europe, Greece, Britain and the Andes.
 - Grass roofs on some houses in Norway and the Faroe Islands.
 - Steep thatched farmhouses in Japanese mountain villages.
+
+## Town life
+
+_Walkers, traffic, weather, water, animals and animation._
+
+- Walkers shelter under arcades and porches when it rains.
+- Running water in fountains.
+
+## Play and interface
+
+_Building tools, workshop, globe, menus, controls and smooth play on every device._
+
+- Towns on the globe as small dots, named on hover or tap. *Requested by a player.*
 - Smooth towns on modest phones.
+
+## Online, optional
+
+_Ideas that would need a server or an account. Always optional: offline play stays complete._
+
+- Optional sign-in to an AI assistant that suggests ideas for a town. *Later.*
 
 ## Done
 
-| Date | Change | Commit |
-|---|---|---|
-| 2026-12-19 | Japanese styles for Kyoto, Hokkaido and Okinawa. *Requested by a player.* | 3737ba0 |
-| 2026-12-19 | Nordic houses in several colours. *Requested by a player.* | e1eda80 |
-| 2026-12-18 | Stone fountains on pedestrian and Roman squares. | 8809edc |
-| 2026-12-18 | Roomier spots outlined in green when a site is too cramped. *Requested by a player.* | 9da6647 |
-| 2026-12-18 | District ideas explain each suggested building. *Requested by a player.* | 9da6647 |
+| Date | Area | Change | Commit |
+|---|---|---|---|
+| 2026-12-19 | Architecture and look | Japanese styles for Kyoto, Hokkaido and Okinawa. *Requested by a player.* | 3737ba0 |
+| 2026-12-19 | Architecture and look | Nordic houses in several colours. *Requested by a player.* | e1eda80 |
+| 2026-12-18 | Architecture and look | Stone fountains on pedestrian and Roman squares. | 8809edc |
+| 2026-12-18 | Play and interface | Roomier spots outlined in green when a site is too cramped. *Requested by a player.* | 9da6647 |
+| 2026-12-18 | Play and interface | District ideas explain each suggested building. *Requested by a player.* | 9da6647 |

@@ -18,27 +18,34 @@ const start='<!-- roadmap:start -->',end='<!-- roadmap:end -->'
 const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 const escape=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
 const short=d=>{const [,m,dd]=d.split('-').map(Number);return months[m-1]+' '+dd}
-const open=items=>items.filter(i=>i.status!=='done').sort((a,b)=>(a.priority??9)-(b.priority??9))
+export const statuses=['doing','todo','later','done']
+const rank={doing:0,todo:1,later:2}
+// Open items: in progress first, then next by priority, then later ideas.
+const open=items=>items.filter(i=>i.status!=='done').sort((a,b)=>rank[a.status]-rank[b.status]||(a.priority??9)-(b.priority??9))
 const finished=items=>items.filter(i=>i.status==='done').sort((a,b)=>b.done.localeCompare(a.done))
 const asked='Requested by a player'
+const tag={doing:'In progress',later:'Later'}
+const inArea=(items,c)=>open(items).filter(i=>i.category===c.id)
 
-export function markdown({items}){
- const line=i=>'- '+i.text+(i.by==='player'?' *'+asked+'.*':'')
- const doing=open(items).filter(i=>i.status==='doing')
+export function markdown({categories,items}){
+ const title=Object.fromEntries(categories.map(c=>[c.id,c.title]))
+ const notes=i=>[i.by==='player'?asked:'',tag[i.status]||''].filter(Boolean).map(t=>' *'+t+'.*').join('')
  return ['# Plop Town roadmap','',
-  'Generated from `web/roadmap.json`: edit it, then run `npm run roadmap` in `web/`.','',
-  ...(doing.length?['## In progress','',...doing.map(line),'']:[]),
-  '## Next','',...open(items).filter(i=>i.status==='todo').map(line),'',
-  '## Done','','| Date | Change | Commit |','|---|---|---|',
-  ...finished(items).map(i=>'| '+i.done+' | '+i.text+(i.by==='player'?' *'+asked+'.*':'')+' | '+i.commit+' |'),''].join('\n')
+  'Generated from `web/roadmap.json`: edit it, then run `npm run roadmap` in `web/`. See [how to add an item](AGENTS.md#roadmap).','',
+  ...categories.flatMap(c=>{
+   const rows=inArea(items,c)
+   return ['## '+c.title,'','_'+c.scope+'_','',...(rows.length?rows.map(i=>'- '+i.text+notes(i)):['Nothing planned yet.']),'']
+  }),
+  '## Done','','| Date | Area | Change | Commit |','|---|---|---|---|',
+  ...finished(items).map(i=>'| '+i.done+' | '+title[i.category]+' | '+i.text+notes(i)+' | '+i.commit+' |'),''].join('\n')
 }
 
-export function section({items}){
- const li=(i,extra='')=>'<li>'+escape(i.text)+(i.by==='player'?' <em>'+asked+'</em>':'')+extra+'</li>'
- const list=(title,rows)=>rows.length?['<h3>'+title+'</h3>','<ul class="roadmap">',...rows,'</ul>']:[]
+export function section({categories,items}){
+ const notes=i=>[i.by==='player'?asked:'',tag[i.status]||''].filter(Boolean).map(t=>' <em>'+t+'</em>').join('')
+ const li=(i,extra='')=>'<li>'+escape(i.text)+notes(i)+extra+'</li>'
+ const list=(title,rows)=>rows.length?['<h3>'+escape(title)+'</h3>','<ul class="roadmap">',...rows,'</ul>']:[]
  return [start,'<h2 id="roadmap">Roadmap</h2>',
-  ...list('In progress',open(items).filter(i=>i.status==='doing').map(i=>li(i))),
-  ...list('Next',open(items).filter(i=>i.status==='todo').map(i=>li(i))),
+  ...categories.flatMap(c=>list(c.title,inArea(items,c).map(i=>li(i)))),
   ...list('Recently added',finished(items).slice(0,6).map(i=>li(i,' <time datetime="'+i.done+'">'+short(i.done)+'</time>'))),
   '<p>Have an idea? <a href="https://github.com/etienne0101/plop.town/issues/new">Share it</a>.</p>',end].join('\n')
 }
