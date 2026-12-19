@@ -6,7 +6,6 @@
     {"id": "online", "title": "Online, optional", "scope": "Ideas that would need a server or an account. Always optional: offline play stays complete."}
   ],
   "items": [
-    {"id": "globe-dots", "category": "play", "status": "todo", "priority": 1, "by": "player", "asked": "2026-12-18", "text": "Towns on the globe as small dots, named on hover or tap."},
     {"id": "coloured-facades", "category": "look", "status": "todo", "priority": 2, "asked": "2026-12-18", "text": "More colours on Ligurian facades, Maritime shingles and Greek shutters."},
     {"id": "rain-shelter", "category": "life", "status": "todo", "priority": 2, "asked": "2026-12-18", "text": "Walkers shelter under arcades and porches when it rains."},
     {"id": "living-fountains", "category": "life", "status": "todo", "priority": 3, "asked": "2026-12-18", "text": "Running water in fountains."},
@@ -14,7 +13,9 @@
     {"id": "nordic-sod-roofs", "category": "look", "status": "todo", "priority": 3, "asked": "2026-12-19", "text": "Grass roofs on some houses in Norway and the Faroe Islands."},
     {"id": "gassho-farms", "category": "look", "status": "todo", "priority": 3, "asked": "2026-12-19", "text": "Steep thatched farmhouses in Japanese mountain villages."},
     {"id": "phone-check", "category": "play", "status": "todo", "priority": 3, "asked": "2026-12-18", "text": "Smooth towns on modest phones."},
+    {"id": "globe-dot-size", "category": "play", "status": "later", "asked": "2026-12-19", "text": "Bigger dots on the globe for bigger towns."},
     {"id": "assistant-ideas", "category": "online", "status": "later", "asked": "2026-12-19", "text": "Optional sign-in to an AI assistant that suggests ideas for a town."},
+    {"id": "globe-dots", "category": "play", "status": "done", "by": "player", "asked": "2026-12-18", "done": "2026-12-19", "commit": "8fb9b8e", "text": "Towns on the globe as small dots, named on hover or tap."},
     {"id": "japanese-style", "category": "look", "status": "done", "by": "player", "done": "2026-12-19", "commit": "3737ba0", "text": "Japanese styles for Kyoto, Hokkaido and Okinawa."},
     {"id": "nordic-colours", "category": "look", "status": "done", "by": "player", "done": "2026-12-19", "commit": "e1eda80", "text": "Nordic houses in several colours."},
     {"id": "fountains", "category": "look", "status": "done", "done": "2026-12-18", "commit": "8809edc", "text": "Stone fountains on pedestrian and Roman squares."},

@@ -22,8 +22,8 @@ _Walkers, traffic, weather, water, animals and animation._
 
 _Building tools, workshop, globe, menus, controls and smooth play on every device._
 
-- Towns on the globe as small dots, named on hover or tap. *Requested by a player.*
 - Smooth towns on modest phones.
+- Bigger dots on the globe for bigger towns. *Later.*
 
 ## Online, optional
 
@@ -35,6 +35,7 @@ _Ideas that would need a server or an account. Always optional: offline play sta
 
 | Date | Area | Change | Commit |
 |---|---|---|---|
+| 2026-12-19 | Play and interface | Towns on the globe as small dots, named on hover or tap. *Requested by a player.* | 8fb9b8e |
 | 2026-12-19 | Architecture and look | Japanese styles for Kyoto, Hokkaido and Okinawa. *Requested by a player.* | 3737ba0 |
 | 2026-12-19 | Architecture and look | Nordic houses in several colours. *Requested by a player.* | e1eda80 |
 | 2026-12-18 | Architecture and look | Stone fountains on pedestrian and Roman squares. | 8809edc |
