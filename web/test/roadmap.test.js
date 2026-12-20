@@ -43,7 +43,7 @@ test('About links to a separate roadmap beside Play in both languages',()=>{
   assert.ok(html.includes('</a><a class="road" href="'+url+'">'))
   for(const page of [html,readFileSync(paths[lang],'utf8')]){
    const tabs=page.match(/<nav class="tabs">(.*?)<\/nav>/)[1]
-   assert.equal(new Set([...tabs.matchAll(/href="(.*?)"/g)].map(m=>m[1])).size,4)
+   assert.equal(new Set([...tabs.matchAll(/href="(.*?)"/g)].map(m=>m[1])).size,5)
    assert.equal(tabs.split('aria-current="page"').length,2)
   }
  }

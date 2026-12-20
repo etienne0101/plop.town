@@ -87,7 +87,7 @@ export const seaLink=(g,a,b)=>g.shipping?.find(r=>r.a===a&&r.b===b||r.a===b&&r.b
 export function openLine(g,a,b,route=null){
  if(a===b||seaLink(g,a,b))return 'Ligne invalide ou déjà ouverte.'
  const from=g.camps[a],to=g.camps[b]
- if(portOf(from)==null||portOf(to)==null)return 'Il faut un port dans chaque camp.'
+ if(portOf(from)==null||portOf(to)==null)return 'Il faut un port dans chaque cité.'
  const rad=Math.PI/180,[x,y]=from.center,[u,v]=to.center
  const h=Math.sin((y-v)*rad/2)**2+Math.cos(y*rad)*Math.cos(v*rad)*Math.sin((x-u)*rad/2)**2
  const km=12742*Math.asin(Math.min(1,Math.sqrt(h)))

@@ -8,14 +8,14 @@ test('population series align new camps with the current day without backfilling
  assert.deepEqual(series([a,b]),[5,7,11,13])
  assert.deepEqual(series([{pop:8}]),[8])
 })
-test('population history records completed days and remains bounded across migration',()=>{
+test('population history records completed days and retains the first day across migration',()=>{
  const g=initial(),c={name:'Test',cells:{},stock:[1,1,1,1,1],site:{region:'Plaine'},pop:6}
  g.camps.push(c)
  migrate(g)
  assert.deepEqual(c.populationHistory,[])
  for(let day=0;day<372;day++)advance(g)
  const restored=migrate(JSON.parse(JSON.stringify(g)))
- assert.equal(restored.camps[0].populationHistory.length,364)
- assert.equal(series(restored.camps).length,365)
+ assert.equal(restored.camps[0].populationHistory.length,372)
+ assert.equal(series(restored.camps).length,373)
  assert.equal(series(restored.camps).at(-1),6)
 })

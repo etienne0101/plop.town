@@ -1,3 +1,4 @@
+import {styleEditor} from './styleEditor.js'
 import {label} from './labels.js'
 import {gardens,monuments,zonePlan,reserve,zoneName} from './zones.js'
 import {turn,appendEdge,planEdge} from './lines.js'
@@ -11,7 +12,7 @@ const plans={
  'Terrace':['111','111','111'],'Patio':['222','212','222'],'Cross':['.1.','111','.1.'],
  'Townhouse':['2222','2222'],'Tower and wings':['311','1..','11.']
 }
-export async function workshop(initial,host){
+export async function workshop(initial,host,ctx={designs:[]}){
  const {village}=await import('./village.js')
  if(!host.isConnected)return
  const root=document.createElement('div')
@@ -21,30 +22,63 @@ export async function workshop(initial,host){
  root.innerHTML=`<div class="preview"></div><header><h1>${label('Architecture workshop')}</h1>
  <select aria-label="Style">${Object.entries(styles).map(([id,t])=>'<option value="'+id+'">'+t.name+'</option>').join('')}</select>
  <select aria-label="Plan">${options}</select>
- <select class="footprint" aria-label="${label('Footprint')}" hidden><option value="compare">${label('Compare sizes')}</option>${[[1,1],[2,2],[2,3],[3,4],[4,4],[5,5],[8,8],[10,10],[12,12],[15,12]].map(([w,d])=>'<option value="'+w+'x'+d+'">'+w+' × '+d+' · '+w*d+' '+label(w*d>1?'plots':'plot')+'</option>').join('')}</select></header>
+ <select class="footprint" aria-label="${label('Footprint')}" hidden><option value="compare">${label('Compare sizes')}</option>${[[1,1],[2,2],[2,3],[3,4],[4,4],[5,5],[8,8],[10,10],[12,12],[15,12]].map(([w,d])=>'<option value="'+w+'x'+d+'">'+w+' × '+d+' · '+w*d+' '+label(w*d>1?'plots':'plot')+'</option>').join('')}</select><button class="gold" data-design>${label('Style editor')}</button></header>
  <div class="notes">${label("Free preview · Left-click to build or add a floor · Right-click to remove · Drag to pan or rotate · Scroll to zoom")}</div>`
- let view
+ const floors=document.createElement('div')
+ floors.className='floor-controls'
+ floors.innerHTML=`<button data-floor="-1" aria-label="${label('Remove floor')}" title="${label('Remove floor')}">−</button><span></span><button data-floor="1" aria-label="${label('Add floor')}" title="${label('Add floor')}">+</button>`
+ root.append(floors)
+ let view,disposeEditor
  function close(){
-  try{view?.dispose()}finally{root.remove()}
+  try{disposeEditor?.();view?.dispose()}finally{root.remove()}
  }
  host.append(root)
  try{
  const [palette,plan,size]=root.querySelectorAll('select')
  const notes=root.querySelector('.notes'),help=notes.textContent
  size.value='5x5'
- palette.value=initial;plan.value='Flower courtyard'
+ for(const d of ctx.designs)palette.add(new Option(d.name,d.id))
+ palette.value=initial;plan.value='Townhouse'
  const field={water:new Uint8Array(ids.length),h:new Float32Array(ids.length),cover:new Uint8Array(ids.length)}
  const camp={name:"Workshop",stock:[0,0,0,0,0],books:0,plans:[],pop:0,gridVersion:3,center:[7.5,48.5],cells:{},field,site:shape(field,defaults),style:initial}
  const game=newGame();game.camps.push(camp)
+ const storeys=()=>Object.values(camp.cells).filter(c=>c.zone==null&&c.h>0&&c.id!=='pasture')
+ function floorState(){
+  const list=storeys()
+  floors.hidden=camp.demo||!list.length
+  if(floors.hidden)return
+  const max=Math.max(...list.map(c=>c.h))
+  floors.querySelector('span').textContent=label('Floors')+' · '+max
+  floors.firstElementChild.disabled=max===1
+  floors.lastElementChild.disabled=max>=7
+ }
+ function adjust(c,delta){
+  c.h=Math.max(c.porch!=null?2:1,Math.min(7,c.h+delta))
+  if(c.parts){
+   const cap=c.parts.at(-1)
+   c.parts=Array(c.h).fill(0);c.parts[c.h-1]=cap
+  }
+ }
+ floors.onclick=e=>{
+  const delta=Number(e.target.dataset.floor)
+  if(!delta)return
+  for(const cell of storeys())adjust(cell,delta)
+  floorState();view.refresh();view.redraw();view.focus()
+ }
  view=village(root.firstChild,camp,(i,grid,edge,_,erase)=>{
   if(camp.demo||i<0||!view.grid.lots[i]?.open||camp.cells[i]?.zone!=null)return
-  if(erase)build(game,camp,i,'remove',false,grid,edge)
-  else if(!camp.cells[i])camp.cells[i]={id:plan.value==='Hedgerow farm'?'pasture':plan.value==='University'?'college':plan.value==='Fortress'?'fortress':plan.value==='Castle'?'castle':plan.value==='Manor'?'manor':'home',h:1}
-  else if(plan.value!=='Hedgerow farm'&&camp.cells[i].h<7)camp.cells[i].h++
-  view.redraw()
+  const cell=camp.cells[i]
+  if(camp.draftDesign&&!cell)return
+  if(cell&&cell.id!=='pasture'&&(!erase||cell.h>1||camp.draftDesign))adjust(cell,erase?-1:1)
+  else if(erase)build(game,camp,i,'remove',false,grid,edge)
+  else if(!cell)camp.cells[i]={id:camp.previewBuilding??({'Hedgerow farm':'pasture',University:'college',Fortress:'fortress',Castle:'castle',Manor:'manor'}[plan.value]??'home'),h:1}
+  floorState();view.redraw()
+  return true
  },true,()=>({}),{game,save(){},demo:true})
- function reset(){
-  const layout=plans[plan.value]
+ function reset(building){
+  if(typeof building!=='string')building=null
+  camp.previewBuilding=building
+  const layout=building?['2']:plans[plan.value]
   for(const k in camp.cells)delete camp.cells[k]
   const grid=view.grid,{lots}=grid
   camp.zones={}
@@ -139,7 +173,7 @@ export async function workshop(initial,host){
     }
     if(!ok||new Set(patch).size!==patch.length)continue
     layout.forEach((row,j)=>[...row].forEach((h,i)=>{
-     if(+h)camp.cells[patch[i+j*w]]={id:kind==='University'?'college':kind==='Multi-story shops'?['bakery','restaurant','grocer','bar','cafe'][i]:kind==='Manor'?'manor':kind==='Fortress'?'fortress':kind==='Castle'?'castle':'home',h:+h}
+     if(+h)camp.cells[patch[i+j*w]]={id:building?building:kind==='University'?'college':kind==='Multi-story shops'?['bakery','restaurant','grocer','bar','cafe'][i]:kind==='Manor'?'manor':kind==='Fortress'?'fortress':kind==='Castle'?'castle':'home',h:+h}
      if(kind==='House with archway'&&i===1||['Castle','Fortress'].includes(kind)&&i===2&&j===3)camp.cells[patch[i+j*w]].porch=1
      if(kind==='Fortress'&&+h){
       const cell=camp.cells[patch[i+j*w]]
@@ -154,7 +188,7 @@ export async function workshop(initial,host){
     break
    }
   }
-  view.refresh();view.redraw();view.focus()
+  floorState();view.refresh();view.redraw();view.focus()
  }
  plan.onchange=()=>{
   if(gardens[plan.value])size.value='8x8'
@@ -163,6 +197,7 @@ export async function workshop(initial,host){
  size.onchange=reset
  palette.onchange=()=>{camp.style=palette.value;view.redraw()}
  reset()
+ disposeEditor=styleEditor(root,camp,view,palette,plan,reset,ctx,floorState)
  return close
  }catch(error){close();throw error}
 }

@@ -20,7 +20,7 @@ export function daylight(latitude,declination){
  return {rise:12-span,set:12+span,hours:span*2}
 }
 // East is +X, north is -Z. Keep both twilight and high latitudes continuous.
-export function solarPosition(latitude,declination,hour){
+export function solarPosition(latitude,declination,hour,out={}){
  const lat=latitude*rad,ha=(hour-12)*15*rad
  const a=Math.cos(declination)*Math.cos(ha),b=Math.sin(declination)
  const x=-Math.cos(declination)*Math.sin(ha)
@@ -28,7 +28,9 @@ export function solarPosition(latitude,declination,hour){
  const z=Math.sin(lat)*a-Math.cos(lat)*b
  const altitude=Math.asin(Math.min(1,Math.max(-1,y)))/rad
  const dark=clamp((3-altitude)/11)
- return {x,y,z,altitude,dark,warm:clamp(1-Math.abs(altitude-3)/18)*(1-dark)}
+ out.x=x;out.y=y;out.z=z;out.altitude=altitude;out.dark=dark
+ out.warm=clamp(1-Math.abs(altitude-3)/18)*(1-dark)
+ return out
 }
 export function clockText(hour){
  const min=Math.round(hour*60)%1440

@@ -1,4 +1,4 @@
-// Run against Vite. All camps use isolated session storage.
+// Run against Vite after npm run build. All camps use isolated session storage.
 import assert from 'node:assert/strict'
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright')
 const origin='http://127.0.0.1:'+(process.env.PORT||5180)
@@ -14,6 +14,18 @@ try{
   await click('a.road')
   await page.locator('ul.roadmap').first().waitFor()
   assert.equal(await page.locator('.tabs [aria-current]').getAttribute('href'),path.replace('about','roadmap'))
+ }
+ for(const path of ['/technical/','/fr/technical/']){
+  await page.goto(origin+path)
+  assert.equal(await page.locator('.tabs [aria-current]').getAttribute('href'),path)
+  const rows=page.locator('.trial')
+  await rows.first().waitFor()
+  assert.ok(await rows.count()>=1)
+  await page.locator("#measurements select").selectOption("retained")
+  assert.match(await rows.first().innerText(),/Mo|MB/)
+  assert.equal(await page.locator('meter:visible').count(),0)
+  await page.locator('#measurements input').check()
+  assert.equal(await page.locator('meter:visible').count(),4)
  }
  await page.goto(origin+'/?local&essai&lang=en')
  await page.fill('#name','Cassis')
@@ -35,7 +47,7 @@ try{
  await click('[data-act=next]')
  await click('.identity')
  const desk=page.locator('#editor')
- assert.equal(await desk.locator('[role=tab]').count(),7)
+ assert.equal(await desk.locator('[role=tab]').count(),7+await desk.locator('#tab-cloud').count())
  assert.equal(await desk.locator('#export').innerText(),'Export game')
  assert.ok(await desk.locator('.news button').isDisabled())
  await click('#tab-general')
@@ -52,8 +64,8 @@ try{
  await desk.locator('.scope select').selectOption('0')
  assert.equal(await desk.locator('.figures strong').first().innerText(),'6')
  await click('#tab-connections')
- await desk.locator('.ledger').waitFor()
- assert.equal(await desk.locator('.ledger').getAttribute('open'),null)
+ await desk.locator('.routing').waitFor()
+ assert.equal(await desk.locator('.ledger').count(),0)
  assert.equal(await desk.locator('.route-controls form').count(),0)
  await click('#tab-workshop')
  await desk.locator('.studio canvas').first().waitFor()
@@ -77,6 +89,8 @@ try{
  const reportPosition=()=>desk.locator('#desk-panel').evaluate(p=>p.scrollTop)
  const scroll=await reportPosition()
  await click('[data-map=flow]')
+ await click('[data-indicator=renown]')
+ assert.equal(await desk.locator('[data-indicator=renown]').getAttribute('aria-pressed'),'true')
  await click('[data-indicator=shop]')
  assert.equal(await desk.locator('[data-indicator=shop]').getAttribute('aria-pressed'),'true')
  assert.ok(await desk.locator('.indicator-bar nav').evaluate(nav=>nav.scrollWidth===nav.clientWidth))

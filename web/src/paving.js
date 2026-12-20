@@ -15,10 +15,21 @@ export function cycleCorners(lot,cells){
  },0)
 }
 
-export function paving(camp,material,grid,scape){
+export function paving(camp,material,grid,scape,relief={},shades){
+ if(relief.ice||relief.rocky)material.defines={...material.defines,ICE_FIELDS:!!relief.ice,ROCK_FACES:relief.rocky}
  const {coast,biome:{water:waterColor}}=scape
  const water=camp.field.water
  const shore=shoreline(water,coast,camp.field)
+ // Continuous soil colours use one small filtered map independent of
+ // the construction grid. Water retains the original survey boundary.
+ const soil=new Uint8Array(145*145*4)
+ for(let i=0;i<shades?.length;i++){
+  const c=shades[i]
+  soil[i*4]=255*c.r;soil[i*4+1]=255*c.g;soil[i*4+2]=255*c.b
+  soil[i*4+3]=['meadow','alpine','fields','steppe','savanna','bog','forestFloor','rossa'].includes(scape.soil[i])?255:0
+ }
+ const earth=new T.DataTexture(soil,145,145)
+ earth.magFilter=earth.minFilter=T.LinearFilter;earth.needsUpdate=true
  const rows=Math.ceil(grid.lots.length/256)
  const pixels=new Uint8Array(256*rows*4)
  const texture=new T.DataTexture(pixels,256,rows)
@@ -137,11 +148,19 @@ export function paving(camp,material,grid,scape){
  const lamps=new Uint8Array(rows*256*2)
  const pools=new T.DataTexture(lamps,256,rows,T.RGFormat)
  pools.needsUpdate=true
- const paint={coast,shore,wideShore:{value:shore},frost:{value:0},snow:{value:0},night:{value:0},
+ const paint={coast,near:scape.near,shore,wideShore:{value:shore},frost:{value:0},snow:{value:0},night:{value:0},
   resetLights(){lamps.fill(0);pools.needsUpdate=true},
   lamp(i,x,z){lamps[2*i]=Math.round(128+240*x);lamps[2*i+1]=Math.round(128+240*z)}
  }
  material.onBeforeCompile=shader=>{
+  if(relief.rocky)shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
+   // Perturb the shared normals with continuous cuts in the bedrock.
+   vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);
+   vec3 tx=cross(sy,normal),ty=cross(normal,sx);
+   float det=dot(sx,tx);
+   vec3 gradient=dFdx(rockDepth)*tx+dFdy(rockDepth)*ty;
+   normal=normalize(max(abs(det),1.e-10)*normal-sign(det)*gradient);
+  `)
   Object.assign(shader.uniforms,surfaceUniforms(camp,scape))
   shader.uniforms.frost=paint.frost
   shader.uniforms.snow=paint.snow
@@ -157,20 +176,27 @@ export function paving(camp,material,grid,scape){
      }
     }`)
   shader.uniforms.wideShore=paint.wideShore
+  shader.uniforms.earth={value:earth}
   shader.uniforms.shore={value:shore};shader.uniforms.seaColor={value:new T.Color(waterColor)}
   shader.uniforms.thematic=thematic
   shader.uniforms.volume={value:volume}
   shader.uniforms.lots={value:texture};shader.uniforms.links={value:links};shader.uniforms.hoverLots={value:hover};shader.uniforms.hoverColor={value:tint};shader.uniforms.cursor={value:cursor}
   shader.vertexShader='attribute float lotIndex; varying float plot; varying vec2 parcel; varying vec3 worldPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
     plot=lotIndex; parcel=uv-.5; worldPoint=position;`)
+  if(relief.ice){
+   shader.vertexShader='attribute float iceCover; varying float iceFraction;\n'+shader.vertexShader.replace('plot=lotIndex;', 'iceFraction=lotIndex<0.?0.:iceCover; plot=lotIndex;')
+  }
   shader.fragmentShader=`
+   #ifdef ICE_FIELDS
+    varying float iceFraction;
+   #endif
    varying float plot; varying vec2 parcel;
    varying vec3 worldPoint;
    
    uniform float snow,night,frost;
    uniform sampler2D pools;
    uniform vec3 seaColor;
-   uniform sampler2D shore,wideShore;
+   uniform sampler2D shore,wideShore,earth;
    uniform sampler2D lots;
    uniform sampler2D links;
    uniform sampler2D volume;
@@ -249,7 +275,7 @@ export function paving(camp,material,grid,scape){
     float nearView=1.-smoothstep(.022,.092,length(fwidth(parcel)));
     float grain=(hashLot(floor(worldPoint.xz*52.))-.5)*(1.-smoothstep(.005,.024,length(fwidth(worldPoint.xz))));
     float edge=max(abs(p.x),abs(p.y));
-    if(dataLot.w==1) diffuseColor.rgb*=1.+.15*grain*nearView;
+    if(plot>=0.&&dataLot.w==1)grain*=.82;
     vec2 coastRG=texture2D(shore,worldPoint.xz/145.+.5).rg;
     if(plot<0.){
      float radius=max(abs(worldPoint.x),abs(worldPoint.z));
@@ -263,6 +289,14 @@ export function paving(camp,material,grid,scape){
     }
     float wet=coastRG.r;
     diffuseColor.rgb=landscapeColor(diffuseColor.rgb,worldPoint,coastRG,grain,nearView,length(transformDirectionByInverseViewMatrix(normalize(vNormal),viewMatrix).xz));
+    // Fine blades and dry patches appear only within a few metres of a window.
+    if(!isOrthographic && wet<.43){
+     float focusDetail=1.-smoothstep(.002,.012,length(fwidth(worldPoint.xz)));
+     vec2 tuft=worldPoint.xz*vec2(137.,64.);
+     float seed=hashLot(floor(tuft));
+     float blade=1.-smoothstep(.03,.29,abs(fract(tuft.x)-.5+(fract(tuft.y)-.5)*(seed-.5)));
+     diffuseColor.rgb*=1.+focusDetail*(.21*(seed-.5)*blade+.17*(fieldNoise(worldPoint.xz*14.)-.5));
+    }
     if(frost>0. && wet<.43){
      float rime=smoothstep(.24,.8,fieldNoise(worldPoint.xz*1.3)+grain*.44);
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.90,1.),.19+.45*rime);
@@ -403,10 +437,16 @@ export function paving(camp,material,grid,scape){
       diffuseColor.rgb=mix(diffuseColor.rgb,hoverColor,.38+.52*smoothstep(.46,.49,edge));
   `)
  }
- return Object.assign(paint,{texture,hover,tint,cursor,repaint,home,clear,mark,density,dispose(){pools.dispose();shore.dispose();texture.dispose();volume.dispose();links.dispose()}})
+ return Object.assign(paint,{texture,hover,tint,cursor,repaint,home,clear,mark,density,dispose(){earth.dispose();pools.dispose();shore.dispose();texture.dispose();volume.dispose();links.dispose()}})
 }
 
 // Two RGBA texels describe the four shared corners of each plot.
+// Keep ground shadows at full contrast. Only attenuate the shadow map
+// contribution on opaque architecture, preserving the sun's direction.
+export function softenBuildingShadows(shader){
+ const lights=T.ShaderChunk.lights_fragment_begin.replaceAll('directionalLightShadow.shadowIntensity','(directionalLightShadow.shadowIntensity * .38)')
+ shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',lights)
+}
 // Apply the same bilinear map to details, walls and their shadow casters.
 export function warpInstances(mat,depth,grid,ghost,lots){
  const rows=Math.ceil(grid.lots.length/256)
@@ -420,13 +460,16 @@ export function warpInstances(mat,depth,grid,ghost,lots){
  const delta=new T.DataTexture(corners,512,rows,T.RGBAFormat,T.FloatType)
  delta.needsUpdate=true
  for(const m of [mat,depth,ghost,masonry,glazing])m.onBeforeCompile=shader=>{
+  if(m===mat||m===masonry||m===glazing)softenBuildingShadows(shader)
   shader.uniforms.warpMap={value:delta}
   shader.uniforms.landUse={value:lots}
   shader.vertexShader='uniform sampler2D landUse; uniform sampler2D warpMap; attribute float lotIndex;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    // Negative indices below -1 refer to vegetation in world space.
    if(lotIndex < -1.5 && lotIndex > -50000.){
     int treeLot=int(-lotIndex-1.5);
-    if(texelFetch(landUse,ivec2(treeLot%256,treeLot/256),0).a>1.5/255.)transformed=vec3(0.);
+    // Only hide plants in a preview. Bits 3 and 4 are terrain hints.
+    int flags=int(texelFetch(landUse,ivec2(treeLot%256,treeLot/256),0).a*255.+.5);
+    if((flags&6)!=0)transformed=vec3(0.);
    }
    if(lotIndex>=0.){
     int iLot=int(lotIndex+.5);
@@ -458,15 +501,11 @@ export function warpInstances(mat,depth,grid,ghost,lots){
     if(lotIndex < -1.5){
      float tag=fract(-lotIndex);
      if(tag==.25)strata=instanceMatrix*vec4(position,1.);
-     if(tag==.125||tag==.375)strata.w=-smoothstep(-.5,.38,position.y);
      if(tag==.375&&position.y>0.){
       transformed.xz*=.085;
       transformed.x+=.5;
      }
     }
-   `)
-   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`#include <opaque_fragment>
-    if(strata.w<0.)gl_FragColor.a=1.+.88*strata.w;
    `)
    shader.fragmentShader='varying vec4 strata;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
     if(strata.w>.5){
@@ -486,13 +525,16 @@ export function warpInstances(mat,depth,grid,ghost,lots){
      totalEmissiveRadiance+=vec3(1.,.59,.17);
    `)
   }
+  // The plane's unused depth selects traditional glazing (.025),
+  // clear lights (.125) or sliding windows (.25), also at night.
   if(m===glazing){
    shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-    if(night>.5 && finish<.5){
+    if(night>.25 && finish<.5){
      vec2 pane=abs(sash-.5);
      float light=(1.-smoothstep(.36,.41,pane.x))*(1.-smoothstep(.39,.43,pane.y));
-     light*=.29+.71*smoothstep(.013,.035,pane.x)*smoothstep(.01,.026,abs(pane.y-.14));
-     totalEmissiveRadiance+=vec3(1.,.44+.19*warmth,.135)*light*(.54+.4*sash.y)*(.16+.84*smoothstep(.1,.39,warmth));
+     if(finish<.08)light*=.29+.71*smoothstep(.013,.035,pane.x)*smoothstep(.01,.026,abs(pane.y-.14));
+     else if(finish>.2)light*=.29+.71*smoothstep(.01,.027,pane.x);
+     totalEmissiveRadiance+=vec3(.78,.41+.12*warmth,.18)*light*smoothstep(.25,.76,night)*(.54+.4*sash.y)*smoothstep(.4,.49,warmth)*(.22+.57*smoothstep(.48,.98,warmth));
     }
    `)
    shader.vertexShader='varying vec2 sash; varying float finish,warmth;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n sash=uv; warmth=fract(dot(instanceMatrix[3].xyz,vec3(7.31,3.17,11.13))+lotIndex*.618); finish=length(instanceMatrix[2].xyz);')
@@ -512,9 +554,16 @@ export function warpInstances(mat,depth,grid,ghost,lots){
     vec2 q=abs(sash-.5);
     float rim=max(smoothstep(.39-fw.x*.5,.39+fw.x*.5,q.x),smoothstep(.422-fw.y*.5,.422+fw.y*.5,q.y));
     float bars=1.-smoothstep(.025-fw.x*.5,.025+fw.x*.5,q.x);
-    bars=max(bars,1.-smoothstep(.017-fw.y*.5,.017+fw.y*.5,abs(q.y-.14)));
+    if(finish<.08)bars=max(bars,1.-smoothstep(.017-fw.y*.5,.017+fw.y*.5,abs(q.y-.14)));
+    else if(finish<.2)bars=0.;
     vec3 glass=mix(vec3(.019,.044,.056),vec3(.138,.26,.308),sash.y*sash.y);
     glass+=.046*smoothstep(.66,.69,sash.x*.56+sash.y)*(1.-smoothstep(.74,.76,sash.x*.56+sash.y));
+    if(!isOrthographic){
+     float closePane=1.-smoothstep(.012,.06,fw.y);
+     float streak=smoothstep(.965,1.,sin(37.*sash.x+16.*sash.y));
+     glass+=closePane*(.045*streak+.08*pow(sash.y,5.));
+     glass*=1.-.3*closePane*smoothstep(.27,.4,max(q.x,q.y));
+    }
     diffuseColor.rgb=mix(glass,diffuseColor.rgb,max(rim,bars*.77*(1.-smoothstep(.09,.26,fw.x))));
     }
    `)

@@ -58,14 +58,14 @@ test('dense exports keep all plots and zones',()=>{
  assert.deepEqual(loaded.zones,c.zones)
 })
 
-test('pace and bounded activity samples round trip without inventing older observations',()=>{
+test('pace and complete activity samples round trip without inventing older observations',()=>{
  const g=fixture(),c=g.camps[0]
  g.day=104;g.pace=4;c.zone='Europe/Paris'
  c.activityHistory=Array.from({length:100},(_,i)=>({day:i+1,flow:i,cycles:2,deliveries:0,employed:4,home:34,shop:20,visit:30,central:60,score:28}))
  const restored=readSave(JSON.stringify(g))
  assert.equal(restored.pace,4)
  assert.equal(restored.camps[0].zone,c.zone)
- assert.deepEqual(restored.camps[0].activityHistory,c.activityHistory.slice(-90))
+ assert.deepEqual(restored.camps[0].activityHistory,c.activityHistory)
  g.pace=55;c.activityHistory=[null,{day:6},{...c.activityHistory[1],day:104}]
  const invalid=readSave(JSON.stringify(g))
  assert.equal(invalid.pace,1)

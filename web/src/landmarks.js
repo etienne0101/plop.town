@@ -1,3 +1,4 @@
+import {designFor,partStyle} from './designs.js'
 import {groundProfile,lowerFacade} from './foundations.js'
 import {cathedral} from './cathedral.js'
 import {motif} from './ornaments.js'
@@ -201,7 +202,7 @@ function landmark(kind,place,style,progress,rank){
   part(4,0,.316,front,.156,.087,.025,wood)
   dome(0,.405,front,.06,.063,.019,glass)
  }else if(kind==='cathedral'){
-  cathedral(part,rank,roof)
+  cathedral(part,rank,roof,style.custom?style:null)
  }else if(kind==='mosque'){
   block(0,.09,0,.64,.32,.64,wall)
   block(0,.36,0,.7,.055,.7,ivory)
@@ -354,11 +355,13 @@ function landmark(kind,place,style,progress,rank){
 }
 
 export function landscapes(camp,grid,height,put,setLot,terrain){
- const style=styles[camp.style]||styles[options(camp.code,camp.center[1])[0]]
+ const design=designFor(camp)
+ const standard=styles[camp.style]||styles[options(camp.code,camp.center[1])[0]]
  for(const zone of Object.values(camp.zones??{})){
   if(zone.id==='garden'){
    setLot(-1);garden(zone,grid,height,put,terrain);continue
   }
+  const style=design?partStyle(design,zone.kind,zone.lots[0]):standard
   const progress=zone.done/zone.days
   for(const {kind,w,d,lots} of sections(zone)){
    const first=grid.lots[lots[0]],last=grid.lots[lots.at(-1)]

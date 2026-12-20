@@ -28,3 +28,13 @@ test('Return voyages reuse the same route and turn at the same waypoints',()=>{
  assert.equal(Math.abs(along(bend,.5,true).bearing),180)
  assert.equal(along(bend,.51,true).bearing,-90)
 })
+
+import {activeTrips} from '../src/fleet.js'
+test('Simultaneous shipments have reproducible, distinct speeds and starting positions',()=>{
+ const game={...g,transit:Array.from({length:50},()=>({...g.transit[0]}))}
+ const fleet=activeTrips(game)
+ assert.equal(new Set(fleet.map(b=>b.duration)).size,50)
+ assert.equal(new Set(fleet.map(b=>b.offset)).size,50)
+ assert.deepEqual(activeTrips(structuredClone(game)),fleet)
+ assert.equal(activeTrips({...game,day:7}).length,0)
+})

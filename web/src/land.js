@@ -270,7 +270,7 @@ export function enlarge(camp,camps,rules,aim=null){
  }
  if(count<goal)throw Error('Pas assez de terrain accessible pour ajouter 0,20 km².')
  const next={...site,mask,min,max,slope:sum/count,area:count*S*S/1e6}
- if(camps.some(c=>c!==camp&&!c.generated&&overlaps(center,next,c)))throw Error('Extension bloquée par un autre camp.')
+ if(camps.some(c=>c!==camp&&!c.generated&&overlaps(center,next,c)))throw Error('Extension bloquée par un autre territoire.')
  return next
 }
 
@@ -310,6 +310,7 @@ export function extendToward(c,camps,rules,point){
  }
  return {site,links:[...links.values()]}
 }
+
 // A downhill wall can support one exposed storey on an interior ledge.
 // Never extend the claim or grant the same exception to streets.
 export function basementSite(field,site,inside,i){

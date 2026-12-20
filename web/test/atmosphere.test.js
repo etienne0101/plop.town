@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {C,N,S,ids,X} from '../src/land.js'
+import {C,N,S,ids,X,Y} from '../src/land.js'
 import {skyline,cloudAmount} from '../src/mist.js'
 import {strikeTarget,summits} from '../src/sky.js'
 import {granite,shoreRock,slopeRock} from '../src/coast.js'
@@ -100,4 +100,26 @@ test('construction pitch varies for repeated taps and follows building scale',as
   assert.notEqual(plopPitch('home',i),plopPitch('home',i+1))
   assert.ok(plopPitch('castle',i)<plopPitch('home',i))
  }
+})
+
+import {escarpments} from '../src/escarpment.js'
+
+test('sculpted ridges and glacial hollows preserve water, lots and surveyed elevations',()=>{
+ const h=Float32Array.from(ids,i=>1000+12*X(i)+2*Math.sin(Y(i)))
+ const original=h.slice(),water=new Uint8Array(h.length),mask=water.slice()
+ const ground=water.slice(),near=water.slice().fill(8)
+ const build=C
+ mask[build]=1;water[build+4]=1;near[build+3]=1;ground[build-5]=8
+ const scape={line:2000,ground,near}
+ const source=h.map(v=>v/12.5),copy=source.slice()
+ const {ice,rocky}=escarpments(source,{h,water},mask,scape)
+ assert.ok(rocky)
+ assert.equal(ice[build-5],255)
+ for(const offset of [0,1,-N,N+1,3,4])assert.equal(source[build+offset],copy[build+offset])
+ assert.deepEqual(h,original)
+ assert.ok(source.some((y,i)=>Math.abs(y-copy[i])>.2))
+ assert.ok(source.every((y,i)=>Math.abs(y-copy[i])<1))
+ const again=copy.slice()
+ escarpments(again,{h,water},mask,scape)
+ assert.deepEqual(again,source)
 })

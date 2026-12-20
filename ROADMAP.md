@@ -6,6 +6,7 @@ Generated from `web/roadmap.json`: edit it, then run `npm run roadmap` in `web/`
 
 _Regional styles, buildings, colours, materials and visual detail._
 
+- Extend workshop components to monument ornaments, gardens, harbour structures and street furniture.
 - Better neighbouring styles in the workshop for Scandinavia, Eastern Europe, Greece, Britain and the Andes.
 - Grass roofs on some houses in Norway and the Faroe Islands.
 - Steep thatched farmhouses in Japanese mountain villages.
@@ -24,6 +25,8 @@ _Walkers, traffic, weather, water, animals and animation._
 
 _Building tools, workshop, globe, menus, controls and smooth play on every device._
 
+- Optional architecture and scenery packs with selective preloading and offline reuse.
+- Local laws and policies for each town, such as pedestrian streets near schools and markets.
 - Smooth towns on modest phones.
 - Bigger dots on the globe for bigger towns. *Later.*
 
@@ -37,6 +40,7 @@ _Ideas that would need a server or an account. Always optional: offline play sta
 
 _Optional online features for saving and sharing towns._
 
+- Upload and share regional sound packs with local voices, ambient sounds and royalty-free music. *Requested by a player.* *Later.*
 - Save your towns in the cloud and share your creations. *Later.*
 - Multiplayer mode in real time. *Later.*
 

@@ -53,3 +53,15 @@ test('the relay rejects arbitrary fields, foreign origins, unconfigured projects
  const assets={fetch:()=>new Response('game')}
  assert.equal(await (await worker.fetch(new Request('https://plop.town/'),{ASSETS:assets})).text(),'game')
 })
+
+test('Code delivery accepts only a server request and always uses the configured destination',async()=>{
+ const mail=[]
+ const env={PLOP_RELAY:'fixture',PLOP_RECIPIENT:'owner@example.invalid',CODES:{send:async m=>mail.push(m)}}
+ const post=(body,token)=>worker.fetch(new Request('https://plop.town/_code',{method:'POST',headers:{Authorization:'Bearer '+token},body}),env)
+ assert.equal((await post('12345678','other')).status,403)
+ assert.equal((await post('12345678\nCc: test','fixture')).status,400)
+ assert.equal((await post('01234567','fixture')).status,204)
+ assert.equal(mail.length,1)
+ assert.equal(mail[0].to,env.PLOP_RECIPIENT)
+ assert.ok(mail[0].html.includes('01234567')&&mail[0].text.includes('01234567'))
+})

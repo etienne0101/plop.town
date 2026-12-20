@@ -1,6 +1,6 @@
 import TinyQueue from 'tinyqueue'
 
-export const RIVER=1,SEA=2,LAKE=3
+export const RIVER=1,SEA=2,LAKE=3,CANAL=4
 const maxBreak=200,windowMeters=5000
 const disconnected=()=>Error('Pas de chenal continu dans le secteur étudié. Essaie un port intermédiaire.')
 
@@ -215,10 +215,10 @@ export function traceRiver(path,lines,meters,wet){
 
 // At a different zoom a surveyed quay can miss the water by a few metres.
 // Never expand the permitted gap just because the raster is coarse.
-function landing(mask,w,i,meters){
+function landing(mask,w,i,meters,limit){
  if(mask[i])return i
- const x=i%w,y=Math.floor(i/w),radius=Math.floor(25/meters)
- let best=-1,distance=25/meters
+ const x=i%w,y=Math.floor(i/w),radius=Math.floor(limit/meters)
+ let best=-1,distance=limit/meters
  for(let v=Math.max(0,y-radius);v<=Math.min(w-1,y+radius);v++){
   for(let u=Math.max(0,x-radius);u<=Math.min(w-1,x+radius);u++){
    const j=u+v*w
@@ -236,16 +236,39 @@ function landing(mask,w,i,meters){
 function afloat(path,wet){
  for(let i=1;i<path.length;i++){
   const [x,y]=path[i-1],[u,v]=path[i]
-  const n=Math.ceil(Math.hypot(u-x,v-y)*2)
+  const n=Math.ceil(Math.hypot(u-x,v-y)*8)
   for(let k=1;k<=n;k++)if(!wet([x+(u-x)*k/n,y+(v-y)*k/n]))return false
  }
  return true
 }
 
-export function channelRoute({mask,w,start,end,meters,lines=[]}){
- const a=landing(mask,w,start,meters),b=landing(mask,w,end,meters)
- const points=channelPath(mask,w,a,b,maxBreak/meters,meters)
- const wet=([px,py])=>!!mask[Math.round(px)+Math.round(py)*w]
+// Estimate bank separation across four transects. Bank pixels still
+// count on wide rivers. Canal lines are mapped infrastructure.
+export function wideWater(mask,w,meters){
+ const out=mask.slice(),limit=12/meters
+ for(let i=0;i<mask.length;i++){
+  if(mask[i]!==RIVER)continue
+  for(const step of [1,w,w-1,w+1]){
+   const scale=step===1||step===w?1:Math.SQRT2
+   let count=1
+   for(let sign=-1;sign<=1;sign+=2){
+    for(let j=i+step*sign;mask[j]&&count*scale<limit;j+=step*sign){
+     if(step!==w&&Math.abs(j%w-(j-step*sign)%w)>1)break
+     count++
+    }
+   }
+   if(count*scale<limit){out[i]=0;break}
+  }
+ }
+ return out
+}
+
+export function channelRoute({mask,w,start,end,meters,lines=[],strict=false}){
+ if(strict&&meters<=10)mask=wideWater(mask,w,meters)
+ const limit=strict?10:25
+ const a=landing(mask,w,start,meters,limit),b=landing(mask,w,end,meters,limit)
+ const points=channelPath(mask,w,a,b,strict?0:maxBreak/meters,meters)
+ const wet=([px,py])=>px>=-.5&&px<w-.5&&!!mask[Math.round(px)+Math.round(py)*w]
  // Lock both banks of each authorised gap. Smoothing the entire route
  // at once can move a crossing sideways or lengthen it over dry ground.
  const route=[],breaks=[]
@@ -255,6 +278,7 @@ export function channelRoute({mask,w,start,end,meters,lines=[]}){
   const reach=points.slice(first,i)
   let part=reach.length<=2?reach:traceRiver(reach,lines,meters,wet)
   if(!afloat(part,wet))part=simplify(reach,wet,.25)
+  if(strict&&!afloat(part,wet))part=reach
   for(const p of part){
    const q=route.at(-1)
    if(q)distance+=Math.hypot(p[0]-q[0],p[1]-q[1])*meters

@@ -310,7 +310,7 @@ export function plantsFor(scape,lot,cell,rnd,h){
  // Relief and ground details on lots without a tree.
  const relief=k==='rossa'&&r(82)>.36?'tufts':soils[k].relief
  if(relief&&!items.length){
-  const chance=({dunes:.145,ledges:.159,outcrops:.134,scree:.32,pebbles:.107,mounds:.063,tussocks:.25,tufts:.215,stones:.12,drifts:.2})[relief]
+  const chance=({dunes:.145,ledges:.159,outcrops:.134,scree:.042,pebbles:.107,mounds:.063,tussocks:.25,tufts:.215,stones:.12,drifts:.2})[relief]
   if(r(60)<chance*(.12+2.55*patch*patch)){
    const big=relief==='ledges'||relief==='outcrops'
    const s=big?.55+1.58*r(63)**2+.47*patch:.44+1.02*r(63)
@@ -368,10 +368,29 @@ function frond(emit,x,y,z,len,w,color,angle,droop){
  emit(BOX,x+ca*cr*len/2,y+sr*len/2-t/2,z-sa*cr*len/2,len,t,w,color,angle,droop,'near')
 }
 
-export function drawTree(emit,id,x,y,z,s,seed,detailed=true){
+export function drawTree(emit,id,x,y,z,s,seed,detailed=true,close=false){
  const sp=species[id],[leafA,leafB]=sp.leaf,leaf=seed<.5?leafA:leafB,trunk=sp.trunk
  const w=sp.w??1,turn=seed*6.283
  const far=(h,width,color=leaf)=>emit(LOW,x,y+.04,z,width,h,width,color,0,0,'far')
+ // Keep the silhouette. Only the nearest tiles add forks and lateral
+ // foliage, sharing the same trunk and crown batches as the base trees.
+ if(close&&['round','oval','birch','column','conifer','weeping'].includes(sp.form)){
+  const narrow=sp.form==='column'||sp.form==='birch',fir=sp.form==='conifer'
+  const reach=(narrow?.15:sp.form==='oval'?.2:fir?.22:.26)*w
+  for(let k=0;k<4;k++){
+   const a=turn+2.4*k,r=hash(91*k+seed*217)
+   const start=y+s*((fir?.18:.12)+k*.112+.065*r)
+   const [u,v,b]=limb(emit,BOX,x,start,z,s*reach*(1.07+.25*r),.029*s,.03*s,trunk,a,fir?1.53:1.07)
+   const [tx,ty,tz]=limb(emit,BOX,u,v,b,.125*s,.017*s,.016*s,trunk,a+.46,fir?1.32:.51)
+   const d=(narrow?.19:.26)*s*(.91+.34*r)
+   const shade=mix(leaf,k<2?0x243919:0xb2bc5c,.15+.21*r)
+   if(fir)emit(CONE,u,v-.07*s,b,d,.25*s,d,shade,a,0,'near')
+   else{
+    emit(BLOB,tx,ty-.045*s,tz,d,.29*s,d,shade,a,0,'near')
+    emit(BLOB,u,v+.04*s,b,d*1.16,.28*s,d*1.11,mix(leaf,shade,.55),a+.72,0,'near')
+   }
+  }
+ }
  switch(sp.form){
   case 'round':{
    emit(BOX,x,y-.15,z,.08*s,.62*s,.08*s,trunk,turn,0,'near')

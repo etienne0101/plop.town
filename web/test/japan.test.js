@@ -32,3 +32,13 @@ test('Hokkaido houses wear tin roofs of several colours',()=>{
  for(let lead=0;lead<500;lead++)counts.add(hokkaidoRoof(lead))
  assert.equal(counts.size,hokkaidoRoofs.length)
 })
+
+test('Hokkaido gables vary between houses without a repeated cross',()=>{
+ const designs=new Set()
+ for(let i=C;i<C+18;i++){
+  const parts=build('hokkaido',i)
+  assert.ok(!parts.some(a=>a[4]===.163&&a[5]===.013))
+  designs.add(parts.filter(a=>a[4]===.21||a[6]===.25).length)
+ }
+ assert.ok(designs.size>=2)
+})

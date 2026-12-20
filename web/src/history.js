@@ -42,5 +42,15 @@ export function edits(c){
   ;(redo?past:future).push(entry)
   return true
  }
- return {begin,end,move,clear(){past.length=future.length=0;before=null}}
+ // Deleting a style must not discard unrelated construction history, or
+ // allow undo to restore a reference missing from the exported library.
+ function forgetStyle(id,fallback){
+  for(const stack of [past,future])for(let i=stack.length-1;i>=0;i--){
+   const {before,after}=stack[i]
+   if(before.style!==id&&after.style!==id)continue
+   for(const state of [before,after])if(state.style===id)state.style=fallback
+   if(before.style===after.style&&['cells','corners','zones'].every(k=>!Object.keys(before[k]).length))stack.splice(i,1)
+  }
+ }
+ return {begin,end,move,forgetStyle,clear(){past.length=future.length=0;before=null}}
 }

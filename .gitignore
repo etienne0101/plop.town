@@ -8,3 +8,6 @@ web/dist/
 .cloudflare/
 .wrangler/
 .dev.vars*
+web/.benchmark-history.json
+# Keep original recordings local. Ship only the prepared sound bank.
+web/public/sounds/*.mp3

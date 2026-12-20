@@ -45,7 +45,7 @@ export function localize(game){
  visit(document.body)
  const map=document.getElementById('map')
  const observer=new MutationObserver(records=>{
-  records=records.filter(r=>!map.contains(r.target))
+  records=records.filter(r=>!map?.contains(r.target))
   if(records.every(r=>r.type==='childList'&&r.addedNodes.length===1&&r.addedNodes[0].nodeType===3&&!/[a-zÀ-ÿ]/i.test(r.addedNodes[0].data)))return
   refresh()
   for(const r of records){

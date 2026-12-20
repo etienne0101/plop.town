@@ -1,4 +1,7 @@
-import {label} from './labels.js'
+import {broadcast} from './visits.js'
+import {flushDays,recordDay} from './dayRecorder.js'
+import {applies,siteChoices,installDesigns,validDesigns} from './designs.js'
+import {cityName,label} from './labels.js'
 import {readSave,revive} from './saves.js'
 import {keySlot,personalStyle} from './atlasKey.js'
 import {insights,consentControl,syncControls} from './insights.js'
@@ -31,7 +34,7 @@ import {management} from './management.js'
 import {naturalPath,navigateWater} from './navigation.js'
 import {bridgeTypes} from './waterfront.js'
 import {landscape} from './biomes.js'
-import {room,roomless,project,suitability,shape,overlaps,extendToward,enlarge} from './land'
+import {project,room,roomless,suitability,shape,overlaps,extendToward,enlarge} from './land'
 import {initial,migrate,canArch,keys,capacity,production,build,reason,advance,population,bounds,applyRules,quoteLine,removeCamp} from './game'
 const $=q=>document.querySelector(q)
 const layer=$('aside'),tools=$('#tools'),dock=$('#dock'),dialog=$('#editor')
@@ -39,6 +42,7 @@ const english=language==='en'
 $('#admin').innerHTML=icon('gear',20)+'<span>'+label('Management')+'</span>'
 $('#admin').title=label('Management')
 $('#admin').setAttribute('aria-label',label('Management'))
+const guideLink=english?'<a href="/guide/">Guide</a>':'<a href="/fr/">Guide</a>'
 const guide=english?'<a href="/about/">About</a><a href="/guide/">Guide</a>':'<a href="/fr/about/">À propos</a><a href="/fr/">Guide</a>'
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const num=n=>n.toLocaleString(language,{maximumFractionDigits:2})
@@ -51,6 +55,7 @@ const storage=trial?sessionStorage:localStorage
 const store='mapzero.solo.1'
 const savedGame=JSON.parse(storage.getItem(store)||'null',revive)
 const g=migrate(savedGame??initial())
+installDesigns(g.designs??[])
 localize(g)
 const metrics=insights({token:trial?'':import.meta.env.VITE_POSTHOG_TOKEN,region:import.meta.env.VITE_POSTHOG_REGION,
  search:location.search,referrer:document.referrer,
@@ -77,7 +82,7 @@ function atlasHelp(){
  const message=limited?(english?'MapTiler request limit reached.':'Limite de requêtes MapTiler atteinte.'):
  [401,403].includes(atlasStatus)?(english?'Key or website not authorized.':'Clé ou domaine non autorisé.'):
  atlasStatus?(english?'Globe unavailable.':'Globe indisponible.'):''
- return (message?'<p role="status">'+message+' '+(english?'Your camps are still available.':'Tes camps restent accessibles.')+'</p>':'')+
+ return (message?'<p role="status">'+message+' '+(english?'Your towns are still available.':'Tes cités restent accessibles.')+'</p>':'')+
  '<details class="atlas-help"><summary>'+(english?'Use my MapTiler key':'Utiliser ma clé MapTiler')+'</summary>'+
  '<ol><li><a target="_blank" rel="noopener noreferrer" href="https://cloud.maptiler.com/account/keys/">'+(english?'Sign in or create an account':'Se connecter ou créer un compte')+' ↗</a></li><li>'+
  (english?'Choose New key. Allow this origin':'Choisis New key. Autorise cette origine')+' <code>'+esc(location.origin)+'</code></li><li>'+
@@ -97,8 +102,8 @@ function withoutAtlas(status=0){
  render()
 }
 function variants(c){
- const ids=local(c)
- return '<label class="local"><small>Architecture · '+esc(c.code||'Locale')+'</small><select id="architecture">'+ids.map(id=>'<option value="'+id+'" '+(id===(c.style||ids[0])?'selected':'')+'>'+styles[id].name+'</option>').join('')+'</select></label>'
+ const ids=[...local(c),...(g.designs??[]).filter(d=>d.id===c.style||!d.areas.features.length||!c.generated&&applies(d,c.center)).map(d=>d.id)]
+ return '<label class="local"><small>Architecture · '+esc(c.code||'Locale')+'</small><select id="architecture">'+ids.map(id=>'<option value="'+id+'" '+(id===(c.style||ids[0])?'selected':'')+'>'+esc(styles[id]?.name??g.designs.find(d=>d.id===id).name)+'</option>').join('')+'</select></label>'
 }
 let historyLog,dragging=false,firstHouse=false
 const finish={woodDeck:0,flowerDeck:0}
@@ -191,22 +196,31 @@ const surveying='Lecture des altitudes et des rives…'
 function terrainKey(valid){
  return '<div class="terrain-key" translate="no"><span class="'+(valid?'usable':'possible')+'">'+
   label(valid?'Buildable land':'Gentle slopes to check')+'</span>'+
-  (valid?'<span class="basement">'+label('Buildings with basements')+'</span>':'')+'<span class="blocked">'+
+  (valid?'<span class="basement">'+label('Buildings require a raised foundation')+'</span>':'')+'<span class="blocked">'+
   label(valid?'Slope or elevation limit exceeded':'Steep or occupied land')+'</span>'+
   '<small>'+label('Slope limit')+' '+num(g.rules.slope)+' % · '+label('Target area')+' '+num(g.rules.area)+' km²</small></div>'
 }
 let globeMode='',placeIndex=0
 function globeHint(){
  if(!world?.regional)return '<strong>'+label('Zoom in on a region')+'</strong><br>'+label('Click the globe or pinch to zoom.')
- return '<strong>'+label('Choose a spot for your camp')+'</strong><br>'+label('Click a fairly flat area.')+
+ return '<strong>'+label('Choose a spot for your town')+'</strong><br>'+label('Click a fairly flat area.')+
   '<p><mark>'+label('Tip')+'</mark> '+label('Pick a coast or riverbank to open shipping routes.')+'</p>'
+}
+function siteStyle(){
+ const choices=siteChoices(g.designs??[],proposal.center,local(proposal).map(id=>styles[id]))
+ if(!choices.length)return ''
+ return '<label>'+label('Architecture')+'<select id="site-style">'+choices.map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('')+'</select></label>'
+}
+function territoryName(){
+ const value=proposal?.suggestedName||label('Town')+' '+(g.camps.length+1)
+ return '<input id="name" autocomplete="off" maxlength="27" aria-label="Nom de la cité" value="'+esc(value)+'">'
 }
 function placePicker(needed){
  const options=places.map(([name],i)=>'<option value="'+i+'" '+(i===placeIndex?'selected':'')+'>'+label(name)+'</option>').join('')
  return btn('cancel','← '+label('Back to globe'),'back-globe')+'<h1>'+label('Choose a place')+'</h1>'+
   '<select id="place" aria-label="'+label('Choose a place')+'">'+options+'</select>'+
   (busy?'<p role="status">'+esc(busy)+'</p>':proposal?.error?'<p class="error" role="status">'+esc(proposal.error)+'</p>':'')+
-  btn('found',label('Start camp'),'gold full',needed||!proposal?.site?'disabled':'')
+  (proposal?.site?siteStyle()+territoryName():'')+btn('found',label('Create town'),'gold full',needed||!proposal?.site?'disabled':'')
 }
 async function choosePlace(index){
  placeIndex=index
@@ -230,13 +244,13 @@ async function choosePlace(index){
    if(!site.mask.some((open,r)=>open&&berth({field},{r,open})))continue
    const code=await region(center)||country
    if(token!==request)return
-   proposal={site,center,field,code,zone}
+   proposal={site,center,field,code,zone,suggestedName:label(places[index][0])}
    if(dx||dy)w.preview(center)
    w.show(site,center)
    metrics.track('terrain_preview',{terrain:'atlas',result:'ok'})
    return
   }
-  proposal={error:label('No free riverbank here. Try another city.')}
+  proposal={error:label('No free riverbank here. Try another town.')}
  }catch(error){
   if(token===request)proposal={error:label('Map unavailable')}
  }finally{if(token===request){busy=false;render()}}
@@ -247,6 +261,7 @@ let world,current=null,model,proposal,busy=false,request=0,selected='home',notic
 // where no bridge crosses. Trade and visits use it until a road is built.
 let linking=false
 const unlinked=new Set()
+const checkedLines=new WeakSet()
 // Heavy surveys wait until the player is back on the globe and the browser
 // is idle, so they never stall play inside a camp.
 const calm=async()=>{
@@ -258,12 +273,21 @@ async function linkCamps(){
  linking=true
  try{
   g.trails??=[]
-  // Lines surveyed before river routes kept to the water: trace them again.
+  // Upgrade old routes once on the globe. A failed survey leaves the
+  // saved line intact, including voyages already in progress.
   for(const r of g.shipping??[]){
-   if(!r.path||r.afloat)continue
+   if(!r.path||r.surveyVersion>=2||checkedLines.has(r))continue
+   checkedLines.add(r)
    await calm()
-   try{Object.assign(r,await navigateWater(g.camps[r.a],g.camps[r.b],world.style));world.pins(g.camps,g.roads,g.shipping,g.trails);save()}
-   catch(error){r.afloat=true;console.warn('Ligne fluviale',error.message)}
+   if(!world||!g.shipping.includes(r)||r.surveyVersion>=2)continue
+   try{
+    const route=await navigateWater(g.camps[r.a],g.camps[r.b],world.style)
+    if(!g.shipping.includes(r)||r.surveyVersion>=2)continue
+    Object.assign(r,route)
+    world?.pins(g.camps,g.roads,g.shipping,g.trails)
+    save()
+   }
+   catch(error){console.warn('Ligne fluviale',error.message)}
   }
   for(let a=0;a<g.camps.length;a++)for(let b=a+1;b<g.camps.length;b++){
    const A=g.camps[a],B=g.camps[b]
@@ -291,18 +315,34 @@ function confirmDrop(k){
  const many=(n,word,tail='')=>n+' '+word+(n>1?'s':'')+(tail?' '+tail+(n>1?'s':''):'')
  const lost=[many(c.pop,'habitant'),many(built,'construction'),links?many(links,'liaison','fermée'):'',trips?many(trips,'envoi','en route perdu'):'','ses réserves']
  dialog.className='confirm'
- dialog.innerHTML='<form method="dialog"><header><div><small class="kicker">SUPPRIMER UN CAMP</small><h1>Êtes-vous sûr ?</h1></div></header><section><p><b>'+esc(c.name)+'</b> sera supprimé définitivement avec '+lost.filter(Boolean).join(', ')+'.</p><p>Cette action ne peut pas être annulée.</p></section><footer><button value="cancel" autofocus>Annuler</button><button value="drop" class="danger">Supprimer '+esc(c.name)+'</button></footer></form>'
+ dialog.innerHTML='<form method="dialog"><header><div><small class="kicker">SUPPRIMER UNE CITÉ</small><h1>Êtes-vous sûr ?</h1></div></header><section><p><b>'+esc(cityName(c))+'</b> sera supprimé définitivement avec '+lost.filter(Boolean).join(', ')+'.</p><p>Cette action ne peut pas être annulée.</p></section><footer><button value="cancel" autofocus>Annuler</button><button value="drop" class="danger">Supprimer '+esc(cityName(c))+'</button></footer></form>'
  dialog.returnValue=''
  dialog.onclose=()=>{
   dialog.onclose=null;dialog.className=''
   if(dialog.returnValue!=='drop'||g.camps[k]!==c)return
+  if(c.broadcast){
+   say(english?'Stop sharing this town in Cloud before deleting it.':'Arrête le partage de cette ville dans Cloud avant de la supprimer.')
+   return
+  }
   removeCamp(g,k);metrics.track('camp_removed')
   world?.pins(g.camps,g.roads,g.shipping)
-  save();render();say(c.name+' supprimé')
+  save();render();say(cityName(c)+' supprimé')
  }
  dialog.showModal()
 }
-function say(text){clearTimeout(notice);$('#message').textContent=text;notice=setTimeout(()=>$('#message').textContent='',4600)}
+let hintTimeout,hintUntil=0
+function resourceHint(text){
+ if(!text||!/^Il manque |^Réserves insuffisantes/.test(text))return text
+ const now=performance.now()
+ if(now>hintUntil-3500){
+  tools.classList.add('shortage')
+  clearTimeout(hintTimeout)
+  hintUntil=now+5000
+  hintTimeout=setTimeout(()=>tools.classList.remove('shortage'),5000)
+ }
+ return text+' · '+label('Next day')+' ↗'
+}
+function say(text){text=resourceHint(text);clearTimeout(notice);$('#message').textContent=text;notice=setTimeout(()=>$('#message').textContent='',4600)}
 // Terrain arrays are large and rarely change: keep their JSON text and
 // reuse it while their bytes are unchanged. Saves after each action are
 // grouped and written when the browser is idle.
@@ -319,39 +359,52 @@ function arrayText(v){
 }
 let saving=0,unexported=false,reloading=false
 function serialize(){
+  flushDays()
   const parts=[]
   const text=JSON.stringify(g,(k,v)=>ArrayBuffer.isView(v)?'\u0001'+(parts.push(arrayText(v))-1)+'\u0001':v)
   return text.replace(/"\\u0001(\d+)\\u0001"/g,(_,i)=>parts[i])
 }
-function download(){
- const url=URL.createObjectURL(new Blob([serialize()],{type:'application/json'}))
+async function download(){
+ const archive=!!g.designs?.length
+ const text=JSON.stringify(JSON.parse(serialize()),(k,v)=>k==='cloudId'||k==='broadcast'?undefined:v)
+ let payload=text
+ if(archive){
+  try{payload=(await import('./designArchive.js')).packGame(text)}
+  catch{payload=text}
+ }
+ const zip=typeof payload!=='string'
+ const url=URL.createObjectURL(new Blob([payload],{type:zip?'application/zip':'application/json'}))
  const a=document.createElement('a')
- a.href=url;a.download='Plop-Town-'+new Date().toISOString().slice(0,10)+'-D'+g.day+'.json'
+ a.href=url;a.download='Plop-Town-'+new Date().toISOString().slice(0,10)+'-D'+g.day+(zip?'.zip':'.json')
  a.click();metrics.track('save_exported');setTimeout(()=>URL.revokeObjectURL(url),30000)
  unexported=false
 }
 function openSave(){
  const input=document.createElement('input')
- input.type='file';input.accept='.json,application/json'
+ input.type='file';input.accept='.json,.zip,application/json,application/zip'
  input.onchange=async()=>{
   const file=input.files[0]
   if(!file)return
   let text,next
   try{
    if(file.size>32*1024*1024)throw Error()
-   text=await file.text()
+   text=/\.zip$/i.test(file.name)?(await import('./designArchive.js')).unpackGame(new Uint8Array(await file.arrayBuffer())):await file.text()
    next=readSave(text)
   }catch{
    metrics.track('save_import_failed',{reason:'invalid'})
    alert(english?'Invalid or incompatible Plop Town save. Your game is unchanged.':'Sauvegarde Plop Town invalide ou incompatible. Ta partie reste intacte.')
    return
   }
-  const summary=(english?'Day ':'Jour ')+next.day+' · '+next.camps.map(c=>c.name).join(', ')
+  const summary=(english?'Day ':'Jour ')+next.day+' · '+next.camps.map(c=>cityName(c)).join(', ')
   if(g.camps.length){
    if(!confirm(summary+'\n'+(english?'Replace this game? A copy of the current game will download first.':'Remplacer cette partie ? Une copie de la partie actuelle sera téléchargée avant.')))return
-   download()
+   await download()
   }
-  try{storage.setItem(store,JSON.stringify(JSON.parse(text)))}
+  try{
+   const imported=JSON.parse(text)
+   for(const c of imported.camps){delete c.cloudId;delete c.broadcast}
+   storage.setItem(store,JSON.stringify(imported))
+  }
   catch{metrics.track('save_import_failed',{reason:'storage'});alert(english?'Not enough storage. Your game is unchanged.':'Stockage insuffisant. Ta partie reste intacte.');return}
   metrics.track('save_imported')
   reloading=true;clearTimeout(saving)
@@ -366,12 +419,12 @@ function leaveCamp(){
  if(saveNow()){remember();return true}
  const en=language==='en'
  dialog.className='confirm'
- dialog.innerHTML='<form method="dialog"><header><h1>'+(offline?(en?'Leave this camp?':'Quitter ce camp ?'):(en?'Return to the globe?':'Retour au globe ?'))+'</h1></header><section><p>'+(en?'Storage is full. Download a copy before leaving?':'Stockage saturé. Télécharger une copie avant de quitter ?')+'</p></section><footer><button value="cancel">Annuler</button><button value="leave">'+(en?'Leave':'Quitter')+'</button><button class="gold" value="export">'+(en?'Export &amp; leave':'Exporter et quitter')+'</button></footer></form>'
+ dialog.innerHTML='<form method="dialog"><header><h1>'+(offline?(en?'Leave this town?':'Quitter cette cité ?'):(en?'Return to the globe?':'Retour au globe ?'))+'</h1></header><section><p>'+(en?'Storage is full. Download a copy before leaving?':'Stockage saturé. Télécharger une copie avant de quitter ?')+'</p></section><footer><button value="cancel">Annuler</button><button value="leave">'+(en?'Leave':'Quitter')+'</button><button class="gold" value="export">'+(en?'Export &amp; leave':'Exporter et quitter')+'</button></footer></form>'
  dialog.returnValue=''
  return new Promise(resolve=>{
-  dialog.onclose=()=>{
+  dialog.onclose=async()=>{
    dialog.className='';dialog.onclose=null
-   if(dialog.returnValue==='export')download()
+   if(dialog.returnValue==='export')await download()
    resolve(['export','leave'].includes(dialog.returnValue))
   }
   dialog.showModal()
@@ -382,6 +435,7 @@ function saveNow(){
  clearTimeout(saving);saving=0
  try{
   storage.setItem(store,serialize())
+  for(const c of g.camps)if(c.broadcast)broadcast(g,c)
   return true
  }
  catch{metrics.track('save_failed');say('Stockage local saturé. Les dernières modifications ne sont pas sauvegardées.')}
@@ -396,7 +450,7 @@ function totals(){
  const stock=camps.length?keys.map((_,j)=>camps.reduce((n,c)=>n+c.stock[j],0)):g.stock
  camps.forEach(c=>production(g,c).forEach((v,j)=>income[j]+=v))
  const compact=n=>n>=10000?num(Math.round(n/100)/10)+'k':n
- $('#stock').title=current?'Réserves de '+current.name:'Total des réserves'
+ $('#stock').title=current?'Réserves de '+cityName(current):'Total des réserves'
  const signed=n=>n>0?'+'+compact(n):compact(n)
  $('#stock').innerHTML=stock.map((v,j)=>{
   const records=camps.map(c=>c.balance?.materials?.[j])
@@ -432,8 +486,8 @@ function render(){
  if(current){
   const c=current
   const works=Object.values(c.zones??{}).some(z=>z.done<z.days)
-  const identity=btn('campPanel','<b>'+esc(c.name)+'</b>'+'<small>'+icon('people',14)+c.pop+' / '+capacity(g,c)+(works?' · Travaux en cours':'')+'</small>','identity','title="'+label('Management')+'" aria-label="'+label('Management')+' · '+esc(c.name)+' · '+c.pop+' / '+capacity(g,c)+'"')
-  layer.innerHTML='<div class="campbar">'+toolButton('back',offline?(english?'Back to camps':'Retour aux camps'):'Retour au globe')+identity+'</div><div class="camp-actions">'+btn('post',icon('sail')+icon('wagon'),'tool transport','aria-label="'+label('Connections')+'" title="'+label('Connections')+'"')+toolButton('stats',label('City stats'))+toolButton('studio',label('Workshop'))+'</div>'
+  const identity=btn('campPanel','<b>'+esc(cityName(c))+'</b>'+'<small>'+icon('people',14)+c.pop+' / '+capacity(g,c)+(works?' · Travaux en cours':'')+'</small>','identity','title="'+label('Management')+'" aria-label="'+label('Management')+' · '+esc(cityName(c))+' · '+c.pop+' / '+capacity(g,c)+'"')
+  layer.innerHTML='<div class="campbar">'+toolButton('back',offline?(english?'Back to towns':'Retour aux cités'):'Retour au globe')+identity+'</div><div class="camp-actions">'+btn('post',icon('sail'),'tool transport','aria-label="'+label('Connections')+'" title="'+label('Connections')+'"')+toolButton('stats',label('Town stats'))+toolButton('studio',label('Workshop'))+'</div>'
   const extra=btn('extras','•••','extras','aria-label="Afficher les outils" aria-expanded="'+document.body.classList.contains('extras-open')+'"')
   const speeds=['Slow','Normal','Fast','Very fast','Real time'].map((v,i)=>
    btn('pace:'+i,label(v),'','aria-pressed="'+((g.pace??1)===i)+'"')).join('')
@@ -443,7 +497,7 @@ function render(){
   const time=btn('time',$('#village .period')?.textContent||'07 h 30','clock','title="'+label('Next time of day')+'"')
   const next=btn('next','<span>Suivant</span>'+icon('more',17),'gold','title="Jour suivant" aria-label="Jour suivant"')
   tools.innerHTML=extra+'<div class="sun">'+time+icon('day',18)+'<b>Jour '+g.day+'</b>'+pace+next+'</div>'+
-   '<div class="camera">'+btn('camera',icon(cameraOpen?'close':'camera',19),'tool','aria-expanded="'+cameraOpen+'" aria-label="'+label('Map controls')+'" title="'+label('Map controls')+'"')+toolButton('focus','Recentrer · C')+toolButton('district','Quartier suivant · Q')+toolButton('overview','Territoire · T')+'<hr>'+toolButton('plus','Zoom avant · +')+toolButton('minus','Zoom arrière · −')+'<hr>'+toolButton('left','Tourner à gauche · A')+toolButton('right','Tourner à droite · D')+'</div>'
+   '<div class="camera">'+btn('camera',icon(cameraOpen?'close':'camera',19),'tool','aria-expanded="'+cameraOpen+'" aria-label="'+label('Map controls')+'" title="'+label('Map controls')+'"')+toolButton('focus','Recentrer · C')+toolButton('district','Quartier suivant · Q')+toolButton('overview','Cité · T')+'<hr>'+toolButton('plus','Zoom avant · +')+toolButton('minus','Zoom arrière · −')+'<hr>'+toolButton('left','Tourner à gauche · A')+toolButton('right','Tourner à droite · D')+'</div>'
   if(g.day===1&&firstHouse&&!offline){
    tools.querySelector('.sun').insertAdjacentHTML('beforeend','<div class="day-help">'+btn('back',icon('back',16)+label('Explore the globe'),'explore-globe')+'</div>')
   }
@@ -461,13 +515,13 @@ function render(){
  dock.innerHTML=''
  tools.innerHTML=btn('atlasMenu','☰','atlas-menu','aria-label="Afficher les outils" aria-expanded="false"')+btn('studio',label('Workshop'))+
   (!offline&&!proposal&&!busy?btn('cancel',icon('back',20)+'<span>'+(english?'Reset view':'Recentrer')+'</span>','reset-view'):'')
- const camps=g.camps.map((c,i)=>'<div class="camprow">'+btn('camp:'+i,esc(c.name)+'<span>'+c.pop+' hab.  ↗</span>','camp')+btn('drop:'+i,icon('remove',17),'drop','title="Supprimer '+esc(c.name)+'" aria-label="Supprimer '+esc(c.name)+'"')+'</div>').join('')
- const saved=count?'<details class="camp-list"><summary>Mes camps · '+count+'</summary>'+camps+btn('stats',icon('overview',16)+' Statistiques des camps','full stats-open')+day+'</details>':''
+ const camps=g.camps.map((c,i)=>'<div class="camprow">'+btn('camp:'+i,esc(cityName(c))+'<span>'+c.pop+' hab.  ↗</span>','camp')+btn('drop:'+i,icon('remove',17),'drop','title="Supprimer '+esc(cityName(c))+'" aria-label="Supprimer '+esc(cityName(c))+'"')+'</div>').join('')
+ const saved=count?'<details class="camp-list"><summary>'+icon('back',18)+label('My towns')+'</summary><div class="towns">'+camps+'</div>'+day+'</details>':''
  const footer='<nav class="start-links">'+restoreButton()+guide+'</nav>'
- const limit=needed?'<p class="limit">Encore '+needed+' habitants pour fonder un autre camp.</p>'+
-  btn('allowCamps',label('Allow new camps without conditions'),'allow-camps'):''
- const name='<input id="name" autocomplete="off" maxlength="27" aria-label="Nom du camp" value="Camp '+(count+1)+'">'
- const start=english?'Start camp':'Créer le camp'
+ const limit=needed?'<p class="limit">Encore '+needed+' habitants pour fonder une autre cité.</p>'+
+  btn('allowCamps',label('Allow new towns without conditions'),'allow-camps'):''
+ const name=territoryName()
+ const start=label('Create town')
  let block=''
  if(offline&&!busy){
   layer.innerHTML=btn('retry','←　'+(english?'Back to globe':'Retour au globe'),'back-globe')+saved+
@@ -478,7 +532,7 @@ function render(){
    catch(error){metrics.track('terrain_preview',{terrain:'generated',result:'blocked'});say(error.message);return}
    metrics.track('terrain_preview',{terrain:'generated',result:'ok'})
    found()
-  })
+  },g.designs)
   consentControl(layer,metrics,language)
   return
  }
@@ -489,7 +543,7 @@ function render(){
   if(proposal.owner){
    block+='<p>Clique sur la carte du côté à agrandir. Chaque clic déplace l’aperçu.</p>'
    if(!site){layer.innerHTML=block+'<p>'+esc(proposal.error||'')+'</p>'+btn('return','Annuler','sub');return}
-   for(const r of proposal.links)block+=info('Raccord',esc(g.camps[r.b].name))
+   for(const r of proposal.links)block+=info('Raccord',esc(cityName(g.camps[r.b])))
    block+=info('Surface après extension',num(site.area)+' km²')+info('Or disponible',proposal.owner.stock[4])+btn('buy','Agrandir · '+g.rules.goldCost+' or','gold full',proposal.owner.stock[4]<g.rules.goldCost?'disabled':'')+btn('return','Annuler','sub')
    layer.innerHTML=block;return
   }
@@ -497,20 +551,21 @@ function render(){
   if(site){
    const country=proposal.code.split('-')[0]
    const place=country?new Intl.DisplayNames([language],{type:'region'}).of(country):landscape(proposal).name
+   const choice=siteStyle()
    block+='<h1>'+esc(place)+'</h1>'+terrainKey(true)+'<details class="terrain-info"><summary>'+esc(styles[local(proposal)[0]].name)+' · '+num(site.area)+' km²</summary>'+
     info('Paysage',landscape(proposal).name)+
     info('Altitude',Math.round(site.min)+' | '+Math.round(site.max)+' m')+info('Pente moyenne',num(site.slope)+' %')+info('Ponts automatiques',site.bridges.length)+
-    '<p>'+center[1].toFixed(4)+'° · '+center[0].toFixed(4)+'°</p></details>'+name+btn('found',start,'gold full',needed?'disabled':'')
+    '<p>'+center[1].toFixed(4)+'° · '+center[0].toFixed(4)+'°</p></details>'+choice+name+btn('found',start,'gold full',needed?'disabled':'')
   }else block+='<h1>'+label('Site unavailable')+'</h1><p class="error" role="status">'+esc(proposal.error)+'</p>'+
     (proposal.available!=null?info(label('Continuous area'),num(proposal.available)+' km²'):'')+
     (proposal.surveyed?terrainKey(false):'')+
-    (proposal.spots?'<p class="room-hint">'+(proposal.spots.length>1?'Les zones en vert ont assez de place. Touche-en une pour la prévisualiser.':proposal.spots.length?'La zone en vert a assez de place. Touche-la pour la prévisualiser.':'Rien d’assez grand tout près. Essaie une vallée plus large.')+'</p>':'')+
-    (proposal.alternative?btn('nearby',proposal.spots?'Voir la place la plus proche':label('Try the marked spot'),'gold full'):btn('wider',label('Explore nearby'),'full'))+
+    (proposal.spots?'<p class="room-hint">'+(proposal.spots.length?(english?'Select a green area to preview it.':'Touche une zone verte pour la prévisualiser.'):(english?'Try a wider valley.':'Essaie une vallée plus large.'))+'</p>':'')+
+    (proposal.alternative?btn('nearby',label('Try the marked spot'),'gold full'):btn('wider',label('Explore nearby'),'full'))+
     btn('places',label('Choose a place'),'full')
  }else{
   block=globeMode==='manual'?
    btn('cancel','← '+label('Back to globe'),'back-globe')+'<div id="globe-hint" translate="no">'+globeHint()+'</div>':
-   saved+'<h1>'+label('Find a camp')+'</h1>'+btn('manual',icon('focus')+label('Pick on the globe'),'full gold locate')+
+   saved+'<h1>'+label('Choose a town site')+'</h1>'+btn('manual',icon('focus')+label('Pick on the globe'),'full gold locate')+
    btn('places',icon('district')+label('Choose a place'),'full locate')
  }
  const home=!busy&&!proposal&&globeMode!=='manual'
@@ -541,14 +596,14 @@ async function pick(center,style){
  const token=++request
  proposal=null;world.show();world.preview(center);busy=surveying;render()
  let field
- const free=site=>!g.camps.some(c=>!c.generated&&overlaps(center,site,c))
  try{
-  const [terrain,code]=await Promise.all([survey(center,style),region(center)])
+  const suggestion={locale:language}
+  const [terrain,code]=await Promise.all([survey(center,style,false,suggestion),region(center)])
   field=terrain
   if(request!==token)return
   const site=shape(field,g.rules)
-  if(!free(site))throw Error('Cette zone empiète sur un autre camp.')
-  proposal={site,center,field,code}
+  if(g.camps.some(c=>!c.generated&&overlaps(center,site,c)))throw Error('Cette zone empiète sur une autre cité.')
+  proposal={site,center,field,code,suggestedName:suggestion.text}
   world.show(site,center,suitability(center,field,g.rules,g.camps,site))
   metrics.track('terrain_preview',{terrain:'atlas',result:'ok'})
  }catch(e){
@@ -559,7 +614,7 @@ async function pick(center,style){
   if(field){
    const guide=suitability(center,field,g.rules,g.camps)
    if([...roomless,'Cette zone empiète'].some(m=>e.message.startsWith(m))){
-    proposal.spots=room(field,g.rules,{keep:free})
+    proposal.spots=room(field,g.rules,{keep:site=>!g.camps.some(c=>!c.generated&&overlaps(center,site,c))})
     guide.alternative=proposal.spots.length?project(center,...proposal.spots[0].at):null
    }
    proposal.surveyed=true;proposal.alternative=guide.alternative
@@ -574,9 +629,17 @@ function newCamp(land,name){
 }
 async function found(){
   if(!proposal?.site||busy||proposal.owner)return
-  const camp=newCamp(proposal,globeMode==='places'?label(places[placeIndex][0]):$('#name').value.trim()||'Camp '+(g.camps.length+1))
+  const {suggestedName,...land}=proposal
+  if($('#site-style'))land.style=$('#site-style').value
+  const camp=newCamp(land,$('#name').value.trim()||suggestedName||label('Town')+' '+(g.camps.length+1))
   g.camps.push(camp);metrics.track('camp_founded',{terrain:camp.generated?'generated':'atlas',number:g.camps.length});world?.pins(g.camps);save();linkCamps();await enter(camp,'new')
 }
+function refreshIdentity(c){
+  const identity=layer.querySelector('.identity')
+  const count=c.pop+' / '+capacity(g,c)
+  identity.querySelector('small').lastChild.textContent=count+(Object.values(c.zones??{}).some(z=>z.done<z.days)?' · Travaux en cours':'')
+  identity.setAttribute('aria-label',label('Management')+' · '+cityName(c)+' · '+count)
+ }
 async function enter(c,source='open'){
  globeMode=''
  const start=performance.now()
@@ -596,14 +659,6 @@ async function enter(c,source='open'){
  folded=!!reason(g,c,'home')
  selected=folded?'nav':'home'
  historyLog=edits(c);dragging=false;render()
- function refreshHome(){
-  const identity=layer.querySelector('.identity')
-  const count=c.pop+' / '+capacity(g,c)
-  identity.querySelector('small').lastChild.textContent=count+(Object.values(c.zones??{}).some(z=>z.done<z.days)?' · Travaux en cours':'')
-  identity.setAttribute('aria-label',label('Management')+' · '+c.name+' · '+count)
-  totals()
-  tools.querySelector('.day-help')?.remove()
- }
  function modify(i,grid,edge,plan,erase=false){
   if(plan?.restyle){
    if(!restyle(c.cells,grid,i,streetStyles[selected]??0).length)return false
@@ -636,7 +691,7 @@ async function enter(c,source='open'){
    if(streetStyles[action]&&c.cells[j]?.id===action)c.cells[j].profile=streetStyles[action]
    changed=true
   }
-  if(changed&&action==='port')say((c.cells[i].wing!=null?'Aile du port niveau ':'Port niveau ')+c.cells[i].h+' · capacité totale '+portLevel(c)+' · Relie-le à une rue puis ouvre Routes, ports et poste.')
+  if(changed&&action==='port')say((c.cells[i].wing!=null?'Aile du port niveau ':'Port niveau ')+c.cells[i].h+' · capacité totale '+portLevel(c)+' · Relie-le à une rue puis ouvre Liaisons.')
   if(changed){
    const home=action==='home'&&Number.isInteger(i)
    const unlock=home&&Object.values(g.catalog).some(b=>b.requires==='home')
@@ -644,7 +699,9 @@ async function enter(c,source='open'){
    model.redraw(action,home?i:null)
    if(!dragging){
     save()
-    if(home&&!unlock)refreshHome()
+    if(home&&!unlock){
+     refreshIdentity(c);totals();tools.querySelector('.day-help')?.remove()
+    }
     else render()
    }
   }
@@ -665,6 +722,7 @@ async function enter(c,source='open'){
    const style=world?.style??(key?personalStyle(key):preset?await json(preset):null)
    if(style&&current===c)return survey(c.center,style,true)
   },
+  resourceHint,
   blocked(){metrics.build(selected,false,g.day,freeTool()?'free':'grid')},
   suggest(id){
    if(id==='nav')return navigate()
@@ -777,18 +835,7 @@ document.addEventListener('click',async e=>{
   break}
  case 'nearby':if(proposal?.alternative)return pick(proposal.alternative,world.style);break
  case 'found':return found()
- case 'next':{
-  const due=g.mail.filter(m=>!m.received&&m.due===g.day+1)
-  if(current){model.mergeHomes();model.activity.recordDay()}
-  advance(g)
-  metrics.track('day_advanced',{day:g.day,camps:g.camps.length,population:population(g)})
-  if(current){
-   model.refresh()
-   historyLog.clear();model.redraw('day')
-  }
-  save();render()
-  if(due.length)say('Courrier livré à '+[...new Set(due.map(m=>g.camps[m.b].name))].join(', '))
-  break}
+ case 'next':return nextDay()
  case 'post':return manage('connections')
  case 'expand':{
   try{
@@ -814,7 +861,7 @@ document.addEventListener('click',async e=>{
   owner.site=site
   for(const r of proposal.links)if(!g.roads.some(t=>t.a===r.a&&t.b===r.b||t.a===r.b&&t.b===r.a))g.roads.push(r)
   world.pins(g.camps,g.roads,g.shipping,g.trails);save()
-  metrics.track('camp_expanded');world.show();await enter(owner,'expand');say('Territoire agrandi de 0,20 km²');break}
+  metrics.track('camp_expanded');world.show();await enter(owner,'expand');say('Cité agrandie de 0,20 km²');break}
  case 'return':world.show();return enter(proposal.owner)
 
  case 'back':if(!await leaveCamp())return
@@ -915,11 +962,33 @@ dock.addEventListener('wheel',e=>{
  if(compactUI.matches&&row&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){row.scrollLeft+=e.deltaY;e.preventDefault()}
 },{passive:false})
 $('#admin').onclick=()=>manage()
+function nextDay(){
+  tools.classList.remove('shortage');hintUntil=0;clearTimeout(hintTimeout);say('')
+  const due=g.mail.filter(m=>!m.received&&m.due===g.day+1)
+  if(current)model.mergeHomes()
+  recordDay(g,current,current?model.activity:null)
+  const pop=current?.pop,updated=advance(g)
+  metrics.track('day_advanced',{day:g.day,camps:g.camps.length,population:population(g)})
+  if(current){
+   model.refresh()
+   historyLog.clear();model.redraw('day',null,updated.has(current))
+  }
+  save()
+  const unlocked=current&&Object.values(g.catalog).some(b=>b.pop>pop&&b.pop<=current.pop)
+  if(current&&!unlocked&&!updated.has(current)){
+   if(current.pop!==pop)refreshIdentity(current)
+   totals()
+   tools.querySelector('.sun>b').textContent=label('Day')+' '+g.day
+   tools.querySelector('.day-help')?.remove()
+  }else render()
+  if(due.length)say('Courrier livré à '+[...new Set(due.map(m=>cityName(g.camps[m.b])))].join(', '))
+}
 function manage(section='general'){
  if(current)model.mergeHomes()
+ flushDays()
  document.body.classList.remove('extras-open')
  management(dialog,g,current,section,{
-  esc,num,metrics,download,guide,settings,
+  saveNow,esc,num,metrics,download,guide,guideLink,settings,nextDay,
   activity:current?model.activity:null,
   sun(on){g.solarCycle=on;if(!on&&g.pace===4){g.pace=1;render()}model?.syncSun();saveNow()},
   atlasHelp:offline&&!current&&!atlasStatus?atlasHelp():'',
@@ -932,7 +1001,45 @@ function manage(section='general'){
    reloading=true;location.reload()
    return true
   },
-  style:current?.style||(current?local(current)[0]:'alsace'),
+  offline,get designs(){return g.designs??[]},center:current&&!current.generated?current.center:null,canApply:!!current,
+  deleteDesign(id){
+   const previous=g.designs
+   if(!previous?.some(d=>d.id===id))return false
+   const affected=g.camps.filter(c=>c.style===id)
+   g.designs=previous.filter(d=>d.id!==id)
+   for(const c of affected)c.style=local(c)[0]
+   if(!saveNow()){
+    g.designs=previous
+    for(const c of affected)c.style=id
+    return false
+   }
+   installDesigns(g.designs)
+   unexported=true
+   if(current){
+    historyLog.forgetStyle(id,local(current)[0])
+    if(affected.includes(current)){model.refresh();model.redraw()}
+    render()
+   }
+   return true
+  },
+  saveDesign(d,apply){
+   const previous=g.designs,old=current?.style
+   const list=[d,...(previous??[]).filter(p=>p.id!==d.id)]
+   if(!validDesigns(list))return false
+   g.designs=list
+   if(apply&&current){historyLog.begin();current.style=d.id}
+   if(!saveNow()){
+    g.designs=previous
+    if(apply&&current){current.style=old;historyLog.end()}
+    return false
+   }
+   if(apply&&current)historyLog.end()
+   installDesigns(list)
+   unexported=true
+   if(current?.style===d.id){model.refresh();model.redraw();render()}
+   return true
+  },
+  get style(){return current?.style||(current?local(current)[0]:'alsace')},
   projects:()=>current?projects(current):'',
   expand:()=>btn('expand','Agrandir · +0,20 km²　◆ '+g.rules.goldCost),
   async connections(host){
@@ -954,7 +1061,7 @@ function settings(section,close){
  }).join('')+'</div>'
  const card=(name,graph,body,hint='')=>'<details><summary>'+icon(graph)+name+'</summary>'+
   (hint?'<details class="info"><summary aria-label="'+label('More information')+'">i</summary><p>'+hint+'</p></details>':'')+body+'</details>'
- const supplies=reserves.map((c,i)=>'<details '+(c===current||reserves.length===1?'open':'')+'><summary>'+esc(c.name)+'</summary><div class="grid">'+
+ const supplies=reserves.map((c,i)=>'<details '+(c===current||reserves.length===1?'open':'')+'><summary>'+esc(cityName(c))+'</summary><div class="grid">'+
   keys.map((k,j)=>'<label>'+resource(j)+k+input('stock'+i+'-'+j,c.stock[j],0,1e9)+'</label>').join('')+
   (g.camps.length?'<label>Livres'+input('books'+i,c.books,0,1e9)+'</label>':'')+'</div></details>').join('')
  const columns=keys.map(k=>'<th>'+k+'</th>').join('')
@@ -965,7 +1072,7 @@ function settings(section,close){
    b.cost.map((v,j)=>'<td>'+input(id+j,v)+'</td>').join('')+'<td>'+(b.yielding?input(id+'rate',b.yielding[1])+' '+keys[b.yielding[0]]:'·')+'</td></tr>').join('')+'</table>'
  section.innerHTML='<form class="rules">'+(current?variants(current):'')+
   card('Réserves locales','farms',supplies)+
-  card('Territoires et population','district',fields(['area','slope','range','goldCost','settlers','expand','housing','floors'])+'<label>'+check('expandFree',g.expandFree)+' Autoriser les nouveaux camps sans condition</label>','Les limites géographiques et la population de départ concernent les prochains camps.')+
+  card('Cités et population','district',fields(['area','slope','range','goldCost','settlers','expand','housing','floors'])+'<label>'+check('expandFree',g.expandFree)+' Autoriser les nouvelles cités sans condition</label>','Les limites géographiques et la population de départ concernent les prochaines cités.')+
   card('Ponts','ways',fields(['span','bridgeGrade','stoneLimit']),'La pente et le choix du matériau concernent les nouveaux ponts routiers et cyclables.')+
   card(label('Connections'),'network',fields(['woodKm','stoneKm','speed']))+
   card('Rendements régionaux','stats',rates,'Multiplicateurs appliqués à chaque journée de production.')+
@@ -1129,4 +1236,10 @@ async function resume(){
  }
  if(context){manage();$('#desk-panel').scrollTop=context.scroll}
 }
-resume()
+addEventListener('plop-sync-failed',()=>say(english?'Live sharing interrupted':'Partage en direct interrompu'))
+resume().then(async()=>{
+ if(import.meta.env.VITE_SUPABASE_URL&&new URLSearchParams(location.search).has('code')){
+  try{await (await import('./cloud.js')).signInCallback();manage('cloud')}
+  catch{say(english?'Link expired or opened in another browser':'Lien expiré ou ouvert dans un autre navigateur')}
+ }
+})

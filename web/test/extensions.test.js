@@ -31,7 +31,7 @@ test('extension additive et refus si un voisin occupe la couronne',()=>{
  assert.ok(Math.abs(bigger.area-c.site.area-.2)<1e-6)
  assert.ok(c.site.mask.every((v,i)=>!v||bigger.mask[i]))
  assert.equal(overlaps(c.center,c.site,other),false)
- assert.throws(()=>enlarge(c,[c,other],defaults),/autre camp/)
+ assert.throws(()=>enlarge(c,[c,other],defaults),/autre territoire/)
 })
 test('migration des stocks sans création, même après rechargement',()=>{
  const g=initial();g.camps=[camp(),camp(),camp()]

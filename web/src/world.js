@@ -1,23 +1,10 @@
-import {label,language} from './labels.js'
+import {cityName,label,language} from './labels.js'
 import {keySlot,personalStyle} from './atlasKey.js'
-import {voyages} from './fleet.js'
+import {sailboats} from './sailboats.js'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import {outline,project,X,Y,N} from './land'
 import {json} from './tiles'
-// A small sailing boat seen from above, bow up: hull, deck, sail and pennant.
-function boatIcon(){
- const w=44,h=60,c=new OffscreenCanvas(w,h),x=c.getContext('2d')
- x.lineJoin='round'
- x.beginPath();x.moveTo(22,3);x.bezierCurveTo(33,14,34,40,30,56);x.lineTo(14,56);x.bezierCurveTo(10,40,11,14,22,3);x.closePath()
- x.fillStyle='#6e3b24';x.fill();x.lineWidth=2.4;x.strokeStyle='#2a1a12';x.stroke()
- x.beginPath();x.moveTo(22,9);x.bezierCurveTo(29,18,29,40,27,51);x.lineTo(17,51);x.bezierCurveTo(15,40,15,18,22,9);x.closePath()
- x.fillStyle='#d99a57';x.fill()
- x.beginPath();x.moveTo(7,30);x.quadraticCurveTo(22,20,37,30);x.lineTo(35,35);x.quadraticCurveTo(22,27,9,35);x.closePath()
- x.fillStyle='#fff6e2';x.fill();x.lineWidth=1.6;x.strokeStyle='#5b4a3a';x.stroke()
- x.fillStyle='#c24730';x.fillRect(20,14,4,7)
- return x.getImageData(0,0,w,h)
-}
 export async function globe(onPick,onError,onCamp){
  const key=sessionStorage.getItem(keySlot)
  const preset=import.meta.env.VITE_MAPTILER_STYLE
@@ -142,12 +129,11 @@ export async function globe(onPick,onError,onCamp){
   map.addSource('natural',{type:'geojson',data:empty})
   map.addLayer({id:'footpath',type:'line',source:'natural',filter:['==',['get','boat'],0],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#f3dcae','line-opacity':.9,'line-width':['interpolate',['linear'],['zoom'],6,1,13,3],'line-dasharray':[.4,1.8]}})
   map.addLayer({id:'rowing',type:'line',source:'natural',filter:['==',['get','boat'],1],layout:{'line-cap':'round'},paint:{'line-color':'#bff4ff','line-width':['interpolate',['linear'],['zoom'],6,1.2,13,3.5],'line-dasharray':[1.2,1.2]}})
-  map.addSource('sailing',{type:'geojson',data:empty})
-  map.addLayer({id:'channel',type:'line',source:'sailing',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#9af2eb','line-width':3,'line-dasharray':[2,1.6]}})
-  map.addImage('boat',boatIcon(),{pixelRatio:2})
-  map.addSource('fleet',{type:'geojson',data:empty})
-  map.addLayer({id:'wake',type:'circle',source:'fleet',filter:['==',['get','docked'],0],paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,3,12,9],'circle-color':'#e9fffb','circle-opacity':.35,'circle-blur':.8}})
-  map.addLayer({id:'boats',type:'symbol',source:'fleet',layout:{'icon-image':'boat','icon-rotate':['get','bearing'],'icon-rotation-alignment':'map','icon-allow-overlap':true,'icon-ignore-placement':true,'icon-size':['interpolate',['linear'],['zoom'],4,.55,9,.85,14,1.3]}})
+  map.addSource('sailing',{type:'geojson',data:empty,tolerance:.25})
+  const route={type:'line',source:'sailing',layout:{'line-cap':'round','line-join':'round'}}
+  const ink={'line-color':'#2049b2','line-width':['interpolate',['linear'],['zoom'],5,1.3,12,2.4]}
+  map.addLayer({...route,id:'sea-routes',maxzoom:10,paint:{...ink,'line-opacity':['interpolate',['linear'],['zoom'],3,.32,8,.62,10,0]}})
+  map.addLayer({...route,id:'channel',minzoom:8,paint:{...ink,'line-opacity':['interpolate',['linear'],['zoom'],8,0,10,.74],'line-dasharray':[2,2.2]}})
   map.addSource('settled',{type:'geojson',data:empty})
   map.addLayer({id:'holdings',type:'line',source:'settled',minzoom:8,paint:{'line-color':'#2049b2','line-width':2.3}})
   borders()
@@ -234,8 +220,30 @@ export async function globe(onPick,onError,onCamp){
    type:'Feature',properties:{},geometry:{type:'MultiLineString',coordinates:outline(c.site,c.center)}
   }))})
  }
+ // Group by projected distance only when the camera settles. Keep the
+ // actual markers at their surveyed coordinates, including across ±180°.
+ function groupPins(){
+  const groups=[]
+  for(let i=0;i<old.length;i++){
+   const pin=old[i],el=pin.getElement(),point=map.project(pin.getLngLat())
+   el.hidden=false
+   el.removeAttribute('data-count')
+   el.setAttribute('aria-label',settlements[i].name)
+   if(map.getZoom()>=15||map.getZoom()<5&&pin.getLngLat().distanceTo(map.unproject(point))>50000)continue
+   const group=groups.find(g=>point.dist(g.point)<35)
+   if(group){el.hidden=true;group.size++}
+   else groups.push({point,el,size:1})
+  }
+  for(const {size,el} of groups)if(size>1){
+   el.dataset.count=size
+   el.setAttribute('aria-label',size+' '+label('Towns')+' · '+label('Zoom in'))
+   el.classList.remove('named')
+  }
+ }
+ map.on('moveend',groupPins)
  function pins(camps,paths=roads,lines=shipping,ways=natural){
   shipping=lines;natural=ways
+  vessels.changed()
   roads=paths
   settlements=camps.filter(c=>!c.generated)
   borders()
@@ -243,11 +251,15 @@ export async function globe(onPick,onError,onCamp){
   old=settlements.map(c=>{
    const i=camps.indexOf(c)
    const el=document.createElement('button')
-   el.className='pin';el.setAttribute('aria-label',c.name)
+   el.className='pin';el.setAttribute('aria-label',cityName(c))
    const name=document.createElement('span')
-   name.textContent=c.name;el.append(name)
+   name.textContent=cityName(c);el.append(name)
    el.onclick=e=>{
     e.stopPropagation()
+    if(el.dataset.count){
+     map.easeTo({center:project(c.center,X(c.site.anchor),Y(c.site.anchor)),zoom:Math.min(15,map.getZoom()+3)})
+     return
+    }
     if(overview)return overview.pick(i)
     if(e.detail&&matchMedia('(hover:none)').matches&&!el.classList.contains('named')){
      quiet();el.classList.add('named');return
@@ -257,30 +269,10 @@ export async function globe(onPick,onError,onCamp){
    }
    return new maplibregl.Marker({element:el}).setLngLat(project(c.center,X(c.site.anchor),Y(c.site.anchor))).addTo(map)
   })
+  groupPins()
   overview?.layout()
  }
- // Boats sail along their channel through the game day: one day lasts
- // fourteen seconds on the globe. Redraw at about ten frames a second.
- let game=null,sailing=0
- function fleet(source){
-  game=source
-  cancelAnimationFrame(sailing)
-  let last=0
-  const step=now=>{
-   if(document.hidden||map.getContainer().hidden||!active){
-    sailing=setTimeout(()=>fleet(game),700)
-    return
-   }
-   sailing=requestAnimationFrame(step)
-   if(now-last<95)return
-   last=now
-   const g=game?.()
-   const boats=g?voyages(g,(now/14000)%1):[]
-   map.getSource('fleet')?.setData({type:'FeatureCollection',features:boats})
-   if(!boats.length){cancelAnimationFrame(sailing);sailing=setTimeout(()=>fleet(game),2000)}
-  }
-  sailing=requestAnimationFrame(step)
- }
+ const vessels=sailboats(map)
  // Borrow the live atlas, including its existing routes, tiles and credits.
  function network(host,pick){
   const node=map.getContainer(),marker=document.createComment('atlas')
@@ -290,7 +282,13 @@ export async function globe(onPick,onError,onCamp){
   // Place nearby labels on opposite sides of their markers after a move.
   function layout(){
    const occupied=[]
-   const labels=old.map(m=>{
+   // Town labels can otherwise sit beneath the zoom and overview controls.
+   const frame=node.getBoundingClientRect()
+   const controls=[...host.querySelectorAll('#frame,.maplibregl-ctrl-group')].map(el=>{
+    const box=el.getBoundingClientRect()
+    return {left:box.left-frame.left,right:box.right-frame.left,top:box.top-frame.top,bottom:box.bottom-frame.top}
+   })
+   const labels=old.filter(m=>!m.getElement().hidden&&!m.getElement().dataset.count).map(m=>{
     const name=m.getElement().firstElementChild
     const {x,y}=map.project(m.getLngLat())
     return {name,x,y,w:name.offsetWidth}
@@ -300,7 +298,9 @@ export async function globe(onPick,onError,onCamp){
     if(x<0||x>width||y<0||y>node.clientHeight)continue
     const left=Math.max(2,Math.min(width-w-2,x-w/2))
     name.style.marginLeft=(left-x+w/2)+'px'
-    const top=[y-40,y+14].find(top=>!occupied.some(r=>left<r.right+3&&left+w+3>r.left&&Math.abs(top-r.top)<30))
+    const top=[y-47,y+20].find(top=>top>=0&&top+26<node.clientHeight&&
+     !controls.some(r=>left<r.right+3&&left+w+3>r.left&&top+28>r.top&&top<r.bottom+3)&&
+     !occupied.some(r=>left<r.right+3&&left+w+3>r.left&&Math.abs(top-r.top)<30))
     name.classList.toggle('below',top>y)
     name.classList.toggle('crowded',top==null)
     if(top!=null)occupied.push({top,left,right:left+w})
@@ -318,7 +318,7 @@ export async function globe(onPick,onError,onCamp){
    for(const [lon,lat] of points)bounds.extend([origin+((lon-origin+540)%360)-180,lat])
    if(bounds.getNorth()===bounds.getSouth()&&bounds.getEast()===bounds.getWest())
     map.jumpTo({center:points[0],zoom:11})
-   else map.fitBounds(bounds,{padding:Math.min(56,Math.floor(node.clientWidth/6)),maxZoom:13,duration:0})
+   else map.fitBounds(bounds,{padding:Math.min(94,Math.floor(Math.min(node.clientHeight,node.clientWidth)*.255)),maxZoom:13,duration:0})
   }
   function restore(){
    if(!overview)return
@@ -334,5 +334,5 @@ export async function globe(onPick,onError,onCamp){
   }
   return {fit,restore}
  }
- return {network,get overviewActive(){return !!overview},map,pins,show,spots,style,fleet,reset,approach,preview,get regional(){return map.getZoom()>=regionalZoom},dispose(){overview?.restore();clearTimeout(sailing);cancelAnimationFrame(sailing);map.remove()},get opening(){return opening}}
+ return {network,get overviewActive(){return !!overview},map,pins,show,spots,style,fleet:vessels.fleet,reset,approach,preview,get regional(){return map.getZoom()>=regionalZoom},dispose(){overview?.restore();vessels.dispose();map.remove()},get opening(){return opening}}
 }

@@ -80,7 +80,7 @@ export function granite(emit,p,sample,rand){
  const w=cliff?1.62+rand(seed+4)*.5:.22+.71*relief+.29*rand(seed+4)
  const foot=sample(x+.48*u,z+.48*v),lip=sample(x-.55*u,z-.55*v)
  const h=cliff?Math.max(.5,lip-foot+.18,cliff*.77)*(.83+.31*rand(seed+2)):w*(.21+.33*relief)
- const bottom=cliff?foot-.19:sample(x,z)-h*.47
+ const bottom=cliff?Math.min(foot-.19,sample(x,z)-.25):sample(x,z)-h*.47
  if(cliff||grade>.28)emit(5,x,bottom,z,w,h+.13,w*.72,color(6),angle,0,'far')
  // Single fractured crown, a lower shoulder, then detached talus whose
  // bases are sampled separately so the fragments rest on sloping ground.

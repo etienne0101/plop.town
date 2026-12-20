@@ -1,10 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
  <circle cx="26" cy="38" r="24" fill="#2049b2"/>
  <path fill="#aae0ff" d="M5 31l7 3 5 6 8 3 2 5-5 4-1 6-5-5-2-9-5-3-1-5-4-3zm6-9 10-5 9 2-4 5-6 3-2 6-6-2 3-5zm20 15 6-4 10 3-2 8-6 2-4 8-4-4-1-6-4-4z"/>
- <g transform="rotate(28 43 24)" stroke-linejoin="round">
-  <path d="M29 22 43 10l14 12h-4v13H33V22Z" fill="white" stroke="white" stroke-width="7"/>
-  <path d="M33 21v13h20V21L43 12z" fill="#fff" stroke="#15377f" stroke-width="3"/>
-  <path fill="#2049b2" d="M27 21 43 7l16 14-3 3-13-11-13 11zm13 13v-9h6v9z"/>
+ <g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 21 28 9 38 6 50 20 60 29 59 41 49 46 20 37Z" stroke="white" stroke-width="6" fill="white"/>
+  <g stroke="#173986" stroke-width="2.2">
+   <path fill="#fff" d="M20 20 28 10 38 22V28L43 22 50 31V46L20 37Z"/>
+   <path fill="#aae0ff" d="M38 22 49 19V25L38 29ZM50 31 59 28V41L50 46Z"/>
+   <path fill="#2049b2" d="M18 21 28 9 39 6 50 19 38 23 28 11Z"/>
+   <path fill="#2049b2" d="M36 30 43 21 53 18 61 28 50 32 43 23Z"/>
+  </g>
+  <path d="M24 20l3 1v5l-3-1zm6 2 3 1v5l-3-1zm-4 7 6 1.8v10L26 39zm15 3 5 1.5v6L41 38z" fill="#173986"/>
+  <path d="m46 8 1-6m5 9 5-6m0 11 5-2" fill="none" stroke="#2049b2" stroke-width="3.5"/>
  </g>
- <path d="m44 7-1-5m8 7 3-6m2 11 6-2" fill="none" stroke="#2049b2" stroke-width="3.6" stroke-linecap="round"/>
 </svg>

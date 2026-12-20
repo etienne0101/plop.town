@@ -33,9 +33,33 @@ export async function countOpen(request,env,send=fetch){
   return reply(response.ok?204:502)
  }catch{return reply(502)}
 }
+// Only the server can request delivery. Neither the address nor the message
+// can be supplied by the caller. Never put a code in a URL or log.
+async function sendCode(request,env){
+ if(request.method!=='POST'||!env.PLOP_RELAY||!env.PLOP_RECIPIENT||
+    request.headers.get('Authorization')!=='Bearer '+env.PLOP_RELAY)return reply(403)
+ const code=await request.text()
+ if(!/^[0-9]{8}$/.test(code))return reply(400)
+ try{
+  await env.CODES.send({
+   from:'code@login.plop.town',to:env.PLOP_RECIPIENT,
+   subject:'Plop Town · Code de connexion / Sign-in code',
+   text:`Plop Town · ${code} · Code à usage unique valable 10 minutes. Ne le partagez jamais. / One-time code valid for 10 minutes. Never share it.`,
+   html:`<div style="font:16px/1.6 system-ui,sans-serif;color:#143578;max-width:480px;margin:auto">
+<h1>Plop Town</h1>
+<p>Votre code de connexion à usage unique<br>Your one-time sign-in code</p>
+<strong style="font-size:32px;letter-spacing:4px">${code}</strong>
+<p>Saisissez-le dans Gestion → Cloud. Ne le partagez jamais.<br>Enter it in Management → Cloud. Never share this code.</p>
+<p>Si vous n’avez rien demandé, ignorez cet e-mail.<br>If you did not request a code, ignore this email.</p>
+</div>`
+  })
+  return reply(204)
+ }catch{return reply(502)}
+}
 export default {
  fetch(request,env){
   const url=new URL(request.url)
+  if(url.pathname==='/_code')return url.origin===site&&!url.search?sendCode(request,env):reply(404)
   if(url.pathname!=='/_audience')return env.ASSETS.fetch(request)
   return url.origin===site&&!url.search?countOpen(request,env):reply(404)
  }

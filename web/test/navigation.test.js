@@ -135,3 +135,35 @@ test('Diagonal dry cells count at their full physical length',()=>{
  assert.throws(()=>channelRoute(input),/chenal/)
  assert.ok(channelRoute({...input,meters:140}).length>=4)
 })
+
+import {gentleWater} from '../src/navigation.js'
+import {CANAL} from '../src/channel.js'
+
+test('New surveys require continuous water and reject narrow rivers but allow mapped canals',()=>{
+ const w=90,mask=new Uint8Array(w*w),row=45*w
+ const route=()=>channelRoute({mask,w,start:row+4,end:row+85,meters:4,strict:true})
+ mask.fill(RIVER,row,row+w)
+ assert.throws(route,/chenal/)
+ mask.fill(CANAL,row,row+w)
+ assert.ok(route().length>=2)
+ mask[row+30]=0
+ assert.throws(route,/chenal/)
+ mask.fill(RIVER,row-w,row+2*w)
+ assert.ok(route().length>=2)
+})
+
+test('Gradient limits work uphill and downhill, tolerate a flat high lake and distinguish locks',()=>{
+ const profile=(rise,locked=false)=>Array.from({length:91},(_,i)=>({at:i*100,height:800+i*rise/10,canal:locked?i*100:0}))
+ for(const direction of [1,-1]){
+  assert.equal(gentleWater(profile(2*direction)),true)
+  assert.equal(gentleWater(profile(5*direction)),false)
+  assert.equal(gentleWater(profile(9*direction,true)),true)
+  assert.equal(gentleWater(profile(18*direction,true)),false)
+ }
+ assert.equal(gentleWater(profile(0)),true)
+ const cliff=profile(0)
+ cliff[16].height+=14
+ assert.equal(gentleWater(cliff),false)
+ cliff[16].height=NaN
+ assert.equal(gentleWater(cliff),false)
+})

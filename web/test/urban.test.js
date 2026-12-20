@@ -79,7 +79,7 @@ test('les plantations s’arrêtent au carrefour et les marches évitent l’eau
  assert.equal(composeStreet({...grid,lots},{},hub,end,'pedestrian','',false,true).count,2)
 })
 
-import {guidePlan,motive} from '../src/advice.js'
+import {guidePlan} from '../src/advice.js'
 import {bikeRoad} from '../src/streets.js'
 import {traceLine} from '../src/lines.js'
 import {trafficPlan} from '../src/traffic.js'
@@ -124,11 +124,4 @@ test('le boulevard cyclable dessert deux rangées et donne accès aux vélos',()
   assert.ok(bikeRoad(cell))
  }
  assert.ok(trafficPlan(c,grid,g).trips.some(t=>t.vehicle==='bike'))
-})
-
-test('district ideas explain the suggested building, not only the district',()=>{
- assert.equal(motive(8,'home'),'Loger de nouveaux habitants')
- assert.notEqual(motive(8,'bakery'),'Loger de nouveaux habitants')
- assert.notEqual(motive(7,'home'),motive(7,'cafe'))
- assert.equal(motive(3,'bakery'),'Créer une rue commerçante')
 })

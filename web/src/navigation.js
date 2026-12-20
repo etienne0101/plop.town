@@ -3,7 +3,7 @@ import {json,load} from './tiles.js'
 import {X,Y,project} from './land.js'
 import {portOf} from './ports.js'
 
-import {roundPath,channelRoute,RIVER,SEA,LAKE} from './channel.js'
+import {roundPath,channelRoute,RIVER,SEA,LAKE,CANAL} from './channel.js'
 export {roundPath,channelPath} from './channel.js'
 
 // Use the existing tile cache on the main thread. The temporary search
@@ -34,8 +34,9 @@ export async function waterSurvey(from,to,style){
  const merc=([x,y])=>[(x+180)/360,(1-Math.asinh(Math.tan(y*rad))/Math.PI)/2]
  const [x,y]=merc(from),[u,v]=merc(to)
  const span=Math.max(Math.abs(x-u),Math.abs(y-v),.000032)*1.65
- const w=1024,ox=(x+u-span)/2,oy=(y+v-span)/2
- const z=Math.max(0,Math.min(13,Math.floor(Math.log2(4/span)))),n=2**z
+ const width=40075017*span*Math.cos((from[1]+to[1])*rad/2)
+ const w=Math.min(1536,Math.max(1024,Math.ceil(width/8))),ox=(x+u-span)/2,oy=(y+v-span)/2
+ const z=Math.max(0,Math.min(13,Math.floor(Math.log2(5/span)))),n=2**z
  const canvas=new OffscreenCanvas(w,w),ctx=canvas.getContext('2d',{willReadFrequently:true})
  const source=await json(style.sources.maptiler_planet_v4.url)
  const tasks=[]
@@ -53,10 +54,10 @@ export async function waterSurvey(from,to,style){
     const f=layer.feature(k)
     const kind=f.properties.class
     const river=kind==='river'||kind==='canal'
-    if(f.properties.intermittent||f.type===2&&!river)continue
+    if(f.properties.intermittent||f.properties.brunnel==='tunnel'||f.properties.covered||kind==='swimming_pool'||f.type===2&&!river)continue
     // Reuse the colour channels of the existing canvas to separate
     // flowing water and the sea from lakes and unclassified polygons.
-    ctx.fillStyle=ctx.strokeStyle=river?'#f00':['ocean','sea','bay','strait'].includes(kind)?'#0f0':'#000'
+    ctx.fillStyle=ctx.strokeStyle=kind==='canal'?'#00f':river?'#f00':['ocean','sea','bay','strait'].includes(kind)?'#0f0':'#000'
     ctx.beginPath()
     for(const line of f.loadGeometry()){
      const centreline=f.type===2?[]:null
@@ -68,32 +69,150 @@ export async function waterSurvey(from,to,style){
      if(centreline)lines.push(centreline)
     }
     if(f.type===3)ctx.fill('evenodd')
-    if(f.type===2){ctx.lineWidth=2.5;ctx.stroke()}
+    // A centreline helps follow a bend but gives no evidence of
+    // navigable width. Only canals can supply their own narrow fairway.
+    if(f.type===2&&(kind==='canal'||width/w>10)){
+     ctx.lineWidth=kind==='canal'?Math.max(1.25,7*w/width):1.25
+     ctx.stroke()
+    }
    }
   }
  }
  const data=ctx.getImageData(0,0,w,w).data
  const mask=new Uint8Array(w*w)
- for(let i=0;i<mask.length;i++)if(data[4*i+3]>45)mask[i]=data[4*i]>127?RIVER:data[4*i+1]>127?SEA:LAKE
+ for(let i=0;i<mask.length;i++)if(data[4*i+3]>110)mask[i]=data[4*i+2]>127?CANAL:data[4*i]>127?RIVER:data[4*i+1]>127?SEA:LAKE
  const pixel=(a,b)=>Math.floor((a-ox)*w/span)+w*Math.floor((b-oy)*w/span)
- const meters=40075017*span/w*Math.cos(from[1]*rad)
- return {input:{mask,w,start:pixel(x,y),end:pixel(u,v),meters,lines},ox,oy,span}
+ const meters=width/w
+ return {input:{mask,w,start:pixel(x,y),end:pixel(u,v),meters,lines,strict:true},ox,oy,span}
 }
-export async function navigateWater(a,b,style){
- const from=port(a),to=port(b)
- if(Math.abs(from[0]-to[0])>180)to[0]+=Math.sign(from[0]-to[0])*360
- const {input,ox,oy,span}=await waterSurvey(from,to,style)
- const {w}=input
- const points=await solveChannel(input)
- const round=n=>Math.round(n*1e5)/1e5
- const path=points.map(([i,j])=>[round((ox+(i+.5)*span/w)*360-180),round(Math.atan(Math.sinh(Math.PI*(1-2*(oy+(j+.5)*span/w))))/rad)])
- path[0]=from;path[path.length-1]=to
+const blocked=()=>Error('Pas de chenal continu dans le secteur étudié. Essaie un port intermédiaire.')
+
+// Compare several overlapping reaches in both directions. Allow 4 m
+// of DEM noise, then 2.5 m/km of fall, or 12 m/km on a locked canal.
+// A flat mountain lake is fine. A climb to reach it must pass the test.
+export function gentleWater(samples){
+ for(let i=0;i<samples.length;i++){
+  const p=samples[i]
+  if(!Number.isFinite(p.height))return false
+  for(const n of [5,12,30,60]){
+   const q=samples[Math.min(i+n,samples.length-1)]
+   const length=q.at-p.at
+   if(length>0&&Math.abs(q.height-p.height)>4+.0025*length+.0095*(q.canal-p.canal))return false
+   if(i+n>=samples.length-1)break
+  }
+ }
+ return true
+}
+
+// Fetch only terrain tiles intersecting the final inland track. Read the
+// low end of a 3 by 3 footprint to suppress bank and bridge artefacts.
+async function checkRelief(samples,style){
+ if(!samples.length)return
+ const source=await json(style.sources.terrain_rgb.url)
+ const z=Math.min(12,source.maxzoom??12),n=2**z,groups=new Map()
+ for(const p of samples){
+  const x=Math.floor(p.x*n),y=Math.floor(p.y*n),key=x+','+y
+  if(!groups.has(key))groups.set(key,{x,y,points:[]})
+  groups.get(key).points.push(p)
+ }
+ if(groups.size>80)throw blocked()
+ for(const {x,y,points} of groups.values()){
+  const {width,height,data}=await load(source.tiles[0],x,y,true,z)
+  for(const p of points){
+   const u=Math.floor((p.x*n-x)*width),v=Math.floor((p.y*n-y)*height)
+   p.height=Infinity
+   for(let j=Math.max(0,v-1);j<=Math.min(height-1,v+1);j++)
+   for(let i=Math.max(0,u-1);i<=Math.min(width-1,u+1);i++){
+    const k=(j*width+i)*4
+    if(data[k+3])p.height=Math.min(p.height,((data[k]*256+data[k+1])*256+data[k+2])/10-10000)
+   }
+  }
+ }
+ if(!gentleWater(samples))throw Error('Pente trop forte pour naviguer. Essaie un port plus en aval.')
+}
+
+function routeLength(path){
  let km=0
  for(let i=1;i<path.length;i++){
   const [lon,lat]=path[i-1],[a,b]=path[i]
   km+=111.32*Math.hypot((lon-a)*Math.cos((lat+b)*rad/2),lat-b)
  }
- return {km,path,afloat:true}
+ return km
+}
+const mediterranean=([lon,lat])=>lon>=2.9&&lon<=7.7&&lat>42.3&&lat<43.85
+const atlantic=([lon,lat])=>lon>=-5.5&&lon<-.65&&lat>=44.4&&lat<49.2
+export async function waterRoute(from,to,style){
+ const reverse=mediterranean(to)&&atlantic(from)
+ if(reverse||mediterranean(from)&&atlantic(to)){
+  const {crossFrance}=await import('./deuxMers.js')
+  const path=await crossFrance(reverse?to:from,reverse?from:to,(a,b)=>surveyRoute(a,b,style))
+  if(reverse)path.reverse()
+  return {km:routeLength(path),path,afloat:true,surveyVersion:3,corridor:'deux-mers'}
+ }
+ return surveyRoute(from,to,style)
+}
+
+async function surveyRoute(from,to,style){
+ const path=[],samples=[]
+ let at=0,canal=0,next=0,reaches=0
+ const round=n=>Math.round(n*1e6)/1e6
+ async function trace(start,end){
+  if(++reaches>48)throw blocked()
+  const {input,ox,oy,span}=await waterSurvey(start,end,style)
+  const {w,meters,mask}=input
+  const points=await solveChannel(input)
+  const coord=([i,j])=>[round((ox+(i+.5)*span/w)*360-180),round(Math.atan(Math.sinh(Math.PI*(1-2*(oy+(j+.5)*span/w))))/rad)]
+  const type=(x,y)=>x>=-.5&&x<w-.5?mask[Math.round(x)+w*Math.round(y)]:0
+  // Split coarse inland surveys into local reaches. Keep the original
+  // sampling only out at sea, well away from islands and shorelines.
+  if(meters>10){
+   let a=start,run=0,open=mask[input.start]===SEA
+   for(let i=1;i<points.length;i++){
+    const [x,y]=points[i-1],[u,v]=points[i],d=Math.hypot(u-x,v-y)
+    const count=Math.max(1,Math.ceil(d*Math.max(1,meters/6500)))
+    for(let k=1;k<=count;k++){
+     const px=x+(u-x)*k/count,py=y+(v-y)*k/count
+     if(open)for(let j=-1;j<=1;j++)for(let h=-1;h<=1;h++)if(type(px+h,py+j)!==SEA)open=false
+     run+=d*meters/count
+     const last=i===points.length-1&&k===count
+     if(last||!open&&run>=6200||open&&k===count){
+      const b=last?end:coord([px,py])
+      if(open){path.push(b);at+=run;next=at}
+      else await trace(a,b)
+      a=b;run=0;open=true
+     }
+    }
+   }
+   return
+  }
+  for(let i=1;i<points.length;i++){
+   const [x,y]=points[i-1],[u,v]=points[i],length=Math.hypot(u-x,v-y)*meters
+   const count=Math.max(1,Math.ceil(length/25))
+   for(let k=0;k<count;k++){
+    const px=x+(u-x)*k/count,py=y+(v-y)*k/count,kind=type(px,py)
+    if(at>=next&&kind!==SEA){
+     samples.push({at,canal,x:ox+(px+.5)*span/w,y:oy+(py+.5)*span/w})
+     next=at+100
+    }
+    if(kind===CANAL)canal+=length/count
+    at+=length/count
+   }
+   if(i===points.length-1&&type(u,v)!==SEA&&samples.at(-1)?.at!==at){
+    samples.push({at,canal,x:ox+(u+.5)*span/w,y:oy+(v+.5)*span/w})
+    next=at+100
+   }
+   path.push(i===points.length-1?end:coord(points[i]))
+  }
+ }
+ path.push(from)
+ await trace(from,to)
+ await checkRelief(samples,style)
+ return {km:routeLength(path),path,afloat:true,surveyVersion:2}
+}
+export async function navigateWater(a,b,style){
+ const from=port(a),to=port(b)
+ if(Math.abs(from[0]-to[0])>180)to[0]+=Math.sign(from[0]-to[0])*360
+ return waterRoute(from,to,style)
 }
 
 // A natural way between two camps where no road exists: on foot over the

@@ -1,3 +1,4 @@
+import {designFor,partStyle} from './designs.js'
 import {dirs,N} from './land.js'
 import {chord,drawDeck} from './waterfront.js'
 import {berth,portOf,approach} from './ports.js'
@@ -96,7 +97,8 @@ export function marina(c,grid,sample,put){
  const main=portOf(c)
  if(main!=null)for(const p of approach(c,main))occupied.add(raster(p.x,p.z))
  const piers=lots.flatMap(l=>c.cells[l.i].piers??[])
- const style=styles[c.style]??styles[options(c.code??'',c.center?.[1]??47)[0]]
+ const design=designFor(c)
+ const style=design?partStyle(design,'marina'):styles[c.style]??styles[options(c.code??'',c.center?.[1]??47)[0]]
  const remaining=new Set(lots.map(l=>l.i))
  for(const i of remaining){
   const group=[i]

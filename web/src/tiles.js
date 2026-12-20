@@ -1,3 +1,4 @@
+import {nearbyName} from './places.js'
 import {VectorTile} from '@mapbox/vector-tile'
 import {PbfReader} from 'pbf'
 import {ids,N,S,X,Y} from './land.js'
@@ -34,7 +35,8 @@ async function readTile(url,dem){
  if(cache.size>16)cache.delete(cache.keys().next().value)
  return result
 }
-export async function survey(center,style,wide=false){
+export async function survey(center,style,wide=false,suggestion=null){
+ let best
  const zoom=wide?11:13,tiles=2**zoom
  const [height,vector]=await Promise.all(['terrain_rgb','maptiler_planet_v4'].map(k=>json(style.sources[k].url)))
  const lat=center[1]*Math.PI/180, cx=(center[0]+180)/360*tiles,cy=(1-Math.asinh(Math.tan(lat))/Math.PI)*tiles/2
@@ -49,13 +51,14 @@ export async function survey(center,style,wide=false){
  const margin=N/2/scale+.005
  for(let x=Math.floor(cx-margin);x<=cx+margin;x++)for(let y=Math.floor(cy-margin);y<=cy+margin;y++)tasks.push((async()=>{
   const [dem,tile]=await Promise.all([load(height.tiles[0],x,y,true,zoom),load(vector.tiles[0],x,y,false,zoom)])
+  if(suggestion)best=nearbyName(tile.layers.place_label,x-cx,y-cy,scale*S,suggestion.locale,best)
   heightTiles.set(x+','+y,dem)
   for(const [name,targets] of Object.entries(layers)){
    let layer=tile.layers[name]
    if(!layer)continue
    for(let k=0;k<layer.length;k++){
     const f=layer.feature(k)
-    if(f.properties.intermittent||f.properties.brunnel==='tunnel'||(name==='waterway'&&!['river','stream'].includes(f.properties.class)))continue
+    if(f.properties.intermittent||f.properties.brunnel==='tunnel'||(name==='waterway'&&!['river','stream','canal'].includes(f.properties.class)))continue
     for(const index of name==='water'&&['ocean','sea','bay','strait'].includes(f.properties.class)?[0,9]:targets){
     const ctx=canvases[index]
     ctx.beginPath()
@@ -85,5 +88,6 @@ export async function survey(center,style,wide=false){
   if(water[i])ground[i]=on(9)?9:0
   else for(const [j,k] of [[6,6],[7,7],[5,5],[1,1],[2,2],[3,3],[4,4],[8,8]])if(on(j))ground[i]=k
  }
+ if(suggestion)suggestion.text=best?.text
  return {h,water,cover,ground}
 }

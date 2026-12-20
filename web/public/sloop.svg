@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 124">
+ <defs>
+  <linearGradient id="cloth" x2="0.9" y2="0.3">
+   <stop stop-color="#c1e2fa"/><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#fff7da"/>
+  </linearGradient>
+  <linearGradient id="foam" x2="0" y2="1">
+   <stop stop-color="white"/><stop offset="1" stop-color="#efffff" stop-opacity="0"/>
+  </linearGradient>
+ </defs>
+ <path fill="url(#foam)" d="M30 26Q21 49 0 109Q26 74 29 62L19 123Q31 110 40 71Q49 110 61 123L51 62Q54 74 80 109Q59 49 50 26Z"/>
+ <g stroke-linejoin="round" stroke-linecap="round">
+  <path fill="#28618d" opacity=".42" d="M43 8Q71 43 56 78Q45 85 31 78Q15 45 43 8"/>
+  <path fill="#163f63" stroke="#fff" stroke-width="3" d="M40 3Q64 34 52 75Q40 80 28 75Q16 34 40 3Z"/>
+  <path fill="#e69a54" d="M40 10Q60 39 49 72Q40 76 31 72Q20 39 40 10Z"/>
+  <path stroke="#a35125" stroke-width="2" d="M35 25V72M40 19V72M45 25V72"/>
+  <rect fill="#28506d" stroke="#fff4cf" stroke-width="3" x="33" y="48" width="14" height="19" rx="5"/>
+  <path stroke="#12385b" stroke-width="2" fill="url(#cloth)" d="M39 8Q13 20 8 55L39 43Q31 26 39 8ZM42 18Q69 29 72 69L41 53Q54 34 42 18Z"/>
+  <path fill="none" stroke="#94c6df" stroke-width="2" d="M18 34L35 30M49 39L63 47"/>
+  <path fill="#eb6142" d="M12 44L36 36L37 41L10 52ZM44 52L71 66L70 59L47 47Z"/>
+  <path stroke="#623b28" stroke-width="2.5" d="M40 15V55"/>
+  <path fill="#ff5834" stroke="#963827" d="M40 18L24 13L40 8Z"/>
+ </g>
+</svg>

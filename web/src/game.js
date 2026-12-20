@@ -1,3 +1,4 @@
+import {recordRoutes} from './routeStats.js'
 import {manors,units} from './households.js'
 import {garrison} from './defence.js'
 import {terrace,crossesStreet,boulevardBend} from './roadside.js'
@@ -12,7 +13,7 @@ export const keys=['Bois','Pierre','Briques','Fer','Or']
 export const factors={
  Forêt:[1.65,.8,.65,1,.85],Plaine:[1,1,1,1,1],Rocailles:[.65,1.65,.65,1.4,1.2],Alluvions:[.85,.7,1.8,.7,1]
 }
-export const bounds={goldCost:['Or par extension',1,500,1],woodKm:['Bois par km',0,99,1],stoneKm:['Pierre par km',0,99,1],speed:['Calèche (km / jour)',1,60,1],area:['Surface cible (km²)',.5,1.3,.1],slope:['Pente maximale (%)',3,45,1],range:['Écart vertical au centre (m)',5,150,1],bridgeGrade:['Pente maximale des rampes (%)',1,100,1],stoneLimit:['Pierre jusqu’à (cases)',0,80,1],span:['Portée des ponts (m)',30,1000,10],settlers:['Habitants initiaux',1,50,1],expand:['Population pour un autre camp',0,200,1],housing:['Habitants par maison',1,20,1],floors:['Étages autorisés',1,7,1]}
+export const bounds={goldCost:['Or par extension',1,500,1],woodKm:['Bois par km',0,99,1],stoneKm:['Pierre par km',0,99,1],speed:['Calèche (km / jour)',1,60,1],area:['Surface cible (km²)',.5,1.3,.1],slope:['Pente maximale (%)',3,45,1],range:['Écart vertical au centre (m)',5,150,1],bridgeGrade:['Pente maximale des rampes (%)',1,100,1],stoneLimit:['Pierre jusqu’à (cases)',0,80,1],span:['Portée des ponts (m)',30,1000,10],settlers:['Habitants initiaux',1,50,1],expand:['Population pour une autre cité',0,200,1],housing:['Habitants par maison',1,20,1],floors:['Étages autorisés',1,7,1]}
 export const defaults={goldCost:10,woodKm:4,stoneKm:6,speed:12,area:1,slope:30,range:55,bridgeGrade:25,stoneLimit:13,span:500,settlers:6,expand:18,housing:4,floors:7}
 const row=(name,cost,pop=0,requires='',yielding=null)=>({name,cost:[...cost,...Array(5-cost.length).fill(0)],pop,requires,yielding,open:false,enabled:true})
 export const catalog={
@@ -35,8 +36,8 @@ export const catalog={
  manor:row('Manoir',[16,18,8,2],500),castle:row('Château',[18,30,14,4,2],500),
  pasture:row('Prairie et élevage',[1]),woodDeck:row('Terrasse en bois',[2]),flowerDeck:row('Terrasse fleurie',[1,1]),garden:row('Jardin',[2]),monument:row('Monument',[3,6,2]),path:row('Chemin de terre',[0,1]),pedestrian:row('Rue piétonne',[0,2,1]),cycleway:row('Piste cyclable',[1,2]),roman:row('Voie romaine',[0,4]),avenue:row('Voie arborée',[3,2]),boulevard:row('Boulevard',[4,6,2]),wall:row('Mur',[0,4]),quay:row('Quai',[2,4]),bridge:row('Pont',[5,3])
 }
-// Thirty house blocks, a sawmill, a quarry and twelve dirt paths.
-const startingStock=[192,108,0,0,0]
+// Four starter sets of thirty houses, a sawmill, a quarry and twelve paths.
+const startingStock=[768,432,0,0,0]
 export function initial(){
  return {solarCycle:true,slopeUpdated:true,sevenLevels:true,roads:[],transit:[],mail:[],day:1,stock:[...startingStock],rules:{...defaults},catalog:structuredClone(catalog),camps:[],rates:structuredClone(factors),expandFree:false}
 }
@@ -66,12 +67,12 @@ export function production(g,c){
  return income.map((v,j)=>Math.round(v*g.rates[c.site.region][j]))
 }
 export function advance(g){
+ recordRoutes(g)
  const updated=new Set(),outputs=new Map(),opening=new Map()
  for(const c of g.camps){
   // Completed days only. Today's population can still change with undo.
   c.populationHistory??=[]
   c.populationHistory.push(c.pop)
-  if(c.populationHistory.length>364)c.populationHistory.shift()
   const income=production(g,c)
   outputs.set(c,income)
   const stock=c.stock??g.stock
@@ -162,7 +163,13 @@ export function build(g,c,i,id,vertical=false,grid,edge,part=0){
   if(prev?.fly){
    const key=prev.fly
    for(const [j,p] of Object.entries(c.cells))if(p.fly===key){
-    if(p.added)delete c.cells[j]
+    if(p.added){
+     for(const n of p.oblique??[]){
+      const road=c.cells[n]
+      if(road?.oblique)road.oblique=road.oblique.filter(i=>i!==+j)
+     }
+     delete c.cells[j]
+    }
     else{delete p.fly;delete p.over;delete p.back;delete p.added}
    }
    return ''
@@ -287,18 +294,18 @@ export function migrate(g){
  // Split legacy shared stores exactly once, including the remainders.
  const n=g.camps.length
  // Older browsers autosaved the untouched title screen before founding.
- if(!n&&g.day===1&&g.stock?.join(',')==='36,30,0,0,0')g.stock=[...startingStock]
+ if(!n&&g.day===1&&['36,30,0,0,0','192,108,0,0,0'].includes(g.stock?.join(',')))g.stock=[...startingStock]
  g.camps.forEach((c,i)=>{
   c.stock??=g.stock.map(v=>Math.floor(v/n)+Number(i<v%n))
   c.books??=0;c.plans??=[]
   if(c.activityHistory){
    const valid=['day','flow','cycles','deliveries','employed','home','shop','visit','central','score']
-   c.activityHistory=Array.isArray(c.activityHistory)?c.activityHistory.slice(-90).filter(r=>
+   c.activityHistory=Array.isArray(c.activityHistory)?c.activityHistory.filter(r=>
     valid.every(k=>Number.isFinite(r?.[k]))&&r.day>=1&&r.day<g.day):[]
   }
   const series=c.populationHistory
   c.populationHistory=Array.isArray(series)&&series.every(n=>Number.isSafeInteger(n)&&n>=0)
-   ?series.slice(Math.max(0,series.length-Math.min(364,g.day-1))):[]
+   ?series.slice(Math.max(0,series.length-(g.day-1))):[]
  })
  return g
 }
@@ -309,7 +316,7 @@ export const days=(g,r)=>Math.max(1,Math.ceil(r.km/(r.sea?60:r.natural?g.rules.s
 export function pave(g,r){
  if(r.a===r.b||roadBetween(g,r.a,r.b)||!r.path?.length||!(r.km>0))return 'Liaison invalide ou déjà ouverte.'
  const charge=fare(g,r),stock=g.camps[r.a].stock
- if(charge.some((v,i)=>v>stock[i]))return 'Réserves du camp de départ insuffisantes.'
+ if(charge.some((v,i)=>v>stock[i]))return 'Réserves de la cité de départ insuffisantes.'
  charge.forEach((v,i)=>stock[i]-=v)
  g.roads.push(r)
  exchanges(g,days,r)
@@ -339,7 +346,7 @@ export function send(g,a,b,goods,books,plan,letter,sea=false,visitors=0){
 
 export function quoteLine(g,c,id,plan,commit=false){
  const unit=(plan.deck||id==='bridge')&&bridgeTypes[plan.kind]?bridgeTypes[plan.kind].cost:g.catalog[id].cost
- const cost=unit.map(v=>v*(plan.count||0))
+ const cost=unit.map((v,j)=>v*(plan.count||0)+(plan.approaches||0)*g.catalog[id].cost[j])
  const stock=c.stock??g.stock
  const k=cost.findIndex((n,j)=>n>stock[j])
  const error=plan.error||(id==='wall'&&garrison({...c.cells,...plan.patch}).error)||reason(g,c,id)||(k<0?'':'Il manque '+(cost[k]-stock[k])+' de '+keys[k].toLowerCase())
@@ -356,6 +363,7 @@ export function removeCamp(g,k){
  const [gone]=g.camps.splice(k,1)
  const shift=i=>i>k?i-1:i
  const keep=list=>(list??[]).filter(r=>r.a!==k&&r.b!==k).map(r=>Object.assign(r,{a:shift(r.a),b:shift(r.b)}))
+ if(g.routeStats)g.routeStats=keep(g.routeStats)
  g.roads=keep(g.roads);g.shipping=keep(g.shipping);g.transit=keep(g.transit);g.mail=keep(g.mail);g.trails=keep(g.trails)
  return gone
 }

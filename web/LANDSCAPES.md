@@ -8,12 +8,24 @@ In Weather, enable fog independently of precipitation. On phones open the overfl
 
 [Mediterranean formations](src/limestone.js) reserve nearby plots for scenery and invalidate 12-unit sectors. Construction takes priority. [Coasts](src/coast.js) use a 145 × 145 RG texture. Red smooths the water edge. Green encodes ocean classification and depths up to 18 m on seven bits. A nonnegative field.depth value overrides the estimate. Gentle slopes expose wet sand. Steep ones expose strata and rocks aligned with the terrain.
 
+[Escarpments](src/escarpment.js) shape a copy of the elevation field on steep, unbuildable inland slopes. Ledges vary with the local slope and folded bedding. Rock shading follows the terrain across plot boundaries. Surveyed ice and high concave snowfields can produce ice tongues. The model is illustrative. It preserves the survey, buildable mask, neighbouring foundation samples and shoreline. These effects reuse the existing terrain triangles.
+
 ## Animation
 
 - Horizon view preserves target and direction. [Auroras](src/sky.js) belong only on visible sky. Clouds move in world space. Lightning favours visible high points.
 - [Fog](src/groundFog.js) combines surface depth with terrain height. Density falls up façades and rises over water.
-- Grass shares trunk batches. Foliage bending weights use cached alpha. Wind reuses existing animation frames.
-- [Ambient sound](src/ambience.js) stays inactive at zero volume. The mix follows visible characters and the shoreline. [CC0 recordings](public/sounds/credits.txt) are decoded on demand. A worker generates small shop and hoofbeat accents.
+- The soil blends across plot boundaries using a filtered 145 × 145 RGBA map. Grass is a world-space shader detail that fades with pixel footprint. The placement cursor bends the blades without a simulation loop.
+- Close forest tiles add branch forks, crowns and shadows. Separate entry and exit thresholds keep the detail level stable. Run `node scripts/landscape.mjs` against the local dev server to compare stationary frames in Brittany.
+
+## Regional audio
+
+[Location rules](src/soundscape.js) filter the recording index before any clip request. Country and subdivision codes come from the town survey. Missing codes only allow generic sounds, geographic climate rules and narrow coordinate checks. The artistic interpretation of each filename lives in [soundCues.json](scripts/soundCues.json). Check voices by ear, especially for regional speech.
+
+[The player](src/soundPlayer.js) requests at most two segments concurrently after a gesture. The browser can cache the compressed clips. The mixer holds at most four active sources, including fades. Distant views keep a single bed. Close views combine two or three beds with a passing sound. The scene is sampled every 350 ms from a local building index. For instance, a church requires 8 to 20 seconds of continuous presence. Bells and choir share a cooldown of at least 95 seconds after the clip. Construction effects use their own gain.
+
+Normal development and CI use the prepared mono bank. To regenerate it, supply the complete original collection under `public/sounds/`, review the cue map, and run `python3 scripts/prepareSounds.py` with FFmpeg and libmp3lame available. The script deduplicates identical originals, measures integrated loudness and true peak on the encoded files, and writes a source manifest. The mixer targets -23 LUFS per track with a -2 dBTP ceiling before scene gain and bus compression. Vite splits independent 24 kHz frames into segments of at most 18.432 seconds. Run `node scripts/audio.mjs` with Playwright and the local server for delayed downloads, zoom, weather, focus, mute and placement checks.
+
+[Existing CC0 credits](public/sounds/credits.txt) cover only rain.mp3, surf.mp3, voices.mp3 and wind.mp3. Additional source filenames in [the manifest](soundbank/catalog.json) identify the supplied recordings. Confirm permission and attribution for those sources before distribution.
 
 ## Historical rendering comparison
 

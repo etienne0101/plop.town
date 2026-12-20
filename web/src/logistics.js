@@ -1,14 +1,15 @@
-import {label} from './labels.js'
-import {manifest} from './provisions.js'
+import {cityName,label} from './labels.js'
+import {chart as trend,chartEvents} from './stats.js'
+import {linkStats} from './routeStats.js'
 import {navigateWater} from './navigation.js'
 import {seaLink,portOf,openLine} from './ports.js'
 import {route} from './routes.js'
-import {days,fare,pave,roadBetween,keys} from './game.js'
+import {days,fare,pave,roadBetween} from './game.js'
 import {icon} from './hud.js'
 
 export function logistics(g,world,current,{host,esc,num,commit}){
  host.replaceChildren()
- if(!g.camps.length){host.textContent=label('No camps yet.');return}
+ if(!g.camps.length){host.textContent=label('No towns yet.');return}
  let a=Math.max(0,g.camps.indexOf(current))
  const controls=document.createElement('div')
  const chart=document.createElement('div')
@@ -17,6 +18,13 @@ export function logistics(g,world,current,{host,esc,num,commit}){
  host.append(chart,controls)
  const sites=g.camps.filter(c=>!c.generated)
  const atlas=sites.length&&world?world.network(chart,selectPin):null
+ if(atlas){
+  const frameButton=document.createElement('button')
+  frameButton.id='frame'
+  frameButton.innerHTML=icon('overview')+label('View empire')
+  frameButton.onclick=()=>frame()
+  chart.append(frameButton)
+ }
  if(!atlas)chart.textContent=label(sites.length?'Map unavailable':'Custom terrain has no globe location.')
  const network=()=>[...g.roads,...g.shipping??[],...g.trails.filter(r=>
   !roadBetween(g,r.a,r.b)&&!seaLink(g,r.a,r.b))]
@@ -27,57 +35,61 @@ export function logistics(g,world,current,{host,esc,num,commit}){
  }
  function selectPin(i){
   if(i===a)return
-  b=i;sea=!!seaLink(g,a,b);version++;render()
+  b=i;sea=waterChoice();version++;render()
  }
  let b=g.camps.findIndex((_,i)=>seaLink(g,a,i)||roadBetween(g,a,i)),ticket,version=0
  if(b<0)b=a===0?1:0
- let sea=!!seaLink(g,a,b)||!roadBetween(g,a,b)&&portOf(g.camps[a])!=null
- const options=(index,skip)=>g.camps.map((c,i)=>i===skip?'':'<option value="'+i+'" '+(i===index?'selected':'')+'>'+esc(c.name)+'</option>').join('')
+ const waterChoice=()=>!!seaLink(g,a,b)||!roadBetween(g,a,b)&&portOf(g.camps[a])!=null&&g.camps[b]!=null&&portOf(g.camps[b])!=null
+ let sea=waterChoice(),metric=0
+ const options=(index,skip)=>g.camps.map((c,i)=>i===skip?'':'<option value="'+i+'" '+(i===index?'selected':'')+'>'+esc(cityName(c))+'</option>').join('')
  const $=s=>controls.querySelector(s)
  const message=m=>$('.status').textContent=m
- const cargo=(goods,books)=>[...goods,books].map((n,j)=>n?n+' '+([...keys,'livre(s)'][j]):'').filter(Boolean).join(' · ')
  function render(){
   const current=g.camps[a],lines=network()
-  const list=lines.map((line,i)=>'<button data-line="'+i+'">'+icon(line.sea?'back':line.natural?'free':'ways')+
-   '<span>'+esc(g.camps[line.a].name)+' ↔ '+esc(g.camps[line.b].name)+'</span><small>'+num(line.km)+' km · '+label(line.sea?'Water route':line.natural?'Natural trail':'Road')+(line.paused?' · '+label('Paused'):'')+'</small></button>').join('')
+  const list=lines.map((line,i)=>'<button data-line="'+i+'">'+icon(line.sea?'sail':line.natural?'free':'ways')+
+   '<span>'+esc(cityName(g.camps[line.a]))+' ↔ '+esc(cityName(g.camps[line.b]))+'</span><small>'+num(line.km)+' km · '+label(line.sea?'Water route':line.natural?'Natural trail':'Road')+(line.paused?' · '+label('Paused'):'')+'</small></button>').join('')
   const r=sea?seaLink(g,a,b):roadBetween(g,a,b),target=g.camps[b]
 
   const ready=target&&portOf(target)!=null&&portOf(current)!=null
-  const convoy=(g.transit??[]).filter(m=>m.due>g.day&&!!m.sea===sea&&(m.a===a&&m.b===b||m.a===b&&m.b===a))
-  const summary=convoy.map(m=>'<div>'+(m.a===a?'↗ Départ':'↙ Arrivée')+' J'+(m.a===a?m.sent:m.due)+' · '+
-   [manifest(m),cargo(m.goods,0)].filter(Boolean).join(' · ')+'</div>').join('')
-  const records=g.mail.filter(m=>m.a===a||m.b===a)
-  const history=()=>records.slice().reverse().map(m=>`
-   <article class="mail"><small>${m.received?'Livré':'En route'} ${m.sea?'· ⚓':''} · J${m.due}　${esc(g.camps[m.a].name)} → ${esc(g.camps[m.b].name)}</small>
-    <div>${m.visitors?m.visitors+' voyageurs · ':''}${cargo(m.goods,m.books)} ${m.plan?' · Savoir transmis · '+esc(g.catalog[m.plan].name):''}</div>
-    ${m.letter?'<blockquote>'+esc(m.letter)+'</blockquote>':''}</article>`).join('')
-  controls.innerHTML=`<div class="route-list">${atlas?'<button id="frame">'+icon('overview')+label('View empire')+'</button>':''}${list}</div>
+  const connected=r||!sea&&g.trails.some(t=>t.a===a&&t.b===b||t.a===b&&t.b===a)
+  const stats=target&&connected?linkStats(g,a,b,sea):null
+  const summary=stats?label('In transit')+' · '+num(stats.travelling):''
+  const metrics=['Shipments','Goods shipped','Passengers']
+  controls.innerHTML=`<div class="route-list">${list}</div>
    <div class="routing">
    <label>${label('From')}<select id="from">${options(a)}</select></label>
    ${target?'<label>Destination<select id="dest">'+options(b,a)+'</select></label>':''}</div>
    <button id="land" aria-pressed="${!sea}">${icon('ways')} Route</button> <button id="sea" aria-pressed="${sea}">${icon('sail')} Port</button>
-   ${!target?'<p>Fonde un deuxième camp pour établir une liaison.</p>':`
-    ${r?`<p>${sea?'Ligne maritime ou fluviale':'Route ouverte'} · ${num(r.km)} km · Livraison au jour ${g.day+days(g,r)}</p>
+   ${!target?'<p>Fonde une deuxième cité pour établir une liaison.</p>':`
+    ${r?`<p>${sea?'Ligne maritime ou fluviale':'Route ouverte'} · ${num(r.km)} km${r.corridor==='deux-mers'?' · Canal du Midi · Garonne':''} · Livraison au jour ${g.day+days(g,r)}</p>
+     ${r.corridor==='deux-mers'?'<small><a href="https://www.data.gouv.fr/datasets/bd-topo-r" target="_blank" rel="noopener">IGN · BD TOPO</a> · 12/2026 · Licence Ouverte 2.0</small>':''}
+     ${sea&&r.path&&!(r.surveyVersion>=2)?'<small>'+label('Older route. Recalculate to check width and gradient.')+'</small>':''}
      <article class="mail"><label><input type="checkbox" id="auto" ${r.paused?'':'checked'}> Échanges automatiques dans les deux sens</label>
      <details class="info"><summary aria-label="${label('More information')}">i</summary><p>Les visiteurs rentrent chez eux. Les surplus alimentent le voisin après mise en réserve des besoins locaux. Les trajets engagés vont à leur terme.</p></details>
      <small>${summary||'Aucun convoi automatique en circulation'}</small></article>
      ${sea?(r.path?(world?.style&&ready?'<button id="link">'+label('Recalculate route')+'</button>':''):'<button id="link">Calculer le tracé navigable</button>')+' <button id="unlink">Fermer la ligne</button>':''}
      `:sea?
-     (ready?'<p><button id="link" class="gold">Ouvrir la ligne par bateau</button></p>':'<p>Il faut un port dans chacun des deux camps.</p>'):`
+     (ready?'<p><button id="link" class="gold">Ouvrir la ligne par bateau</button></p>':'<p>Il faut un port dans chacune des deux cités.</p>'):`
      ${(()=>{const w=(g.trails??[]).find(t=>t.a===a&&t.b===b||t.a===b&&t.b===a);return w?`<article class="mail"><small>Chemin naturel · ${num(w.km)} km · ${days(g,w)} j à pied${w.boats?.length?' · '+w.boats.length+' traversée'+(w.boats.length>1?'s':'')+' en barque':''}</small><p>Sans route, voyageurs et porteurs passent quand même, plus lentement et en petit nombre. Une route accélère les échanges.</p>${summary?'<small>'+summary+'</small>':''}</article>`:''})()}
-     <details class="info"><summary aria-label="${label('More information')}">i</summary><p>Les petites routes et pistes sont prioritaires. Les tronçons manquants sont tracés en suivant le relief. Le camp de départ finance les travaux.</p></details>
+     <details class="info"><summary aria-label="${label('More information')}">i</summary><p>Les petites routes et pistes sont prioritaires. Les tronçons manquants sont tracés en suivant le relief. La cité de départ finance les travaux.</p></details>
      <div id="quote"><button id="find">Chercher un tracé</button></div>`}
    `}
    <p class="status" role="status"></p>
-   <details class="ledger"><summary>${label('History')} · ${records.length}</summary>${current.plans.length?'<p>Savoirs reçus · '+current.plans.map(k=>esc(g.catalog[k].name)).join(', ')+'</p>':''}
-   </details>`
-  const ledger=$('.ledger')
-  ledger.ontoggle=()=>{
-   if(!ledger.open)return
-   ledger.ontoggle=null
-   ledger.insertAdjacentHTML('beforeend',history()||'<small>Aucune expédition pour ce camp.</small>')
+   ${stats?`<section class="route-stats"><h2>${icon('stats')}${label('Both directions')}</h2>
+    <div class="route-totals">${metrics.map((key,i)=>`<button data-stat="${i}"><strong>${num(stats.totals[i])}</strong>${label(key)}</button>`).join('')}</div>
+    <div class="route-trend"></div></section>`:''}`
+  if(stats){
+   const holder=$('.route-trend')
+   function plot(i){
+    metric=i
+    const values=stats.trends[i]
+    for(const b of controls.querySelectorAll('[data-stat]'))b.setAttribute('aria-pressed',String(+b.dataset.stat===i))
+    holder.innerHTML=trend(values,g.day,num,i?metrics[i]:'Daily departures',stats.days,i===2?'people':sea?'sail':'ways')
+    chartEvents(holder,values,g.day,num,stats.days)
+   }
+   for(const button of controls.querySelectorAll('[data-stat]'))button.onclick=()=>plot(+button.dataset.stat)
+   plot(metric)
   }
-  if(atlas)$('#frame').onclick=()=>frame()
   for(const button of controls.querySelectorAll('[data-line]'))button.onclick=()=>{
    const line=lines[button.dataset.line]
    a=line.a;b=line.b;sea=!!line.sea;version++;render();frame(line)
@@ -86,18 +98,18 @@ export function logistics(g,world,current,{host,esc,num,commit}){
   $('#from').onchange=e=>{
    const next=Number(e.target.value)
    if(next===b)b=a
-   a=next;version++;render()
+   a=next;sea=waterChoice();version++;render()
   }
   $('#sea').onclick=()=>{sea=true;version++;render()}
   $('#land').onclick=()=>{sea=false;version++;render()}
   if(!target)return
   $('#dest').onchange=e=>{
-   b=Number(e.target.value);version++;render()
+   b=Number(e.target.value);sea=waterChoice();version++;render()
    if(!current.generated&&!g.camps[b].generated)frame((sea?seaLink:roadBetween)(g,a,b)??{a,b})
   }
   if(r)$('#auto').onchange=e=>{r.paused=!e.target.checked;commit();render()}
   if(current.generated||target.generated||!world?.style&&!r){
-   message('Les nouvelles liaisons nécessitent deux camps sur le globe.')
+   message('Les nouvelles liaisons nécessitent deux cités sur le globe.')
    for(const button of controls.querySelectorAll('#link,#find'))button.disabled=true
    return
   }
@@ -147,5 +159,7 @@ export function logistics(g,world,current,{host,esc,num,commit}){
   atlas?.restore()
   throw error
  }
- return ()=>{version++;atlas?.restore()}
+ const dispose=()=>{version++;atlas?.restore()}
+ dispose.updateDay=render
+ return dispose
 }

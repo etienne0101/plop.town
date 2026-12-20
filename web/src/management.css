@@ -52,12 +52,12 @@
 #desk-panel .news{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}
 .news button:disabled{opacity:1;color:#54617a;background:#f6f8fa;box-shadow:none}
 .news small{font:600 12px var(--mono);text-transform:uppercase;background:#e1e7f1;padding:2px 5px}
-.management .rules>details,.management .ledger{border:1px solid var(--rule);background:white;border-radius:4px;overflow:auto;margin:10px 0}
+.management .rules>details{border:1px solid var(--rule);background:white;border-radius:4px;overflow:auto;margin:10px 0}
 .management summary{padding:15px 18px;cursor:pointer;font:600 14px var(--mono)}
 .management summary svg{margin:0 12px 0 6px}
 .management summary:hover{background:var(--tint)}
 .management summary::marker{color:var(--blue)}
-.management .rules details[open],.management .ledger[open]{padding:0 16px 16px}
+.management .rules details[open]{padding:0 16px 16px}
 .management details[open]>summary{padding-inline:0}
 .management .rules .grid{margin:12px 0;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr))}
 .management .grid label{display:flex;flex-wrap:wrap;align-items:end;gap:4px;font-size:14px;color:var(--print)}
@@ -106,7 +106,7 @@
 .management dd{font:600 14px var(--mono);margin:0;text-align:right}
 .connections .desk-page{display:grid;grid-template-columns:1.4fr 1fr;gap:24px}
 .route-controls{min-width:0}
-.route-chart{position:sticky;top:0;display:grid;place-items:center;background:var(--tint);border:1px solid var(--rule);height:clamp(260px,56vh,560px);text-align:center;padding:20px;overflow:hidden}
+.route-chart{position:sticky;top:0;display:grid;place-items:center;background:var(--tint);border:1px solid var(--rule);width:100%;height:auto;aspect-ratio:1;max-height:76vh;align-self:start;box-sizing:border-box;text-align:center;padding:20px;overflow:hidden}
 .route-chart #map{text-align:left}
 .management .route-chart button{min-height:0;padding:0;box-shadow:none;display:block}
 .management .route-chart .pin{background:var(--blue);border:2px solid white;box-shadow:0 0 0 1px var(--blue);border-radius:100%;width:18px;height:18px}
@@ -117,9 +117,17 @@
 .routing label{min-width:0;flex:1;font:600 13px var(--mono)}
 .routing select{width:100%;display:block;margin-top:6px}
 .management .mail{background:var(--tint);border-radius:3px;margin:14px 0}
-.management .mail details{margin:8px 0}
+.management .mail:has(#auto){position:relative;display:grid;gap:5px;padding:12px}
+.management .mail:has(#auto) label{padding-right:32px}
+.management .mail:has(#auto) summary{position:absolute;right:10px;top:10px}
+.management .mail:has(#auto) details:not([open]){height:0}
+.route-controls>.status:empty{display:none}
+.route-controls .route-list button:only-child{margin:0}
+.management .route-controls .routing{margin:12px 0}
+.management .route-stats h2{margin:14px 0 10px}
+.management .route-trend .plot{height:94px}
+.management .route-trend .population{margin:12px 0}
 .management .status:empty{display:none}
-.management .ledger{margin-top:28px;font-size:13px}
 #desk-panel.workshop{position:relative;padding:0;overflow:hidden}
 #desk-panel .studio header,.management .studio .notes{position:absolute;background:white;color:var(--print);border-radius:4px;border:1px solid var(--print);box-shadow:2px 2px #17233255}
 #desk-panel .studio h1{font:600 14px var(--mono);letter-spacing:0;border:0;padding:0;margin:0}
@@ -141,7 +149,7 @@
  .figures>div{font-size:12px}
  .figures>div:nth-child(odd){border:0;padding-left:0}
  .figures strong{font-size:25px}
- .route-chart{position:relative;height:32vh;min-height:180px}
+ .route-chart{position:relative;height:auto;max-height:48vh;min-height:180px}
  .management :is(select,input){font-size:16px}
  .management .rules footer{padding:10px 0}
  #desk-panel .studio h1{display:none}
@@ -151,14 +159,15 @@
 @media(max-width:410px){.desk-top>span{display:none}.desk-top strong{font-size:18px}.management #close{font-size:12px}}
 #desk-panel.settings{padding-bottom:0}
 .management .rules footer{bottom:0;border-top:1px solid var(--rule);margin-top:18px}
-.management .route-chart .pin:before{display:none}
-.management .route-chart .pin span{position:absolute;bottom:22px;left:50%;translate:-50% 0;padding:4px 8px;border-radius:3px;background:white;color:var(--print);border:1px solid var(--print);white-space:nowrap;opacity:1;pointer-events:none}
+.management .route-chart #map .pin{display:grid;place-items:center;width:32px;height:32px;padding:0;background:none;border:0;box-shadow:none}
+.management .route-chart #map .pin[hidden]{display:none}
+.management .route-chart .pin span{position:absolute;bottom:34px;left:50%;translate:-50% 0;padding:4px 8px;border-radius:3px;background:white;color:var(--print);border:1px solid var(--print);white-space:nowrap;opacity:1;pointer-events:none}
 .management .route-chart .pin:focus,.management .route-chart .pin:hover{z-index:3}
 .management .route-chart .pin:focus span,.management .route-chart .pin:hover span{color:white;background:var(--blue)}
 .management .route-chart .maplibregl-ctrl-group button{background:white}
 .management .route-chart .maplibregl-ctrl-attrib-button{background-color:white}
 
-.management .route-chart .pin span.below{top:22px;bottom:auto}
+.management .route-chart .pin span.below{top:34px;bottom:auto}
 .management .route-chart .pin:not(:hover,:focus) span.crowded{opacity:0}
 .management .route-list{max-height:34vh;overflow-y:auto;padding:3px}
 .management .table-note{font-size:13px}
@@ -198,7 +207,7 @@ body:has(#editor.inspecting) :is(#dock,aside,#tools .sun,#tools .extras,#stock,#
 .indicator-scale i{flex:1;height:6px;border-radius:4px;background:linear-gradient(90deg,#ce5231,#ffdb89,#29967b)}
 .indicator-bar[data-mode=flow] .indicator-scale i{background:linear-gradient(90deg,#2ac4bc,#ffc332,#ef4531)}
 @media(max-width:600px){
- .management .indicator-bar nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px}
+ .management .indicator-bar nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px}
  .management .indicator-bar nav button{display:grid;justify-content:center;place-items:center;min-width:0;padding:4px 0;font-size:clamp(9px,2.55vw,12px)}
  .indicator-bar .indicator-scale{padding-bottom:0}
 }
@@ -209,3 +218,17 @@ body:has(#editor.inspecting) :is(#dock,aside,#tools .sun,#tools .extras,#stock,#
  #editor .indicator-bar .back-stats{width:auto;margin:0;padding:6px 10px;min-height:36px;font-size:13px}
  #editor .indicator-bar>div:first-child{min-height:38px}
 }
+.management a.about-link{display:inline-flex;align-items:center;padding:10px 16px;color:var(--blue);background:#edf3ff;border:2px solid var(--blue);border-radius:6px;font:600 15px system-ui;text-decoration:none}
+.management a.about-link:hover{background:var(--blue);color:white}
+#desk-panel .plot [data-advance]{display:inline;border:0;box-shadow:none;padding:4px 0;background:none;color:var(--blue);text-decoration:underline;text-underline-offset:3px;min-height:0;font-size:inherit}
+#desk-panel .plot small{top:61%;line-height:1.25}
+.connections .route-chart{border-radius:12px;isolation:isolate}
+.route-chart:after{content:"";pointer-events:none;position:absolute;inset:0 0 0 auto;width:12%;background:linear-gradient(90deg,transparent,#fff6);z-index:1}
+.management .route-chart #frame{position:absolute;top:12px;left:12px;display:flex;z-index:2;border:1px solid #aebfd5;background:#fffffff2;box-shadow:0 1px 5px #12335a22;color:var(--blue);border-radius:7px;padding:8px 12px}
+.management .route-chart .maplibregl-ctrl-attrib{background:#ffffffc4;color:#47556a}
+.route-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#desk-panel .route-totals button{font-size:12px;flex-direction:column;padding:8px 2px;gap:3px;justify-content:flex-start;overflow-wrap:anywhere}
+.route-totals strong{font:700 18px var(--mono)}
+.route-stats .population{margin-top:14px}
+.route-trend figcaption{flex-wrap:wrap}
+.route-trend .axis{font-size:11px}

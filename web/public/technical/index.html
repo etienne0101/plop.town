@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technical specifications | Plop Town</title>
+<meta name="description" content="Full Plop Town game size, model build time and memory across five repeatable trials.">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="max-image-preview:large">
+<link rel="icon" href="/house.svg" type="image/svg+xml">
+<link rel="canonical" href="https://plop.town/technical/">
+<link rel="alternate" hreflang="en" href="https://plop.town/technical/">
+<link rel="alternate" hreflang="fr" href="https://plop.town/fr/technical/">
+<link rel="stylesheet" href="/guide.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Plop Town">
+<meta property="og:locale" content="en_CA">
+<meta property="og:title" content="Technical specifications | Plop Town">
+<meta property="og:description" content="Full Plop Town game size, model build time and memory across five repeatable trials.">
+<meta property="og:url" content="https://plop.town/technical/">
+<meta property="og:image" content="https://plop.town/plop-town-harbour.jpg">
+<meta property="og:image:width" content="1690">
+<meta property="og:image:height" content="960">
+<meta property="og:image:alt" content="A waterfront town with a castle and sailboats in Plop Town">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Technical specifications | Plop Town">
+<meta name="twitter:description" content="Full Plop Town game size, model build time and memory across five repeatable trials.">
+<meta name="twitter:image" content="https://plop.town/plop-town-harbour.jpg">
+<meta name="twitter:image:alt" content="A waterfront town with a castle and sailboats in Plop Town">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Technical specifications | Plop Town",
+  "description": "Full Plop Town game size, model build time and memory across five repeatable trials.",
+  "url": "https://plop.town/technical/",
+  "inLanguage": "en",
+  "about": {
+    "@id": "https://plop.town/#game",
+    "name": "Plop Town",
+    "@type": "VideoGame"
+  }
+}</script>
+</head>
+<body>
+<header><a href="/?lang=en"><img src="/house.svg" width="52" height="52" alt=""><img class="wordmark" src="/plop-town.svg" width="180" height="41" alt="Plop Town"></a><a lang="fr" href="/fr/technical/">Français</a></header>
+<nav class="tabs"><a href="/about/">About</a><a href="/guide/">Guide</a><a href="/roadmap/">Roadmap</a><a href="/updates/">What’s new</a><a href="/technical/" aria-current="page">Technical</a></nav>
+<main>
+<h1>Technical specifications</h1>
+<dl class="specs">
+<dt>Rendering</dt><dd>Three.js · WebGL 2 · instanced geometry</dd>
+<dt>Maps</dt><dd>MapLibre GL JS · vector and elevation tiles</dd>
+<dt>Loading</dt><dd>Globe and 3D town on demand</dd>
+<dt>Sound</dt><dd>Web Audio · mono MP3 · 24 kHz · up to four layers · on demand</dd>
+<dt>Storage</dt><dd>Browser · JSON or ZIP export with styles and GeoJSON</dd>
+</dl>
+<section id="measurements" aria-live="polite"><p>Measurements are available in the built game.</p></section>
+<p class="method">Five builds of the same model after warm-up. Retained JS heap and buffers after garbage collection. Browser and GPU excluded. Total size excludes remote tiles.</p>
+<footer><a class="repo" href="https://github.com/etienne0101/plop.town"><img src="/github.svg" alt="" width="24" height="24">GitHub repository</a> · <a href="https://github.com/etienne0101/plop.town/blob/main/CONTRIBUTING.md">Measurement method</a></footer>
+</main>
+<script type="module" src="/technical.js"></script>
+</body></html>

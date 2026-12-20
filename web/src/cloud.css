@@ -1,0 +1,51 @@
+.cloud .desk-page{max-width:1060px}
+.cloud .card,.cloud fieldset{border:1px solid #becde0;background:#f7faff;border-radius:12px;padding:18px;margin:12px 0;min-width:0}
+.cloud .login{max-width:480px;margin:6vh auto}
+.cloud h2{margin:0 0 10px}
+.cloud .cloud-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.cloud .cloud-row strong,.cloud .cloud-row input[readonly]{flex:1;min-width:0;overflow-wrap:anywhere}
+.cloud .login label,.cloud output{display:block;margin-block:12px;color:#284e95}
+.cloud :is(input,select){min-width:0;max-width:100%}
+.cloud input[type=number]{width:88px}
+.cloud legend{font:600 15px var(--mono);color:var(--blue)}
+.cloud .sound-layout{display:grid;grid-template-columns:minmax(155px,23%) 1fr;gap:20px}
+.cloud .sound-layout form{min-width:0}
+.cloud .library button{width:100%;margin-bottom:8px;justify-content:start;overflow-wrap:anywhere}
+.cloud .library{padding-top:20px}
+.cloud .checks{display:flex;gap:10px 16px;flex-wrap:wrap;padding:6px 0}
+.cloud .checks label{display:flex;align-items:center;gap:5px}
+.cloud .checks details{width:100%}
+.cloud .checks summary{cursor:pointer;font-weight:600}
+.cloud .sound-map{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;background:white;z-index:1100;padding:6px}
+.cloud .sound-map .cloud-row{margin:6px}
+.cloud .sound-map .geo{position:relative;min-height:0;overflow:hidden}
+.cloud .geo>canvas,.cloud .geo>div{position:absolute;inset:0;width:100%;height:100%}
+.cloud .geo>canvas{touch-action:none;cursor:crosshair}
+.cloud .sound-map button{padding:6px 10px}
+.cloud .sound-map [hidden]{display:none}
+@media(max-width:720px){.cloud .sound-layout{display:block}.cloud .library{display:flex;gap:6px;overflow-x:auto}.cloud .library button{width:auto;white-space:nowrap}.cloud fieldset{padding:10px}}
+.cloud form.login{max-width:510px;margin:clamp(8px,5vh,48px) auto;padding:clamp(18px,4vw,36px);background:linear-gradient(#edf6ff,#fff 72%);color:#123376;box-shadow:0 5px 0 #d4e4fe}
+#desk-panel.cloud form.login h2{margin:8px 0 14px;font:bold clamp(24px,4vw,32px)/1.1 Georgia,serif;letter-spacing:-.035em}
+.cloud form.login p{font:16px/1.5 system-ui;color:#294773;margin:14px 0 22px}
+.cloud form.login label{font:600 14px system-ui}
+.cloud form.login input,.cloud form.login button{display:block;width:100%;margin:6px 0;padding:12px;font-size:16px;border-radius:8px;box-sizing:border-box}
+.cloud form.login small{font-size:13px;display:block;line-height:1.5;margin-top:16px}
+.cloud form.login input[inputmode]{font:600 21px var(--mono);letter-spacing:.22em}
+.cloud form.login output:empty{display:none}
+.cloud .montage:not(:empty){padding:14px 0;border-block:1px solid #cfddf2;margin-block:12px}
+.cloud .tape-title{display:flex;gap:6px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.cloud .tape-title span{font:600 12px var(--mono);color:#24478e}
+.cloud .tape{margin:15px 6px;position:relative;cursor:crosshair;touch-action:none;user-select:none}
+.cloud .tape canvas{display:block;width:100%;height:92px;border-radius:7px}
+.cloud .tape i{position:absolute;top:-4px;bottom:-4px;width:4px;background:#1548b2;transform:translateX(-50%);pointer-events:none}
+.cloud .tape i:after{content:"";position:absolute;left:-5px;top:40%;width:14px;height:24px;border-radius:5px;background:inherit;box-shadow:0 1px 3px #1236}
+.cloud .tape i:last-child{background:#ee4e20;width:2px}
+.cloud .tape i:last-child:after{top:0;height:10px;width:12px}
+.cloud .montage .cloud-row label{font-size:13px;flex:1 0 80px}
+.cloud .montage input[type=number]{display:block;width:100%;font:14px var(--mono);padding-inline:4px}
+.cloud .segments{display:flex;gap:6px;overflow:auto}
+.cloud .montage button{font-size:13px;padding:6px 9px}
+.cloud .segments button{white-space:nowrap;flex:none;background:#e2edff}
+.cloud .montage button:disabled{opacity:.52;cursor:default}
+.cloud .montage [data-edit=cut]:enabled{color:#a92216;border-color:#d97e77}
+.cloud .tape b{position:absolute;inset-block:0;width:3px;background:white;box-shadow:0 0 4px #091c64;pointer-events:none}

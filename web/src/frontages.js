@@ -34,15 +34,17 @@ export function frontage(detail,pane,paris,flemish,level,height,wall,rich,corner
  return true
 }
 
-export function mansard(x,z,top,wall,visible,face,put,form,profile){
+export function mansard(x,z,top,wall,visible,face,put,form,profile,style){
  // Inset only along the outside walls. Continue the zinc slopes across
  // party walls at the same height as the adjoining bay.
+ const pitch=style?style.rise/.42:1
+ const zinc=style?.roof??0x65717d,slate=style?.roof??0x414d5c
  const inset=([a,h,b])=>[
   x+(a-x)*(visible[a>x?0:2]?.69:1),.353+h*.068,
   z+(b-z)*(visible[b>z?1:3]?.69:1)
  ]
  if(profile.rectangle){
-  for(const t of profile.triangles)face(t.map(inset),top,1,0x65717d)
+  for(const t of profile.triangles)face(t.map(inset),top,pitch,zinc)
  }else{
   // A concave return needs the same break of pitch on both slopes.
   // Intersect each triangle with the line where slate gives way to zinc.
@@ -59,7 +61,7 @@ export function mansard(x,z,top,wall,visible,face,put,form,profile){
     upper.push(mid);lower.push(mid)
    }
    for(const poly of [upper,lower])for(let k=2;k<poly.length;k++)
-    face([poly[0],poly[k-1],poly[k]],top,1,poly===upper?0x65717d:0x414d5c)
+    face([poly[0],poly[k-1],poly[k]],top,pitch,poly===upper?zinc:slate)
   }
  }
  for(let k=0;k<4;k++){
@@ -68,13 +70,28 @@ export function mansard(x,z,top,wall,visible,face,put,form,profile){
   if(!visible[k])continue
   const p=inset(profile.edge[2*k]),q=inset(profile.edge[(2*k+2)%8])
   const A=f(.5,.5,.009),B=f(-.5,.5,.009)
-  if(profile.rectangle)face([A,B,p,B,q,p],top,1,0x414d5c)
+  if(profile.rectangle)face([A,B,p,B,q,p],top,pitch,slate)
   const part=(a,b,h,w,t,d,c,shape=0)=>{
    const [px,,pz]=f(a,b,h)
    put(shape,px,top+h,pz,w,t,d,c,r)
   }
   part(0,.52,-.018,1.034,.052,.099,wall)
-  for(const a of form===2?[0]:[-.234,.234]){
+  if(style){
+   part(0,.494,.021,1,.026,.039,style.lintelColor)
+   if(!style.dormers)continue
+   const h=Math.min(.236,.23*pitch+.023)
+   for(const a of style.doubleDormers?[-.225,.225]:[0]){
+    part(a,.416,.025,.174,h,.177,wall)
+    part(a,.511,.043,.116,h-.036,.025,style.frames,15)
+    part(a,.422,h+.021,.218,.081,.214,style.trim,4)
+    part(a,.513,.024,.201,.021,.058,style.lintelColor)
+   }
+   continue
+  }
+  // A single centred light is typical. Occasionally pair them across a
+  // bay, using the building's position so the pattern survives a reload.
+  const pair=form!==2&&Math.abs(Math.sin(x*42.71+z*91.3))<.32
+  for(const a of pair?[-.213,.213]:[0]){
    part(a,.423,.041,.164,.201,.128,wall)
    part(a,.49,.061,.111,.154,.019,0x2d4554)
    part(a,.503,.06,.011,.161,.013,wall)

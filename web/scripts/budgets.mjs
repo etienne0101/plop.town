@@ -1,10 +1,9 @@
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { gzipSync } from 'node:zlib'
+import {buildSize,limits} from './size.mjs'
 import { architecture } from '../src/architecture.js'
 import { defaults } from '../src/game.js'
 import { ids, shape } from '../src/land.js'
 import { townMesh } from '../src/mesh.js'
+import { newDesign } from '../src/designs.js'
 import { styles } from '../src/styles.js'
 
 function check(label, value, limit) {
@@ -15,20 +14,14 @@ function check(label, value, limit) {
   }
 }
 
-// Count every local asset, even a new lazy chunk or a file in public/.
+// Account for every local asset. Bound optional audio by the largest request.
 const dir = process.argv[2] ?? 'dist'
-let raw = 0, compressed = 0, js = 0
-for (const file of readdirSync(dir, { recursive: true, withFileTypes: true })) {
-  if (!file.isFile()) continue
-  const data = readFileSync(join(file.parentPath, file.name))
-  const bytes = gzipSync(data, { level: 6 }).length
-  raw += data.length
-  compressed += bytes
-  if (/\.m?js$/i.test(file.name)) js += bytes
-}
-check('Raw build (bytes)', raw, 6000000)
-check('Build gzip (bytes)', compressed, 2000000)
-check('JavaScript gzip (bytes)', js, 900000)
+const {raw,compressed,js,audio,maxClip}=buildSize(dir)
+check('Largest optional sound clip (bytes)',maxClip,131072)
+console.log('Optional recordings (bytes)',audio,'Complete game including sound bank (bytes)',raw+audio)
+check('Raw build (bytes)',raw,limits.raw)
+check('Build gzip (bytes)',compressed,limits.compressed)
+check('JavaScript gzip (bytes)',js,limits.js)
 
 // Same flat 21 × 21 district for every palette. Count generated parts,
 // not GPU draw calls (the renderer batches many parts together).
@@ -43,10 +36,14 @@ for (let z = -10; z <= 10; z++) {
       { id: x % 4 === 0 ? 'cafe' : 'home', h: 3 }
   }
 }
-const samples = Object.keys(styles).map(style => {
+const workshop = newDesign('Detailed facade')
+Object.assign(workshop.parts.default, {kind:'frame', lintel:'pediment', shutters:true})
+const mansard = structuredClone(workshop)
+Object.assign(mansard.parts.default, {roofType:'mansard', dormers:true})
+const samples = [...Object.keys(styles), 'workshop', 'mansard'].map(style => {
   let parts = 0
   const count = () => { parts++ }
-  const geometry = architecture({ ...camp, style }, new Float32Array(grid.lots.length), count, count, grid)
+  const geometry = architecture({ ...camp, style, draftDesign: style === 'workshop' ? workshop : style === 'mansard' ? mansard : undefined }, new Float32Array(grid.lots.length), count, count, grid)
   const vertices = geometry?.attributes.position.count ?? 0
   geometry?.dispose()
   if (!parts) throw new Error(`Empty district for ${style}`)

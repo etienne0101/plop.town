@@ -1,4 +1,4 @@
-Plop Town ambient recordings
+Plop Town original recordings (rain.mp3, surf.mp3, wind.mp3, voices.mp3)
 All four sources are CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
 Excerpts were filtered, normalized, crossfaded and encoded as mono MP3.
 

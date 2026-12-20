@@ -732,4 +732,3 @@ body:not(.inside) aside .metrics-choice input{min-height:16px;padding:0}
 #map .suggestion:before{content:"";display:block;margin:auto;width:8px;height:8px;background:#513e23;border-radius:50%}
 .terrain-key .basement:before{background:#105ea6}
 .sun-calendar{color:#62543c;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
-body:not(.inside) aside .room-hint{color:#3d6a4c}

@@ -2,7 +2,7 @@ import {census,byType} from './society.js'
 import {production,keys} from './game.js'
 import {district} from './provisions.js'
 import {isStreet} from './streets.js'
-import {label as t} from './labels.js'
+import {cityName,label as t} from './labels.js'
 import {icon,resource} from './hud.js'
 
 // Align by game day. Camps founded later contribute only from their first day.
@@ -15,10 +15,28 @@ export function series(camps){
  }
  return samples.reverse()
 }
-function chart(values,day,num,key='Population',days=null,graph='people'){
- const last=values.length-1,low=Math.min(...values),high=Math.max(...values)
+function bounds(values){
+ let low=Infinity,high=-Infinity
+ for(const v of values){low=Math.min(low,v);high=Math.max(high,v)}
+ return {low,high}
+}
+export function chart(values,day,num,key='Population',days=null,graph='people'){
+ const last=values.length-1,{low,high}=bounds(values)
  const x=i=>last?i*1000/last:500,y=v=>high===low?75:137-124*(v-low)/(high-low)
- const line=values.map((v,i)=>x(i).toFixed(2)+','+y(v).toFixed(2)).join(' ')
+ // Bound SVG size while retaining every day in the interactive cursor.
+ const points=[],step=Math.max(1,Math.ceil(values.length/720))
+ const point=i=>points.push(x(i).toFixed(2)+','+y(values[i]).toFixed(2))
+ for(let i=0;i<=last;i+=step){
+  let min=i,max=i
+  for(let j=i+1;j<=last&&j<i+step;j++){
+   if(values[j]<values[min])min=j
+   if(values[j]>values[max])max=j
+  }
+  point(Math.min(min,max))
+  if(min!==max)point(Math.max(min,max))
+ }
+ if(step>1)point(last)
+ const line=points.join(' ')
  const caption=i=>t('Day')+' '+(days?.[i]??day-last+i)+' · '+num(values[i])
  const delta=values[last]-values[0]
  return `<figure class="population">
@@ -29,14 +47,14 @@ function chart(values,day,num,key='Population',days=null,graph='people'){
     ${last?`<polygon points="0,150 ${line} 1000,150" fill="url(#hatch-${key.replaceAll(' ','-')})"/><polyline points="${line}" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`:''}
    </svg>
    <i style="left:${x(last)/10}%;top:${y(values[last])/1.5}%"></i>
-   ${last?`<input type="range" min="0" max="${last}" value="${last}" aria-label="${t(key)}" aria-valuetext="${caption(last)}">`:`<small>${t('Advance a day to see the trend.')}</small>`}
+   ${last?`<input type="range" min="0" max="${last}" value="${last}" aria-label="${t(key)}" aria-valuetext="${caption(last)}">`:`<small><button data-advance>${t('Advance a day')}</button> ${t('to see the trend.')}</small>`}
   </div>
   <div class="axis">${caption(0)}<span>${last?caption(last):''}</span></div></figure>`
 }
-function chartEvents(host,values,day,num,days=null){
+export function chartEvents(host,values,day,num,days=null){
  const range=host.querySelector('.plot input')
  if(!range)return
- const low=Math.min(...values),high=Math.max(...values),dot=host.querySelector('.plot i')
+ const {low,high}=bounds(values),dot=host.querySelector('.plot i')
  function show(i){
   const text=t('Day')+' '+(days?.[i]??day-values.length+1+i)+' · '+num(values[i])
   range.value=i;range.setAttribute('aria-valuetext',text)
@@ -56,9 +74,11 @@ function activityPanel(host,c,activity,num,inspect){
  const days=rows.map(r=>r.day)
  const modes=[['flow','Traffic','ways'],['home','Housing','buildings'],['shop','Shops','shops'],['visit','Tourism','monument'],['central','Centrality','focus']]
  const chartModes=[...modes,['score','Attractiveness','stats'],['cycles','Bicycle traffic','route'],['deliveries','Freight traffic','wagon'],['employed','Employed','industry']]
+ modes.push(['renown','Renown','district'])
  host.innerHTML='<div class="traffic-heading">'+heading('district','Traffic and appeal')+
   '<details class="info"><summary aria-label="'+t('More information')+'">i</summary><p translate="no">'+
-  t('Each street plot crossed counts as one passage. Appeal scores are averages out of 100 across occupied plots. Trends cover days advanced in this camp.')+
+  t('Each street plot crossed counts as one passage. Appeal scores are averages out of 100 across occupied plots. Each point represents a day in the game.')+
+  ' '+t('District renown combines housing, trade and visitor appeal before daily traffic. The three levels begin at 0, 35 and 60.')+
   '</p></details></div>'+
   '<div class="map-options">'+modes.map(([id,title,graph])=>'<button data-map="'+id+'">'+icon(graph)+t(title)+' ↗</button>').join('')+'</div>'+
   '<div class="trends">'+chartModes.map(([id,title,graph])=>chart(rows.map(r=>r[id]),days.at(-1),num,title,days,graph)).join('')+'</div>'
@@ -66,12 +86,12 @@ function activityPanel(host,c,activity,num,inspect){
  host.querySelectorAll('figure').forEach((figure,i)=>chartEvents(figure,rows.map(r=>r[chartModes[i][0]]),days.at(-1),num,days))
 }
 export function statistics(g,host,current,esc,num,activity,close,inspect){
- if(!g.camps.length){host.textContent=t('No camps yet.');return}
+ if(!g.camps.length){host.textContent=t('No towns yet.');return}
  const camps=current?[current]:g.camps
  const rows=camps.map(c=>({c,s:census(g,c),profile:district(c),income:production(g,c),cells:Object.values(c.cells),zones:Object.values(c.zones??{})}))
- if(!current)host.innerHTML=`<label class="scope">${icon('district')}${t('Camp')}
-  <select><option value="-1">${t('All camps')} (${rows.length})</option>
-   ${camps.map((c,i)=>'<option value="'+i+'">'+esc(c.name)+'</option>').join('')}</select></label>`
+ if(!current)host.innerHTML=`<label class="scope">${icon('district')}${t('Town')}
+  <select><option value="-1">${t('All towns')} (${rows.length})</option>
+   ${camps.map((c,i)=>'<option value="'+i+'">'+esc(cityName(c))+'</option>').join('')}</select></label>`
  const report=document.createElement('div')
  host.append(report)
  function render(index){
@@ -88,8 +108,8 @@ export function statistics(g,host,current,esc,num,activity,close,inspect){
   const values=series(towns)
   const available=towns.some(c=>c.balance)
   const metrics=[['people','Residents',total(r=>r.c.pop)],['buildings','Housing',total(r=>r.s.housing)],['industry','Jobs',total(r=>r.s.demand)],['farms','Food reserves',total(r=>r.c.food??0)]]
-  const comparison=index<0&&rows.length>1?heading('district','Camps')+table([t('Camp'),t('Residents'),t('Housing'),t('Jobs'),t('Housing shortage'),t('Food reserves'),'km²'],
-   rows.map(({c,s},i)=>['<button data-camp="'+i+'">'+esc(c.name)+' ↗</button>',...[c.pop,s.housing,s.demand,s.unhoused,c.food??0,c.site.area].map(num)])):''
+  const comparison=index<0&&rows.length>1?heading('district','Towns')+table([t('Town'),t('Residents'),t('Housing'),t('Jobs'),t('Housing shortage'),t('Food reserves'),'km²'],
+   rows.map(({c,s},i)=>['<button data-camp="'+i+'">'+esc(cityName(c))+' ↗</button>',...[c.pop,s.housing,s.demand,s.unhoused,c.food??0,c.site.area].map(num)])):''
   const materials=towns.some(c=>c.balance?.materials)
   const stock=table([t('Resource'),t('Stock'),t('Production / day'),...(materials?[t('Produced'),t('Trade'),t('Construction'),t('Exports'),t('Net')]:[])],
    keys.map((name,j)=>[resource(j)+name,total(r=>r.c.stock[j]),total(r=>r.income[j]),...(materials?
@@ -114,10 +134,10 @@ export function statistics(g,host,current,esc,num,activity,close,inspect){
     ['Housing shortage',total(r=>r.s.unhoused)],['Makeshift shelters',total(r=>r.s.shelters)],['People sheltered',total(r=>r.s.camped)],['Noble homes / demand',total(r=>r.s.elite.supply)+' / '+total(r=>r.s.elite.demand)]
    ])+
    (available?section('farms','Food · last day',[
-    ['Harvest',ledger('harvest')],['From livestock',ledger('livestock')],['Imports',ledger('imported')],['To other camps',ledger('exported')],['Outside the empire',ledger('outside')],
+    ['Harvest',ledger('harvest')],['From livestock',ledger('livestock')],['Imports',ledger('imported')],['To other towns',ledger('exported')],['Outside the empire',ledger('outside')],
     ['Meals served / needed',ledger('consumed')+' / '+ledger('need')],['Tourists arriving',ledger('tourists')],['Students arriving',ledger('students')]
    ]):'<div>'+heading('farms','Food')+'<p>'+t('Daily totals appear after the next day.')+'</p></div>')+
-   section('district','Territory',[
+   section('district','Town',[
     ['Area',num(area)+' km²'],['Residents / km²',density],['Occupied plots',total(r=>r.cells.length)],['Street plots',total(r=>r.cells.filter(c=>isStreet(c.id)).length)],
     ['Automatic bridges',total(r=>r.c.site.bridges.length)],['Construction sites',total(r=>r.zones.filter(z=>z.done<z.days).length)],['Completed projects',total(r=>r.zones.filter(z=>z.done>=z.days).length)],['Books',total(r=>r.c.books)]
    ])+
@@ -131,9 +151,9 @@ export function statistics(g,host,current,esc,num,activity,close,inspect){
    section('farms','Daily demand and supply',[
     ['Food production',total(r=>r.profile.yieldToday)],['Kitchen demand',total(r=>r.profile.meals)],['Travellers in transit',num(trips.reduce((n,r)=>n+(r.visitors??0),0))],['Food in transit',num(trips.reduce((n,r)=>n+(r.food??0),0))]
    ])+'</div>'+
-   (arrivals.length?heading('back','Outside arrivals')+table([t('Camp'),t('Tourists arriving'),t('Food'),...keys],towns.filter(c=>c.balance?.arrival).map(c=>{
+   (arrivals.length?heading('back','Outside arrivals')+table([t('Town'),t('Tourists arriving'),t('Food'),...keys],towns.filter(c=>c.balance?.arrival).map(c=>{
     const trip=c.balance.arrival
-    return [esc(c.name),num(trip.tourists),num(trip.food),...trip.goods.map(num)]
+    return [esc(cityName(c)),num(trip.tourists),num(trip.food),...trip.goods.map(num)]
    })):'' )+
    (patrons.length?heading('monument','Noble households')+table([t('Type'),t('Count'),t('Demand')],patrons.map(j=>[esc(j.name),num(j.count),num(j.slots)])):'')+
    (jobs.length?heading('shops','Workplaces')+table([t('Type'),t('Count'),t('Jobs')],jobs.map(j=>[esc(j.name),num(j.count),num(j.slots)])):'')+

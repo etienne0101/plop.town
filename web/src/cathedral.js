@@ -2,8 +2,8 @@ import {motif} from './ornaments.js'
 
 // Narrow clerestory above the aisles, with a wider crossing. All stonework
 // uses the town's existing solids and stained glass atlas.
-export function cathedral(part,rank,tiles){
- const chalk=0xf2e3c5,wall=0xdac9ab,base=0xb8a183,shadow=0x857664,slate=0x3c5266
+export function cathedral(part,rank,tiles,style){
+ const chalk=style?.lintelColor??0xf2e3c5,wall=style?.wall??0xdac9ab,base=style?.trim??0xb8a183,shadow=0x857664,slate=style?.roof??0x3c5266
  const roof=rank===3?slate:tiles,gold=0xc7933a
  const box=(...v)=>part(0,...v),gable=(...v)=>part(4,...v)
  const panel=(art,x,y,z,w,h,d=.012)=>box(x,y,z,w,h,d,0x334461,0,motif[art])
@@ -34,6 +34,16 @@ export function cathedral(part,rank,tiles){
  box(0,.538,.058,.325,.024,.732,chalk)
  gable(0,.562,.058,.343,.205,.74,roof)
  box(0,.761,.058,.021,.014,.735,base)
+ // A metal ridge and two lower eaves tie the nave to the crossing.
+ box(0,.774,.058,.013,.01,.737,gold)
+ for(const s of [-1,1]){
+  box(s*.168,.55,.058,.016,.02,.74,base)
+  if(style?.dormers)for(const z of style.doubleDormers?[-.12,.175]:[.05]){
+   box(s*.124,.567,z,.098,.093,.078,chalk)
+   panel('glass',s*.175,.575,z,.009,.071,.049)
+   part(4,s*.125,.659,z,.102,.052,.12,roof,Math.PI/2)
+  }
+ }
  part(6,0,.09,-.296,.294,.46,.294,wall)
  part(10,0,.55,-.296,.326,.218,.326,roof)
  for(let j=-2;j<=2;j++){
@@ -110,6 +120,27 @@ export function cathedral(part,rank,tiles){
    for(const v of [-1,1])pinnacle(x+t*.086,.758,.329+v*.094,.034,.125)
   }
   box(x,.757,.329,.178,.047,.191,base)
+  if(style?.towerType==='square'){
+   box(x,.804,.329,.185,.023,.199,roof)
+   for(const t of [-1,1]){
+    box(x,.82,.329+t*.089,.188,.047,.02,wall)
+    box(x+t*.084,.82,.329,.02,.047,.186,wall)
+    for(const u of [-1,1])pinnacle(x+t*.083,.85,.329+u*.089,.037,.093)
+   }
+   continue
+  }
+  if(style?.towerType==='lantern'){
+   part(6,x,.804,.329,.176,.148,.176,wall)
+   for(let j=0;j<8;j++){
+    const a=j*Math.PI/4
+    part(0,x+.087*Math.sin(a),.819,.329+.087*Math.cos(a),.035,.105,.01,shadow,a)
+   }
+   part(6,x,.95,.329,.192,.024,.192,chalk)
+   part(2,x,.95,.329,.192,.201,.192,roof)
+   part(5,x,1.125,.329,.036,.048,.036,gold)
+   cross(x,1.164,.329)
+   continue
+  }
   part(10,x,.804,.329,.216,.416,.216,roof)
   for(const t of [-1,1]){
    gable(x,.791,.329+t*.092,.099,.086,.023,chalk)

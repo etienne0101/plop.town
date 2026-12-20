@@ -1,4 +1,5 @@
 import {shops,usableFloors} from './commerce.js'
+import {soundPlayer} from './soundPlayer.js'
 import {raster} from './mesh.js'
 
 const clamp=x=>Math.max(0,Math.min(1,x))
@@ -7,21 +8,30 @@ const value={manor:1,castle:2,bank:3,jeweler:2,notary:1}
 const timbre={bakery:'wood',saw:'wood',iron:'forge',quarry:'forge',
  cafe:'china',bar:'china',restaurant:'china',jeweler:'silver',bank:'silver',post:'wood',notary:'wood'}
 
+const places={
+ parish:'church',abbey:'church',cathedral:'church',clock:'clock',school:'school',college:'school',
+ port:'port',marina:'port',quay:'port',grocer:'market',market:'market',plaza:'square',
+ saw:'wood',iron:'metal',quarry:'metal',gold:'metal',pasture:'farm',playhouse:'stage',theatre:'stage',
+ cafe:'cafe',bar:'pub',restaurant:'cafe',brothel:'private',home:'home',manor:'home',castle:'home',
+ avenue:'street',roman:'street',boulevard:'street',pedestrian:'street'
+}
 // A small local index, built only for listeners. No scan of the town in
 // the animation loop. Use the same prestige buildings as the marina.
 export function soundMap(grid,camp){
  const bins=new Map()
  for(const i in camp.cells){
   const cell=camp.cells[i],id=cell.id,p=grid.lots[i]
-  if(!p||(!value[id]&&!timbre[id]))continue
+  const zone=camp.zones?.[cell.zone],place=places[zone?.kind??id]
+  if(!p||zone&&(zone.done??0)<zone.days)continue
   const k=key(p.x,p.z)
   if(!bins.has(k))bins.set(k,[])
-  bins.get(k).push({p,tone:timbre[id],wealth:(value[id]??0)*(cell.h?Math.max(0,usableFloors(cell)):1),jobs:shops[id]?.jobs??2})
+  if(zone?.id==='monument'||id==='monument')bins.monument=true
+  bins.get(k).push({id:zone?.kind??id,p,place,tall:cell.h>=3,tone:timbre[id],wealth:(value[id]??0)*(cell.h?Math.max(0,usableFloors(cell)):1),jobs:shops[id]?.jobs??2})
  }
  return bins
 }
 
-export function neighbourhoodSound(bins,coast,focus,zoom,actors,paused=false,visible){
+export function neighbourhoodSound(bins,coast,focus,zoom,actors,paused=false,visible,nearby={}){
  const {x,z}=focus,k=key(x,z),gain=clamp((zoom-.12)*1.26)
  const out={surf:0,voices:0,hooves:0,wood:0,china:0,forge:0,silver:0}
  if(!gain)return out
@@ -37,8 +47,12 @@ export function neighbourhoodSound(bins,coast,focus,zoom,actors,paused=false,vis
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
   const group=bins.get(k+a+512*b)
   if(!group)continue
-  for(const {p,tone,wealth:score,jobs} of group){
+  for(const {p,place,tall,tone,wealth:score,jobs} of group){
    const w=near(p)
+   if(!w)continue
+   if(place)nearby[place]=Math.max(nearby[place]||0,w)
+   if(tall)nearby.tall=(nearby.tall||0)+1
+   if(tone||place==='home'||place==='street')nearby.town=true
    wealth+=score*w
    if(tone){out[tone]+=w;trade+=jobs*w}
   }
@@ -52,7 +66,6 @@ export function neighbourhoodSound(bins,coast,focus,zoom,actors,paused=false,vis
  return out
 }
 
-const recorded={voices:.64,surf:.42,wind:.13,rain:.62}
 const pitches=[0,3,-2,2,-1,4,1,-3]
 export function plopPitch(tool,step){
  const root=({castle:224,fortress:205,manor:286,home:388,wall:278,port:248,bridge:295,
@@ -60,13 +73,13 @@ export function plopPitch(tool,step){
  return root*2**(pitches[step%pitches.length]/12)
 }
 
-export function ambience(input,grid,camp,coast,focus,camera){
+export function ambience(input,grid,camp,coast,focus,camera,climate,water){
  const menu=input.closest('.weather'),weather=menu.querySelector('select'),effects=menu.querySelector('.effects')
  const Audio=window.AudioContext||window.webkitAudioContext
  if(!Audio){input.disabled=effects.disabled=true;return}
- let ctx,master,worker,bins,interval,idle,levels={},actors=[],paused=false,visible=0,step=0,last=-Infinity,available=0
- const downloads=new AbortController(),tracks=new Map()
- const signal=downloads.signal
+ let ctx,master,player,bins,interval,idle,unlocked=false,actors=[],paused=false,visible=0,step=0,last=-Infinity,available=0
+ const listeners=new AbortController()
+ const signal=listeners.signal
  const store=location.search.includes('essai')?sessionStorage:localStorage
  const key='plop.sound'
  try{
@@ -80,8 +93,8 @@ export function ambience(input,grid,camp,coast,focus,camera){
   try{store.setItem(key,JSON.stringify({ambient:+input.value,effects:+effects.value}))}catch{}
  }
  // Resume an existing preference only after a gesture, never during preload.
- if(+input.value)for(const event of ['pointerdown','keydown']){
-  window.addEventListener(event,()=>{if(!interval&&+input.value){start();visibility()}},{signal,once:true})
+ for(const event of ['pointerdown','keydown']){
+  window.addEventListener(event,()=>{unlocked=true;if(!interval&&+input.value){start();visibility()}},{signal,once:true})
  }
  const target=(param,value,fade=.17)=>{
   param.cancelScheduledValues(ctx.currentTime)
@@ -130,84 +143,49 @@ export function ambience(input,grid,camp,coast,focus,camera){
   bubble.onended=()=>{bubble.disconnect();env.disconnect()}
   sleepIfMuted()
  }
- function play({data:{kind,data,rate,buffer}}){
-  if(signal.aborted||tracks.get(kind)!==null)return
-  const source=ctx.createBufferSource(),level=ctx.createGain()
-  source.buffer=buffer??ctx.createBuffer(1,data.length,rate)
-  if(!buffer)source.buffer.copyToChannel(data,0)
-  source.loop=true;level.gain.value=0
-  // Vary the short leaf recording slowly, without modulating speech.
-  if(kind==='wind'){
-   const drift=ctx.createOscillator(),amount=ctx.createGain()
-   drift.frequency.value=.057;amount.gain.value=.095
-   drift.connect(amount).connect(source.playbackRate);drift.start()
-  }
-  source.connect(level).connect(master)
-  source.start(0,Math.random()*source.buffer.duration)
-  tracks.set(kind,level)
-  target(level.gain,levels[kind]||0,.36)
- }
- async function recording(kind){
-  try{
-   const response=await fetch('/sounds/'+kind+'.mp3',{signal})
-   if(!response.ok)return
-   const buffer=await ctx.decodeAudioData(await response.arrayBuffer())
-   play({data:{kind,buffer}})
-  }catch{/* A missing optional recording must not trigger repeated requests. */}
- }
  function mix(){
-  if(!ctx||document.hidden||!+input.value)return
-  bins??=soundMap(grid,camp)
-  const next=neighbourhoodSound(bins,coast,focus,camera.zoom,actors,paused,visible)
-  const mode=weather.value
-  next.rain=mode==='rain'?.82:mode==='storm'?1:0
-  next.wind=mode==='snow'?.7:mode==='storm'?.85:mode==='frost'?.3:0
-  for(const kind in next){
-   const volume=next[kind]*=(recorded[kind]??.28)
-   if((!volume&&!tracks.has(kind))||volume===levels[kind])continue
-   if(!tracks.has(kind)){
-    tracks.set(kind,null)
-    if(recorded[kind])recording(kind)
-    else{
-     if(!worker){
-      worker=new Worker(new URL('./soundWorker.js',import.meta.url),{type:'module'})
-      worker.onmessage=play
-     }
-     worker.postMessage(kind)
-    }
-   }else if(tracks.get(kind))target(tracks.get(kind).gain,volume,.32)
+  if(!ctx||ctx.state!=='running'||document.hidden||!+input.value)return
+  if(document.querySelector('.studio,dialog[open]:not(.inspecting)')){
+   player?.stop()
+   return
   }
-  levels=next
+  bins??=soundMap(grid,camp)
+  const near={},zoom=camera.zoom
+  const {voices,hooves}=neighbourhoodSound(bins,coast,focus,zoom,actors,paused,visible,near)
+  const i=raster(focus.x,focus.z)
+  player??=soundPlayer(ctx,master,camp)
+  player.mix({near,bins,focus,zoom,voices,hooves,paused,weather:weather.value,town:bins.size>0,
+   hour:climate.hour,night:climate.dark.value>.5,sea:clamp(1-coast[i]/7),lake:clamp(1-water[i]/7)})
  }
  function silence(){
   clearTimeout(idle)
   clearInterval(interval);interval=null
   if(!ctx)return
+  if(+input.value)player?.pause();else player?.stop(true)
   master.gain.cancelScheduledValues(ctx.currentTime)
   master.gain.setValueAtTime(0,ctx.currentTime)
   ctx.suspend().catch(()=>{})
  }
  function visibility(){
   if(document.hidden)return silence()
-  if(!ctx||!+input.value)return
+  if(!ctx||!unlocked||!+input.value)return
   start()
-  // Reuse the same sources after focus changes. Never multiply their gains.
   if(!interval){mix();interval=setInterval(mix,350)}
   target(master.gain,.62*(+input.value/100)**1.55,.12)
  }
  input.oninput=()=>{
-  remember()
+  remember();unlocked=true
   if(+input.value){start();visibility()}
-  else if(ctx){target(master.gain,0,.025);clearInterval(interval);interval=null;sleepIfMuted()}
+  else if(ctx){player?.stop();target(master.gain,0,.025);clearInterval(interval);interval=null;sleepIfMuted()}
  }
  effects.onchange=()=>{remember();plop('home')}
  return {
   plop,rebuild(){bins=null},
   listen(group,stopped,count){actors=group;paused=stopped;visible=count},
   dispose(){
-   downloads.abort()
+   listeners.abort()
    input.oninput=effects.onchange=null
-   clearTimeout(idle);clearInterval(interval);worker?.terminate();ctx?.close()
+   clearTimeout(idle);clearInterval(interval);player?.dispose();ctx?.close()
   }
  }
 }

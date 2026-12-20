@@ -12,12 +12,15 @@ test('starter supplies cover thirty house blocks, both producers and twelve path
  assert.equal(build(g,c,C+N,'saw'),'')
  assert.equal(build(g,c,C+N+1,'quarry'),'')
  for(let i=0;i<12;i++)assert.equal(build(g,c,C-N+i,'path'),'')
- assert.deepEqual(c.stock,[0,0,0,0,0])
+ assert.deepEqual(c.stock,[576,324,0,0,0])
  assert.equal(g.day,1)
 })
 test('upgrade only an unstarted legacy game, preserving custom supplies and existing camps',()=>{
  const old=()=>({...initial(),stock:[36,30,0,0,0]})
  assert.deepEqual(migrate(old()).stock,initial().stock)
+ assert.deepEqual(migrate({...initial(),stock:[192,108,0,0,0]}).stock,initial().stock)
+ const prior=initial();prior.camps.push({stock:[192,108,0,0,0]})
+ assert.deepEqual(migrate(prior).camps[0].stock,[192,108,0,0,0])
  const custom=old();custom.stock[1]=50
  assert.equal(migrate(custom).stock[1],50)
  const settled=old();settled.camps.push({})
@@ -48,7 +51,7 @@ test('progression et économie',()=>{
  const g=initial(),f=field(),c={field:f,site:shape(f,defaults),cells:{},pop:6}
  g.camps.push(c)
  assert.ok(reason(g,c,'kiln'));assert.equal(build(g,c,C,'home'),'')
- assert.deepEqual(g.stock,[186,105,0,0,0])
+ assert.deepEqual(g.stock,[762,429,0,0,0])
  build(g,c,C+1,'quarry');advance(g);advance(g)
  assert.equal(c.pop,10);assert.equal(reason(g,c,'kiln'),'')
  assert.equal(build(g,c,C+2,'kiln'),'');advance(g);assert.ok(g.stock[2]>0)

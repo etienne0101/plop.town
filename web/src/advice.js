@@ -16,12 +16,6 @@ const plans=[
 const motives=['Prolonger les jardins','Rapprocher les étudiants des services','Animer le front de mer',
  'Créer une rue commerçante','Regrouper les ateliers','Étendre le bocage','Valoriser les belles adresses',
  'Animer le parvis','Loger de nouveaux habitants']
-// A district also suggests buildings that its motive does not describe.
-// Those carry a reason of their own so the line matches the building.
-const themes={0:['flowerDeck'],5:['pasture'],7:['cafe','flowerDeck'],8:['home']}
-const purposes={home:'Loger de nouveaux habitants',cafe:'Offrir un lieu de rencontre',bakery:'Du pain frais près des maisons',
- grocer:'Approvisionner les habitants',flowerDeck:'Fleurir le quartier'}
-export const motive=(type,id)=>themes[type]&&!themes[type].includes(id)?purposes[id]??motives[type]:motives[type]
 const gap=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2
 export function guidePlan(game,c,grid,urban){
  const centres=new Map(),counts={},ideas=[],sites=[],hub=grid.lots[grid.hubs[0]]
@@ -49,7 +43,7 @@ export function guidePlan(game,c,grid,urban){
   sites.push({l,p,street:near.some(isStreet),homes:near.filter(id=>id==='home').length})
  }
  const reserved=new Set()
- function offer(type,id,why=motive(type,id)){
+ function offer(type,id,why=motives[type]){
   const spec=game.catalog[id]
   if(ideas.length>=3||!spec||ideas.some(a=>a.id===id)||reason(game,c,id)||spec.cost.some((n,k)=>n>(c.stock??game.stock)[k]))return false
   const centre=grid.lots[centres.get(type)?.i]??hub

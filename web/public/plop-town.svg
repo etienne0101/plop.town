@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 92">
+ <title>Plop Town</title>
+ <defs>
+  <g id="letters" fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M14 54V13H31a14 14 0 0 1 0 28H14M67 13V54"/>
+   <circle cx="104" cy="39" r="15"/>
+   <path d="M141 24V70"/>
+   <circle cx="156" cy="39" r="15"/>
+   <path d="M209 14H247M228 14V54"/>
+   <circle cx="270" cy="39" r="15"/>
+   <path d="M306 24L315 54L329 31L343 54L352 24M375 24V54M375 39C375 19 406 18 406 37V54"/>
+  </g>
+ </defs>
+ <use href="#letters" stroke="#92dafa" stroke-width="26" y="9"/>
+ <use href="#letters" stroke="#204392" stroke-width="25" y="6"/>
+ <use href="#letters" stroke="#2751a7" stroke-width="25"/>
+ <use href="#letters" stroke="#94d9ff" stroke-width="15.5" y="1.7"/>
+ <use href="#letters" stroke="white" stroke-width="15.5"/>
+</svg>

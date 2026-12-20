@@ -1,0 +1,15 @@
+# Private cloud
+
+Run the CLI in `web/`. The pinned v3 CLI uses `supabase/config.jsonc`. Public signup is disabled. The game works without a cloud account. A local-only build can omit both `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Supply both at build time for a connected release. Never set a server secret in a Vite variable.
+
+Review `npx supabase config diff` and `npx supabase db push --remote --dry-run --skip-vault` before any hosted changes. After deploying the migration and the plop-users function, run `node scripts/provisionOwner.mjs owner@example.com` once with the intended email. The script uses the linked project and its server key in memory. It creates an unconfirmed account without sending mail. The private singleton cannot be replaced by registering or editing user metadata. The owner enters the eight-digit code in Management → Cloud. The session persists and refreshes on that device until sign-out or revocation.
+
+Deploy plop-access with JWT verification disabled to allow public waitlist registration. Only the service role can register an address. Owner mail goes through the production Worker. Set the same random PLOP_RELAY secret in Edge Functions and Worker secrets, and set PLOP_RECIPIENT on the Worker to the owner mailbox. Enable Email Sending on login.plop.town. The Worker accepts only eight digits from the authenticated relay and cannot be used to choose a recipient. Public enrollment creates no Auth account. The owner reads the list under Cloud → Waitlist. The admin function requires both a valid JWT and a current owner session. Other accounts do not get cloud editing rights.
+
+## Checks
+
+- `npm test` runs the geometry, audio rules and town snapshot checks.
+- `node scripts/cloud.mjs` uses Playwright with Vite running on PORT (default 5180). It simulates storage and visit requests. Optional CAPTURES points to an existing screenshot folder.
+- `node scripts/checkCloud.mjs` uses the two public environment variables and verifies anonymous reads and access denials against the configured service. It creates no data. The connection_check SQL example is for a disposable local database only.
+- To check the actual owner session, open Management, Cloud. Share a sample town and open the link in a separate browser. Verify a new house appears within several seconds of saving, then stop sharing. The viewer polls the revision every four seconds while visible. Changes require an online, signed-in owner. Visitors can retain any data already delivered, including town geography.
+- Sound files stay in a private bucket. Published files are accessible to anyone through the storage policy. Listen in a second browser after enabling ambience. Check drafts, time ranges, file replacement and unpublishing. Default playback loops, optional once mode rearms when the condition stops matching. Higher priority wins when tracks compete. The cap includes the selected track and the local ambience mix. Normalization uses a gated RMS estimate with a peak ceiling. The packaged audio bank uses its existing offline LUFS measurements.

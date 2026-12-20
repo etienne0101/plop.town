@@ -31,15 +31,32 @@ export function along(path,t,reverse=false){
  const bearing=Math.atan2(direction*(u-x)*Math.cos((reverse?v:y)*rad),direction*(v-y))/rad
  return {at:[x+(u-x)*k,y+(v-y)*k],bearing}
 }
-export function voyages(g,phase){
- const boats=[]
+// The globe illustrates active traffic without advancing the simulation.
+// Spread identical sailings along a channel and vary their cruising speeds.
+export function activeTrips(g){
+ const trips=[],counts=new Map()
+ let index=0
  for(const m of [...(g.transit??[]),...(g.mail??[])]){
   if(!m.sea||m.received||m.sent==null||m.due<g.day||m.sent>g.day)continue
   const line=seaLink(g,m.a,m.b)
   if(!(line?.path?.length>=2))continue
+  const path=line.path,reverse=line.a!==m.a
+  const seed=++index+31*m.a+47*m.b+13*m.sent
+  const speed=.72+.63*((seed*.61803398875)%1)
+  const duration=Math.max(9000,measure(path).at(-1)*2500000)/speed
+  const rank=counts.get(path)||0
+  counts.set(path,rank+1)
+  trips.push({path,reverse,m,duration,rank,offset:(seed*.41421356237)%1})
+ }
+ return trips
+}
+
+export function voyages(g,phase){
+ const boats=[]
+ for(const {path,reverse,m} of activeTrips(g)){
   // Ties up at about 2 p.m. on the arrival day, then stays at the quay.
   const raw=(g.day-m.sent+phase)/(m.due-m.sent+.6),t=Math.min(1,raw)
-  const {at,bearing}=along(line.path,t,line.a!==m.a)
+  const {at,bearing}=along(path,t,reverse)
   const cargo=(m.food||0)+(m.goods??[]).reduce((n,q)=>n+q,0)
   boats.push({type:'Feature',properties:{bearing,cargo,people:m.visitors||0,docked:raw>=1?1:0},geometry:{type:'Point',coordinates:at}})
  }

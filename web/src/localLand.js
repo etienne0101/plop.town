@@ -34,7 +34,7 @@ export function localStyles(country){
  return choices
 }
 
-export function terrainPicker(root,language,onCreate){
+export function terrainPicker(root,language,onCreate,designs=[]){
  const en=language==='en',names=new Intl.DisplayNames([language],{type:'region'})
  const countries=Array.from(new Set(Object.keys(regions).map(id=>id.split('-')[0])))
  countries.sort((a,b)=>names.of(a).localeCompare(names.of(b),language))
@@ -101,6 +101,7 @@ export function terrainPicker(root,language,onCreate){
   const others=document.createElement('optgroup')
   others.label=en?'Other styles':'Autres styles'
   for(const [id,item] of Object.entries(styles))if(!choices.has(id))others.append(new Option(item.name,id))
+  for(const d of designs)if(!d.areas.features.length)others.append(new Option(d.name,d.id))
   style.append(others)
   preview()
  }

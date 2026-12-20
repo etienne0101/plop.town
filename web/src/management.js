@@ -1,4 +1,4 @@
-import {language,label as t} from './labels.js'
+import {cityName,language,label as t} from './labels.js'
 import {icon} from './hud.js'
 import {feedbackControls} from './insights.js'
 import {statistics} from './stats.js'
@@ -11,18 +11,19 @@ document.head.append(sheet)
 
 const tabs=[
  ['general','grid','General'],['settings','settings','Game settings'],
- ['city','stats','City stats'],['empire','monument','My empire stats'],
- ['connections','network','Connections'],['workshop','studio','Workshop'],['gameplay','nav','Gameplay']
+ ...(import.meta.env.VITE_SUPABASE_URL?[['cloud','clouds','Cloud']]:[]),
+ ['city','stats','Town stats'],['empire','monument','My empire stats'],
+ ['connections','network','Connections'],['workshop','studio','Workshop'],['gameplay','nav','Gameplay'],
 ]
 function general(host,ctx){
  host.innerHTML=`<div class="desk-columns">
-  <div><h2>${icon('back')}${t('Language')}</h2>
+  <div><a class="about-link" href="${language==='fr'?'/fr':''}/about/">${language==='fr'?'À propos de':'About'} Plop Town ↗</a><h2>${icon('back')}${t('Language')}</h2>
    <div id="language">${[['en','English'],['fr','Français']].map(([id,title])=>`<button lang="${id}" data-lang="${id}" aria-pressed="${id===language}">${title}</button>`).join('')}</div>
    <h2>${icon('buildings')}${t('Saved game')}</h2>
    <div class="save-tools" translate="no"><button id="export">${icon('download')}${t('Export game')}</button>
     <button data-act="restore">${icon('upload')}${t('Open a save')}</button></div>
    ${ctx.atlasHelp}
-   <nav>${ctx.guide}<a href="${language==='fr'?'/fr':''}/roadmap/">${t('Roadmap')}</a><a href="${language==='fr'?'/fr':''}/updates/">${t('What’s new')}</a></nav>
+   <nav>${ctx.guideLink}<a href="${language==='fr'?'/fr':''}/roadmap/">${t('Roadmap')}</a><a href="${language==='fr'?'/fr':''}/updates/">${t('What’s new')}</a><a href="${language==='fr'?'/fr':''}/technical/">${t('Technical specifications')}</a></nav>
   </div>
   <div><h2>${icon('post')}${t('Feedback')}</h2>
    <div class="news"><h2>${icon('day')}${t('News')}</h2>
@@ -47,11 +48,12 @@ function gameplay(host,g,current,ctx){
  host.innerHTML=`<div class="desk-columns"><div>
   ${ctx.sun?`<label class="sun-option">${icon('day')}${t('Day and night cycle')}<input type="checkbox" name="solarCycle" ${g.solarCycle?'checked':''}></label>
    <details class="info"><summary aria-label="${t('More information')}">i</summary><p>${t('Sunlight follows local solar time. Next day advances the season by one day.')}</p></details>`:''}
-  ${current?`<h2>${icon('district')}${ctx.esc(current.name)} · ${ctx.num(current.site.area)} km²</h2>${ctx.expand()}${ctx.projects()}`:''}
-  <h2>${icon('buildings')}${t('Camps')}</h2>
-  ${g.camps.map((c,i)=>`<button class="visit" data-act="camp:${i}" ${current===c?'disabled':''}>${ctx.esc(c.name)} <span>${icon('people',16)} ${ctx.num(c.pop)} ↗</span></button>`).join('')}
+  ${current?`<h2>${icon('district')}${ctx.esc(cityName(current))} · ${ctx.num(current.site.area)} km²</h2>${ctx.expand()}${ctx.projects()}`:''}
+  <h2>${icon('buildings')}${t('My towns')}</h2>
+  ${g.camps.map((c,i)=>`<button class="visit" data-act="camp:${i}" ${current===c?'disabled':''}>${ctx.esc(cityName(c))} <span>${icon('people',16)} ${ctx.num(c.pop)} ↗</span></button>`).join('')}
   </div><div><h2>${icon('nav')}${t('Controls')}</h2>
-  ${[['C','Center view'],['Q','Next district'],['T','Territory'],['A / D','Rotate'],['+ / −','Zoom'],['Ctrl / ⌘ Z','Undo']].map(([key,title])=>`<div class="shortcut">${t(title)}<kbd>${key}</kbd></div>`).join('')}
+  ${[['C','Center view'],['Q','Next district'],['T','Town'],['A / D','Rotate'],['+ / −','Zoom'],['Ctrl / ⌘ Z','Undo']].map(([key,title])=>`<div class="shortcut">${t(title)}<kbd>${key}</kbd></div>`).join('')}
+  <p>${language==='fr'?'Pour regarder par une fenêtre, choisis Explorer (Échap), puis touche une façade. Fais glisser pour regarder autour de toi.':'To look through a window, choose Explore (Esc), then tap a facade. Drag to look around.'}</p>
   <nav>${ctx.guide}</nav></div></div>`
  if(ctx.sun)host.querySelector('[name=solarCycle]').onchange=e=>ctx.sun(e.target.checked)
 }
@@ -73,9 +75,9 @@ export function management(root,g,current,initial,ctx){
  root.className='management'
  root.setAttribute('aria-label',title)
  root.innerHTML=`<div class="desk-top">
-  <strong><img src="/house.svg" width="32" height="32" alt="">Plop Town</strong>
+  <strong><img src="/house.svg" width="32" height="32" alt=""><img class="wordmark" src="/plop-town.svg" width="180" height="41" alt="Plop Town"></strong>
   <span>${title}</span><i></i>
-  <span class="dateline">${t('Day')} ${g.day} · ${esc(current?.name??t('My empire'))} ${icon('people',16)} ${num(current?.pop??population(g))}</span>
+  <span class="dateline">${t('Day')} ${g.day} · ${esc(current?cityName(current):t('My empire'))} ${icon('people',16)} ${num(current?.pop??population(g))}</span>
   <button id="close" aria-label="${t('Return to game')}">${t('Return to game')}${icon('close',19)}</button></div>
   <div class="desk-tabs" role="tablist" aria-label="${title}">${available.map(([id,graph,name])=>`<button role="tab" id="tab-${id}" aria-controls="desk-panel" data-tab="${id}">${icon(graph)}${t(name)}</button>`).join('')}</div>
   <div id="desk-panel" role="tabpanel" tabindex="0"></div>`
@@ -132,6 +134,7 @@ export function management(root,g,current,initial,ctx){
   panel.replaceChildren()
  }
  function discard(){
+  if(panel.querySelector('.studio[data-edited]'))return confirm(t('Discard unsaved style changes?'))
   return !panel.querySelector('form[data-edited]')||confirm(t('Discard unsaved settings?'))
  }
  function close(){
@@ -153,6 +156,20 @@ export function management(root,g,current,initial,ctx){
   const act=e.target.closest('[data-act]')?.dataset.act
   if(act==='expand'||act?.startsWith('camp:'))close()
  }
+ panel.addEventListener('click',e=>{
+  if(!e.target.closest('[data-advance]'))return
+  const y=panel.scrollTop,index=available.findIndex(([id])=>id===active)
+  const scope=panel.querySelector('.scope select')?.value
+  ctx.nextDay()
+  root.querySelector('.dateline').innerHTML=t('Day')+' '+g.day+' · '+esc(current?cityName(current):t('My empire'))+' '+icon('people',16)+' '+num(current?.pop??population(g))
+  if(active==='connections'&&dispose?.updateDay){dispose.updateDay();panel.scrollTop=y;return}
+  active=null
+  select(index).then(()=>{
+   const picker=panel.querySelector('.scope select')
+   if(picker&&scope!=null){picker.value=scope;picker.onchange()}
+   panel.scrollTop=y
+  })
+ })
  async function select(index){
   const [id,,name]=available[index]
   if(active===id)return
@@ -172,10 +189,16 @@ export function management(root,g,current,initial,ctx){
   host.className='desk-page'
   if(id!=='workshop'){
    const heading=document.createElement('h1')
-   heading.textContent=id==='city'?current.name+' · '+t(name):t(name)
+   heading.textContent=id==='city'?cityName(current)+' · '+t(name):t(name)
    panel.append(heading)
   }
   panel.append(host)
+  if(id==='cloud'){
+   try{
+    const {cloudPanel}=await import('./cloudPanel.js')
+    if(host.isConnected)dispose=cloudPanel(host,g,current,ctx.saveNow)
+   }catch{host.textContent=t('Cloud unavailable')}
+  }
   if(id==='general')general(host,ctx)
   if(id==='settings')ctx.settings(host,close)
   if(id==='gameplay')gameplay(host,g,current,ctx)
@@ -191,7 +214,7 @@ export function management(root,g,current,initial,ctx){
      const {workshop}=await import('./workshop.js')
      if(!host.isConnected)return
      host.textContent=''
-     cleanup=await workshop(ctx.style,host)
+     cleanup=await workshop(ctx.style,host,ctx)
      metrics.track('workshop_opened')
     }else{
      metrics.track('logistics_opened')

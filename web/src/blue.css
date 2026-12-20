@@ -12,6 +12,7 @@ body:not(.inside) :is(.brand,.start-links a,.restore),body:not(.inside) aside :i
 body:not(.inside) aside :is(input,select,option),body:not(.inside) aside p,body:not(.inside) aside small{color:var(--print);background:white}
 body:not(.inside) aside h1{font:bold 30px/1.1 Georgia,serif;letter-spacing:-.045em;border-bottom:3px double var(--print);padding-bottom:12px}
 body:not(.inside) aside .locate,body:not(.inside) #admin{display:flex;align-items:center;justify-content:center;gap:9px;font-weight:600}
+body.inside #tools.shortage [data-act=next]{outline:3px solid #ed9e19;outline-offset:3px;box-shadow:0 0 0 8px #ffce595c}
 body:not(.inside) aside button.gold,body.inside #tools .sun button.gold,body button.gold,body button.gold:hover:not(:disabled){color:white;background:var(--blue);border-color:var(--blue)}
 body:not(.inside) aside button.gold:hover:not(:disabled),body.inside #tools .sun button.gold:hover{background:#123687}
 body:not(.inside) :is(aside,#tools,header) button:not(.gold):hover:not(:disabled),body:not(.inside) .back-globe,.camp-list summary:hover{background:var(--tint);color:var(--blue)}
@@ -25,8 +26,10 @@ body:not(.inside) aside select#place{width:100%;padding:10px;font:600 16px var(-
 #globe-hint strong{font:bold 24px/1.12 Georgia;display:inline-block;margin:0 0 8px}
 #globe-hint mark{display:inline-block;background:#d6e5ff;color:#123a9c;font:600 13px var(--mono);padding:1px 6px}
 body:not(.inside) aside .metrics-choice{font-size:12px;color:#445874;margin-top:10px}
-body>#map .pin{display:grid;place-items:center;background:none;border:0;box-shadow:none;padding:0;width:32px;height:32px;z-index:1}
-body>#map .pin:before{content:'';width:13px;height:13px;border-radius:50%;background:var(--blue);border:2px solid white;box-shadow:0 1px 5px #14305d88}
+body>#map .pin:not([hidden]){display:grid;place-items:center;background:none;border:0;box-shadow:none;padding:0;width:32px;height:32px;z-index:1}
+#map .pin:before{content:'';display:grid;place-items:center;box-sizing:border-box;width:30px;height:30px;border-radius:50%;background:var(--blue) url(/territory.svg) center 45%/19px 19px no-repeat;border:2px solid white;box-shadow:0 1px 5px #14305d88}
+#map .pin[data-count]:before{content:attr(data-count);background:var(--blue);color:white;font:600 14px var(--mono)}
+#map .pin[hidden],#map .pin[data-count] span{display:none}
 body>#map .pin span{position:absolute;bottom:100%;left:50%;translate:-50% 0;white-space:nowrap;padding:5px 11px;border:1px solid #fff;background:var(--blue);border-radius:4px;box-shadow:0 2px 6px #14305d55;font:600 13px var(--mono);color:white;pointer-events:none;clip-path:inset(0 50%);opacity:0}
 body>#map .pin:is(:focus-visible,.named,:hover){z-index:3}
 body>#map .pin:is(:focus-visible,.named,:hover) span{clip-path:inset(0);opacity:1}
@@ -272,3 +275,37 @@ body:not(.inside) aside button.confirm-sharing{font-size:12px;color:var(--blue);
  .inside #dock .hint small{font-size:11px;white-space:nowrap}
  .inside:has(.estimate:not(:empty)) #dock .tool-tip{display:none}
 }
+.bridge-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bridge-labels span{position:absolute;left:0;top:0;font:700 12px/18px var(--mono);text-align:center;color:white;background:#2049a1;border:2px solid white;min-width:14px;padding:0 3px;border-radius:6px;box-shadow:0 1px 4px #111d3980}
+.bridge-labels span:after{content:"";position:absolute;bottom:-6px;left:50%;margin-left:-4px;border-top:4px solid white;border-inline:4px solid transparent}
+body:not(.inside) aside .camp-list{border:0;background:transparent;padding:0;margin-bottom:12px}
+body:not(.inside) aside .camp-list summary{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border:2px solid var(--blue);color:var(--blue);border-radius:7px;font-weight:650;font-size:14px}
+.camp-list summary::-webkit-details-marker{display:none}
+.camp-list summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg;margin:-3px 0 0 4px}
+.camp-list[open] summary:after{rotate:225deg;margin-top:4px}
+.camp-list .towns{margin-top:7px;max-height:36vh;overflow:auto}
+aside .towns .camprow{border-bottom:1px solid #ccd5e3;align-items:center;margin:0;gap:3px}
+body:not(.inside) aside .towns button{box-shadow:none;background:transparent;border:0;margin:0;border-radius:0;padding:9px 3px;min-height:39px}
+aside .towns .camp{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;font-size:14px;overflow-wrap:anywhere}
+aside .towns .camp span{white-space:nowrap;font-size:12px}
+body.inside .camp-actions button.tool.transport{width:40px}
+
+body:not(.inside) .brand img.wordmark,.desk-top img.wordmark{width:180px;height:auto}
+.desk-top img.wordmark{width:156px}
+@media(max-width:760px){
+ body:not(.inside) .brand img.wordmark,.desk-top img.wordmark{width:clamp(112px,34vw,144px)}
+ body:not(.inside) .brand img:first-child{width:34px;height:34px}
+}
+body.guest .visit-bar{position:fixed;z-index:4;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:1em;max-width:95vw;padding:10px 16px;background:white;border-radius:10px;color:var(--blue);box-shadow:var(--inset);font:14px var(--mono)}
+.visit-bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.guest .movement>div:first-child,.guest .movement small,.guest .destinations{display:none!important}
+body.at-window>:not(#village),body.at-window #village>:not(canvas,.window-bar){visibility:hidden!important}
+body.at-window #village canvas{cursor:grab;touch-action:none}
+body.at-window #village canvas:active{cursor:grabbing}
+.inside #village :is(.window-prompt,.window-bar):not([hidden]){
+ position:fixed;transform:translateX(-50%);display:flex;align-items:center;gap:4px;
+ z-index:12;color:white;background:#153979;border:1px solid #a9caff;border-radius:12px;box-shadow:0 3px 14px #03103366;font:600 14px system-ui
+}
+.inside #village .window-bar{left:50%;bottom:max(14px,env(safe-area-inset-bottom));padding:5px;max-width:98vw}
+.inside #village .window-bar button{color:white;background:#214e9b;border:1px solid #6491cc;border-radius:8px;min-width:38px;padding:9px;font:600 15px system-ui}
+.inside #village .window-bar button:last-child{background:#fff;color:#153979;white-space:nowrap}

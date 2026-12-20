@@ -1,3 +1,5 @@
+import {customRoof} from './customRoof.js'
+import {customFacade} from './customFacade.js'
 import {X,Y,dirs} from './land.js'
 import {roofCell} from './roof.js'
 import {foundation,lowerFacade} from './foundations.js'
@@ -31,9 +33,9 @@ export function university(group,cells,base,terrain,grid,put,set,face,style,clip
   if(bay!=null){hall=bay;break}
  }
  const large=group.length>=5
- const limestone=0xf4dfb0,stone=0xb19b79,brick=style.kind==='brick'?style.wall:0xb87551
+ const limestone=style.custom?style.wall:0xf4dfb0,stone=0xb19b79,brick=style.custom||style.kind==='brick'?style.wall:0xb87551
  const dark=0x263b49,copper=0x367369,brass=0xeaba57,banner=0x862d3e
- const roof=style.kind==='brick'?style.roof:0x3a4959
+ const roof=style.custom||style.kind==='brick'?style.roof:0x3a4959
  for(const i of group){
   set(i)
   const x=X(i),z=Y(i),h=cells[i].h,principal=i===hall
@@ -65,7 +67,11 @@ export function university(group,cells,base,terrain,grid,put,set,face,style,clip
    }
    for(let j=Math.max(other,cut*2);j<h;j++){
     const y=base+j*.5+(j?.18:0),height=j?.5:.68
-    if(grand&&j===1)continue
+    if(!style.custom&&grand&&j===1)continue
+    if(style.custom){
+     customFacade(style,(shape,a,b,w,t,d,color,out,roll)=>at(shape,a,y+b,w,t,d,color,out,roll),entry&&!j)
+     continue
+    }
     if(entry&&!j){
      const cap=Math.min(base+(grand?1.18:.68),landing+(grand?1.25:.94))
      const foot=ground.low-.16
@@ -158,7 +164,8 @@ export function university(group,cells,base,terrain,grid,put,set,face,style,clip
    put(5,x,top+1.231,z,.084,.094,.084,brass)
   }else{
    const join=j=>has(j)&&!clipped.has(j)&&j!==hall&&cells[j].h===h&&!pavilion&&!(large&&main.length>2&&(j===main[0]||j===main.at(-1)))
-   for(const t of roofCell(i,join,false,grid).triangles)face(t,top,.274,roof)
+   if(style.custom)customRoof(style,x,z,top,roofCell(i,join,style.gable,grid),dirs.map((_,k)=>!join(neighbor(i,k))),face,put,i===group[0])
+   else for(const t of roofCell(i,join,false,grid).triangles)face(t,top,.274,roof)
    if(pavilion){
     block(0,top+.201,0,.033,.44,.033,brass)
     block(.142,top+.469,0,.272,.157,.021,banner)

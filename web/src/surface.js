@@ -21,7 +21,7 @@ export function surfaceUniforms(camp,scape){
  const color=n=>({value:new T.Color(n)})
  return {bedrock:color(rock),scrub:color(accent),sandTone:color(beach),lagoon:color(lagoon),offshore:color(deep),
   geology:{value:new T.Vector4(slope,scale,grass,ripple)},
-  heights:{value:new T.Vector2(camp.field.h[camp.site.anchor],Math.min(line,scape.line+250))}}
+  heights:{value:new T.Vector2(camp.field.h[camp.site.anchor],key==='ice'?scape.line+770:Math.min(line,scape.line+250))}}
 }
 
 export const surfaceGLSL=`
@@ -34,23 +34,65 @@ export const surfaceGLSL=`
   return mix(mix(hashLot(i),hashLot(i+vec2(1,0)),a.x),
              mix(hashLot(i+vec2(0,1)),hashLot(i+1.),a.x),a.y);
  }
+ #ifdef ROCK_FACES
+ float rockDepth=0.;
+ #endif
  vec3 landscapeColor(vec3 base,vec3 point,vec2 shoreRG,float grain,float lod,float grade){
   vec2 q=point.xz;
   float meters=point.y*12.5+heights.x;
   float patchiness=fieldNoise(q*geology.y*.54);
   float grit=lod>0.?mix(.5,fieldNoise(q*3.7+patchiness),lod):.5;
   float fleck=patchiness-.5+.35*(grit-.5);
+  float footprint=length(fwidth(q));
+  float blades=(1.-smoothstep(.003,.014,footprint))*lod;
+  float greenCover=0.;
+  if(plot>=0.){
+   // Vary the soil edge within the survey cell, never the navigable mask.
+   vec2 jitter=vec2(fleck,fieldNoise(q*.85+11.)-.5);
+   vec4 cover=texture2D(earth,(q+.52*jitter)/145.+.5);
+   base=cover.rgb;
+   greenCover=cover.a;
+  }
   float tide=shoreRG.r+.05*fleck;
   float aa=min(.15,.55*fwidth(tide));
   float exposure=grade+.078*fleck+.06*smoothstep(heights.y-500.,heights.y,meters);
   float cliff=smoothstep(geology.x*.82,geology.x*2.05,exposure);
-  float layer=meters*.54+q.x*.21+fleck*.82;
+  float layer=meters*.13+q.x*.18+fleck*2.1;
   float fade=1.-smoothstep(.12,.55,fwidth(layer));
   float seam=1.-smoothstep(.018,.10,abs(fract(layer)-.5));
   float cracks=(1.-smoothstep(.005,.036,abs(grit-.42)))*smoothstep(.32,.72,patchiness);
-  vec3 stone=bedrock*(.94+.18*fleck+.14*grain-.15*seam*fade-.14*cracks*lod);
+  vec3 stone=bedrock*(.94+.18*fleck+.14*grain-.095*seam*fade-.14*cracks*lod);
+  #ifdef ROCK_FACES
+   float face=smoothstep(.34,.62,grade)*(1.-smoothstep(.22,.48,tide));
+   if(face>0.){
+    // Sheared faults run down the face. Broad mineral bands follow the
+    // elevation and keep the same folds as the sculpted mesh.
+    vec2 strata=vec2(q.x+.63*q.y+.24*point.y,point.y-.29*q.y);
+    float fold=fieldNoise(strata*vec2(.47,.21)+.16*patchiness);
+    float fault=abs(fieldNoise(strata*vec2(1.52,.41)+.55*fold+.14*fleck)-.48);
+    float plate=fieldNoise(strata*vec2(.86,1.14)+.9*fold);
+    float fissure=1.-smoothstep(.015,.115,fault);
+    float strataShade=smoothstep(.28,.36,plate)-smoothstep(.57,.69,plate);
+    stone*=mix(1.,.42+.64*fold+.41*fault+.21*strataShade-.22*fissure,face);
+    rockDepth=face*(.24*fold+.092*fault+.064*plate-.018*fissure+.008*strataShade);
+   }
+  #endif
   vec3 soil=mix(base,scrub,.43*smoothstep(-.25,.33,fleck));
-  soil*=1.+.21*fleck+lod*(.09*grain+.105*(grit-.5));
+  soil*=1.+.21*fleck+lod*(.055*grain+.105*(grit-.5));
+  if(blades>0.&&greenCover>.05){
+   // Soft, irregular pairs of grass blades. Their roots stay in world space.
+   vec2 uv=mat2(18.,9.,-7.,15.)*q+vec2(grit,patchiness)*2.;
+   float n=hashLot(floor(uv));
+   vec2 p=fract(uv)-.5-.43*(fract(n*vec2(17.,43.))-.5);
+   vec2 away=q-cursor.xy;
+   float brush=cursor.z==1.?1.-smoothstep(.08,.68,dot(away,away)):0.;
+   p.x+=p.y*(.74*(n-.5)-.72*brush*away.x);
+   p.y*=1.+.54*brush;
+   float blade=abs(abs(p.x)-(.058+.22*p.y));
+   float cut=1.-smoothstep(.012,.073+footprint*6.,blade);
+   cut*=1.-smoothstep(.11,.32,abs(p.y));
+   soil*=1.+greenCover*blades*((.09+.13*n)*cut*(2.*smoothstep(-.13,.02,p.y)-1.)-.012*brush);
+  }
   if(geology.w>0. && lod>0.)soil*=1.+.047*sin(dot(q,vec2(13.,26.))+patchiness*9.)*lod;
   vec3 sand=sandTone*(.92+.2*fleck+.13*grain);
   // Flat banks carry a long apron of sand. On a headland it shrinks
@@ -72,7 +114,19 @@ export const surfaceGLSL=`
    vec3 chip=mix(soil,bedrock,.36+.45*cliff)*(.71+.11*r-2.2*v.y);
    soil=mix(soil,chip,lod*pebble*pick*.77*smoothstep(.14,.76,gritZone+cliff));
   }
-  soil=mix(soil,vec3(.8,.88,.94),.82*smoothstep(heights.y-130.,heights.y+120.,meters+fleck*120.));
+  float snowpack=smoothstep(heights.y-130.,heights.y+120.,meters+fleck*120.);
+  soil=mix(soil,vec3(.8,.88,.94),.87*snowpack*(1.-smoothstep(.46,.79,grade+.15*fleck)));
+  #ifdef ICE_FIELDS
+   float stream=q.x+.48*sin(q.y*.47)+.12*grit;
+   float rift=abs(fieldNoise(vec2(.79*stream,2.1*q.y)+.67*patchiness)-.5);
+   float blueIce=(1.-smoothstep(.0,.086,rift))*lod*smoothstep(.29,.7,patchiness)*.68+.48*grade;
+   vec3 glacier=mix(vec3(.76,.91,.98),vec3(.14,.47,.66),min(1.,blueIce))*(.94+.12*fleck);
+   float cover=smoothstep(.08,.85,iceFraction+.35*fleck);
+   soil=mix(soil,glacier,cover);
+   #ifdef ROCK_FACES
+    rockDepth=mix(rockDepth,-.018*blueIce,cover);
+   #endif
+  #endif
   if(tide>.27){
    float sea=smoothstep(.12,.48,shoreRG.g);
    float depth=clamp((shoreRG.g*255.-128.)/127.,0.,1.);

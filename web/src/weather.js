@@ -26,7 +26,7 @@ export function weather(hud,scene,overlay,draw,grid,camp,sample,fx,coast,peaks,h
  <label hidden class="bank"><span>${label('Fog height')}</span><input type="range" min="1" max="15" value="5"><span>5 m</span></label>
  <label hidden class="bank">${label('Fog density')}<input class="coverage" type="range" min="0" max="100" value="55"><span>55 %</span></label>
  <label>${label('Building sounds')} <input class="effects" type="range" min="0" max="100" value="40"></label>
- <label>${label('Ambient sound')} <input class="sound" type="range" min="0" max="100" value="0"></label>
+ <label>${label('Ambient sound')} <input class="sound" type="range" min="0" max="100" value="36"></label>
  <label class="snow-level" hidden>${label('Snow cover')} <output>0 %</output></label>
  <button class="melt" type="button">${label('Melt')}</button></section>`
  hud.firstElementChild.append(menu)
@@ -57,7 +57,13 @@ export function weather(hud,scene,overlay,draw,grid,camp,sample,fx,coast,peaks,h
   summary.innerHTML=icon(glyph)+' '+label('Weather')
  }
  const latitude=camp.center[1],direction=new T.Vector3()
- const pole=new T.Vector3(0,Math.sin(latitude*Math.PI/180),-Math.cos(latitude*Math.PI/180))
+ const movingSun={x:0,y:0,z:0}
+ let shadowHour=0,shadowTime=0
+ function aim(lamp){
+  lamp.position.copy(direction)
+  lamp.position.y=Math.max(.045,lamp.position.y)
+  lamp.position.setLength(125).add(lamp.target.position)
+ }
  const calendar=menu.querySelector('.sun-calendar')
  const format=new Intl.DateTimeFormat(language,{day:'numeric',month:'long',timeZone:'UTC'})
  let date,day,span,automatic,lastSlot=-1
@@ -165,7 +171,8 @@ export function weather(hud,scene,overlay,draw,grid,camp,sample,fx,coast,peaks,h
    previous=mode;fx.skyTime.value=0
   }
   frost.value=Number(mode==='frost')
-  const sun=solarPosition(latitude,date.declination,localHour)
+  shadowHour=localHour
+  const sun=solarPosition(latitude,date.declination,localHour,movingSun)
   direction.set(sun.x,sun.y,sun.z)
   const warm=sun.warm
   fx.sunset.value=T.MathUtils.smoothstep(sun.altitude,-8,-1)*(1-T.MathUtils.smoothstep(sun.altitude,1,15))
@@ -193,11 +200,7 @@ export function weather(hud,scene,overlay,draw,grid,camp,sample,fx,coast,peaks,h
   if(mode==='storm')scene.background.set(0x707f98)
   for(const [lamp,color,power,actor] of lights){
    lamp.color.copy(color).lerp(tint,warm*(lamp.isHemisphereLight?.38:.9)).lerp(new T.Color(lamp.isHemisphereLight?0x8aa9ef:0x819eff),dark.value)
-   if(lamp.isDirectionalLight){
-    lamp.position.copy(direction)
-    lamp.position.y=Math.max(.045,lamp.position.y)
-    lamp.position.setLength(125).add(lamp.target.position)
-   }
+   if(lamp.isDirectionalLight)aim(lamp)
    lamp.intensity=power*T.MathUtils.lerp((particles.visible?.78:1)*(1-warm*.31),actor?.47:.32,dark.value)
    if(lamp.isDirectionalLight)lamp.intensity*=T.MathUtils.smoothstep(sun.altitude,-1,12)*(mode==='storm'?.35:1)
   }
@@ -220,18 +223,25 @@ export function weather(hud,scene,overlay,draw,grid,camp,sample,fx,coast,peaks,h
  return {
   snow,dark,frost,view,sound,sync,setHour,linked,
   get hour(){return localHour},
-  advance(hours){
+  advance(hours,t,pace){
    const minute=Math.round(localHour*60)
    localHour=(localHour+hours)%24
-   // The static backdrop is expensive. Relight every five solar minutes.
+   // Refresh colour, controls and forecast separately from shadow motion.
    if(lastSlot!==Math.floor(localHour*12))return refresh()
    if(menu.open&&minute!==Math.round(localHour*60))displayTime()
-   if(fx.horizon.value<1&&fx.disc.value.z>0){
-    // Keep the disc moving between cached lighting passes.
-    const delta=hours*Math.PI/12
-    direction.applyAxisAngle(pole,-delta)
-    projectSun(fx.horizon.value,select.value)
+   const sun=solarPosition(latitude,date.declination,localHour,movingSun)
+   direction.set(sun.x,sun.y,sun.z)
+   if(fx.horizon.value<1)projectSun(fx.horizon.value,select.value)
+   // Reuse the existing depth texture. Skip imperceptible changes at
+   // real-time speed, distant views and night. No second animation loop.
+   if(!camera||camera.zoom<.245||sun.altitude<=0||Math.abs(localHour-shadowHour)<.0015)return
+   if(t-shadowTime<(pace>21?62:31))return
+   shadowHour=localHour;shadowTime=t
+   for(let i=0;i<lights.length;i++){
+    const lamp=lights[i][0]
+    if(lamp.isDirectionalLight)aim(lamp)
    }
+   return true
   },
   fog(base){return (.32+.68*base)*Math.min(1,fog.value/25)+Math.max(0,(fog.value-25)/38)},
   rebuild(){

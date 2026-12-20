@@ -21,11 +21,14 @@ const kind=id=>id==='college'||id==='school'||id==='library'||id==='doctor'?1:id
 // animated crowd. Each source reaches at most two rings of neighbours.
 export function urbanPlan(c,grid,day=1){
  const areas=new Map(),anchors=[],cells=c.cells
- const event=(day-1)%7
+ // Reuse the same two-ring buffer. A plot reached via two streets
+ // contributes once, at the smallest distance.
+ const seen=new Uint32Array(grid.lots.length),ring=[]
+ let stamp=0
  const lot=i=>{
   let p=areas.get(i)
   if(!p){
-   p={i,votes:new Float32Array(9),green:0,leisure:0,trade:0,noise:0,access:0,water:0,central:0}
+   p={i,event:null,votes:new Float32Array(9),green:0,leisure:0,trade:0,noise:0,access:0,water:0,central:0}
    areas.set(i,p)
   }
   return p
@@ -40,27 +43,62 @@ export function urbanPlan(c,grid,day=1){
   const attraction=plaza?14:type===7?16:type===1?9:type===2?8:shops[id]?.terrace?7:0
   if(plaza||id==='market'||id==='port'||id==='college'||type===7||type===0||type===4||type===5)
    anchors.push({i,type,plaza,id})
-  const links=street?l.neighbors.filter(j=>isStreet(cells[j]?.id)).length:0
-  const ring=new Set([i,...l.neighbors])
-  for(const j of l.neighbors)for(const n of grid.lots[j]?.neighbors??[])ring.add(n)
-  for(const j of ring){
-   const q=grid.lots[j]
-   if(!q||j<0)continue
-   const p=lot(j),weight=i===j?1:l.neighbors.includes(j)?.76:.36
+  const trade=shops[id]?12:residences(cell)?4:id==='port'?8:0
+  const foliage=green?9:cell.profile?3:0
+  const noise=type===4?13:id==='boulevard'?3:0
+  ring.length=0
+  seen[i]=++stamp
+  ring.push(i)
+  let links=0
+  for(const j of l.neighbors){
+   if(street&&isStreet(cells[j]?.id))links++
+   if(grid.lots[j]&&seen[j]!==stamp){seen[j]=stamp;ring.push(j)}
+  }
+  const direct=ring.length
+  for(let k=1;k<direct;k++)for(const n of grid.lots[ring[k]].neighbors){
+   if(grid.lots[n]&&seen[n]!==stamp){seen[n]=stamp;ring.push(n)}
+  }
+  for(let k=0;k<ring.length;k++){
+   const p=lot(ring[k]),weight=k===0?1:k<direct?.76:.36
    // A row of street trees is weaker than the buildings it serves.
    if(plaza)p.votes[7]+=weight*.45
    else if(street&&green)p.votes[0]+=weight*.16
    else if(!street||type===2)p.votes[type]+=weight*(type===8?.5:1)
-   p.green+=weight*(green?9:cell.profile?3:0)
+   p.green+=weight*foliage
    p.leisure+=weight*attraction
-   p.trade+=weight*(shops[id]?12:residences(cell)?4:id==='port'?8:0)
-   p.noise+=weight*(type===4?13:id==='boulevard'?3:0)
+   p.trade+=weight*trade
+   p.noise+=weight*noise
    if(street){
     p.access+=weight*6
     p.central+=weight*(links>=3?11:links*2)
    }
   }
  }
+ for(const p of areas.values()){
+  const l=grid.lots[p.i]
+  const sea=l.neighbors.some(j=>c.field?.ground?.[grid.lots[j]?.r]===9)
+  p.water=sea?22:l.neighbors.some(j=>c.field?.water?.[grid.lots[j]?.r])?11:0
+  const green=Math.min(23,p.green),leisure=Math.min(30,p.leisure),noise=Math.min(30,p.noise)
+  const access=Math.min(22,p.access),trade=Math.min(32,p.trade)
+  p.central=clamp(p.central+access)
+  p.home=clamp(31+green+p.water+access+leisure*.54-noise)
+  p.shop=clamp(14+trade+access+p.central*.32+leisure*.48-noise*.38)
+  p.visit=clamp(12+leisure+green*.72+p.water+access*.6+trade*.48-noise*.5)
+  p.score=clamp((p.home+p.shop+p.visit)/3)
+  p.renown=p.score
+  let max=0
+  p.type=8
+  for(let k=0;k<p.votes.length;k++)if(p.votes[k]>max){max=p.votes[k];p.type=k}
+  p.name=districts[p.type]
+  p.strength=max
+  p.votes=null
+ }
+ return dailyEvent({areas,anchors},grid,day)
+}
+
+// The daily fair changes while district scores and street geometry stay put.
+export function dailyEvent(plan,grid,day){
+ const {areas,anchors}=plan,event=(day-1)%7
  const preferred=[5,2,1,4,3,3,0][event]
  let host=null,best=-1
  for(const a of anchors){
@@ -70,26 +108,16 @@ export function urbanPlan(c,grid,day=1){
   if(rank>best){best=rank;host=a}
  }
  const eventName=host&&(event===1||event===2)&&!anchors.some(a=>a.type===preferred)?events[0]:events[event]
- for(const p of areas.values()){
-  const l=grid.lots[p.i]
-  const sea=l.neighbors.some(j=>c.field?.ground?.[grid.lots[j]?.r]===9)
-  p.water=sea?22:l.neighbors.some(j=>c.field?.water?.[grid.lots[j]?.r])?11:0
-  p.event=host&&Math.hypot(l.x-grid.lots[host.i].x,l.z-grid.lots[host.i].z)<2.6?eventName:null
-  const green=Math.min(23,p.green),leisure=Math.min(30,p.leisure),noise=Math.min(30,p.noise)
-  const access=Math.min(22,p.access),trade=Math.min(32,p.trade)
-  p.central=clamp(p.central+access)
-  p.home=clamp(31+green+p.water+access+leisure*.54-noise)
-  p.shop=clamp(14+trade+access+p.central*.32+leisure*.48-noise*.38)
-  p.visit=clamp(12+leisure+green*.72+p.water+access*.6+trade*.48-noise*.5)
-  p.score=clamp((p.home+p.shop+p.visit)/3)
-  let max=0
-  p.type=8
-  for(let k=0;k<p.votes.length;k++)if(p.votes[k]>max){max=p.votes[k];p.type=k}
-  p.name=districts[p.type]
-  p.strength=max
-  p.votes=null
+ if(host||plan.host){
+  const center=host&&grid.lots[host.i]
+  for(const p of areas.values()){
+   const l=grid.lots[p.i]
+   p.event=center&&(l.x-center.x)**2+(l.z-center.z)**2<2.6**2?eventName:null
+  }
  }
- return {areas,host,event:host?eventName:null}
+ plan.host=host
+ plan.event=host?eventName:null
+ return plan
 }
 
 export function attendance(plan,flow){

@@ -80,7 +80,7 @@ export function streetMask(grid,cells,i){
 
 // Search on lattice vertices. Prefer continuous rows and stay close to
 // the pointer's chord. Existing segments connect without a second charge.
-export function traceLine(grid,cells,start,end,id){
+export function traceLine(grid,cells,start,end,id,detour=false){
  if(start===end)return {error:'Choisis un autre point d’arrivée.'}
  const distance=v=>Math.abs(v.col-end.col)+Math.abs(v.row-end.row)
  const dx=end.col-start.col,dz=end.row-start.row,length=Math.hypot(dx,dz)
@@ -111,7 +111,7 @@ export function traceLine(grid,cells,start,end,id){
    const w=edge.p===v?edge.q:edge.p
    const offset=Math.abs((w.col-start.col)*dz-(w.row-start.row)*dx)/length
    // Avoid sending a short gesture on a detour around the entire town.
-   if(offset>Math.max(3,length*.3))continue
+   if(offset>(detour?Math.max(7,length*.48):Math.max(3,length*.3)))continue
    const axis=Number(v.row===w.row),key=2*w.id+axis
    const next=cost+1+offset*.28+(node.edge&&axis!==node.axis?.8:0)
    if(next>=(best.get(key)??Infinity))continue
@@ -121,12 +121,13 @@ export function traceLine(grid,cells,start,end,id){
    queue.push({v:w,axis,key,prev:node,edge,cost:next,rest,score:next+rest})
   }
  }
+ if(!detour)return traceLine(grid,cells,start,end,id,true)
  return {error:'Passage bloqué. Rapproche le point d’arrivée ou libère le passage.'}
 }
 
 // A* on lot centres for single-width roads. Prefer straight runs, leave
 // existing paving intact and never charge it again at a junction.
-export function traceStreet(grid,cells,start,end,id,free=false,steps=false){
+export function traceStreet(grid,cells,start,end,id,free=false,steps=false,detour=false){
  const diagonal=!steps&&free||id==='cycleway'
  const queue=new TinyQueue([],(a,b)=>a.score-b.score||a.rest-b.rest)
  const best=new Map()
@@ -136,6 +137,7 @@ export function traceStreet(grid,cells,start,end,id,free=false,steps=false){
  queue.push({v:start,score:0,cost:0})
  while(queue.length){
   const node=queue.pop(),{v,cost}=node
+  if(node.key!=null&&cost>best.get(node.key))continue
   if(v===end){
    const patch={},path=[]
    for(let n=node;n;n=n.prev){
@@ -166,7 +168,7 @@ export function traceStreet(grid,cells,start,end,id,free=false,steps=false){
    const w=grid.lots[i]
    if(!usable(w)||node.prev?.v===w)continue
    const cross=Math.abs((w.col-start.col)*dz-(w.row-start.row)*dx)/len
-   if(cross>Math.max(3,len*.28))continue
+   if(cross>(detour?Math.max(6,len*.45):Math.max(3,len*.28)))continue
    const u=w.col-v.col,r=w.row-v.row,axis=(u+1)*3+r+1,key=i*9+axis
    const next=cost+Math.hypot(u,r)+cross*(diagonal?.42:.18)+(node.prev&&node.axis!==axis?(diagonal?.25:.67):0)
    if(next>=(best.get(key)??Infinity))continue
@@ -175,6 +177,7 @@ export function traceStreet(grid,cells,start,end,id,free=false,steps=false){
    queue.push({v:w,prev:node,cost:next,score:next+rest,rest,axis})
   }
  }
+ if(!detour)return traceStreet(grid,cells,start,end,id,free,steps,true)
  return {error:'Passage bloqué · Rapproche le point d’arrivée'}
 }
 

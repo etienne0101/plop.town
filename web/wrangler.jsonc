@@ -1,12 +1,23 @@
 {
   "name": "mapzero",
   "main": "worker.js",
-  "compatibility_date": "2026-12-16",
   "keep_vars": true,
+  "compatibility_date": "2026-12-16",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/_audience"]
-  }
+    "run_worker_first": [
+      "/_audience",
+      "/_code"
+    ]
+  },
+  "send_email": [
+    {
+      "name": "CODES",
+      "allowed_sender_addresses": [
+        "code@login.plop.town"
+      ]
+    }
+  ]
 }

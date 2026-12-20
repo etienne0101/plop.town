@@ -155,3 +155,60 @@ test('les rampes longues rejoignent la piste sans utiliser toute la pente permis
  assert.ok(Math.abs(slopes[0])<.04&&Math.abs(slopes.at(-1))<.04)
  assert.ok(slopes.slice(1).every((s,i)=>Math.abs(s-slopes[i])<.04))
 })
+
+import {readSave} from '../src/saves.js'
+import {automaticCrossing,drawOverpass} from '../src/overpass.js'
+
+test('a through crossing gets separate routes, while a short junction stays connected',()=>{
+ const g=initial(),c=camp()
+ for(let z=-4;z<=4;z++)c.cells[lot(0,z).i]={id:'avenue',h:1}
+ const cross=(a,b,id='path',sample=()=>0)=>automaticCrossing(c,grid,lot(a),lot(b),id,sample,g.rules,traceStreet(grid,c.cells,lot(a),lot(b),id,true))
+ assert.ok(!cross(-1,3).deck)
+ assert.ok(!cross(-4,0).deck)
+ const ridge=(x,z)=>.8*Math.exp(-((x-lot(0).x)**2+(z-lot(0).z)**2)/5)
+ const tunnel=cross(-4,4,'path',ridge)
+ assert.ok(tunnel.deck?.tunnel)
+ const game=initial()
+ game.camps.push({...c,name:'Hills',cells:{...c.cells,...tunnel.patch}})
+ const restored=readSave(JSON.stringify(game,(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v))
+ assert.deepEqual(restored.camps[0].cells[tunnel.deck.a].over,tunnel.deck)
+ const {vertices,colors}=drawOverpass(tunnel.deck,ridge,()=>{})
+ assert.equal(vertices.length,colors.length)
+ assert.ok(vertices.every(Number.isFinite))
+ assert.ok(!cross(-4,4,'avenue',ridge).deck?.tunnel)
+ const p=cross(-9,9)
+ assert.ok(p.deck&&!p.deck.tunnel)
+ assert.ok(p.approaches>=8)
+ const history=edits(c)
+ history.begin()
+ const quote=quoteLine(g,c,'path',p,true)
+ history.end()
+ assert.equal(quote.error,'')
+ assert.deepEqual(quote.cost,[p.count,7*p.count+p.approaches,0,0,0])
+ assert.deepEqual(JSON.parse(JSON.stringify(c.cells[p.deck.a].over)),p.deck)
+ const graph=streetGraph(grid,c.cells)
+ assert.ok(graph.route(lot(-9).i,lot(9).i).length)
+ assert.equal(graph.route(lot(-9).i,lot(0).i).length,0)
+ assert.ok(history.move(false))
+ assert.equal(Object.keys(c.cells).length,9)
+ assert.ok(history.move(true))
+ assert.ok(c.cells[p.deck.a].over)
+ assert.equal(build(g,c,p.deck.a,'remove',false,grid),'')
+ assert.deepEqual(c.cells[lot(0).i],{id:'avenue',h:1})
+ c.cells[lot(-2).i]={id:'home',h:1}
+ assert.ok(!cross(-4,4).deck)
+})
+
+import {boulevardCrossing} from '../src/overpass.js'
+import {traceLine} from '../src/lines.js'
+test('a blocked boulevard can span a through road without erasing it',()=>{
+ const c=camp()
+ for(let z=-14;z<=14;z++)c.cells[lot(0,z).i]={id:'roman',h:1}
+ const a=lot(-5).corners[0],b=lot(5).corners[0]
+ const plan=()=>boulevardCrossing(c,grid,a,b,()=>0,defaults,traceLine(grid,c.cells,a,b,'boulevard'))
+ const bridge=plan()
+ assert.equal(bridge.deck?.id,'boulevard')
+ assert.ok(Object.values(bridge.patch).some(p=>p.id==='roman'&&!p.added))
+ for(let z=-14;z<=14;z++)c.cells[lot(0,z).i]={id:'home',h:1}
+ assert.ok(plan().error)
+})

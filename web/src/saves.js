@@ -1,3 +1,4 @@
+import {validDesigns} from './designs.js'
 import {ids} from './land.js'
 import {townMesh} from './mesh.js'
 import {migrate,validate,production} from './game.js'
@@ -21,7 +22,10 @@ export function readSave(text){
   return v
  })
  requireValid(record(game)&&Number.isSafeInteger(game.day)&&game.day>=1&&Array.isArray(game.camps)&&vector(game.stock,5)&&record(game.rules)&&record(game.rates))
+ if(game.designs!=null)requireValid(validDesigns(game.designs))
  for(const c of game.camps){
+  requireValid(!Object.hasOwn(c,'draftDesign'))
+  if(c.style?.startsWith?.('custom-'))requireValid(game.designs?.some(d=>d.id===c.style))
   requireValid(typeof c.name==='string'&&vector(c.center,2)&&record(c.cells)&&Number.isFinite(c.pop)&&Array.isArray(c.site?.bridges))
   requireValid(vector(game.rates[c.site.region],5)&&Number.isInteger(c.site.anchor)&&c.site.mask?.[c.site.anchor])
   requireValid(c.stock==null||vector(c.stock,5))
@@ -30,6 +34,18 @@ export function readSave(text){
   const limit=c.gridVersion>=2?townMesh(structuredClone(c),c.gridVersion===2).lots.length:ids.length
   for(const [index,cell] of Object.entries(c.cells)){
    requireValid(/^\d+$/.test(index)&&Number(index)<limit&&typeof cell?.id==='string')
+  }
+ }
+ if(game.routeStats!=null){
+  requireValid(Array.isArray(game.routeStats))
+  for(const r of game.routeStats){
+   requireValid(record(r)&&Number.isInteger(r.a)&&Number.isInteger(r.b)&&r.a>=0&&r.a<r.b&&r.b<game.camps.length&&typeof r.sea==='boolean')
+   requireValid(Number.isSafeInteger(r.first)&&r.first>=1&&r.first<=game.day&&Array.isArray(r.rows))
+   let last=r.first-1
+   for(const row of r.rows){
+    requireValid(vector(row,4)&&row.every(n=>Number.isSafeInteger(n)&&n>=0)&&row[0]>last&&row[0]<game.day)
+    last=row[0]
+   }
   }
  }
  for(const key of ['roads','shipping','trails','transit','mail'])requireValid(game[key]==null||Array.isArray(game[key]))

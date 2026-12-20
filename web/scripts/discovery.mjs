@@ -5,11 +5,18 @@ import {join} from 'node:path'
 
 const dir=process.argv[2]??'dist'
 const read=path=>readFileSync(join(dir,path),'utf8')
+const report=JSON.parse(read('measurements.json'))
+assert.equal(report.runs.length,5)
+for(const k of ['ms','retained']){
+ const mean=report.runs.reduce((n,row)=>n+row[k],0)/report.runs.length
+ assert.ok(mean>0&&Math.abs(mean-report[k])<=.5,k)
+}
+assert.ok(report.raw>report.compressed&&report.compressed>report.js&&report.js>0)
 const sitemap=read('robots.txt').match(/^Sitemap: (https:\/\/\S+)$/m)?.[1]
 assert.ok(sitemap)
 const origin=new URL(sitemap).origin
 const urls=[...read(new URL(sitemap).pathname).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1])
-assert.deepEqual(urls.sort(),['/','/about/','/fr/','/fr/about/','/fr/roadmap/','/fr/updates/','/guide/','/roadmap/','/updates/'].map(path=>origin+path))
+assert.deepEqual(urls.sort(),['/','/technical/','/fr/technical/','/about/','/fr/','/fr/about/','/fr/roadmap/','/fr/updates/','/guide/','/roadmap/','/updates/'].map(path=>origin+path).sort())
 const titles=new Set(), descriptions=new Set()
 for(const url of urls){
  const html=read(new URL(url).pathname+'index.html')
@@ -45,12 +52,12 @@ for(const url of urls){
   const tabs=html.match(/<nav class="tabs">([\s\S]*?)<\/nav>/)?.[1]
   assert.ok(tabs,'Missing navigation on '+url)
   const links=[...tabs.matchAll(/<a href="([^"]+)"([^>]*)>([^<]+)<\/a>/g)]
-  const expected=locale==='fr'?['/fr/about/','/fr/','/fr/roadmap/','/fr/updates/']:['/about/','/guide/','/roadmap/','/updates/']
+  const expected=locale==='fr'?['/fr/about/','/fr/','/fr/roadmap/','/fr/updates/','/fr/technical/']:['/about/','/guide/','/roadmap/','/updates/','/technical/']
   assert.deepEqual(links.map(m=>m[1]),expected,url)
   assert.deepEqual(links.filter(m=>m[2].includes('aria-current="page"')).map(m=>m[1]),[new URL(url).pathname],url)
   assert.equal(data.inLanguage,locale)
   assert.ok(html.includes('<html lang="'+locale+'">'))
-  const paths=url.endsWith('/updates/')?['/updates/','/fr/updates/']:url.endsWith('/roadmap/')?['/roadmap/','/fr/roadmap/']:url.endsWith('/about/')?['/about/','/fr/about/']:['/guide/','/fr/']
+  const paths=url.endsWith('/technical/')?['/technical/','/fr/technical/']:url.endsWith('/updates/')?['/updates/','/fr/updates/']:url.endsWith('/roadmap/')?['/roadmap/','/fr/roadmap/']:url.endsWith('/about/')?['/about/','/fr/about/']:['/guide/','/fr/']
   for(const [lang,path] of [['en',paths[0]],['fr',paths[1]]]){
    assert.ok(html.includes('hreflang="'+lang+'" href="'+origin+path+'"'))
   }
