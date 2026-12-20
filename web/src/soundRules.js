@@ -76,18 +76,25 @@ export function contains(strokes,location){
  }
  return false
 }
-export function conditions(r,{night,hour,zoom},camp,focus,near,monument){
+export function matchesPlace(r,id){
+ return r.target==='all'||r.ids.includes(id)||r.ids.includes('@'+categoryOf(id))
+}
+export function inArea(r,camp,p){
+ return !r.strokes?.length||contains(r.strokes,project(camp.center,p.x,p.z))
+}
+export function conditions(r,{night,hour,zoom},camp,focus,near,monument,origin){
  if(camp.pop<(r.population||0)||r.monument&&!monument||zoom<r.min||zoom>r.max)return 0
  if(r.time==='day'&&night||r.time==='night'&&!night)return 0
  if(r.time==='hours'&&!r.hours.some(([a,b])=>a<b?hour>=a&&hour<b:hour>=a||hour<b))return 0
  let gain=1
  if(r.target!=='none'){
   let distance=Infinity
-  for(const [id,d] of near)if(r.target==='all'||r.ids.includes(id)||r.ids.includes('@'+categoryOf(id)))distance=Math.min(distance,d)
+  if(origin)distance=Math.hypot(origin.x-focus.x,origin.z-focus.z)
+  else for(const [id,d] of near)if(matchesPlace(r,id))distance=Math.min(distance,d)
   if(distance>=r.radius)return 0
   gain=(1-distance/r.radius)**r.falloff
  }
- if(r.strokes?.length&&!contains(r.strokes,project(camp.center,focus.x,focus.z)))return 0
+ if(!inArea(r,camp,origin||focus))return 0
  return gain*(.16+.84*Math.min(1,Math.sqrt(zoom/4)))
 }
 export function chooseTracks(eligible){

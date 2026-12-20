@@ -5,7 +5,7 @@ const fields='name center code style zone generated gridVersion contourGrid fiel
 export function snapshot(g,c){
  const town={}
  for(const k of fields)if(Object.hasOwn(c,k))town[k]=c[k]
- const view={...initial(),camps:[town],day:g.day,solarHour:g.solarHour,solarCycle:g.solarCycle,pace:g.pace,
+ const view={...initial(),camps:[town],day:g.day,startDate:g.startDate,southernStart:g.southernStart,solarHour:g.solarHour,solarCycle:g.solarCycle,pace:g.pace,
   designs:g.designs?.filter(d=>d.id===c.style)}
  return JSON.stringify(view,(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v)
 }

@@ -144,5 +144,5 @@ export function soundPlayer(ctx,master,camp){
    load(slot)
   }
  }
- return {mix,stop,pause,dispose(){disposed=true;stop(true);cloud?.dispose()}}
+ return {mix,stop,pause,interrupt(hidden){cloud?.interrupt(hidden)},spatial(camera,focus){cloud?.spatial(camera,focus)},dispose(){disposed=true;stop(true);cloud?.dispose()}}
 }

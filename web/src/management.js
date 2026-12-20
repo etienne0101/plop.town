@@ -1,3 +1,4 @@
+import {calendar} from './solar.js'
 import {cityName,language,label as t} from './labels.js'
 import {icon} from './hud.js'
 import {feedbackControls} from './insights.js'
@@ -77,7 +78,7 @@ export function management(root,g,current,initial,ctx){
  root.innerHTML=`<div class="desk-top">
   <strong><img src="/house.svg" width="32" height="32" alt=""><img class="wordmark" src="/plop-town.svg" width="180" height="41" alt="Plop Town"></strong>
   <span>${title}</span><i></i>
-  <span class="dateline">${t('Day')} ${g.day} · ${esc(current?cityName(current):t('My empire'))} ${icon('people',16)} ${num(current?.pop??population(g))}</span>
+  <span class="dateline">${calendar(g,language)} · ${esc(current?cityName(current):t('My empire'))} ${icon('people',16)} ${num(current?.pop??population(g))}</span>
   <button id="close" aria-label="${t('Return to game')}">${t('Return to game')}${icon('close',19)}</button></div>
   <div class="desk-tabs" role="tablist" aria-label="${title}">${available.map(([id,graph,name])=>`<button role="tab" id="tab-${id}" aria-controls="desk-panel" data-tab="${id}">${icon(graph)}${t(name)}</button>`).join('')}</div>
   <div id="desk-panel" role="tabpanel" tabindex="0"></div>`
@@ -162,7 +163,7 @@ export function management(root,g,current,initial,ctx){
   const y=panel.scrollTop,index=available.findIndex(([id])=>id===active)
   const scope=panel.querySelector('.scope select')?.value
   ctx.nextDay()
-  root.querySelector('.dateline').innerHTML=t('Day')+' '+g.day+' · '+esc(current?cityName(current):t('My empire'))+' '+icon('people',16)+' '+num(current?.pop??population(g))
+  root.querySelector('.dateline').innerHTML=dateline()
   if(active==='connections'&&dispose?.updateDay){dispose.updateDay();panel.scrollTop=y;return}
   active=null
   select(index).then(()=>{
@@ -171,12 +172,17 @@ export function management(root,g,current,initial,ctx){
    panel.scrollTop=y
   })
  })
+ function dateline(){
+  const date=['city','empire'].includes(active)?t('Day')+' '+g.day:calendar(g,language)
+  return date+' · '+esc(current?cityName(current):t('My empire'))+' '+icon('people',16)+' '+num(current?.pop??population(g))
+ }
  async function select(index){
   const [id,,name]=available[index]
   if(active===id)return
   if(!discard())return
   release()
   active=id
+  root.querySelector('.dateline').innerHTML=dateline()
   buttons.forEach((button,i)=>{
    button.tabIndex=i===index?0:-1
    button.setAttribute('aria-selected',i===index)

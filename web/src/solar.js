@@ -3,8 +3,11 @@
 // https://gml.noaa.gov/grad/solcalc/solareqns.PDF
 const rad=Math.PI/180,dayMs=86400000
 const clamp=x=>Math.max(0,Math.min(1,x))
-export function solarDate(day,south){
- const start=Date.UTC(2026,south?11:5,21)
+export function calendar(g,language){
+ const {date}=solarDate(g.day,g.southernStart??g.camps[0]?.center[1]<0,g.startDate)
+ return date.toLocaleDateString(language,{timeZone:'UTC',month:'long',day:'numeric'})
+}
+export function solarDate(day,south,start=Date.UTC(2026,south?11:5,21)){
  const date=new Date(start+(day-1)*dayMs)
  const year=date.getUTCFullYear(),jan=Date.UTC(year,0,1)
  const gamma=2*Math.PI*(date-jan)/(Date.UTC(year+1,0,1)-jan)

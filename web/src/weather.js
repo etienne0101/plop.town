@@ -82,7 +82,7 @@ export function weather(hud,scene,overlay,draw,grid,camp,sample,fx,coast,peaks,h
   day=game?.day
   automatic=!!game&&game.solarCycle!==false
   if(game)game.southernStart??=(game.camps[0]??camp).center[1]<0
-  date=solarDate(day??1,game?.southernStart??latitude<0)
+  date=solarDate(day??1,game?.southernStart??latitude<0,game?.startDate)
   span=daylight(latitude,date.declination)
   calendar.innerHTML=format.format(date.date)+' · '+(span.hours===0?label('Polar night'):span.hours===24?label('Midnight sun'):icon('dawn',19)+' '+clockText(span.rise)+' '+icon('dusk',19)+' '+clockText(span.set))
   refresh()

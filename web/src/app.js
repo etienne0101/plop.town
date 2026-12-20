@@ -1,3 +1,4 @@
+import {calendar} from './solar.js'
 import {broadcast} from './visits.js'
 import {flushDays,recordDay} from './dayRecorder.js'
 import {applies,siteChoices,installDesigns,validDesigns} from './designs.js'
@@ -482,7 +483,7 @@ function render(){
  document.body.classList.toggle('inside',!!current)
  const count=g.camps.length
  const needed=count&&!g.expandFree?Math.max(0,g.rules.expand-population(g)):0
- const day='<div class="day">Jour '+g.day+btn('next','Jour suivant  →','gold')+'</div>'
+ const day='<div class="day">'+calendar(g,language)+btn('next','Jour suivant  →','gold')+'</div>'
  if(current){
   const c=current
   const works=Object.values(c.zones??{}).some(z=>z.done<z.days)
@@ -496,7 +497,7 @@ function render(){
    btn('pause',label(model?.activity?.paused()?'Resume':'Pause'))+'</div></details>'
   const time=btn('time',$('#village .period')?.textContent||'07 h 30','clock','title="'+label('Next time of day')+'"')
   const next=btn('next','<span>Suivant</span>'+icon('more',17),'gold','title="Jour suivant" aria-label="Jour suivant"')
-  tools.innerHTML=extra+'<div class="sun">'+time+icon('day',18)+'<b>Jour '+g.day+'</b>'+pace+next+'</div>'+
+  tools.innerHTML=extra+'<div class="sun">'+time+icon('day',18)+'<b>'+calendar(g,language)+'</b>'+pace+next+'</div>'+
    '<div class="camera">'+btn('camera',icon(cameraOpen?'close':'camera',19),'tool','aria-expanded="'+cameraOpen+'" aria-label="'+label('Map controls')+'" title="'+label('Map controls')+'"')+toolButton('focus','Recentrer · C')+toolButton('district','Quartier suivant · Q')+toolButton('overview','Cité · T')+'<hr>'+toolButton('plus','Zoom avant · +')+toolButton('minus','Zoom arrière · −')+'<hr>'+toolButton('left','Tourner à gauche · A')+toolButton('right','Tourner à droite · D')+'</div>'
   if(g.day===1&&firstHouse&&!offline){
    tools.querySelector('.sun').insertAdjacentHTML('beforeend','<div class="day-help">'+btn('back',icon('back',16)+label('Explore the globe'),'explore-globe')+'</div>')
@@ -978,7 +979,7 @@ function nextDay(){
   if(current&&!unlocked&&!updated.has(current)){
    if(current.pop!==pop)refreshIdentity(current)
    totals()
-   tools.querySelector('.sun>b').textContent=label('Day')+' '+g.day
+   tools.querySelector('.sun>b').textContent=calendar(g,language)
    tools.querySelector('.day-help')?.remove()
   }else render()
   if(due.length)say('Courrier livré à '+[...new Set(due.map(m=>cityName(g.camps[m.b])))].join(', '))

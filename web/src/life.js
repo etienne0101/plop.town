@@ -414,7 +414,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  root.append(hud)
  const climate=weather(hud,scene,overlay,draw,grid,camp,sample,sky,paint.coast,peaks,horizon,demo?null:game)
  const background=backdrop(renderer,overlay,sky)
- const sound=ambience(climate.sound,grid,camp,paint.coast,focus,camera,climate,paint.near)
+ const sound=ambience(climate.sound,grid,camp,paint.coast,focus,camera,climate,paint.near,sample)
  const surf=breakers(overlay,grid,sample,{...paint,night:climate.dark})
  let waves=false
  const get=s=>hud.querySelector(s)
@@ -701,6 +701,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
    people.fountain(f,calm?f.seed:performance.now()*.001);visible++
   }
   sound?.listen(actors,paused,visible)
+  sound?.spatial(camera)
   if(!renderer.shadowMap.needsUpdate&&!waves&&!climate.active()&&sky.disc.value.z===0&&!old&&!visible&&!rebuild)return
   if(renderFrame){
    people.finish()
@@ -790,7 +791,8 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  }
  connections()
  return {
-  lens(next,frame){camera=next||orbit;renderFrame=frame;stale=true},
+  muffle:sound?.muffle,
+  lens(next,frame){camera=next||orbit;renderFrame=frame;stale=true;sound?.muffle(!!next)},
   connections,population,show,climate,snapshot,setPace,plop:sound?.plop,paused:()=>paused,
   recordDay(){
    // A placement may still be waiting for a new travel plan. Measure

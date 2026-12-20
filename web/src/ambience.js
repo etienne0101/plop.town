@@ -17,12 +17,29 @@ const places={
 }
 // A small local index, built only for listeners. No scan of the town in
 // the animation loop. Use the same prestige buildings as the marina.
-export function soundMap(grid,camp){
- const bins=new Map()
+// Sum polygon moments across the entire footprint, including irregular lots.
+export function centroid(grid,lots){
+ let x=0,z=0,total=0
+ for(const i of lots){
+  const lot=grid.lots[i]
+  if(!lot)continue
+  if(!lot.corners){x+=lot.x;z+=lot.z;total++;continue}
+  for(const a of lot.edges){
+   const {p,q}=a,w=Math.abs((p.x-lot.x)*(q.z-lot.z)-(p.z-lot.z)*(q.x-lot.x))
+   x+=w*(lot.x+p.x+q.x)/3;z+=w*(lot.z+p.z+q.z)/3;total+=w
+  }
+ }
+ return total?{x:x/total,z:z/total}:grid.lots[lots[0]]
+}
+export function soundMap(grid,camp,sample){
+ const bins=new Map();bins.sources=new Map()
  for(const i in camp.cells){
-  const cell=camp.cells[i],id=cell.id,p=grid.lots[i]
+  const cell=camp.cells[i],id=cell.id
   const zone=camp.zones?.[cell.zone],place=places[zone?.kind??id]
-  if(!p||zone&&(zone.done??0)<zone.days)continue
+  if(!grid.lots[i]||zone&&((zone.done??0)<zone.days||zone.lots&&+i!==+zone.lots[0]))continue
+  const p=centroid(grid,zone?.lots||[+i])
+  p.y=(sample?.(p.x,p.z)||0)+.26*(cell.h||1)
+  p.lot=+i;p.id=zone?.kind??id;bins.sources.set(p.lot,p)
   const k=key(p.x,p.z)
   if(!bins.has(k))bins.set(k,[])
   if(zone?.id==='monument'||id==='monument')bins.monument=true
@@ -73,11 +90,11 @@ export function plopPitch(tool,step){
  return root*2**(pitches[step%pitches.length]/12)
 }
 
-export function ambience(input,grid,camp,coast,focus,camera,climate,water){
+export function ambience(input,grid,camp,coast,focus,camera,climate,water,sample){
  const menu=input.closest('.weather'),weather=menu.querySelector('select'),effects=menu.querySelector('.effects')
  const Audio=window.AudioContext||window.webkitAudioContext
  if(!Audio){input.disabled=effects.disabled=true;return}
- let ctx,master,player,bins,interval,idle,unlocked=false,actors=[],paused=false,visible=0,step=0,last=-Infinity,available=0
+ let listener=camera,ctx,master,wall,indoor=false,player,bins,interval,idle,unlocked=false,actors=[],paused=false,visible=0,step=0,last=-Infinity,available=0
  const listeners=new AbortController()
  const signal=listeners.signal
  const store=location.search.includes('essai')?sessionStorage:localStorage
@@ -94,7 +111,10 @@ export function ambience(input,grid,camp,coast,focus,camera,climate,water){
  }
  // Resume an existing preference only after a gesture, never during preload.
  for(const event of ['pointerdown','keydown']){
-  window.addEventListener(event,()=>{unlocked=true;if(!interval&&+input.value){start();visibility()}},{signal,once:true})
+  window.addEventListener(event,()=>{
+   unlocked=true
+   if(+input.value&&(!interval||ctx?.state!=='running'))visibility()
+  },{signal,capture:true})
  }
  const target=(param,value,fade=.17)=>{
   param.cancelScheduledValues(ctx.currentTime)
@@ -108,9 +128,15 @@ export function ambience(input,grid,camp,coast,focus,camera,climate,water){
   clearTimeout(idle)
   if(!ctx){
    ctx=new Audio()
-   master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination)
+   master=ctx.createGain();master.gain.value=0
+   wall=ctx.createBiquadFilter();wall.type='lowpass';wall.frequency.value=indoor?850:20000
+   master.connect(wall).connect(ctx.destination)
+   ctx.addEventListener('statechange',()=>{
+    if(interval&&(ctx.state==='interrupted'||ctx.state==='suspended')&&!document.hidden)start()
+   },{signal})
+   navigator.mediaDevices?.addEventListener('devicechange',visibility,{signal})
+   window.addEventListener('pageshow',visibility,{signal})
    document.addEventListener('visibilitychange',visibility,{signal})
-   window.addEventListener('blur',silence,{signal})
    window.addEventListener('focus',visibility,{signal})
   }
  }
@@ -149,29 +175,29 @@ export function ambience(input,grid,camp,coast,focus,camera,climate,water){
    player?.stop()
    return
   }
-  bins??=soundMap(grid,camp)
+  bins??=soundMap(grid,camp,sample)
   const near={},zoom=camera.zoom
   const {voices,hooves}=neighbourhoodSound(bins,coast,focus,zoom,actors,paused,visible,near)
   const i=raster(focus.x,focus.z)
   player??=soundPlayer(ctx,master,camp)
-  player.mix({near,bins,focus,zoom,voices,hooves,paused,weather:weather.value,town:bins.size>0,
+  player.mix({near,bins,focus,camera:listener,zoom,voices,hooves,paused,weather:weather.value,town:bins.size>0,
    hour:climate.hour,night:climate.dark.value>.5,sea:clamp(1-coast[i]/7),lake:clamp(1-water[i]/7)})
  }
  function silence(){
   clearTimeout(idle)
   clearInterval(interval);interval=null
   if(!ctx)return
-  if(+input.value)player?.pause();else player?.stop(true)
+  if(+input.value)player?.interrupt(true);else player?.stop(true)
   master.gain.cancelScheduledValues(ctx.currentTime)
   master.gain.setValueAtTime(0,ctx.currentTime)
   ctx.suspend().catch(()=>{})
  }
  function visibility(){
   if(document.hidden)return silence()
-  if(!ctx||!unlocked||!+input.value)return
+  if(!unlocked||!+input.value)return
   start()
-  if(!interval){mix();interval=setInterval(mix,350)}
-  target(master.gain,.62*(+input.value/100)**1.55,.12)
+  if(!interval){player?.interrupt(false);mix();interval=setInterval(mix,240)}
+  target(master.gain,(indoor?.27:.62)*(+input.value/100)**1.55,.12)
  }
  input.oninput=()=>{
   remember();unlocked=true
@@ -180,7 +206,12 @@ export function ambience(input,grid,camp,coast,focus,camera,climate,water){
  }
  effects.onchange=()=>{remember();plop('home')}
  return {
-  plop,rebuild(){bins=null},
+  plop,spatial(cam){listener=cam;player?.spatial(cam,focus)},
+  muffle(closed){
+   indoor=closed
+   if(ctx){target(wall.frequency,closed?850:20000,.09);visibility()}
+  },
+  rebuild(){bins=null},
   listen(group,stopped,count){actors=group;paused=stopped;visible=count},
   dispose(){
    listeners.abort()

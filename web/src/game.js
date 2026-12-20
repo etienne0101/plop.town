@@ -39,7 +39,8 @@ export const catalog={
 // Four starter sets of thirty houses, a sawmill, a quarry and twelve paths.
 const startingStock=[768,432,0,0,0]
 export function initial(){
- return {solarCycle:true,slopeUpdated:true,sevenLevels:true,roads:[],transit:[],mail:[],day:1,stock:[...startingStock],rules:{...defaults},catalog:structuredClone(catalog),camps:[],rates:structuredClone(factors),expandFree:false}
+ const today=new Date()
+ return {startDate:Date.UTC(today.getFullYear(),today.getMonth(),today.getDate()),solarCycle:true,slopeUpdated:true,sevenLevels:true,roads:[],transit:[],mail:[],day:1,stock:[...startingStock],rules:{...defaults},catalog:structuredClone(catalog),camps:[],rates:structuredClone(factors),expandFree:false}
 }
 export function floors(camp,id){
  if(id!=='home')return Object.values(camp.cells).reduce((n,c)=>n+(c.id===id?usableFloors(c):0),0)
@@ -282,6 +283,7 @@ export function migrate(g){
  g.slopeUpdated=true
  if(![0,1,2,3,4].includes(g.pace))g.pace=1
  g.solarCycle=g.solarCycle!==false
+ if(!Number.isSafeInteger(g.startDate)||Math.abs(g.startDate)>8e15)delete g.startDate
  if(!Number.isFinite(g.solarHour)||g.solarHour<0||g.solarHour>=24)delete g.solarHour
  // Bridges were limited to 140 m: lift old saves to the new 500 m span.
  if(!g.longBridges){g.rules.span=Math.max(g.rules.span,defaults.span);g.longBridges=true}

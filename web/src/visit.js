@@ -1,3 +1,4 @@
+import {calendar} from './solar.js'
 import {db,result} from './cloud.js'
 import {readSave} from './saves.js'
 import {language,cityName} from './labels.js'
@@ -13,7 +14,7 @@ const sheet=document.createElement('style')
 sheet.textContent=styles+blue+management
 document.head.append(sheet)
 document.body.className='inside guest'
-document.body.innerHTML='<main id="village"></main><div class="visit-bar"><a href="/">Plop Town</a><strong></strong><span role="status"></span></div>'
+document.body.innerHTML='<main id="village"></main><div class="visit-bar"><a href="/">Plop Town</a><strong></strong><time></time><span role="status"></span></div>'
 const root=document.querySelector('#village'),status=document.querySelector('.visit-bar span')
 let scene,revision,game,layout,timer,fetching=false
 status.textContent=fr?'Ouverture…':'Opening…'
@@ -32,6 +33,10 @@ async function refresh(){
   }
   if(data.snapshot){
    const next=readSave(data.snapshot),c=next.camps[0]
+   document.querySelector('.visit-bar time').textContent=calendar(next,language)
+   next.solarCycle=true
+   next.pace=1
+   if(game)next.solarHour=game.solarHour
    installDesigns(next.designs||[])
    const signature=JSON.stringify([c.site.area,c.center,c.meshSeed,c.style,next.designs])
    if(scene&&layout!==signature){scene.dispose();root.replaceChildren();scene=null}
@@ -54,6 +59,7 @@ async function refresh(){
     Object.assign(game,next,{camps:[current]})
     scene.redraw(undefined,null,true)
    }
+   scene.syncSun()
    document.querySelector('.visit-bar strong').textContent=cityName(c)
    revision=data.revision
   }
