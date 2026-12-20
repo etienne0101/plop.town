@@ -1086,14 +1086,21 @@ function settings(section,close){
   search.value='';search.oninput()
   for(let p=e.target;p!==form;p=p.parentElement)if(p.matches('details'))p.open=true
  },true)
- let edited=false
+ let edited=false,timer
  form.oninput=e=>{
   if(e.target.name)edited=true
-  if(edited||e.target.id==='architecture')form.dataset.edited='1'
+  if(edited||e.target.id==='architecture'){
+   form.dataset.edited='1'
+   clearTimeout(timer)
+   timer=setTimeout(()=>{if(form.isConnected)form.flush()},650)
+  }
  }
  form.onreset=e=>{e.preventDefault();settings(section,close)}
- form.onsubmit=e=>{
-  e.preventDefault()
+ form.onsubmit=e=>{e.preventDefault();if(form.flush()){close();say(label('Settings saved'))}}
+ form.flush=()=>{
+  clearTimeout(timer)
+  if(!form.dataset.edited)return true
+  if(!form.reportValidity())return false
   const f=new FormData(form),status=form.querySelector('[role=status]')
   if(edited){
    const draft=initial()
@@ -1125,7 +1132,7 @@ function settings(section,close){
   }
   if(!saveNow()){status.textContent=label('Storage full');return}
   delete form.dataset.edited
-  close();say(label('Settings saved'))
+  edited=false;status.textContent=label('Settings saved');return true
  }
 }
 // Where the player was: camp and camera, or the globe view. Restored after a

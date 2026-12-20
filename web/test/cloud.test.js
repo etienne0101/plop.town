@@ -74,3 +74,22 @@ test('Trimming and removing a split passage preserves source timing and both cha
  assert.equal(edited.getChannelData(1)[20],0)
  assert.equal(input.getChannelData(1)[65],165)
 })
+
+import {opportunities} from '../src/soundRules.js'
+test('A later opportunity counts distinct entries, independent of mixer tick rate',()=>{
+ const event=opportunities(),a={id:'a',rules:{occasion:2}}
+ assert.equal(event(a,true),false)
+ assert.equal(event(a,true),false)
+ event(a,false)
+ assert.equal(event(a,true),true)
+ assert.equal(event(a,true),true)
+ event(a,false)
+ assert.equal(event(a,true),false)
+})
+test('Erasing a painted area is local and a newer brush stroke can repair it',()=>{
+ const one=mercator([2,46]),brush={points:[one],r:.01}
+ const strokes=[brush,{points:[one],r:.001,erase:true}]
+ assert.equal(contains(strokes,[2,46]),false)
+ assert.equal(contains(strokes,[3,46]),true)
+ assert.equal(contains([...strokes,brush],[2,46]),true)
+})

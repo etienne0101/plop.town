@@ -1,5 +1,16 @@
 // Small original line symbols, embedded so the HUD never waits on a font.
 const paths={
+ audio:'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4',
+ play:'M6 3v18l15-9z',pause:'M8 4v16m8-16v16',
+ brush:'M9 14 19 3q3-1 2 2L12 17M9 14c-6-1-3 6-7 6 6 2 12-1 10-4z',
+ eraser:'m3 14 11-11 7 7-11 11H9zM8 9l7 7m-5 5h12',
+ warm:'M13 2c0 5-8 8-8 13a7 7 0 0 0 14 0c0-4-1-6-3-9l-1 4z',
+ echo:'M3 9v6l5 1 5 5V3L8 8zM16 8q4 4 0 8M19 5q6 7 0 14',
+ soft:'M4 17v-5a8 8 0 1 1 16 0v5M4 12h4v8H4zm12 0h4v8h-4z',
+ clear:'M13 3l2 6 6 2-6 2-2 7-2-7-7-2 7-2zM4 16v6m-3-3h6',
+ home:'M2 11 12 3l10 8m-17-2v12h14V9m-9 12v-7h4v7',
+ pedestrian:'M13 3a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M6 12l2-4 5-1 3 5h4M13 7l-2 7-5 7m5-7 5 3v5',
+ port:'M10 5a2 2 0 1 0 4 0 2 2 0 0 0-4 0M12 7v14M7 10h10M2 14q10 14 20 0M2 18v-4h4m12 0h4v4',
  camera:'M12 2v4m0 12v4M2 12h4m12 0h4M4 12a8 8 0 1 0 16 0 8 8 0 0 0-16 0M10 12a2 2 0 1 0 4 0 2 2 0 0 0-4 0',
  arch:'M3 21V10a9 9 0 1 1 18 0v11h-5V10a4 4 0 0 0-8 0v11zM3 12h5m8 0h5M12 2v4',
  fill:'M3 21V10a9 9 0 1 1 18 0v11zM3 11h18M3 16h18M12 11v5M8 16v5m8-5v5',

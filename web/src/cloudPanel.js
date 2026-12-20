@@ -1,3 +1,4 @@
+import {icon} from './hud.js'
 import {db,result} from './cloud.js'
 import {share} from './visits.js'
 import {language,cityName} from './labels.js'
@@ -12,6 +13,7 @@ export function cloudPanel(host,g,current,save){
  async function render(){
   cleanup?.();cleanup=null
   const n=++epoch
+  host.classList.remove('admin-space')
   host.innerHTML='<output role="status">…</output>'
   const {session}=await result(db.auth.getSession())
   if(n!==epoch)return
@@ -33,11 +35,11 @@ export function cloudPanel(host,g,current,save){
     try{
      await result(db.functions.invoke('plop-access',{body:{email:address}}))
      if(n!==epoch)return
-     form.innerHTML=`<h2>${tr('Demande enregistrée','Request received')}</h2>
-      <p>${tr('Si vous avez déjà accès, entrez le code envoyé par e-mail. Sinon, vous êtes sur la liste d’attente.','If you have access, enter the code sent by email. Otherwise, you’re on the waitlist.')}</p>
+     form.innerHTML=`<h2>${tr('Confirmez votre adresse','Confirm your email')}</h2>
+      <p>${tr('Saisissez les huit chiffres reçus par e-mail pour confirmer votre demande.','Enter the eight digits we emailed you to confirm your request.')}</p>
       <label>${tr('Code à usage unique','One-time code')}<input autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" placeholder="00000000" required></label>
-      <button class="gold">${tr('Me connecter','Sign in')}</button>
-      <small>${tr('Code valable 10 minutes. La session restera ouverte sur cet appareil.','Valid for 10 minutes. You’ll stay signed in on this device.')}</small>
+      <button class="gold">${tr('Confirmer','Confirm')}</button>
+      <small>${tr('Code valable 10 minutes.','Valid for 10 minutes.')}</small>
       <output role="status"></output><button type="button">${tr('Changer d’adresse ou renvoyer le code','Change email or resend code')}</button>`
      $('button[type=button]').onclick=()=>render().catch(fail)
      form.onsubmit=async event=>{
@@ -45,7 +47,12 @@ export function cloudPanel(host,g,current,save){
       const submit=$('button'),message=$('output')
       submit.disabled=true;message.textContent='…'
       try{
-       await result(db.auth.verifyOtp({email:address,token:$('input').value.trim(),type:'email'}))
+       const login=await result(db.functions.invoke('plop-access',{body:{email:address,token:$('input').value.trim()}}))
+       if(login.confirmed){
+        form.innerHTML='<h2>'+tr('Merci, vous êtes bien inscrit sur la liste d’attente.','Thank you, you’re on the waitlist.')+'</h2>'
+        return
+       }
+       await result(db.auth.setSession(login))
        if(n===epoch)await render()
       }catch{message.textContent=tr('Code invalide ou expiré. Réessayez.','Invalid or expired code. Try again.')}
       finally{submit.disabled=false}
@@ -62,13 +69,20 @@ export function cloudPanel(host,g,current,save){
   $('button').onclick=()=>db.auth.signOut({scope:'local'}).then(render).catch(fail)
   if(!await result(db.rpc('plop_admin'))){$('output').textContent=tr('Accès privé.','Private access.');return}
   if(n!==epoch)return
-  const nav=document.createElement('div');nav.className='cloud-row'
-  $('section').before(nav)
+  host.classList.add('admin-space')
+  const nav=document.createElement('nav')
+  nav.className='cloud-nav'
+  host.prepend(nav)
+  const account=$('.cloud-row')
+  nav.append(account)
   let view=0
   for(const [i,title] of [tr('Partager une ville','Share a town'),tr('Atelier sonore','Sound studio'),tr('Utilisateurs','Users'),tr('Liste d’attente','Waitlist')].entries()){
-   const b=document.createElement('button');b.textContent=title;nav.append(b)
+   const b=document.createElement('button')
+   b.innerHTML=icon(['network','audio','people','post'][i])+title;account.before(b)
    b.onclick=async()=>{
-    if($('[data-edited]')&&!confirm(tr('Abandonner les modifications ?','Discard edits?')))return
+    if(b.getAttribute('aria-pressed')==='true')return
+    sessionStorage.setItem('plop.panel',i)
+    b.scrollIntoView({block:'nearest',inline:'nearest'})
     for(const v of nav.children)v.setAttribute('aria-pressed',v===b)
     cleanup?.();cleanup=null
     const area=document.createElement('div'),id=++view
@@ -77,14 +91,14 @@ export function cloudPanel(host,g,current,save){
      if(!i)await sharing(area,g,current,save)
      if(i===1){
       const {studio}=await import('./soundStudio.js')
-      if(n===epoch&&view===id)cleanup=studio(area,g,current||g.camps[0])
+      if(n===epoch&&view===id)cleanup=studio(area,g,current||g.camps[0],session.user.id)
      }
      if(i===2)await users(area)
      if(i===3)await waitlist(area)
     }catch{fail()}
    }
   }
-  nav.firstChild.click()
+  ;(nav.querySelectorAll(':scope>button')[+sessionStorage.getItem('plop.panel')]||nav.firstChild).click()
  }
  render().catch(fail)
  return ()=>{epoch++;cleanup?.()}
@@ -131,11 +145,23 @@ async function users(area,page=1){
   email.value=u.email||'';email.readOnly=!!u.id;name.value=u.name||''
   form.querySelector('button').textContent=u.owner?'Super admin':u.id?tr('Enregistrer','Save'):tr('Ajouter','Add')
   async function act(action){
-   try{await call({action,id:u.id,email:email.value,name:name.value});await users(area,page)}
+   try{
+    const value=name.value
+    await call({action,id:u.id,email:email.value,name:value})
+    if(action==='edit'){u.name=value;status.textContent=tr('Enregistré','Saved')}
+    else await users(area,page)
+   }
    catch{status.textContent=tr('Modification refusée','Change rejected')}
   }
   if(u.owner){for(const f of form.elements)f.disabled=true;continue}
-  form.onsubmit=e=>{e.preventDefault();act(u.id?'edit':'add')}
+  if(u.id){
+   form.querySelector('button').remove()
+   let timer
+   const flush=()=>{clearTimeout(timer);if(name.value!==(u.name||''))act('edit')}
+   name.oninput=()=>{clearTimeout(timer);timer=setTimeout(flush,800)}
+   name.onchange=flush
+   form.onsubmit=e=>{e.preventDefault();flush()}
+  }else form.onsubmit=e=>{e.preventDefault();act('add')}
   if(u.id){
    const del=document.createElement('button');del.type='button';del.textContent=tr('Supprimer','Delete')
    del.onclick=()=>{if(confirm(tr('Supprimer définitivement ','Permanently delete ')+u.email+' ?'))act('delete')}

@@ -135,7 +135,8 @@ export function management(root,g,current,initial,ctx){
  }
  function discard(){
   if(panel.querySelector('.studio[data-edited]'))return confirm(t('Discard unsaved style changes?'))
-  return !panel.querySelector('form[data-edited]')||confirm(t('Discard unsaved settings?'))
+  const settings=panel.querySelector('form.rules[data-edited]')
+  return !settings||settings.flush()
  }
  function close(){
   if(!discard())return

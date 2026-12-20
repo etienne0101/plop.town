@@ -1,10 +1,15 @@
 import {db,result} from './cloud.js'
-import {audioChain,conditions,chooseTracks,maxBytes} from './soundRules.js'
+import {audioChain,conditions,chooseTracks,maxBytes,opportunities} from './soundRules.js'
 
 const url=import.meta.env.VITE_SUPABASE_URL+'/storage/v1/object/authenticated/plop-sounds/'
 const apikey=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
 export function cloudPlayer(ctx,bus,camp){
  const running=new Map(),once=new Set(),retry=new Map(),near=new Map()
+ const opportunity=opportunities()
+ const storage=new URLSearchParams(location.search).has('essai')?sessionStorage:localStorage
+ function cooling(id){
+  try{return Date.now()<Number(storage.getItem('plop.heard.'+id))}catch{return false}
+ }
  let tracks=[],poll,sequence=0,channel,disposed=false,loading=0
  async function refresh(){
   const id=++sequence
@@ -38,10 +43,12 @@ export function cloudPlayer(ctx,bus,camp){
    const source=ctx.createMediaElementSource(audio)
    p.chain=audioChain(ctx,source,bus,t.rules,state.zoom,t.gain)
    p.release=()=>{audio.pause();URL.revokeObjectURL(audio.src);p.chain.release()}
-   audio.loop=!t.rules.once
+   audio.loop=!t.rules.once&&!t.rules.hourly
    audio.onended=()=>{if(running.get(t.id)===p)running.delete(t.id);p.release()}
    await audio.play()
-   if(t.rules.once&&!signal.aborted)once.add(t.id)
+   if(t.rules.hourly&&!signal.aborted){
+    try{storage.setItem('plop.heard.'+t.id,Date.now()+3600000)}catch{once.add(t.id)}
+   }else if(t.rules.once&&!signal.aborted)once.add(t.id)
   }catch{
    if(running.get(t.id)===p){running.delete(t.id);retry.set(t.id,ctx.currentTime+45)}
    p.release?.()
@@ -64,7 +71,9 @@ export function cloudPlayer(ctx,bus,camp){
   const eligible=[]
   for(const t of tracks){
    const gain=conditions(t.rules,state,camp,state.focus,near,state.bins.monument)
-   if(!gain){once.delete(t.id);continue}
+   const match=gain>0&&(running.has(t.id)||!t.rules.hourly||!cooling(t.id))
+   if(!match)once.delete(t.id)
+   if(!opportunity(t,match))continue
    if(once.has(t.id)&&!running.has(t.id)||retry.get(t.id)>ctx.currentTime)continue
    t.gain=gain;eligible.push(t)
   }

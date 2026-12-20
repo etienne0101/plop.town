@@ -65,3 +65,14 @@ test('Code delivery accepts only a server request and always uses the configured
  assert.equal(mail[0].to,env.PLOP_RECIPIENT)
  assert.ok(mail[0].html.includes('01234567')&&mail[0].text.includes('01234567'))
 })
+
+test('Waitlist codes use the fixed template and reject invalid recipient headers',async()=>{
+ const messages=[]
+ const env={PLOP_RELAY:'fixture',PLOP_RECIPIENT:'owner@example.invalid',CODES:{send:async m=>messages.push(m)}}
+ const post=address=>worker.fetch(new Request('https://plop.town/_code',{method:'POST',headers:{Authorization:'Bearer fixture'},body:JSON.stringify({code:'12345678',address})}),env)
+ assert.equal((await post('user@example.invalid\nBcc: other@example.invalid')).status,400)
+ assert.equal((await post('new@example.invalid')).status,204)
+ assert.equal(messages.length,1)
+ assert.equal(messages[0].to,'new@example.invalid')
+ assert.match(messages[0].html,/waitlist/)
+})

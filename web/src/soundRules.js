@@ -24,6 +24,7 @@ export function joinStroke(strokes,line){
  const points=line.points
  for(let i=strokes.length-1;i>=0;i--){
   const prior=strokes[i]
+  if(prior.erase)break
   if(prior.closed||prior.fill)continue
   const a=prior.outline||prior.points,r=prior.r+line.r
   if(separation(a.at(-1),points.at(-1))<r||separation(a[0],points.at(-1))<r)points.reverse()
@@ -41,9 +42,10 @@ export function joinStroke(strokes,line){
 export function contains(strokes,location){
  if(!strokes?.length)return true
  const p=mercator(location)
- for(const {points,r,closed,outline} of strokes){
+ for(let index=strokes.length-1;index>=0;index--){
+  const {points,r,closed,outline,erase}=strokes[index]
   p[0]+=Math.round(points[0][0]-p[0])
-  for(let i=0;i<points.length;i++)if(separation(p,points[i],points[i-1])<=r)return true
+  for(let i=0;i<points.length;i++)if(separation(p,points[i],points[i-1])<=r)return !erase
   if(!closed)continue
   const ring=outline||points
   let inside=false
@@ -51,7 +53,7 @@ export function contains(strokes,location){
    const a=ring[i],b=ring[j]
    if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside
   }
-  if(inside)return true
+  if(inside)return !erase
  }
  return false
 }
@@ -88,25 +90,58 @@ export function audioChain(ctx,source,out,r,zoom=4,gain=1){
   tail.connect(f);nodes.push(f);tail=f
   return f
  }
- for(const effect of r.effects){
-  if(effect==='soft')filter('lowpass',1050)
-  if(effect==='warm')filter('lowshelf',320,5)
-  if(effect==='clear')filter('highshelf',2800,5)
-  if(effect==='echo'){
-   const delay=ctx.createDelay(),wet=ctx.createGain(),sum=ctx.createGain()
-   delay.delayTime.value=.18;wet.gain.value=.27
-   tail.connect(delay).connect(wet).connect(sum);tail.connect(sum)
-   nodes.push(delay,wet,sum);tail=sum
-  }
+ // Clean up rumble, then control peaks before and after the tone controls.
+ const compressor=(db,ratio)=>{
+  const node=ctx.createDynamicsCompressor()
+  node.threshold.value=db;node.knee.value=5;node.ratio.value=ratio
+  node.attack.value=.004;node.release.value=.16
+  tail.connect(node);tail=node;nodes.push(node)
  }
+ const pre=ctx.createGain()
+ pre.gain.value=r.trim
+ tail.connect(pre);tail=pre;nodes.push(pre)
+ filter('highpass',38)
+ compressor(-18,2.4)
+ const soft=filter('lowpass',20000),warm=filter('lowshelf',240)
+ const air=filter('highshelf',4000),voice=filter('peaking',2450)
+ const delay=ctx.createDelay(),wet=ctx.createGain(),sum=ctx.createGain(),feedback=ctx.createGain()
+ delay.delayTime.value=.235;feedback.gain.value=.34
+ tail.connect(delay).connect(wet).connect(sum);tail.connect(sum);delay.connect(feedback).connect(delay)
+ nodes.push(delay,wet,sum,feedback);tail=sum
+ function tone(){
+  const strength=id=>r.effects.includes(id)?r.intensity?.[id]??.65:0
+  const set=(param,value)=>param.setTargetAtTime(value,ctx.currentTime,.018)
+  set(soft.frequency,20000*Math.pow(.018,strength('soft')))
+  set(warm.gain,13*strength('warm'))
+  set(air.gain,8*strength('clear'));set(voice.gain,6*strength('clear'))
+  set(wet.gain,.84*strength('echo'))
+ }
+ wet.gain.value=0;tone()
  const roll=filter('lowpass',20000),bass=filter('lowshelf',280),level=ctx.createGain()
- level.gain.value=0;tail.connect(level).connect(out);nodes.push(level)
+ level.gain.value=0;tail.connect(level);nodes.push(level);tail=level;compressor(-3,18);tail.connect(out)
  function update(z,g){
   const close=Math.min(1,z/4),time=ctx.currentTime
   roll.frequency.setTargetAtTime(950+19050*close,time,.1)
   bass.gain.setTargetAtTime(3*(1-close),time,.1)
-  level.gain.setTargetAtTime(r.trim*r.volume*g,time,.08)
+  level.gain.setTargetAtTime(r.volume*g,time,.08)
  }
  update(zoom,gain)
- return {update,release:()=>nodes.forEach(n=>n.disconnect())}
+ return {update,tone,release:()=>nodes.forEach(n=>n.disconnect())}
+}
+
+// An opportunity is a transition into the audible area, never a mixer tick.
+export function opportunities(){
+ const entries=new Map()
+ return (track,match)=>{
+  const {id,rules}=track
+  let state=entries.get(id)
+  if(!state){state={inside:false,count:0};entries.set(id,state)}
+  if(!match){state.inside=false;return false}
+  if(!state.inside){
+   state.inside=true
+   state.ready=++state.count>=(rules.occasion||1)
+   if(state.ready)state.count=0
+  }
+  return state.ready
+ }
 }

@@ -44,13 +44,13 @@ export function timeline(host,input,t,change,preview){
  const rate=input.sampleRate,end=input.length,history=[]
  let ranges=[[0,end]],a=0,b=end,cursor=Math.floor(end/2)
  const sec=n=>(n/rate).toFixed(3)
- host.innerHTML=`<div class="tape-title"><strong>${t('Montage','Edit audio')}</strong><span></span></div>
- <small>${t('Touchez pour placer le curseur. Faites glisser pour sélectionner un passage.','Tap to position the cursor. Drag to select a passage.')}</small>
+ host.innerHTML=`<div class="tape-title"><strong></strong><span></span></div>
  <div class="tape"><canvas width="1280" height="184"></canvas><b hidden></b><i></i><i></i><i></i></div>
- <div class="cloud-row">${[t('Début','Start'),t('Fin','End'),t('Curseur','Cursor')].map(name=>'<label>'+name+' (s) <input type="number" min="0" step="0.001" max="'+sec(end)+'"></label>').join('')}</div>
+ <div class="tape-ends"><label>${t('Début','Start')} <input type="number" step=".001" min="0" max="${sec(end)}"></label>
+ <label>${t('Fin','End')} <input type="number" step=".001" min="0" max="${sec(end)}"></label></div>
  <div class="segments"></div>
- <div class="cloud-row">${[['split',t('Scinder au curseur','Split at cursor')],['keep',t('Garder la sélection','Keep selection')],['cut',t('Couper la sélection','Cut selection')],['listen',t('Écouter la sélection','Play selection')],['undo',t('Annuler','Undo')],['reset',t('Tout rétablir','Reset all')]].map(([act,name])=>'<button type="button" data-edit="'+act+'">'+name+'</button>').join('')}</div>
- <small>${t('Écouter lit le montage complet. Enregistrer remplace le son par le montage. Gardez votre original.','Preview plays the whole edit. Saving replaces the sound with the edit. Keep your original.')}</small>`
+ <div class="cloud-row">${[['split',t('✂ Scinder','✂ Split')],['keep',t('Rogner','Trim')],['cut',t('Supprimer','Remove')],['listen',t('Écouter la sélection','Play selection')],['undo',t('Annuler','Undo')],['reset',t('Rétablir l’original','Restore original')]].map(([act,name])=>'<button type="button" data-edit="'+act+'">'+name+'</button>').join('')}</div>
+ <small>${t('Déplacez les poignées pour rogner le son. Pour retirer un passage, faites glisser le doigt dessus puis touchez Supprimer.','Drag the handles to trim the recording. To remove a passage, drag across it and tap Remove.')}</small>`
  const $=q=>host.querySelector(q),tape=$('.tape'),canvas=$('canvas'),ctx=canvas.getContext('2d')
  const fields=[...host.querySelectorAll('input')],handles=[...host.querySelectorAll('i')]
  const width=canvas.width,height=canvas.height,peaks=new Float32Array(width)
@@ -85,13 +85,15 @@ export function timeline(host,input,t,change,preview){
   ctx.fillRect(edge/end*width,0,(end-edge)/end*width,height)
   ;[a,b,cursor].forEach((value,i)=>{
    handles[i].style.left=100*value/end+'%'
-   fields[i].value=sec(value)
+   if(i<2)fields[i].value=sec(value)
+   else $('.tape-title strong').textContent=sec(value)+' s'
   })
   const n=ranges.reduce((v,[l,h])=>v+h-l,0)
   $('.tape-title span').textContent=sec(n)+' s / '+sec(end)+' s'
   const selected=pieces(ranges,a,b,'keep').reduce((v,[l,h])=>v+h-l,0)
   $('[data-edit=split]').disabled=!ranges.some(([l,h])=>l<cursor&&cursor<h)
-  $('[data-edit=cut]').disabled=$('[data-edit=keep]').disabled=!selected||selected===n
+  $('[data-edit=cut]').disabled=!selected||selected===n
+  $('[data-edit=keep]').disabled=!selected||selected===n&&(ranges.length!==1||a===ranges[0][0]&&b===ranges[0][1])
   $('[data-edit=listen]').disabled=!selected
   $('[data-edit=undo]').disabled=!history.length
   $('[data-edit=reset]').disabled=ranges.length===1&&n===end
@@ -130,13 +132,19 @@ export function timeline(host,input,t,change,preview){
   }
   render()
  }
- tape.onlostpointercapture=()=>{drag=null}
+ function trim(){
+  if(!$('[data-edit=keep]').disabled)$('[data-edit=keep]').click()
+ }
+ tape.onlostpointercapture=()=>{
+  if(drag?.handle<2)trim()
+  drag=null
+ }
  fields.forEach((el,i)=>el.onchange=()=>{
   const x=Math.max(0,Math.min(end,Math.round(+el.value*rate)))
   if(i===0)a=Math.min(x,b-1)
   if(i===1)b=Math.max(x,a+1)
   if(i===2)cursor=x
-  render()
+  render();trim()
  })
  for(const btn of host.querySelectorAll('[data-edit]'))btn.onclick=()=>{
   const action=btn.dataset.edit
@@ -145,13 +153,14 @@ export function timeline(host,input,t,change,preview){
   else{
    history.push({ranges,a,b,cursor})
    if(history.length>60)history.shift()
-   if(action==='reset')ranges=[[0,end]]
+   if(action==='keep'&&ranges.length===1)ranges=[[a,b]]
+   else if(action==='reset')ranges=[[0,end]]
    else if(action==='split')ranges=pieces(ranges,cursor,cursor,'cut')
    else ranges=pieces(ranges,a,b,action)
    a=ranges[0][0];b=ranges.at(-1)[1]
    if(action!=='split')cursor=Math.floor((a+b)/2)
   }
-  segments();render();change(ranges)
+  segments();render();if(action!=='split')change(ranges)
  }
  render()
  return (duration,selection=ranges)=>{

@@ -33,19 +33,25 @@ export async function countOpen(request,env,send=fetch){
   return reply(response.ok?204:502)
  }catch{return reply(502)}
 }
-// Only the server can request delivery. Neither the address nor the message
-// can be supplied by the caller. Never put a code in a URL or log.
+// Only the authenticated Edge Function can request a fixed transactional email.
 async function sendCode(request,env){
  if(request.method!=='POST'||!env.PLOP_RELAY||!env.PLOP_RECIPIENT||
     request.headers.get('Authorization')!=='Bearer '+env.PLOP_RELAY)return reply(403)
- const code=await request.text()
+ const body=await request.text()
+ let code=body,to=env.PLOP_RECIPIENT,wait=false
+ if(body.startsWith('{')){
+  let data
+  try{data=JSON.parse(body)}catch{return reply(400)}
+  if(typeof data?.address!=='string'||data.address.length>254||!/^[-a-z0-9._+]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(data.address)||typeof data.code!=='string')return reply(400)
+  code=data.code;to=data.address;wait=true
+ }
  if(!/^[0-9]{8}$/.test(code))return reply(400)
  try{
   await env.CODES.send({
-   from:'code@login.plop.town',to:env.PLOP_RECIPIENT,
-   subject:'Plop Town · Code de connexion / Sign-in code',
+   from:'code@login.plop.town',to,
+   subject:wait?'Plop Town · Confirmez votre inscription / Confirm your waitlist request':'Plop Town · Code de connexion / Sign-in code',
    text:`Plop Town · ${code} · Code à usage unique valable 10 minutes. Ne le partagez jamais. / One-time code valid for 10 minutes. Never share it.`,
-   html:`<div style="font:16px/1.6 system-ui,sans-serif;color:#143578;max-width:480px;margin:auto">
+   html:wait?`<h2>Plop Town</h2><p>Confirmez votre inscription à la liste d’attente dans les 10 minutes avec ce code.</p><strong style="font-size:30px">${code}</strong><p>Enter this code within 10 minutes to join the waitlist. Ignore this email if you didn’t request it.</p>`:`<div style="font:16px/1.6 system-ui,sans-serif;color:#143578;max-width:480px;margin:auto">
 <h1>Plop Town</h1>
 <p>Votre code de connexion à usage unique<br>Your one-time sign-in code</p>
 <strong style="font-size:32px;letter-spacing:4px">${code}</strong>
