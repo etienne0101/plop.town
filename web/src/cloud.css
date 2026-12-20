@@ -153,7 +153,8 @@
 .cloud .cloud-features strong{display:block;font-size:15px;color:#123376}
 .cloud .cloud-features .planned :is(svg,strong){color:#637187}
 .cloud .planned div{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
-.cloud .planned span{background:#e9eef5;color:#52627a;padding:2px 7px;border-radius:5px;font:600 12px system-ui}
+.cloud .planned a:is(:hover,:focus-visible){color:#1749ae;text-decoration:underline}
+.cloud .planned a{display:inline-block;text-decoration:none;background:#e9eef5;color:#52627a;padding:2px 7px;border-radius:5px;font:600 12px system-ui}
 .cloud .login a{color:var(--blue);font:600 14px system-ui;text-underline-offset:3px}
 .cloud form.login{margin-block:12px;padding-block:20px}
 .cloud .login>img{float:left;margin:0 12px 12px 0;width:46px;height:46px}

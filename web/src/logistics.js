@@ -50,6 +50,7 @@ export function logistics(g,world,current,{host,esc,num,commit}){
    '<span>'+esc(cityName(g.camps[line.a]))+' ↔ '+esc(cityName(g.camps[line.b]))+'</span><small>'+num(line.km)+' km · '+label(line.sea?'Water route':line.natural?'Natural trail':'Road')+(line.paused?' · '+label('Paused'):'')+'</small></button>').join('')
   const r=sea?seaLink(g,a,b):roadBetween(g,a,b),target=g.camps[b]
 
+  const usesCanal=sea&&r?.path?.length&&r.corridor==='deux-mers'
   const ready=target&&portOf(target)!=null&&portOf(current)!=null
   const connected=r||!sea&&g.trails.some(t=>t.a===a&&t.b===b||t.a===b&&t.b===a)
   const stats=target&&connected?linkStats(g,a,b,sea):null
@@ -61,13 +62,13 @@ export function logistics(g,world,current,{host,esc,num,commit}){
    ${target?'<label>Destination<select id="dest">'+options(b,a)+'</select></label>':''}</div>
    <button id="land" aria-pressed="${!sea}">${icon('ways')} Route</button> <button id="sea" aria-pressed="${sea}">${icon('sail')} Port</button>
    ${!target?'<p>Fonde une deuxième cité pour établir une liaison.</p>':`
-    ${r?`<p>${sea?'Ligne maritime ou fluviale':'Route ouverte'} · ${num(r.km)} km${r.corridor==='deux-mers'?' · Canal du Midi · Garonne':''} · Livraison au jour ${g.day+days(g,r)}</p>
-     ${r.corridor==='deux-mers'?'<small><a href="https://www.data.gouv.fr/datasets/bd-topo-r" target="_blank" rel="noopener">IGN · BD TOPO</a> · 12/2026 · Licence Ouverte 2.0</small>':''}
+    ${r?`<p>${sea?'Ligne maritime ou fluviale':'Route ouverte'} · ${num(r.km)} km${usesCanal?' · Canal du Midi · Garonne':''} · Livraison au jour ${g.day+days(g,r)}</p>
+     ${usesCanal?'<small><a href="https://www.data.gouv.fr/datasets/bd-topo-r" target="_blank" rel="noopener">IGN · BD TOPO</a> · 12/2026 · Licence Ouverte 2.0</small>':''}
      ${sea&&r.path&&!(r.surveyVersion>=2)?'<small>'+label('Older route. Recalculate to check width and gradient.')+'</small>':''}
      <article class="mail"><label><input type="checkbox" id="auto" ${r.paused?'':'checked'}> Échanges automatiques dans les deux sens</label>
      <details class="info"><summary aria-label="${label('More information')}">i</summary><p>Les visiteurs rentrent chez eux. Les surplus alimentent le voisin après mise en réserve des besoins locaux. Les trajets engagés vont à leur terme.</p></details>
      <small>${summary||'Aucun convoi automatique en circulation'}</small></article>
-     ${sea?(r.path?(world?.style&&ready?'<button id="link">'+label('Recalculate route')+'</button>':''):'<button id="link">Calculer le tracé navigable</button>')+' <button id="unlink">Fermer la ligne</button>':''}
+     ${sea?'<div class="route-actions">'+(r.path?(world?.style&&ready?'<button id="link">'+label('Recalculate route')+'</button>':''):'<button id="link">Calculer le tracé navigable</button>')+' <button id="unlink">'+icon('close',15)+'<span>Fermer la ligne</span></button></div>':''}
      `:sea?
      (ready?'<p><button id="link" class="gold">Ouvrir la ligne par bateau</button></p>':'<p>Il faut un port dans chacune des deux cités.</p>'):`
      ${(()=>{const w=(g.trails??[]).find(t=>t.a===a&&t.b===b||t.a===b&&t.b===a);return w?`<article class="mail"><small>Chemin naturel · ${num(w.km)} km · ${days(g,w)} j à pied${w.boats?.length?' · '+w.boats.length+' traversée'+(w.boats.length>1?'s':'')+' en barque':''}</small><p>Sans route, voyageurs et porteurs passent quand même, plus lentement et en petit nombre. Une route accélère les échanges.</p>${summary?'<small>'+summary+'</small>':''}</article>`:''})()}
@@ -121,7 +122,7 @@ export function logistics(g,world,current,{host,esc,num,commit}){
     // Keep the stored orientation even when recalculating from port B.
     const route=await navigateWater(g.camps[r?.a??a],g.camps[r?.b??b],world.style)
     if(!host.isConnected||n!==version||!e.target.isConnected)return
-    if(r)Object.assign(r,route)
+    if(r)Object.assign(r,{corridor:undefined},route)
     else{
      const error=openLine(g,a,b,route)
      if(error)return message(error)

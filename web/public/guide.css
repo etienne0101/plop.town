@@ -60,7 +60,9 @@ main>img{display:block;width:100%;height:auto;margin:1.5rem 0}
 .trial small{grid-column:1/-1;text-align:left;font-weight:400;color:#47556a}
 .measure b{color:var(--blue)}
 @media(max-width:540px){.specs{display:block}.specs dd{margin-bottom:.6em}.trial span{max-width:10em}}
-.roadmap li.waitlisted{color:#35705b}
+.roadmap li.waitlisted,.roadmap li:has(time){color:#626e7c}
+.roadmap li:has(time) time{color:#116339;background:#e3f5eb;border-radius:4px}
+.roadmap li:has(time):before{color:#147347;font-weight:700}
 .roadmap li.waitlisted:before{content:"✓";color:#147347;font-weight:700}
 .roadmap .waitlisted a{display:block;color:inherit;text-decoration:none}
 .roadmap .waitlisted span{display:inline-block;background:#e3f5eb;color:#116339;font:600 .75rem/1.5 var(--mono);border-radius:4px;padding:3px 7px}

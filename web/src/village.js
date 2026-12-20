@@ -1,3 +1,4 @@
+import {label} from './labels.js'
 import {lookout,opening} from './lookout.js'
 import {designFor,tierFor} from './designs.js'
 import {escarpments} from './escarpment.js'
@@ -1129,6 +1130,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  const status=document.createElement('div')
  status.className='estimate';status.setAttribute('role','status');root.append(status)
  let excluded
+ let touchRoad=null
  let start,last,painting=false,origin,destination,plan,right,erasing=false
  const erased=new Set()
  const routed=id=>marineTool(id,tool().free)||tool().elevated||isLine(id)||waterfront(id)||isStreet(id)&&tool().linear
@@ -1358,7 +1360,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   ghostMat.depthTest=id!=='wall'
   ghostMat.color.set(error?0xff603b:0xffffff)
   status.classList.toggle('invalid',!!error)
-  status.textContent=[text,(play?.resourceHint?.(error)??error)||'Cliquer pour confirmer'].filter(Boolean).join('  ·  ')
+  status.textContent=[text,(play?.resourceHint?.(error)??error)||(touchRoad!==null?label('Lift to build.'):'Cliquer pour confirmer')].filter(Boolean).join('  ·  ')
  }
  function highlight(hit){
   last=hit
@@ -1449,7 +1451,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   if(activity?.metric&&hit&&!origin&&id!=='remove')status.textContent=activity.info(i)
   if(id!=='nav'||!hit)draw()
  }
- function refresh(){advice?.clear();if(sketch)cancelAnimationFrame(sketch.frame);sketch=null;origin=null;resetPlan();highlight(null)}
+ function refresh(){touchRoad=null;advice?.clear();if(sketch)cancelAnimationFrame(sketch.frame);sketch=null;origin=null;resetPlan();highlight(null)}
  function stroke(hit,first){
   if(erasing){
    if(!hit)return
@@ -1482,7 +1484,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   }
   const end=pointAt(hit,id)
   if(!origin){
-   if(!tool().elevated&&!tool().routeMode&&profiles[id]&&id!=='boulevard'&&cells[hit.i]?.id===id&&(cells[hit.i].profile??0)!==tool().profile){
+   if(touchRoad===null&&!tool().elevated&&!tool().routeMode&&profiles[id]&&id!=='boulevard'&&cells[hit.i]?.id===id&&(cells[hit.i].profile??0)!==tool().profile){
     onBuild(hit.i,grid,hit.edge,{restyle:true});refresh();return
    }
    if(id==='quay'&&!tool().free&&!snapQuay(camp,grid,end)){play?.blocked?.();status.textContent='Rapproche le départ de la rive';return}
@@ -1509,9 +1511,27 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   if(e.pointerType==='touch'&&!e.isPrimary){
    // A second finger must never finish a building on another plot.
    start=null
-   if(sketch)refresh()
+   if(sketch||touchRoad!==null)refresh()
    if(painting){painting=erasing=false;play?.end()}
    return
+  }
+  if(e.pointerType==='touch'){
+   controls.touches.ONE=T.TOUCH.PAN
+   const {id,routeMode}=tool()
+   if(isStreet(id)&&!waterfront(id)&&routed(id)&&!routeMode&&!e.shiftKey){
+    // Let OrbitControls track both fingers, but reserve a single drag for the road.
+    controls.touches.ONE=null
+    cancelAnimationFrame(hoverFrame);hoverFrame=0;hoverEvent=null
+    refresh()
+    start=null
+    const hit=pick(e)
+    if(hit){
+     touchRoad=e.pointerId
+     click(hit)
+     if(!origin)touchRoad=null
+    }
+    return
+   }
   }
   if(e.button===2)right=[e.clientX,e.clientY]
   if(e.button!==0)return
@@ -1550,8 +1570,14 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    highlight(hit)
   }
  },true)
- const unmoved=(p,e)=>p&&Math.hypot(e.clientX-p[0],e.clientY-p[1])<5
+ const unmoved=(p,e)=>p&&Math.hypot(e.clientX-p[0],e.clientY-p[1])<(e.pointerType==='touch'?9:5)
  canvas.onpointerup=e=>{
+  if(touchRoad===e.pointerId){
+   const hit=pick(e)
+   if(hit&&pointAt(hit,tool().id)!==origin)click(hit)
+   refresh()
+   return
+  }
   if(sketch){
    if(e.button!==0)return
    cancelAnimationFrame(sketch.frame)
@@ -1609,6 +1635,20 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     cancelAnimationFrame(sketch.frame);sketch.frame=0
     status.textContent='Reviens sur le tracé pour continuer';status.classList.add('invalid')
    }
+   return
+  }
+  if(touchRoad===e.pointerId){
+   hoverEvent=e
+   if(!hoverFrame)hoverFrame=requestAnimationFrame(()=>{
+    hoverFrame=0
+    const next=hoverEvent
+    hoverEvent=null
+    if(next&&touchRoad===next.pointerId){
+     const hit=pick(next)
+     if(!hit||pointAt(hit,tool().id)===origin)highlight(null)
+     else if(destination!==pointAt(hit,tool().id))highlight(hit)
+    }
+   })
    return
   }
   if(e.buttons&&!painting)return

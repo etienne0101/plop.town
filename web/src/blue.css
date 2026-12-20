@@ -341,3 +341,12 @@ body.at-window #village canvas:active{cursor:grabbing}
 @media(max-width:450px){
  .inside #tools .sun b{display:none}
 }
+
+.inside #admin{position:fixed;top:var(--gutter);right:var(--gutter);padding:0;pointer-events:auto;line-height:1}
+.inside #admin svg{display:block;width:20px;height:20px}
+@media(max-width:850px),(max-height:580px){
+ .inside.extras-open #admin{top:52px;width:39px;height:39px}
+}
+#editor .route-actions{display:flex;align-items:center;gap:4px 24px;flex-wrap:wrap}
+#editor .route-actions :is(#link,#unlink){display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:4px 0;border:0;box-shadow:none;background:none;color:#194eb8;font:600 13px/1.4 system-ui;text-decoration:underline;text-underline-offset:3px}
+#editor .route-actions button>*{pointer-events:none}

@@ -30,9 +30,8 @@ export function cloudPanel(host,g,current,save){
      <li>${icon('stats')}<div><strong>${tr('Suivre l’évolution de votre ville','Track your town’s growth')}</strong>
       ${tr('Retrouvez la population et le trafic de chaque journée de jeu.','Keep a record of population and traffic for each game day.')}</div></li>
      <li class="planned">${icon('people')}<div><strong>${tr('Mode multijoueur','Multiplayer')}</strong>
-      <span>${tr('En développement','In development')}</span></div></li>
+      <a href="${tr('/fr/roadmap/','/roadmap/')}" target="_blank" rel="noopener">${tr('En développement','In development')} ↗</a></div></li>
     </ul>
-    <a href="${tr('/fr/roadmap/','/roadmap/')}" target="_blank" rel="noopener">${tr('Voir la feuille de route','View the roadmap')} ↗</a>
     <label>E-mail<input type="email" autocomplete="email" required maxlength="254" placeholder="${tr('vous@exemple.fr','you@example.com')}"></label>
     <button class="gold">${tr('M’inscrire sur la liste d’attente','Join the waitlist')}</button>
     <small>${tr('Vous avez déjà accès au Cloud ? Utilisez la même adresse pour vous connecter.','Already have access? Use the same email to sign in.')}</small>

@@ -5,13 +5,11 @@ import {language,cityName} from './labels.js'
 import {installDesigns} from './designs.js'
 import {localize} from './i18n.js'
 import {village} from './village.js'
-import styles from './style.css?inline'
-import blue from './blue.css?inline'
 import management from './management.css?inline'
 
 const fr=language==='fr',link=location.hash.slice(7)
 const sheet=document.createElement('style')
-sheet.textContent=styles+blue+management
+sheet.textContent=management
 document.head.append(sheet)
 document.body.className='inside guest'
 document.body.innerHTML='<main id="village"></main><div class="visit-bar"><a href="/">Plop Town</a><strong></strong><time></time><span role="status"></span></div>'

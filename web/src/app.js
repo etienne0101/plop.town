@@ -18,12 +18,7 @@ import {isZone,gardens,monuments,zoneName,reserve,suggestions,instalment} from '
 import {isLine} from './lines.js'
 import {terrace,finishes} from './roadside.js'
 import {isStreet,widthLabel} from './streets.js'
-import gameStyles from './style.css?inline'
-import blue from './blue.css?inline'
-// Keep the controls legible even when the browser blocks the separate CSS request.
-const styleSheet=document.createElement('style')
-styleSheet.textContent=gameStyles+blue
-document.head.append(styleSheet)
+const touchUI=matchMedia('(pointer: coarse)')
 const compactUI=matchMedia('(max-width: 850px), (max-height: 580px)')
 import {places} from './places.js'
 import {berth,portLevel} from './ports.js'
@@ -157,10 +152,12 @@ function toolbar(c){
  const hint=porchMode?porchMode===2?'Select an archway to fill one level.':'Select a building to open a passage.':
   ['quay','port','marina','bridge'].includes(selected)?'Start at the water’s edge.':
   isZone(selected)?'Pick two opposite corners.':freeTool()?'Drag to sketch the footprint.':
-  arches&&followStreet?'Drag along the street.':isLine(selected)||ordinary&&linear?'Choose the two ends of the path.':''
+  arches&&followStreet?'Drag along the street.':
+  touchUI.matches&&selected==='home'?'Tap a plot to build a house.':
+  touchUI.matches&&(ordinary||selected==='boulevard')?'Drag to preview. Slide back to shorten. Lift to build.':isLine(selected)||ordinary&&linear?'Choose the two ends of the path.':''
  const toggle=arches&&!porchMode&&!followStreet||['quay','port'].includes(selected)?btn('draw',icon('free',15)+(['quay','port'].includes(selected)?'Jetée libre':'Dessiner'),'mode','aria-pressed="'+freeTool()+'"'):''
- const mode=ordinary&&selected!=='cycleway'?btn('mode',icon(linear?'route':'free',15)+(linear?'Point à point':'Au pinceau'),'mode','title="Changer de tracé · X" aria-pressed="'+linear+'"'):''
- const shape=selected==='path'&&!elevated&&c.footprints?.length?btn('trail','Aménager le chemin','mode','aria-pressed="'+!!routeMode+'"'):''
+ const mode=!touchUI.matches&&ordinary&&selected!=='cycleway'?btn('mode',icon(linear?'route':'free',15)+(linear?'Point à point':'Au pinceau'),'mode','title="Changer de tracé · X" aria-pressed="'+linear+'"'):''
+ const shape=!touchUI.matches&&selected==='path'&&!elevated&&c.footprints?.length?btn('trail','Aménager le chemin','mode','aria-pressed="'+!!routeMode+'"'):''
  const action=toolButton('nav','Explorer · Échap','nav',folded?'chosen':'')+toolButton('undo','Annuler · ⌘ Z')+toolButton('redo','Rétablir · ⌘ Y')
  let items=''
  const choices=tab==='monument'?matching(c):[]
@@ -738,7 +735,7 @@ async function enter(c,source='open'){
   if(result!==null)metrics.build(args[4]?'remove':selected,result,g.day,freeTool()?'free':'grid')
   if(!dragging)historyLog.end()
   return result
- },false,()=>dialog.classList.contains('inspecting')?{id:'nav'}:({id:selected,fortified,fortPart,profile:streetStyles[selected]??0,routeMode,finish:finish[selected],follow:followStreet&&canArch({id:selected}),elevated:elevated&&isStreet(selected)&&!['bridge','quay'].includes(selected),fill:porchMode===2,porch:!!porchMode&&!folded&&!!g.catalog[selected]&&canArch({id:selected}),kind:selected==='bridge'?bridgeKind:variant,free:freeTool(),linear:linear||selected==='pedestrian'&&streetStyles.pedestrian===3||!!routeMode||selected==='cycleway',unit:g.catalog[selected]?.cost,price,quote:plan=>quoteLine(g,c,selected,plan)}),{
+ },false,()=>dialog.classList.contains('inspecting')?{id:'nav'}:({id:selected,fortified,fortPart,profile:streetStyles[selected]??0,routeMode,finish:finish[selected],follow:followStreet&&canArch({id:selected}),elevated:elevated&&isStreet(selected)&&!['bridge','quay'].includes(selected),fill:porchMode===2,porch:!!porchMode&&!folded&&!!g.catalog[selected]&&canArch({id:selected}),kind:selected==='bridge'?bridgeKind:variant,free:freeTool(),linear:touchUI.matches||linear||selected==='pedestrian'&&streetStyles.pedestrian===3||!!routeMode||selected==='cycleway',unit:g.catalog[selected]?.cost,price,quote:plan=>quoteLine(g,c,selected,plan)}),{
   game:g,save,
   scenery:offline||c.generated?null:async()=>{
    const key=sessionStorage.getItem(keySlot),preset=import.meta.env.VITE_MAPTILER_STYLE
@@ -988,7 +985,7 @@ dock.addEventListener('wheel',e=>{
  const row=dock.querySelector('.items')
  if(compactUI.matches&&row&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){row.scrollLeft+=e.deltaY;e.preventDefault()}
 },{passive:false})
-$('#admin').onclick=()=>manage()
+$('#admin').onclick=()=>{if(current)navigate();manage()}
 function nextDay(){
   tools.classList.remove('shortage');hintUntil=0;clearTimeout(hintTimeout);say('')
   const due=g.mail.filter(m=>!m.received&&m.due===g.day+1)
@@ -1277,7 +1274,8 @@ if(waitlist){
  entryUrl.searchParams.delete('cloud')
  history.replaceState(history.state,'',entryUrl)
 }
-resume().then(async()=>{
+export const initialView=resume()
+initialView.then(async()=>{
  startHistory()
  if(import.meta.env.VITE_SUPABASE_URL&&new URLSearchParams(location.search).has('code')){
   try{await (await import('./cloud.js')).signInCallback();startHistory();manage('cloud')}

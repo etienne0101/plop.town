@@ -55,8 +55,16 @@
   }
 }</script>
 <link rel="stylesheet" href="/print.css">
+<link rel="stylesheet" href="/src/style.css">
+<link rel="stylesheet" href="/src/blue.css">
+<style>
+@media (scripting:enabled){
+ body.booting:before{content:"";position:fixed;inset:0;z-index:9999;background:#f5f8ff url(/plop-town.svg) center/min(50vw,230px) auto no-repeat;pointer-events:auto}
+ body.booting>header,body.booting>aside,body.booting>#tools,body.booting>#dock{visibility:hidden}
+}
+</style>
 </head>
-<body><main id="map"></main><main id="village" hidden></main>
+<body class="booting"><main id="map"></main><main id="village" hidden></main>
 <header><div class="brand"><img src="/house.svg" alt="" width="56" height="56"><img class="wordmark" src="/plop-town.svg" width="180" height="41" alt="Plop Town"></div>
 <button id="admin" title="Réglages du jeu" aria-label="Réglages du jeu">⚙  EN · FR</button></header>
 <aside><h1>Plop Town</h1>

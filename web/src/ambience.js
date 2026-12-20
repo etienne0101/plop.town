@@ -110,10 +110,13 @@ export function ambience(input,grid,camp,coast,focus,camera,climate,water,sample
   try{store.setItem(key,JSON.stringify({ambient:+input.value,effects:+effects.value}))}catch{}
  }
  // Resume an existing preference only after a gesture, never during preload.
- for(const event of ['pointerdown','keydown']){
+ for(const event of ['pointerdown','pointerup','touchend','keydown']){
   window.addEventListener(event,()=>{
    unlocked=true
    if(+input.value&&(!interval||ctx?.state!=='running'))visibility()
+   else if(!+input.value&&+effects.value&&ctx?.state!=='running'){
+    start();sleepIfMuted()
+   }
   },{signal,capture:true})
  }
  const target=(param,value,fade=.17)=>{
