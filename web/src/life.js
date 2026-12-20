@@ -8,7 +8,7 @@ import {urbanPlan,occupiedSeat,wornPaths} from './urban.js'
 import {breakers} from './coast.js'
 import {weather} from './weather.js'
 import {shops,residences,hallName,shopTitle,shopLevel} from './commerce.js'
-import {square,furniture,offset} from './squares.js'
+import {square,furniture,offset,fountain} from './squares.js'
 import * as T from 'three'
 import {cycle,clockHour,atHour,position,separate,trafficPlan,gatesFor} from './traffic.js'
 
@@ -208,8 +208,24 @@ function figures(scene){
   round(0,.201,-.04,.049,.053,.05,skin[id%skin.length])
   part(2,0,.222,-.04,.067,.015,.065,leather)
  }
+ // Water spills from the upper bowl in thin streams and splashes into the
+ // basin. Each stream keeps its own rhythm so the fall never pulses in step.
+ function spout(f,time){
+  x=f.x;y=f.y;z=f.z;yaw=0;u=1;v=0;size=1
+  for(let k=0;k<6;k++){
+   const a=k*Math.PI/3+f.seed,cx=Math.cos(a),cz=Math.sin(a)
+   for(let j=0;j<3;j++){
+    const t=(time*1.9+j/3+k*.37+f.seed)%1,r=.088+.03*t
+    part(0,cx*r,.232-.2*t*t,cz*r,.008,.024+.02*t,.008,0xcfe8ee)
+   }
+   const pulse=(time*1.9+k*.37+f.seed)%1
+   part(1,cx*.122,.031,cz*.122,.02+.022*pulse,.006,.02+.022*pulse,0xeaf6f8)
+  }
+  part(0,0,.29,0,.009,.05,.009,0xdff2f4)
+ }
  return {
   begin(){for(const m of meshes)m.count=0},
+  fountain:spout,
   diner(seat,time){
    x=seat.x;y=seat.y;z=seat.z;yaw=seat.angle;u=Math.cos(yaw);v=Math.sin(yaw);size=1
    const s=seat.seed,gesture=Math.max(0,Math.sin(time*1.77+s*3))**4
@@ -492,12 +508,12 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  }
  off.onclick=()=>{atlas.value='';atlas.onchange()}
  let rounds=[]
- let diners=[],onscreen=[],fast=false
+ let diners=[],onscreen=[],fast=false,springs=[],flowing=[]
  function replan(){
   climate.rebuild();sound?.rebuild()
   delayed.clear()
   rounds=patrols(camp.cells)
-  diners=[]
+  diners=[];springs=[]
   const urban=neighbourhood?.()??urbanPlan(camp,grid,game.day)
   const oldPlan=plan
   plan=trafficPlan(camp,grid,game,gates,urban)
@@ -528,6 +544,12 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
      diners.push({x,z,venue:camp.cells[grid.lots[i].neighbors[side]].id,score:area?.score??30,event:area?.event,demand,y:sample(x,z),angle:Math.atan2(tx-x,tz-z),seed:i+diners.length})
     }
    }
+  }
+  for(const key in camp.cells){
+   const i=+key,spring=fountain(grid,camp.cells,i)
+   if(!spring)continue
+   const x=grid.lots[i].x+spring.x,z=grid.lots[i].z+spring.z
+   springs.push({x,z,y:sample(x,z),seed:i%7*.9})
   }
   plan.skip=rideSample(plan.trips)
   plan.night.skip=rideSample(plan.night.trips)
@@ -575,6 +597,12 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
     point.set(seat.x,seat.y,seat.z).project(camera)
     if(Math.abs(point.x)<1.03&&Math.abs(point.y)<1.03)onscreen.push(seat)
     if(onscreen.length>=32)break
+   }
+   flowing=[]
+   if(camera.zoom>.74)for(const f of springs){
+    point.set(f.x,f.y,f.z).project(camera)
+    if(Math.abs(point.x)<1.03&&Math.abs(point.y)<1.03)flowing.push(f)
+    if(flowing.length>=12)break
    }
   }
   if(rebuild){overlay.fog=scene.fog;layout();stale=true;moved=performance.now()}
@@ -648,6 +676,10 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
    if(visible>=maxActors)break
    if(night?seat.venue==='bar'?seat.seed%3!==0:seat.venue==='restaurant'&&time<cycle*.4&&seat.seed%3===0:occupiedSeat(seat,clockHour(time))){people.diner(seat,time);visible++}
   }
+  if(!heat&&!light)for(const f of flowing){
+   if(visible>=maxActors)break
+   people.fountain(f,calm?f.seed:performance.now()*.001);visible++
+  }
   sound?.listen(actors,paused,visible)
   if(!waves&&!climate.active()&&sky.disc.value.z===0&&!old&&!visible&&!rebuild)return
   const panorama=sky.horizon.value<1&&(sky.disc.value.z>0||climate.dark.value>.4)
@@ -661,7 +693,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  let pace=16.7,previousFrame=0
  function tick(t){
   frame=0
-  if(!climate.active()&&(paused||!climate.linked()&&!waves&&!plan.trips.length&&!plan.night.trips.length&&!plan.posts.size&&!diners.length&&!rounds.length))return
+  if(!climate.active()&&(paused||!climate.linked()&&!waves&&!plan.trips.length&&!plan.night.trips.length&&!plan.posts.size&&!diners.length&&!springs.length&&!rounds.length))return
   frame=requestAnimationFrame(tick)
   // Figures move at 60 fps while frames keep pace, and fall back to
   // 30 fps on a loaded or hot machine. The town stays cached.
