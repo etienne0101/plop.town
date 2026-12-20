@@ -4,11 +4,7 @@ import {icon} from './hud.js'
 import {feedbackControls} from './insights.js'
 import {statistics} from './stats.js'
 import {population} from './game.js'
-import print from './management.css?inline'
-
-const sheet=document.createElement('style')
-sheet.textContent=print
-document.head.append(sheet)
+import './management.css'
 
 const tabs=[
  ['general','grid','General'],['settings','settings','Game settings'],

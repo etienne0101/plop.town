@@ -1,38 +1,55 @@
-import {dayInput,measureDay} from './dayActivity.js'
+import {dayInput,measureDays} from './dayActivity.js'
 
-// Keep one immutable snapshot per outstanding day. A synchronous save
-// (including pagehide) must never outrun the final worker message.
-const pending=new Set()
-let worker
-function finish(job,rows){
- if(!pending.delete(job))return
+// Keep snapshots until acknowledged so pagehide, exports and explicit
+// saves can still finish synchronously, even if a worker fails.
+const pending=[]
+let worker,idle
+export const daysPending=()=>pending.length>0
+
+function finish(rows){
+ const {towns}=pending.shift()
  rows.forEach((row,i)=>{
   if(!row)return
-  const history=job.towns[i].activityHistory??=[]
+  const history=towns[i].activityHistory??=[]
   let at=history.length
   while(at&&history[at-1].day>row.day)at--
   history.splice(at,0,row)
  })
- if(!pending.size){worker?.terminate();worker=null}
+}
+function stop(){
+ clearTimeout(idle)
+ worker?.terminate()
+ worker=null
 }
 export function flushDays(){
- for(const job of pending)finish(job,measureDay(job.input))
+ stop()
+ if(pending.length)for(const rows of measureDays(pending.map(job=>job.input)))finish(rows)
+}
+function send(){
+ try{
+  // Only one batch in flight. Group clicks arriving during computation
+  // so a town mesh can serve several days, even with many towns.
+  worker.postMessage(pending.slice(0,8).map(job=>job.input))
+ }catch{flushDays()}
 }
 export function recordDay(game,current,activity){
  const recorded=activity?.recordDay()?current:null
  if(game.camps.every(c=>c===recorded))return
- if(pending.size>=4)flushDays()
- const job={towns:game.camps.slice(),input:dayInput(game,recorded)}
- pending.add(job)
+ pending.push({towns:game.camps.slice(),input:dayInput(game,recorded)})
+ if(pending.length>1)return
+ clearTimeout(idle)
  try{
   if(!worker){
    const channel=new Worker(new URL('./dayActivity.worker.js',import.meta.url),{type:'module'})
    worker=channel
    channel.onmessage=({data})=>{
-    if(channel===worker)finish(pending.values().next().value,data)
+    if(channel!==worker)return
+    for(const rows of data)finish(rows)
+    if(pending.length)send()
+    else idle=setTimeout(stop,1500)
    }
    channel.onerror=()=>{if(channel===worker)flushDays()}
   }
-  worker.postMessage(job.input)
+  send()
  }catch{flushDays()}
 }

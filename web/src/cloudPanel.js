@@ -36,6 +36,15 @@ export function cloudPanel(host,g,current,save){
     <button class="gold">${tr('M’inscrire sur la liste d’attente','Join the waitlist')}</button>
     <small>${tr('Vous avez déjà accès au Cloud ? Utilisez la même adresse pour vous connecter.','Already have access? Use the same email to sign in.')}</small>
     <output role="status"></output></form>`
+   const offer=document.createElement('details')
+   offer.className='card style-offer'
+   offer.innerHTML='<summary>'+tr('Proposer un style régional','Suggest a regional style')+'</summary><div></div>'
+   host.append(offer)
+   offer.ontoggle=async()=>{
+    if(!offer.open||cleanup)return
+    const {styleCloud}=await import('./styleCloud.js')
+    if(n===epoch&&!cleanup)cleanup=styleCloud(offer.lastChild,g,current,false)
+   }
    const form=$('form'),email=$('input'),status=$('output'),button=$('button')
    form.onsubmit=async e=>{
     e.preventDefault()
@@ -77,7 +86,11 @@ export function cloudPanel(host,g,current,save){
   host.innerHTML='<div class="cloud-row"><strong></strong><button>'+tr('Déconnexion','Sign out')+'</button></div><output role="status"></output><section></section>'
   $('strong').textContent=session.user.email
   $('button').onclick=()=>db.auth.signOut({scope:'local'}).then(render).catch(fail)
-  if(!await result(db.rpc('plop_admin'))){$('output').textContent=tr('Accès privé.','Private access.');return}
+  if(!await result(db.rpc('plop_admin'))){
+   const {styleCloud}=await import('./styleCloud.js')
+   if(n===epoch)cleanup=styleCloud($('section'),g,current,false)
+   return
+  }
   if(n!==epoch)return
   host.classList.add('admin-space')
   const nav=document.createElement('nav')
@@ -86,9 +99,9 @@ export function cloudPanel(host,g,current,save){
   const account=$('.cloud-row')
   nav.append(account)
   let view=0
-  for(const [i,title] of [tr('Partager une ville','Share a town'),tr('Atelier sonore','Sound studio'),tr('Utilisateurs','Users'),tr('Liste d’attente','Waitlist')].entries()){
+  for(const [i,title] of [tr('Partager une ville','Share a town'),tr('Atelier sonore','Sound studio'),tr('Utilisateurs','Users'),tr('Liste d’attente','Waitlist'),tr('Styles régionaux','Regional styles')].entries()){
    const b=document.createElement('button')
-   b.innerHTML=icon(['network','audio','people','post'][i])+title;account.before(b)
+   b.innerHTML=icon(['network','audio','people','post','buildings'][i])+title;account.before(b)
    b.onclick=async()=>{
     if(b.getAttribute('aria-pressed')==='true')return
     sessionStorage.setItem('plop.panel',i)
@@ -105,6 +118,10 @@ export function cloudPanel(host,g,current,save){
      }
      if(i===2)await users(area)
      if(i===3)await waitlist(area)
+     if(i===4){
+      const {styleCloud}=await import('./styleCloud.js')
+      if(n===epoch&&view===id)cleanup=styleCloud(area,g,current,true)
+     }
     }catch{fail()}
    }
   }

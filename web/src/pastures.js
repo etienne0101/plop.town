@@ -1,6 +1,16 @@
 import {X,Y} from './land.js'
 import {isStreet} from './streets.js'
 
+export const herdNames=['Troupeau local','Vaches','Moutons','Chèvres','Vaches et moutons','Moutons et chèvres','Troupeau mixte']
+const herds=[null,['cow'],['sheep'],['goat'],['cow','sheep'],['sheep','goat'],['cow','sheep','goat']]
+export function herdFor(profile,region,seed){
+ const pool=['desert','semiarid','americanDesert','coldDesert','mediterranean'].includes(region)?[3,5,3,2]:
+  ['montane','alpine','steppe'].includes(region)?[5,2,3,6]:
+  ['boreal','tundra'].includes(region)?[2,4,2,5]:
+  region==='savanna'?[1,3,6,5]:[1,4,2,1,6]
+ return herds[Number.isInteger(profile)&&herds[profile]?profile:pool[Math.floor(rand(seed)*pool.length)]]
+}
+
 export const pastureYield=5
 const rand=n=>Math.abs(Math.sin(n*73.31+4)*7432.1)%1
 
@@ -26,11 +36,12 @@ export function pastures(grid,cells){
  const farms=[]
  for(const start of left){
   left.delete(start)
-  const lots=[start],border=[]
+  const lots=[start],border=[],profile=cells[start].profile??0
+  const same=j=>cells[j]?.id==='pasture'&&(cells[j].profile??0)===profile
   for(const i of lots){
    const l=grid.lots[i]
-   for(const j of l.neighbors)if(left.delete(j))lots.push(j)
-   if(l.neighbors.some(j=>cells[j]?.id!=='pasture'))border.push(i)
+   for(const j of l.neighbors)if(same(j)&&left.delete(j))lots.push(j)
+   if(l.neighbors.some(j=>!same(j)))border.push(i)
   }
   const members=new Set(lots)
   let gate=border[0]??start,side=1
@@ -73,21 +84,26 @@ export function pastures(grid,cells){
     if(block.length===w*d){shed=block;break}
    }
   }
-  farms.push({lots,gate,side,shed:new Set(shed),members})
+  farms.push({profile,lots,gate,side,shed:new Set(shed),members})
  }
  return farms
 }
 
-export function drawPasture(farm,grid,sample,put,set,triangle){
+export function drawPasture(farm,grid,sample,put,set,triangle,region){
  const {lots,gate,side,shed,members}=farm
  const earth=0xb69c69,wood=0x75432b,oak=0xb17c46,cream=0xffedc6
  const seed=lots[0],size=lots.length
+ const stock=herdFor(farm.profile,region,seed)
+ let animalIndex=0
  const entrance=grid.lots[gate]
  const facesFront=(k,l)=>(k+(l.rotation??0)+4)%4===(side+(entrance.rotation??0)+4)%4
  const field=lots.filter(i=>!shed.has(i))
  const plot=size>=7?field.find(i=>grid.lots[i].neighbors.some(j=>!members.has(j))):null
  const herd=new Set(field.filter(i=>i!==plot&&rand(i+17)<.46).slice(0,Math.min(22,Math.ceil(size/3))))
- if(!herd.size&&field.length)herd.add(field.find(i=>i!==plot))
+ for(const i of field){
+  if(herd.size>=stock.length)break
+  if(i!==plot)herd.add(i)
+ }
  for(const i of lots){
   set(i)
   const l=grid.lots[i],x=X(i),z=Y(i)
@@ -146,16 +162,21 @@ export function drawPasture(farm,grid,sample,put,set,triangle){
    box(0,0,y-.067,.77,.084,.73,0x855b37)
    for(let k=-2;k<=2;k++)box(k*.142,0,y+.016,.096,.054,.682,k%2?0x547939:0xb9bb59)
   }else if(herd.has(i)||size===1){
-   const cow=rand(i)>.43
+   const species=stock[animalIndex++%stock.length],cow=species==='cow',goat=species==='goat'
+   const coat=goat?(rand(i)<.5?0xb57641:0x73513a):cream
    const a=size===1?(side%2?.34:0):rand(i+2)*.34-.17
    const b=size===1?(side%2?0:.34):rand(i+3)*.34-.17
-   const r=size===1?(side%2?0:Math.PI/2):rand(i+4)*6.28,scale=cow?1:.77
+   const r=size===1?(side%2?0:Math.PI/2):rand(i+4)*6.28,scale=cow?1:goat?.72:.8
    const h=grade(a,b)+.028
    const animal=(shape,x,z,y,w,t,d,color)=>part(shape,a+scale*(x*Math.cos(r)+z*Math.sin(r)),b+scale*(z*Math.cos(r)-x*Math.sin(r)),h+y*scale,w*scale,t*scale,d*scale,color,r)
-   for(const s of [-1,1])for(const f of [-1,1])animal(0,s*.041,f*.073,0,.027,.084,.03,0x483628)
-   animal(cow?0:2,0,0,.069,.131,.108,.235,cream)
+   for(const s of [-1,1])for(const f of [-1,1])animal(0,s*.041,f*.073,0,.027,goat?.119:.084,.03,0x483628)
+   animal(cow||goat?0:2,0,0,goat?.104:.069,goat?.105:.131,cow?.108:goat?.09:.146,.235,coat)
+   if(goat){
+    for(const s of [-1,1])animal(3,.031*s,.123,.205,.032,.079,.035,0xf9e1ae)
+    animal(0,0,.166,.091,.04,.064,.036,0x473326)
+   }
    if(cow)animal(0,0,-.028,.07,.135,.111,.078,0x593c2c)
-   animal(0,0,.134,.107,.091,.094,.095,cow?0x794830:0x49392f)
+   animal(0,0,.134,.107,.091,.094,.095,cow?0x794830:goat?coat:0x49392f)
    animal(0,0,.184,.106,.08,.039,.036,0xd89d7a)
   }else if(!shed.has(i)&&rand(i+29)<.19){
    box(0,0,y-.052,.05,.36,.05,wood)

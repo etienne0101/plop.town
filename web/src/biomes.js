@@ -182,6 +182,16 @@ export function climate(lon,lat){
  return a<10?'rainforest':a<23.5?'savanna':a<30?'subtropical':a<55?'temperate':a<66?'boreal':'tundra'
 }
 
+// Broad planting envelope for new vineyards. Existing estates keep
+// their land and harvest when regional coverage changes.
+export function canGrowVines(c){
+ const [lon,lat]=c.center
+ const height=c.field?.h?.[c.site?.anchor]??0
+ const belt=climate(lon,lat)
+ return c.code?.split('-')[0]!=='NO'&&Math.abs(lat)<58&&height<treeline(lat)
+  &&!['tundra','boreal','desert','coldDesert','rainforest'].includes(belt)
+}
+
 // Land cover classes of field.ground (see tiles.js).
 export const WOOD=1,ROCK=2,SAND=3,WET=4,SCRUB=5,GRASS=6,FARM=7,ICE=8,SEA=9
 
@@ -228,6 +238,7 @@ export function landscape(camp){
   else if(!dry.has(base0)&&!['boreal','tundra'].includes(base0))id='montane'
  }
  const biome=biomes[id]
+ const sandBelt=['desert','coldDesert','americanDesert'].includes(id)
  const slope=i=>{
   const a=h[i+1]??h[i],b=h[i-1]??h[i],c=h[i+N]??h[i],d=h[i-N]??h[i]
   return Math.hypot(a-b,c-d)/25
@@ -252,7 +263,7 @@ export function landscape(camp){
   // Coastal strips, oases along rivers and dry dunes on mapped sand.
   if(k!=='snow'&&coast[i]<=1&&(warm||id==='island')&&g!==ROCK&&g!==WET)k='beach'
   if(arid&&near[i]<=2&&g!==SAND&&coast[i]>2)k='oasis'
-  if(id==='desert'&&(k==='reg'||k==='hamada'||k==='dune')){
+  if(sandBelt&&(k==='reg'||k==='hamada'||k==='dune')){
    // Crests follow one local wind field. A winding band of finer
    // sediment can cross patches of gravel but never replaces water.
    const a=x*ca+z*sa+ox,b=z*ca-x*sa+oz
@@ -262,7 +273,7 @@ export function landscape(camp){
    if(g===SAND)k='dune'
    else if(g===ROCK||s>.29)k=ridge>.54?'sandstone':n>.42?'hamada':'reg'
    else if(wash<.037&&s<.13)k='wash'
-   else if(ridge<.395)k='dune'
+   else if(ridge<(id==='desert'?.48:.32))k='dune'
    else if(ridge>.645)k=n>.47?'sandstone':'hamada'
    else k='reg'
   }
@@ -272,7 +283,7 @@ export function landscape(camp){
   if(id==='steppe'&&k==='steppe'&&n>.8)k='salt'
   soil[i]=k
  }
- const result={seed,ox,oz,wind,id,biome,soil,ground,near,coast,line,base:base0,name:biome.name}
+ const result={seed,ox,oz,wind,latitude:lat,id,biome,soil,ground,near,coast,line,base:base0,name:biome.name}
  memo.set(field,result)
  return result
 }
@@ -308,12 +319,13 @@ export function plantsFor(scape,lot,cell,rnd,h){
   items.push({species:sp,x:lot.x+Math.cos(a)*d,z:lot.z+Math.sin(a)*d,s,seed:r(50+n)})
  }
  // Relief and ground details on lots without a tree.
- const relief=k==='rossa'&&r(82)>.36?'tufts':soils[k].relief
+ const littoral=k==='beach'&&coast[cell]>=2&&Math.abs(scape.latitude)<40
+ const relief=littoral?'dunes':k==='rossa'&&r(82)>.36?'tufts':soils[k].relief
  if(relief&&!items.length){
-  const chance=({dunes:.145,ledges:.159,outcrops:.134,scree:.042,pebbles:.107,mounds:.063,tussocks:.25,tufts:.215,stones:.12,drifts:.2})[relief]
+  const chance=({dunes:littoral?.10:.12,ledges:.159,outcrops:.134,scree:.042,pebbles:.107,mounds:.063,tussocks:.25,tufts:.215,stones:.12,drifts:.2})[relief]
   if(r(60)<chance*(.12+2.55*patch*patch)){
    const big=relief==='ledges'||relief==='outcrops'
-   const s=big?.55+1.58*r(63)**2+.47*patch:.44+1.02*r(63)
+   const s=relief==='dunes'?(littoral?.42:.95)*(.7+.84*r(63)):big?.55+1.58*r(63)**2+.47*patch:.44+1.02*r(63)
    const angle=scape.wind+(patch-.5)*.95+(r(67)-.5)*.38
    items.push({relief,x:lot.x+(r(61)-.5)*.84,z:lot.z+(r(62)-.5)*.84,s,seed:r(64),angle})
   }
@@ -617,10 +629,9 @@ export function drawRelief(emit,kind,x,y,z,s,seed,soilColor,angle=seed*6.283){
  switch(kind){
   case 'dunes':{
    // Long, smooth crescent ridges aligned on the prevailing wind.
-   const a=angle,ca=Math.cos(a),sa=Math.sin(a)
-   emit(BLOB,x,y-.2*s,z,2.6*s,.5*s,1.1*s,tone(.05),a,0,'near')
-   emit(BLOB,x+.55*s*sa,y-.16*s,z+.55*s*ca,1.5*s,.32*s,.65*s,tone(-.05),a+.25,0,'near')
-   emit(LOW,x,y-.2*s,z,2.4*s,.45*s,1*s,tone(0),a,0,'far');break
+   const w=(3.1+2.4*seed)*s,h=(.50+.52*seed)*s
+   for(const detail of ['near','far'])emit(16,x,y-.16*s,z,w,h,(2.1+seed)*s,tone(.025+seed*.14),angle,0,detail)
+   break
   }
   case 'ledges':case 'outcrops':{
    const shelf=kind==='ledges',rock=mix(soilColor,0x61351f,shelf?.21:.29)

@@ -41,3 +41,11 @@ Coastal fortress and port, oblique view, zoom 0.44, 900 × 600 pixels, Three.js 
 | Dedicated fog geometry triangles | 7,184 | 0 |
 
 Sky and fog share [colour and depth compositing](src/life.js). Noise and elevation textures use about 146 KiB raw, allocated on demand and released on exit.
+
+## Regional architecture and farming
+
+The built-in palettes and procedural meshes are original GPL-3.0-only artwork. They interpret visual references such as the striped towers of the Iroise coast, Baltic brick towers, Norwegian timber gables, Maghrebi horseshoe arches and shaded earthen houses in the West African savanna. These are broad suggestions, not surveys or replicas of individual buildings. Style selection uses the existing regional outlines, local reference points and hand-authored climate zones. The harbour tower and local stone palette are fallbacks. A player can choose another building style in Game settings.
+
+Marinas select from twelve tower profiles by coastline. The same snow uniform covers garden beds and pasture ground while leaving garden water visible. The six herd choices affect the animals only. Local herds are seeded by parcel and biome. New vineyards use a broad climate, altitude and latitude filter which excludes Norway. Existing estates keep their harvest.
+
+The dune mesh is an interpretation of a barchan, with a windward slope and a sharper slip face. Inland sand, dry basins and the back of warm beaches use the existing soil, water and wind fields. Dunes are decorative and yield to construction. They never change the survey elevation or the water mask.

@@ -7,7 +7,7 @@ import {groundProfile} from './foundations.js'
 import {limestoneSites,ledges} from './limestone.js'
 import {marineTool,pierPoint,pierPlan,drawPier,marina} from './marina.js'
 import {patrols,place,watchtower} from './defence.js'
-import {styles} from './styles.js'
+import {styles,options} from './styles.js'
 import {neighbourhoodGuide} from './advice.js'
 import {profiles,urbanPlan,dailyEvent,streetscape,fair} from './urban.js'
 import {shoreRock,slopeRock,granite} from './coast.js'
@@ -73,6 +73,33 @@ function sandstone(variant){
  const geo=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(positions,3))
  geo.computeVertexNormals()
  return geo
+}
+
+// A barchan has a long windward slope and an abrupt slip face.
+// Duplicate the crest to keep a sharp normal between the two faces.
+function dune(){
+ const points=[],indices=[]
+ for(const slope of [[[-.5,0],[-.27,.24],[-.1,.66],[.035,1]],[[.035,1],[.15,.4],[.29,0]]]){
+  for(let k=0;k<=10;k++){
+   const u=k/5-1,arch=1-u*u
+   for(const [j,[z,h]] of slope.entries()){
+    const i=points.length/3,n=slope.length
+    points.push(u*.5,h*arch-.5,z*(.38+.62*arch)+.37*u*u+.045*u+.065*Math.sin(u*5))
+    if(k&&j)indices.push(i-n-1,i-n,i,i-n-1,i,i-1)
+   }
+  }
+ }
+ const geo=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(points,3))
+ geo.setIndex(indices);geo.computeVertexNormals()
+ return geo
+}
+function horseshoe(){
+ const shape=new T.Shape()
+ shape.moveTo(-.39,-.5)
+ shape.lineTo(-.39,.09)
+ shape.absellipse(0,.245,.5,.255,Math.PI+.67,-.67,true)
+ shape.lineTo(.39,-.5)
+ return new T.ShapeGeometry(shape,10)
 }
 
 export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
@@ -189,9 +216,9 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  shapes.push(prism)
  shapes.push(new T.IcosahedronGeometry(.5,0),new T.CylinderGeometry(.5,.5,1,16),
   new T.TorusGeometry(.433,.066,5,20),new T.CylinderGeometry(.32,.5,1,4).rotateY(Math.PI/4),new T.PlaneGeometry(),
-  new T.ConeGeometry(.5,1,7),new T.CylinderGeometry(.5,.5,1,6),sandstone(0),sandstone(1),sandstone(2),new T.PlaneGeometry())
+  new T.ConeGeometry(.5,1,7),new T.CylinderGeometry(.5,.5,1,6),sandstone(0),sandstone(1),sandstone(2),new T.PlaneGeometry(),dune(),horseshoe())
  const futureLawn=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.67})
- const lawn=gardenMaterial()
+ const lawn=gardenMaterial(paint)
  const mat=new T.MeshLambertMaterial()
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking})
  const ghostMat=new T.MeshLambertMaterial({transparent:true,opacity:.62,depthWrite:true})
@@ -304,17 +331,26 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     drawTree((k,a,b,c,w,t,d,color,angle,roll,detail)=>detail!=='far'&&put(k,a,b,c,w,t,d,color,angle,roll),avenue,u,altitude(u,v),v,.55*species[avenue].h[0],rand(i))
   }))
  }
+ const finish={value:0}
  const roofMat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  roofMat.onBeforeCompile=shader=>{
   softenBuildingShadows(shader)
   shader.uniforms.snow=paint.snow
+  shader.uniforms.roofFinish=finish
   shader.vertexShader='varying vec3 roofPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n roofPoint=position;')
-  shader.fragmentShader='uniform float snow; varying vec3 roofPoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.94,1.),snow*.94);
-   float tile=fract(roofPoint.y*24.);
-   float seam=fract((roofPoint.x+roofPoint.z)*17.+floor(roofPoint.y*24.)*.5);
-   float detail=1.-smoothstep(.005,.04,length(fwidth(roofPoint)));
-   diffuseColor.rgb*=1.+detail*(.18*tile-.22*(1.-smoothstep(.0,.19,tile))-.14*(1.-smoothstep(.0,.12,seam)));
+  shader.fragmentShader='uniform float snow,roofFinish; varying vec3 roofPoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec3 n=normalize(cross(dFdx(roofPoint),dFdy(roofPoint)));
+   vec2 axis=vec2(-n.z,n.x)/max(.001,length(n.xz));
+   float u=dot(roofPoint.xz,axis);
+   float v=roofPoint.y*(roofFinish==1.?18.:25.);
+   float tile=fract(v),seam=fract(u*15.+floor(v)*.5);
+   float detail=(1.-smoothstep(.005,.042,length(fwidth(roofPoint))))*smoothstep(.03,.25,abs(n.y));
+   float grain=.18*tile-.22*(1.-smoothstep(.0,.19,tile))-.14*(1.-smoothstep(.0,.12,seam));
+   if(roofFinish==1.)grain=.21*sin(u*70.)-.23*(1.-smoothstep(.0,.2,tile));
+   if(roofFinish==2.)grain=.13*sin(u*177.+sin(u*37.)+tile*.18)+.065*sin(u*81.)+.09*tile;
+   if(roofFinish==3.)grain=.04-.25*(1.-smoothstep(.0,.12,fract(u*4.)));
+   diffuseColor.rgb*=1.+detail*grain;
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.94,1.),snow*.94*smoothstep(.05,.34,abs(n.y)));
   `)
  }
  // Trails worn by people walking off-road: a band of trodden earth, wider
@@ -395,7 +431,19 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   if(rock?.grade>.62&&scape.near[r]>=2)continue
   if(rock)rockSites.add(r)
   const plants=rock?[rock]:rockSites.has(r)?[]:plantsFor(scape,lot,r,rand(i+7),field.h)
-  if(plants.length)trees.push({i,x,z,near:[...new Set(corners.flatMap(v=>v.faces))],plants,tone:soilColor(scape,r,false)})
+  if(!plants.length)continue
+  const near=new Set(corners.flatMap(v=>v.faces))
+  // Keep long wings out of water and clear the entire ridge when a
+  // player builds on it, including the lots beyond the first ring.
+  if(plants[0].relief==='dunes'){
+   const p=plants[0],radius=Math.ceil((1.65+1.2*p.seed)*p.s)
+   for(let a=-radius;a<=radius;a++)for(let b=-radius;b<=radius;b++){
+    const other=grid.lotAt(lot.col+a,lot.row+b)
+    if(other&&Math.hypot(other.x-p.x,other.z-p.z)<radius+.55)near.add(other.i)
+   }
+   if([...near].some(j=>field.water[grid.lots[j].r]))continue
+  }
+  trees.push({i,x,z,near:[...near],plants,tone:soilColor(scape,r,false)})
  }
  // Keep the forest between edits. Only rebuild tiles affected by the
  // footprint of a new building, a removal, or a boulevard median.
@@ -463,7 +511,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     grass=p.relief==='tufts'||p.relief==='tussocks'
     if(p.limestone){if(!near.some(j=>occupied.has(j)))ledges(emit,p,sample,rand,detailed);continue}
     if(p.rock){if(!near.some(j=>occupied.has(j)))granite(emit,p,sample,rand);continue}
-    if(p.relief&&p.s>.75&&near.some(j=>occupied.has(j)))continue
+    if(p.relief&&(p.s>.75||p.relief==='dunes')&&near.some(j=>occupied.has(j)))continue
     const y=sample(p.x,p.z)
     if(p.species)drawTree(emit,p.species,p.x,y,p.z,p.s,p.seed,detailed,close)
     else drawRelief(emit,p.relief,p.x,y,p.z,p.s,p.seed,tone,p.angle)
@@ -697,7 +745,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
      decks.push(p.x,sample(p.x,p.z)+.022+(p.lift??0),p.z)
      tones.push(tone.r,tone.g,tone.b)
     }
-   })
+   },scape.id)
   }
   active=-1
   for(const group of terraceGroups(grid,cells)){
@@ -737,6 +785,13 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  }
  // Ground inside a closed wall: raked gravel, cut exactly along the wall.
  const yardMat=new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})
+ yardMat.onBeforeCompile=shader=>{
+  shader.uniforms.snow=paint.snow
+  shader.fragmentShader='uniform float snow;\n'+shader.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
+   float up=transformDirectionByInverseViewMatrix(normal,viewMatrix).y;
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.92,.99),snow*.93*smoothstep(.12,.75,up));
+  `)
+ }
  let yard=null
  function courtyards(cells){
   if(yard){objects.remove(yard);yard.geometry.dispose();yard=null}
@@ -803,6 +858,8 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   extensions.push(group);objects.add(group)
  }
  function refreshBuildings(){
+  const id=camp.style??options(camp.code,camp.center[1],camp.center[0])[0]
+  finish.value=['romanTile','provence','tuscan','south'].includes(id)?1:['savanna','thatch','fjord'].includes(id)?2:id==='paris'?3:0
   for(const group of extensions){objects.remove(group);releaseGroup(group)}
   extensions.length=0
   recycle(buildings)

@@ -1,9 +1,12 @@
 import {N,ids,X,Y} from './land.js'
 import regions from './localRegions.json' with {type:'json'}
+import {published,loadStyles,regionalChoices} from './regionStyles.js'
+import {climate} from './biomes.js'
 import {options,styles} from './styles.js'
 
 export function generateLand(code,relief,coast,seed){
  const h=new Float32Array(N*N),water=new Uint8Array(N*N),cover=water.slice(),ground=water.slice()
+ const desert=['desert','americanDesert','coldDesert'].includes(climate(...regions[code]))
  const phase=seed*6.283,bay=[]
  for(const i of ids){
   const x=X(i),y=Y(i)
@@ -15,7 +18,7 @@ export function generateLand(code,relief,coast,seed){
   h[i]=coast===0?height+30:shore<=0?0:1+height*(1-Math.exp(-shore/32))
   if(shore<=0){water[i]=1;ground[i]=9;continue}
   const wood=Math.cos(.23*x+.07*y+phase)+Math.cos(.14*y-.15*x)+.35*Math.sin(x*.6-y*.38)
-  ground[i]=shore<2.5?3:wood>1.25?1:ridge>1.23&&relief===2?2:6
+  ground[i]=shore<2.5?3:desert?(ridge>1.23&&relief===2?2:wood>-.25?3:0):wood>1.25?1:ridge>1.23&&relief===2?2:6
   cover[i]=ground[i]===6?0:ground[i]
  }
  return {field:{h,water,cover,ground,bay:coast?bay:undefined},center:regions[code],code,generated:true}
@@ -72,7 +75,7 @@ export function terrainPicker(root,language,onCreate,designs=[]){
   for(const i of ids){
    const shade=Math.min(42,h[i]*.4+((h[i+1]??h[i])-(h[i-1]??h[i]))*15)
    const g=ground[i]
-   const [red,green,blue]=g===9?[106,181,185]:g===3?[244,221,167]:g===1?[136,163,85]:g===2?[164,152,127]:[170,189,105]
+   const [red,green,blue]=g===9?[106,181,185]:g===3?[244,221,167]:g===0?[208,158,104]:g===1?[136,163,85]:g===2?[164,152,127]:[170,189,105]
    pixels.data.set([red+shade,green+shade,blue+shade,255],i*4)
   }
   surface.putImageData(pixels,0,0)
@@ -97,16 +100,20 @@ export function terrainPicker(root,language,onCreate,designs=[]){
  function setCountry(){
   choices=localStyles(country.value)
   style.replaceChildren()
-  for(const id of choices.keys())style.add(new Option(styles[id].name,id))
+  const ids=[...choices.keys()],center=regions[choices.get(ids[0])]
+  const local=regionalChoices(published,center,designs,ids.map(id=>styles[id]))
+  for(const d of local)style.add(new Option(d.name,d.id))
   const others=document.createElement('optgroup')
   others.label=en?'Other styles':'Autres styles'
-  for(const [id,item] of Object.entries(styles))if(!choices.has(id))others.append(new Option(item.name,id))
-  for(const d of designs)if(!d.areas.features.length)others.append(new Option(d.name,d.id))
+  for(const [id,item] of Object.entries(styles))if(!local.some(d=>d.id===id))others.append(new Option(item.name,id))
   style.append(others)
   preview()
  }
  country.onchange=setCountry
- style.onchange=coast.onchange=relief.onchange=preview
+ let picked=false
+ style.onchange=()=>{picked=true;preview()}
+ coast.onchange=relief.onchange=preview
+ loadStyles().then(()=>{if(country.isConnected&&!picked&&published.length)setCountry()})
  setCountry()
  root.querySelector('[data-create]').onclick=()=>onCreate({...land,style:style.value})
 }

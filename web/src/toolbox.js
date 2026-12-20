@@ -1,5 +1,5 @@
 import {gardens,monuments} from './zones.js'
-import {climate,treeline} from './biomes.js'
+import {canGrowVines} from './biomes.js'
 
 // Preserve the first five keyboard shortcuts. Zone variants share their
 // underlying catalogue entry, even when displayed in different tabs.
@@ -24,12 +24,9 @@ export function toolsFor(tab,c,catalog){
  return lists[tab].filter(k=>{
   const item=catalog[toolId(k)]
   if(!item?.enabled)return false
+  if(k==='vineyard')return canGrowVines(c)
   if(item.open)return true
   if(k==='parish'||k==='abbey')return !country||churchRegions.has(country)
-  if(k==='vineyard'){
-   const height=c.field?.h?.[c.site?.anchor]??0
-   return !['tundra','polar'].includes(climate(...c.center))&&height<treeline(c.center[1])
-  }
   return true
  })
 }

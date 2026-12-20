@@ -295,13 +295,14 @@ export function garden(zone,grid,height,put,terrain){
 
 // World-anchored, filtered contours keep the bank and the waterline
 // distinct even at grazing angles. No per-park image or render target.
-export function gardenMaterial(){
+export function gardenMaterial(paint){
  const mat=new T.MeshLambertMaterial({vertexColors:true})
  mat.onBeforeCompile=shader=>{
+  shader.uniforms.snow=paint.snow
   shader.vertexShader='varying vec4 gardenPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
     gardenPoint=vec4(position.xz,uv*8.);
   `)
-  shader.fragmentShader='varying vec4 gardenPoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  shader.fragmentShader='uniform float snow; varying vec4 gardenPoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    vec2 p=gardenPoint.xy;
    float shore=gardenPoint.z;
    float path=gardenPoint.w;
@@ -319,6 +320,7 @@ export function gardenMaterial(){
    water+=vec3(.19,.315,.29)*smoothstep(.51,.98,ripple)*fine*swell;
    water+=.21*(1.-smoothstep(.0,rim+.018,abs(shore+.043)));
    vec3 bank=mix(vec3(.695,.527,.291),grass,smoothstep(.047,.139,shore));
+   bank=mix(bank,vec3(.86,.92,.99),snow*(.92+.05*fleck)*smoothstep(.0,.09,shore));
    diffuseColor.rgb=mix(water,bank,smoothstep(-rim,rim,shore));
   `)
  }

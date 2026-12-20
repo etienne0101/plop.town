@@ -106,7 +106,7 @@ export function batches(shapes,material,depth,grid){
  function add(shape,x,y,z,w,h,d,color,angle,roll,lot,detail){
   const l=lot>=0?grid.lots[lot]:undefined,u=l?.x??x,v=l?.z??z
   const small=lot>=0&&(shape===0||shape===9||shape===15),span=small?5:12
-  const key=((((Math.floor(u/span)+512)*1024+Math.floor(v/span)+512)*16+shape)*8+(detailCodes.get(detail)??7))*2+small
+  const key=((((Math.floor(u/span)+512)*1024+Math.floor(v/span)+512)*32+shape)*8+(detailCodes.get(detail)??7))*2+small
   const g=entry(current,key,shape,detail)
   // Matrix of translation * rotation (Euler XYZ, x = 0) * scale.
   const ca=Math.cos(angle||0),sa=Math.sin(angle||0),cr=Math.cos(roll||0),sr=Math.sin(roll||0)

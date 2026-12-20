@@ -50,7 +50,7 @@ export const hokkaidoRoof=lead=>hokkaidoRoofs[(Math.imul(lead+71,0x9e3779b1)>>>1
 export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sample=null,bases=new Map(),urban=null){
  const {cells}=camp
  const design=designFor(camp)
- const standard=styles[camp.style]||styles[options(camp.code,camp.center[1])[0]]
+ const standard=styles[camp.style]||styles[options(camp.code,camp.center[1],camp.center[0])[0]]
  let active
  const positions=[],colors=[]
  function face(points,y,rise,color){
@@ -198,7 +198,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
    const module=cells[i].parts?.[h-1]??0
    const peak=dirs.every(d=>!same(near(d),h))
    const tower=fort?module===1||module===0&&h>=3&&peak:towers.has(i)
-   foundation(put,i,cells[i],base,ground,k=>cells[near(dirs[k])],wall,stone,ivory,trim)
+   foundation(put,i,cells[i],base,ground,k=>cells[near(dirs[k])],wall,stone,ivory,trim,style.id==='maghreb')
    const cut=clearance(cells[i])*.5
    const side=stairs.get(i),access=side!=null
    if(!access)box(x,base+cut,z,1,h*.5+lift-cut,1,wall)
@@ -377,9 +377,32 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
       }
      }
      const door=d===doorSide&&!j&&!lower&&porch==null
+     if(style.id==='savanna'&&id==='home'){
+      if(!j&&porch==null){
+       for(const s of [-1,1])detail(s*.415,ground.low-y,.046,y-ground.low+.48,.048,trim,.665)
+       detail(0,.419,1.04,.073,.38,tiles,.62)
+      }
+      detail(0,.366,1,.026,.029,trim,.516)
+      for(const a of door?[0]:[-.24,.24]){
+       if(door)detail(a,0,.244,.35,.024,trim,.522)
+       else pane(a,.136,.133,.161,trim)
+       detail(a,door?.336:.308,.298,.037,.074,trim,.535)
+      }
+      continue
+     }
      const bays=door?[0]:tin&&profileSeed%2===0?[0]:castle?[-.22,.22]:academic||manor||len>=4&&seed>.63?[-.31,0,.31]:[-.224,.224]
      const w=tin&&bays.length===1?.46:castle?.092:bays.length===3?.142:works?.232:.161+.023*seed+.009*variant
      for(const a of bays){
+      if(style.id==='maghreb'&&id==='home'){
+       const width=door?.36:w+.052,sill=door?0:.092,t=door?.426:.315
+       const arch=(out,width,h,color)=>put(17,x+dx*out+a*dz,y+sill,z+dz*out-a*dx,width,h,.02,color,Math.atan2(dx,dz))
+       arch(.535,width+.075,t+.034,trim)
+       arch(.542,width+.037,t+.016,ivory)
+       arch(.549,width,t,door?0x6d3a23:0x223940)
+       detail(a,sill,width+.084,.028,.114,tiles,.548)
+       if(door)for(const s of [-1,1])detail(s*.034,.14,.016,.069,.024,0xe9b856,.564)
+       continue
+      }
       if(door){
        const width=works?.61:mass?.32:.235
        detail(a,0,width+.07,.404,.066,edge)
@@ -572,6 +595,9 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
      cornice(sign*.25,pitch*.5,Math.hypot(.5,pitch)+.065,breton?.066:.044,breton?cottage===2?wall:granite:tiles,.518,-sign*Math.atan2(pitch,.5))
      if(kind==='frame')cornice(sign*.22,.01,.03,pitch*.51,trim)
     }
+    if(style.id==='fjord'){
+     for(const sign of [-1,1])cornice(sign*.14,pitch*.78,Math.hypot(.5,pitch)+.24,.038,trim,.551,-sign*Math.atan2(pitch,.5))
+    }
     if(breton&&(t===flue||cottage===1&&doorSide!==u+v*N&&!same(near(u+v*N),1))){
      const pale=cottage===2
      const color=pale?wall:granite
@@ -618,7 +644,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
     box(x,top+.15,z,.35,.645,.35,wall)
     for(const a of [-1,1])box(x,top+.56,z+a*.178,.134,.173,.026,0x302e26)
     put(1,x,top+.795,z,.47,.456,.47,tiles)
-   }else if(style.chimney!==false&&!hall&&!breton&&(!north||tin&&profileSeed%2)&&(i===lead||id==='kiln'||id==='iron')){
+   }else if(!['maghreb','savanna'].includes(style.id)&&style.chimney!==false&&!hall&&!breton&&(!north||tin&&profileSeed%2)&&(i===lead||id==='kiln'||id==='iron')){
     const chimney=top+rise+(works?.51:.24)
     box(x-.24,top,z-.13,.122,chimney-top,.124,0x884e39)
     box(x-.24,chimney,z-.13,.155,.05,.157,stone)
@@ -639,7 +665,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
     for(const a of [-.098,.098])box(x+a,top+.061,z+.47,.17,.119,.021,0x365568)
     box(x,top+.215,z+.316,.51,.033,.36,tiles)
    }
-   if((!north||tin&&profileSeed===1&&i===entrance)&&!breton&&!(manor&&i===entrance)&&!joined(near(N))&&!ends.some(t=>t[1][2]>z)&&rise>.32&&(mass||kind==='quebec'||id==='home'&&form===2)&&!academic&&!hall){
+   if(style.id!=='savanna'&&(!north||tin&&profileSeed===1&&i===entrance)&&!breton&&!(manor&&i===entrance)&&!joined(near(N))&&!ends.some(t=>t[1][2]>z)&&rise>.32&&(mass||kind==='quebec'||id==='home'&&form===2)&&!academic&&!hall){
     box(x,top+.04,z+.325,.235,.226,.26,wall)
     box(x,top+.075,z+.46,.134,.149,.022,0x243743)
     box(x,top+.075,z+.475,.014,.149,.022,ivory)

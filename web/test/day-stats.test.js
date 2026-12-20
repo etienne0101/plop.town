@@ -57,3 +57,34 @@ test('the coastal and inland channel lines reach the lagoon and Garonne in saili
   assert.ok(Math.hypot(a-x,b-y)<.04)
  }
 })
+
+test('Rapid clicks stay in the worker queue and acknowledge every town day once',async t=>{
+ const {game,c}=townFixture(2,2)
+ const {daysPending}=await import('../src/dayRecorder.js')
+ const original=globalThis.Worker
+ let channel
+ globalThis.Worker=class {
+  constructor(){channel=this}
+  postMessage(batch){this.batch=batch}
+  terminate(){this.closed=true}
+ }
+ t.after(()=>{flushDays();if(original)globalThis.Worker=original;else delete globalThis.Worker})
+ for(let i=0;i<12;i++){recordDay(game,null,null);advance(game)}
+ assert.equal(c.activityHistory,undefined)
+ assert.equal(channel.closed,undefined)
+ while(daysPending()){
+  assert.ok(channel.batch.length<=8)
+  channel.onmessage({data:channel.batch.map(g=>[{day:g.day}])})
+ }
+ assert.deepEqual(c.activityHistory.map(r=>r.day),Array.from({length:12},(_,i)=>i+1))
+})
+
+test('Batched daily samples match fresh meshes after parcel edits',async()=>{
+ const {dayInput,measureDays}=await import('../src/dayActivity.js')
+ const {game,c,grid}=townFixture(3,2)
+ const first=dayInput(game,null)
+ advance(game)
+ c.corners={[grid.lots[grid.hubs[0]].corners[0].id]:[.1,.02]}
+ const second=dayInput(game,null)
+ assert.deepEqual(measureDays([first,second]),[...measureDays([first]),...measureDays([second])])
+})

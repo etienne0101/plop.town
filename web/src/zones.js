@@ -1,3 +1,4 @@
+import {canGrowVines} from './biomes.js'
 import {crossesStreet} from './roadside.js'
 
 export const gardens={vineyard:'Vignes',vegetable:'Potager',formal:'Ornemental',wild:'Espace naturel'}
@@ -79,6 +80,7 @@ export function zonePlan(grid,cells,a,b,id,kind,unit){
 export function reserve(c,plan){
  const {error,...zone}=plan
  if(error)return error
+ if(zone.kind==='vineyard'&&!canGrowVines(c))return 'Climat peu adapté à la vigne. Essaie un potager.'
  if(zone.lots.some(i=>c.cells[i]))return 'Zone déjà occupée.'
  const key=zone.lots[0]
  c.zones??={}

@@ -71,14 +71,6 @@ export function applies(design,center){
   return inside
  })
 }
-// Library order is newest first. A regional match is suggested ahead
-// of the built-in choices. Unrestricted styles remain opt-in.
-export function siteChoices(library,center,regional){
- const matches=library.filter(d=>applies(d,center))
- const shared=library.filter(d=>!d.areas.features.length)
- if(!matches.length&&!shared.length)return []
- return [...matches,...regional,...shared]
-}
 const record=x=>x&&typeof x==='object'&&!Array.isArray(x)
 function validPart(p,partial=false){
  if(!record(p))return false

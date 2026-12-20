@@ -1,5 +1,6 @@
 // Palettes are artistic interpretations of vernacular building families.
 // wall finish, roof finish, trim, rise per half span, facade treatment, gable
+import {climate} from './biomes.js'
 const palette={
  paris:['Haussmannien',0xdecbb0,0x465469,0x344345,.42,'ashlar',false],
  loire:['Tuffeau et ardoise',0xe9d8b3,0x435365,0x52675d,.46,'stone',false],
@@ -38,6 +39,10 @@ const palette={
  jp:['Machiya japonais',0xece4d2,0x4b5158,0x3e2c22,.34,'frame',true],
  hokkaido:['Tôle colorée de Hokkaido',0xe2dccd,0x3d6d8a,0x4f5b63,.46,'board',true],
  okinawa:["Tuile rouge d'Okinawa",0xdccfb3,0xbc5a3d,0x5f4c3b,.21,'lime',false],
+ fjord:['Pignon des fjords',0x783e2c,0x546340,0xf1d5a0,.64,'board',true],
+ maghreb:['Chaux et arcs outrepassés',0xf7e2bb,0x307765,0x235767,.15,'lime',false],
+ savanna:['Terre ocre et chaume',0xc47a4c,0xb38746,0x603322,.47,'lime',false],
+ romanTile:['Tuiles romanes et crépi',0xe7bd8b,0xb94c29,0x4b6654,.31,'lime',true],
  local:['Pierre et bois',0xdbc29a,0x89503b,0x56402b,.34,'stone',false]
 }
 export const styles=Object.fromEntries(Object.entries(palette).map(([id,[name,wall,roof,trim,rise,kind,gable]])=>[id,{id,name,wall,roof,trim,rise,kind,gable}]))
@@ -50,9 +55,9 @@ const families={
  US:{maritime:'ME MA RI',adobe:'AZ NM CA NV',creole:'LA FL MS AL SC GA',cabin:'WA OR ID AK MT CO WY VT NH MN WI MI',prairie:'ND SD NE IA KS OK',cottage:''}
 }
 const countries={
- alpine:'CH LI AD',bavaria:'AT',brique:'BE',flamand:'NL',fachwerk:'LU',red:'NO SE FI IS FO DK',east:'LT LV EE RU BY UA PL',danube:'CZ SK HU SI HR RO MD RS BG BA ME AL MK XK',greek:'GR CY MT TR',england:'GB',thatch:'IE',tuscan:'SM VA MC',south:'PT',andes:'PE BO EC CL',adobe:'MX AR UY PY',creole:'BR CO VE GY SR BZ CR CU DO SV GT HT HN NI PA BS JM TT BB GD LC VC DM AG KN PR',cabin:'GL'
+ maghreb:'MA DZ TN LY EG SA AE OM JO',alpine:'CH LI AD',bavaria:'AT',brique:'BE',flamand:'NL',fachwerk:'LU',red:'NO SE FI IS FO DK',east:'LT LV EE RU BY UA PL',danube:'CZ SK HU SI HR RO MD RS BG BA ME AL MK XK',greek:'GR CY MT TR',england:'GB',thatch:'IE',tuscan:'SM VA MC',south:'PT',andes:'PE BO EC CL',adobe:'MX AR UY PY',creole:'BR CO VE GY SR BZ CR CU DO SV GT HT HN NI PA BS JM TT BB GD LC VC DM AG KN PR',cabin:'GL'
 }
-const variants={paris:'loire flamand',flamand:'brique paris',brique:'flamand paris',quebec:'cottage cabin',cottage:'cabin maritime',cabin:'cottage prairie',maritime:'cottage cabin',prairie:'cabin cottage',loire:'normand provence paris',alpine:'bavaria breton',alsace:'fachwerk loire',provence:'tuscan south',po:'tuscan alpine',baltic:'fachwerk flamand',bavaria:'fachwerk alpine',basque:'catalan castile',south:'castile catalan',breton:'normand loire',fachwerk:'bavaria baltic',tuscan:'po ligure',castile:'south catalan',creole:'cottage adobe',jp:'okinawa hokkaido',hokkaido:'jp cabin',okinawa:'jp hokkaido'}
+const variants={red:'fjord cabin',maghreb:'south savanna',savanna:'thatch local',paris:'loire flamand',flamand:'brique paris',brique:'flamand paris',quebec:'cottage cabin',cottage:'cabin maritime',cabin:'cottage prairie',maritime:'cottage cabin',prairie:'cabin cottage',loire:'normand provence paris',alpine:'bavaria breton',alsace:'fachwerk loire',provence:'tuscan south',po:'tuscan alpine',baltic:'fachwerk flamand',bavaria:'fachwerk alpine',basque:'catalan castile',south:'castile catalan',breton:'normand loire',fachwerk:'bavaria baltic',tuscan:'po ligure',castile:'south catalan',creole:'cottage adobe',jp:'okinawa hokkaido',hokkaido:'jp cabin',okinawa:'jp hokkaido'}
 // Decode only polygons intersecting the requested point. Older
 // cached copies of the region file still contain coordinate arrays.
 export function ring(encoded){
@@ -87,10 +92,15 @@ export function locate([x,y],regions){
  }
  return key
 }
-export function options(code='',lat=0){
+export function options(code='',lat=0,lon){
  const [country,part]=code.split('-')
  const table=families[country]||countries
  let id=Object.keys(table).find(k=>!table[k]||table[k].split(' ').includes(families[country]?part:country))
+ if(!id&&lon>=-18&&lon<=45){
+  const biome=climate(lon,lat)
+  if(lat>=17&&lat<=34&&biome==='desert')id='maghreb'
+  else if(biome==='savanna'||biome==='semiarid')id='savanna'
+ }
  if(country==='GB'&&lat>55)id='breton'
  // Japan: tin roofs in snowy Hokkaido, red tiles in the Ryukyu islands.
  if(country==='JP')id=lat>41.35?'hokkaido':lat<28.6?'okinawa':'jp'

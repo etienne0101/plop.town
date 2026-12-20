@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {zipSync,unzipSync} from 'fflate'
-import {newDesign,polygon,applies,siteChoices,validDesigns,installDesigns,partStyle,maxAreas} from '../src/designs.js'
+import {newDesign,polygon,applies,validDesigns,installDesigns,partStyle,maxAreas} from '../src/designs.js'
 import {packGame,unpackGame} from '../src/designArchive.js'
 import {styles} from '../src/styles.js'
 import {architecture} from '../src/architecture.js'
@@ -82,14 +82,36 @@ test('ZIP round trip keeps game, styles and footprints separate and rejects inco
  assert.throws(()=>unpackGame(zipSync(files,{level:0})))
 })
 
-test('only matching styles take precedence over local defaults at founding',()=>{
- const a=newDesign('First'),b=newDesign('Newer'),global=newDesign('Anywhere')
+import {regionalDesign,regionalChoices,keepStyle} from '../src/regionStyles.js'
+
+test('Only official regional defaults lead at founding, even without a personal library',()=>{
+ const a=newDesign('First'),b=newDesign('Newer'),personal=newDesign('Mine')
  a.areas.features.push(west)
  b.areas.features.push(west,east)
- const builtIn=[styles.loire]
- assert.deepEqual(siteChoices([global,b,a],[-3,48],builtIn),[b,a,...builtIn,global])
- assert.deepEqual(siteChoices([global,b,a],[0,48],builtIn),[...builtIn,global])
- assert.deepEqual(siteChoices([b,a],[0,48],builtIn),[])
+ const native=[styles.loire]
+ const option={design:a,state:'option'},primary={design:b,state:'default',official:true}
+ assert.deepEqual(regionalChoices([],[-3,48],[],native),native)
+ assert.deepEqual(regionalChoices([option],[-3,48],[personal],native),[...native,a,personal])
+ assert.deepEqual(regionalChoices([option,primary],[-3,48],[],native),[b,...native,a])
+ assert.deepEqual(regionalChoices([primary],[0,48],[],native),native)
+ assert.deepEqual(regionalChoices([{...primary,official:false}],[-3,48],[],native),[...native,b])
+ assert.deepEqual(regionalChoices([{...option,state:'pending'}],[-3,48],[],native),native)
+})
+test('A selected cloud design has a server ID and survives an offline ZIP round trip',()=>{
+ const {game,c}=townFixture(3,2)
+ const source=newDesign('Terracotta')
+ source.areas.features.push(west)
+ const row={design:source,id:crypto.randomUUID()}
+ const design=regionalDesign(row)
+ assert.equal(design.id,'custom-'+row.id)
+ assert.equal(regionalDesign({...row,design:{...source,areas:null}}),undefined)
+ assert.ok(keepStyle(game,design.id,[{design}]))
+ c.style=design.id;c.name='Saved'
+ const text=JSON.stringify(game,(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v)
+ const restored=readSave(unpackGame(packGame(text)))
+ assert.equal(restored.camps[0].style,restored.designs[0].id)
+ assert.equal(restored.designs[0].name,'Terracotta')
+ assert.deepEqual(regionalChoices([],c.center,restored.designs,[styles.loire]),[styles.loire])
 })
 
 import {materialColor,colors} from '../src/designs.js'

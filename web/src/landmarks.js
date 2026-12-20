@@ -356,7 +356,7 @@ function landmark(kind,place,style,progress,rank){
 
 export function landscapes(camp,grid,height,put,setLot,terrain){
  const design=designFor(camp)
- const standard=styles[camp.style]||styles[options(camp.code,camp.center[1])[0]]
+ const standard=styles[camp.style]||styles[options(camp.code,camp.center[1],camp.center[0])[0]]
  for(const zone of Object.values(camp.zones??{})){
   if(zone.id==='garden'){
    setLot(-1);garden(zone,grid,height,put,terrain);continue

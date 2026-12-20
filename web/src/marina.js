@@ -98,7 +98,7 @@ export function marina(c,grid,sample,put){
  if(main!=null)for(const p of approach(c,main))occupied.add(raster(p.x,p.z))
  const piers=lots.flatMap(l=>c.cells[l.i].piers??[])
  const design=designFor(c)
- const style=design?partStyle(design,'marina'):styles[c.style]??styles[options(c.code??'',c.center?.[1]??47)[0]]
+ const style=design?partStyle(design,'marina'):styles[c.style]??styles[options(c.code??'',c.center?.[1]??47,c.center?.[0])[0]]
  const remaining=new Set(lots.map(l=>l.i))
  for(const i of remaining){
   const group=[i]
@@ -123,7 +123,7 @@ export function marina(c,grid,sample,put){
   const ends=[...joints.values()].filter(Boolean)
   const tip=ends.map(p=>({p,d:depth(p)})).sort((a,b)=>b.d-a.d)[0]?.p??piers[0]?.q
   if(!tip)return 0
-  lighthouse(tip,piers.reduce((n,s)=>n+Math.hypot(s.q.x-s.p.x,s.q.z-s.p.z),0),style,put)
+  lighthouse(tip,piers.reduce((n,s)=>n+Math.hypot(s.q.x-s.p.x,s.q.z-s.p.z),0),style,put,lightModel(c))
  }
  // Try the largest yachts first, then a smaller hull in tight water.
  const berths=[demand,Math.ceil(wealth/6),Math.floor(wealth/10)]
@@ -200,35 +200,83 @@ function yacht(part,size,trim){
  part(.217*k,0,.199,.244*k,.02,.017,trim)
 }
 
-function lighthouse(p,length,style,put){
- const breton=style.id==='breton',south=style.rise<.34,brick=style.kind==='brick'
- const dark=breton?0x181e24:style.roof,white=0xfff9eb
- const band=breton?dark:brick?style.wall:south?0xb44e35:0x9e3630
- const wall=breton?white:south?style.wall:0xf6ebd0
- const height=.84+Math.min(1.48,.26*Math.sqrt(length))
- const width=.357+.081*height
- const tower=(y,w,h,color,shape=6)=>put(shape,p.x,p.deck+y,p.z,w,h,w,color)
+// Tower section, height, base width, taper, masonry, daymark,
+// marked courses (bottom up), lantern cap, cap height and gallery.
+const ivory=0xfff9eb,ink=0x181e24,red=0xb63929
+const lights={
+ iroise:[6,1.16,1,.31,ivory,ink,'2367',10,.21,6],
+ channel:[6,1.08,.94,.23,ivory,red,'345',10,.15,6],
+ northSea:[0,.99,.88,.19,0xa65335,ivory,'16',1,.24,0],
+ skerry:[11,.72,1,.1,ivory,red,'789',10,.28,11],
+ baltic:[6,1.22,.85,.03,red,ivory,'45',2,.15,6],
+ atlantic:[0,1.03,.85,.05,ivory,red,'89',1,.19,0],
+ med:[11,.81,1.04,.29,0xe9cf9e,0xb77345,'018',2,.22,11],
+ maghreb:[0,1.11,.86,.13,0xffecc3,0x247567,'2789',1,.28,0],
+ gulf:[6,.92,.75,.05,ivory,red,'0123456789',10,.22,6],
+ pacific:[6,.97,1.09,.43,ivory,ink,'09',2,.16,6],
+ cape:[11,1.23,.91,.23,0xf2deb7,ink,'012789',10,.24,11],
+ harbour:[6,1,1,.26,ivory,red,'78',10,.21,6]
+}
+export function lightModel(c){
+ const [country,part]=(c.code??'').split('-')
+ const [lon,lat]=c.center??[0,47]
+ if(!country&&c.style==='breton')return 'iroise'
+ if(country==='FR'){
+  if(['22','29','35','56'].includes(part))return 'iroise'
+  return lat>48?'channel':lat<44&&lon>2?'med':'atlantic'
+ }
+ if(['GB','IE'].includes(country))return 'channel'
+ if(['DE','NL','BE','DK'].includes(country))return 'northSea'
+ if(['NO','IS','FO'].includes(country))return 'skerry'
+ if(['SE','FI','LT','LV','EE','PL'].includes(country))return 'baltic'
+ if(['IT','GR','TR','HR','MT','CY'].includes(country)||country==='ES'&&lon>-.8)return 'med'
+ if(['MA','DZ','TN','LY','EG','OM','AE'].includes(country))return 'maghreb'
+ if(['US','CA','MX'].includes(country))return lon<-115?'pacific':lat<32?'gulf':'atlantic'
+ if(['JP','NZ','AU'].includes(country))return 'pacific'
+ if(['PT','ES'].includes(country))return 'atlantic'
+ if(lat<-25)return 'cape'
+ if(Math.abs(lat)<24)return 'gulf'
+ if(Math.abs(lat)>58)return 'skerry'
+ return 'harbour'
+}
+
+export function lighthouse(p,length,style,put,model){
+ const [section,scale,foot,taper,wall,band,stripes,cap,rise,deck]=lights[model]
+ const dark=style.custom?style.roof:ink
+ const height=(.84+Math.min(1.48,.26*Math.sqrt(length)))*scale
+ const width=(.357+.081*height)*foot
+ const tower=(y,w,h,color,shape=section)=>put(shape,p.x,p.deck+y,p.z,w,h,w,color)
  tower(-.56,width*1.51,.64,0x797571)
  tower(.08,width*1.59,.081,0xe2d6be)
- const start=.161
+ const start=.161,top=start+height
  for(let j=0;j<10;j++){
-  const w=width*(1-j*.028),y=start+j*height/10
-  tower(y,w,height/10+.003,breton?(j===2||j===3||j===6||j===7?band:white):j===7||j===8?band:wall,south?11:6)
-  if(j%3===1)put(0,p.x,y,p.z+w*.49,.067,.113,.026,0x34414a)
+  const w=width*(1-j*taper/10),y=start+j*height/10
+  const tone=stripes.includes(String(j))?band:wall
+  if(model==='gulf'&&j<7){
+   // An open iron frame on piles, with a watch room above it.
+   if(j===0)for(const a of [-1,1])for(const b of [-1,1]){
+    put(0,p.x+a*width*.34,p.deck+y,p.z+b*width*.34,.043,height*.7,.043,band)
+    put(0,p.x,p.deck+y,p.z+b*width*.34,.032,Math.hypot(height*.7,width*.68),.032,band,0,a*Math.atan2(width*.68,height*.7))
+   }
+   continue
+  }
+  tower(y,w,height/10+.003,tone)
+  if(j%3===1)put(0,p.x,p.deck+y,p.z+w*.49,.067,.113,.026,0x34414a)
+  if(model==='maghreb'&&j===6||model==='northSea'&&j===2||model==='gulf'&&j===7)tower(y,w*1.26,.05,band)
  }
- const top=start+height
- tower(top,width*.91,.067,dark)
- tower(top+.066,width*1.12,.054,white)
- tower(top+.12,width*.65,.064,dark)
- tower(top+.184,width*.55,.241,0xffd473)
+ const gallery=width*(1.32-taper)
+ tower(top,gallery*.87,.067,dark,deck)
+ tower(top+.066,gallery,.054,ivory,deck)
+ tower(top+.12,width*.65,.064,dark,6)
+ tower(top+.184,width*.55,.241,0xffd473,6)
  for(let j=0;j<10;j++){
   const a=j*Math.PI/5
-  for(const r of [.51,.28]){
-   const h=r>.4?.121:.313
-   put(0,p.x+width*r*Math.cos(a),p.deck+top+.118,p.z+width*r*Math.sin(a),.017,h,.017,dark)
+  for(const outer of [true,false]){
+   const r=outer?gallery*.46:width*.28
+   put(0,p.x+r*Math.cos(a),p.deck+top+.118,p.z+r*Math.sin(a),.017,outer?.121:.313,.017,dark)
   }
  }
- tower(top+.425,width*.728,.038,dark)
- tower(top+.463,width*.727,south?.15:.238,breton?dark:band,10)
- tower(top+(south?.61:.70),.025,.144,dark)
+ tower(top+.425,width*.728,.038,dark,6)
+ tower(top+.463,width*.727,rise,band,cap)
+ tower(top+.46+rise,.025,.144,dark,6)
 }

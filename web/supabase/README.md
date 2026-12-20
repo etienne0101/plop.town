@@ -17,3 +17,9 @@ Deploy plop-access with JWT verification disabled to allow public waitlist regis
 ## Private town statistics
 
 Apply the town_days migration before deploying the client. The signed-in owner backs up population and activity for completed game days, including existing history. Sign-in reconciles gaps for the same town ID. Subsequent saves send only unsynced days and retry failed batches. Visits never include this archive. Exports keep the statistics but omit the private ID, so importing a game starts an independent archive. This is not a backup of the map or buildings. Trial games skip sync.
+
+## Regional styles
+
+Apply the regional_architecture and regional_style_policies migrations before publishing the client. Management → Cloud → Regional styles uses the existing verified owner session. Choose a saved workshop design or a built-in style, draw its coverage and publish it as optional or as the regional default. Where defaults overlap, the latest matching default leads for new towns. Existing towns retain their selection. The Architecture menu in Game settings also offers personal designs and matching publications.
+
+Visitors can submit a workshop design with a polygon without joining the waitlist. The anonymous inbox accepts at most ten pending submissions per minute and holds up to a hundred pending entries. Only the owner sees pending entries and can preview, approve as optional or decline them. The database prevents changing a submission into a default. Names, declarative style data and polygons become public on approval. The game resolves coverage locally and stores a copy of each selected Cloud design for offline use. Removing a publication does not erase copies players already saved.

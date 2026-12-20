@@ -30,6 +30,10 @@ export function styleMap(root,areas,center,offline,commit){
  <button data-finish>${t('Close outline')}</button><output role="status"></output></div>`
  root.append(node)
  const $=s=>node.querySelector(s)
+ if(!commit){
+  node.classList.add('read-only')
+  $('[data-cancel]').textContent=t('Close map')
+ }
  const saved=structuredClone(areas.features)
  const edited=!!root.dataset.edited
  let changed=false
@@ -40,7 +44,7 @@ export function styleMap(root,areas,center,offline,commit){
   style:{version:8,sources:{},layers:[{id:'base',type:'background',paint:{'background-color':'#bedcf2'}}]}})
  map.addControl(new maplibregl.NavigationControl({showCompass:false}))
  map.addControl(new maplibregl.AttributionControl({compact:true}))
- panel.inert=camera.inert=true
+ if(panel)panel.inert=camera.inert=true
  $('[data-cancel]').focus()
  const observer=new ResizeObserver(()=>map.resize())
  observer.observe($('.map-pane'))
@@ -55,8 +59,8 @@ export function styleMap(root,areas,center,offline,commit){
   if(closed)return
   closed=true;observer.disconnect();map.remove();node.remove()
   if(!edited)delete root.dataset.edited
-  panel.inert=camera.inert=false
-  if(root.isConnected)panel.querySelector('[data-map]').focus()
+  if(panel)panel.inert=camera.inert=false
+  if(root.isConnected)root.querySelector('[data-map]')?.focus()
  }
  function focus(all=false){
   if(!saved.length)return
