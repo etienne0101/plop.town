@@ -100,10 +100,19 @@
     {
       "id": "rain-umbrellas",
       "category": "life",
+      "status": "done",
+      "text": "Walkers open umbrellas when it rains.",
+      "fr": "Les passants ouvrent leur parapluie quand il pleut.",
+      "done": "2026-12-20",
+      "commit": "05cbae3"
+    },
+    {
+      "id": "rain-terraces",
+      "category": "life",
       "status": "todo",
       "priority": 3,
-      "text": "Walkers open umbrellas when it rains.",
-      "fr": "Les passants ouvrent leur parapluie quand il pleut."
+      "text": "Outdoor tables empty out when it rains.",
+      "fr": "Les terrasses se vident quand il pleut."
     },
     {
       "id": "frozen-fountains",
