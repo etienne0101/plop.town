@@ -6,7 +6,7 @@ Choose a place on Earth and build at your own pace. Follow a river with a windin
 
 [Play in your browser](https://plop.town/) · [How to play](https://plop.town/guide/) · [Guide en français](https://plop.town/fr/) · [Contribute](CONTRIBUTING.md)
 
-![Sailboats and a lighthouse in front of the terracotta roofs of Cassis](web/public/cassis-marina.webp)
+![Sailboats and a lighthouse in front of the terracotta roofs of Cassis](screenshots/web/cassis-marina.webp)
 
 *The marina at Cassis, built in Plop Town.*
 
