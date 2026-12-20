@@ -20,18 +20,18 @@ const start='<!-- roadmap:start -->',end='<!-- roadmap:end -->'
 const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 const escape=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
 const short=d=>{const [,m,dd]=d.split('-').map(Number);return months[m-1]+' '+dd}
-export const statuses=['doing','todo','later','done']
-const rank={doing:0,todo:1,later:2}
+export const statuses=['doing','todo','waitlist','later','done']
+const rank={doing:0,todo:1,waitlist:2,later:3}
 // Open items: in progress first, then next by priority, then later ideas.
 const open=items=>items.filter(i=>i.status!=='done').sort((a,b)=>rank[a.status]-rank[b.status]||(a.priority??9)-(b.priority??9))
 const finished=items=>items.filter(i=>i.status==='done').sort((a,b)=>b.done.localeCompare(a.done))
 const asked='Requested by a player'
-const tag={doing:'In progress',later:'Later'}
+const tag={doing:'In progress',waitlist:'[Join the waitlist](https://plop.town/?lang=en&cloud=waitlist)',later:'Later'}
 const inArea=(items,c)=>open(items).filter(i=>i.category===c.id)
 
 export function markdown({categories,items}){
  const title=Object.fromEntries(categories.map(c=>[c.id,c.title]))
- const notes=i=>[i.by==='player'?asked:'',tag[i.status]||''].filter(Boolean).map(t=>' *'+t+'.*').join('')
+ const notes=i=>[i.by==='player'&&i.status!=='waitlist'?asked:'',tag[i.status]||''].filter(Boolean).map(t=>' *'+t+'.*').join('')
  return ['# Plop Town roadmap','',
   'Generated from `web/roadmap.json`: edit it, then run `npm run roadmap` in `web/`. See [how to add an item](AGENTS.md#roadmap).','',
   ...categories.flatMap(c=>{
@@ -43,8 +43,17 @@ export function markdown({categories,items}){
 }
 
 export function section({categories,items},fr=false,news=false){
- const notes=i=>[i.by==='player'?(fr?'Idée de joueur':asked):'',(fr?{doing:'En cours',later:'Plus tard'}:tag)[i.status]].filter(Boolean).map(t=>' <em>'+t+'</em>').join('')
- const li=(i,extra='')=>'<li>'+escape(fr&&i.fr||i.text)+notes(i)+extra+'</li>'
+ const li=(i,extra='')=>{
+  const text=escape(fr&&i.fr||i.text)
+  const idea=i.by==='player'?' <em>'+(fr?'Idée de joueur':asked)+'</em>':''
+  if(i.status==='waitlist'){
+   const url='/?lang='+(fr?'fr':'en')+'&amp;cloud=waitlist'
+   const invite=fr?'Sur liste d’attente · S’inscrire':'Join the waitlist'
+   return '<li class="waitlisted"><a href="'+url+'">'+text+' <span>'+invite+' →</span></a></li>'
+  }
+  const status=(fr?{doing:'En cours',later:'Plus tard'}:tag)[i.status]
+  return '<li>'+text+idea+(status?' <em>'+status+'</em>':'')+extra+'</li>'
+ }
  const list=(title,rows)=>rows.length?['<h2>'+escape(title)+'</h2>','<ul class="roadmap">',...rows,'</ul>']:[]
  if(news)return [start,'<ul class="roadmap">',...finished(items).map(i=>li(i,' <time datetime="'+i.done+'">'+(fr?i.done:short(i.done))+'</time>')),'</ul>',end].join('\n')
  return [start,

@@ -18,14 +18,24 @@ export function cloudPanel(host,g,current,save){
   const {session}=await result(db.auth.getSession())
   if(n!==epoch)return
   if(!session){
-   const title=tr('Accès cloud en avant-première','Early cloud access')
+   const title=tr('Accès au Cloud','Cloud access')
    host.innerHTML=`<form class="login card">
     <img src="/house.svg" alt="" width="62" height="62">
     <h2>${title}</h2>
-    <p>${tr('Partagez vos villes, personnalisez leur ambiance et accédez au mode multijoueur.','Share your towns, customize their soundscapes and play together in multiplayer mode.')}</p>
+    <ul class="cloud-features">
+     <li>${icon('network')}<div><strong>${tr('Partager votre ville','Share your town')}</strong>
+      ${tr('Invitez vos proches à la visiter en direct, en lecture seule.','Send a link so friends can explore your town live, in read-only mode.')}</div></li>
+     <li>${icon('audio')}<div><strong>${tr('Personnaliser son ambiance','Customize its soundscape')}</strong>
+      ${tr('Ajoutez vos sons et choisissez où et quand les entendre.','Add your own sounds and choose where and when they play.')}</div></li>
+     <li>${icon('stats')}<div><strong>${tr('Suivre l’évolution de votre ville','Track your town’s growth')}</strong>
+      ${tr('Retrouvez la population et le trafic de chaque journée de jeu.','Keep a record of population and traffic for each game day.')}</div></li>
+     <li class="planned">${icon('people')}<div><strong>${tr('Mode multijoueur','Multiplayer')}</strong>
+      <span>${tr('En développement','In development')}</span></div></li>
+    </ul>
+    <a href="${tr('/fr/roadmap/','/roadmap/')}" target="_blank" rel="noopener">${tr('Voir la feuille de route','View the roadmap')} ↗</a>
     <label>E-mail<input type="email" autocomplete="email" required maxlength="254" placeholder="${tr('vous@exemple.fr','you@example.com')}"></label>
     <button class="gold">${tr('M’inscrire sur la liste d’attente','Join the waitlist')}</button>
-    <small>${tr('Ces fonctionnalités sont à venir. Votre adresse servira à vous prévenir de l’ouverture ou à vous connecter si vous avez déjà accès.','These features are coming soon. We’ll use your email to notify you at launch or sign you in if you already have access.')}</small>
+    <small>${tr('Vous avez déjà accès au Cloud ? Utilisez la même adresse pour vous connecter.','Already have access? Use the same email to sign in.')}</small>
     <output role="status"></output></form>`
    const form=$('form'),email=$('input'),status=$('output'),button=$('button')
    form.onsubmit=async e=>{
@@ -53,6 +63,7 @@ export function cloudPanel(host,g,current,save){
         return
        }
        await result(db.auth.setSession(login))
+       save()
        if(n===epoch)await render()
       }catch{message.textContent=tr('Code invalide ou expiré. Réessayez.','Invalid or expired code. Try again.')}
       finally{submit.disabled=false}

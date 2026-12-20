@@ -147,3 +147,14 @@
 .cloud .segments:empty{display:none}
 .sound-columns .check{font-weight:450;line-height:1.55}
 .cloud .sound-status span{font-size:13px}
+.cloud .cloud-features{display:grid;gap:13px;padding:0;margin:18px 0 12px;list-style:none;font:14px/1.4 system-ui;color:#354f72}
+.cloud .cloud-features li{display:flex;gap:12px;align-items:flex-start}
+.cloud .cloud-features svg{flex:none;width:20px;height:20px;color:var(--blue)}
+.cloud .cloud-features strong{display:block;font-size:15px;color:#123376}
+.cloud .cloud-features .planned :is(svg,strong){color:#637187}
+.cloud .planned div{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.cloud .planned span{background:#e9eef5;color:#52627a;padding:2px 7px;border-radius:5px;font:600 12px system-ui}
+.cloud .login a{color:var(--blue);font:600 14px system-ui;text-underline-offset:3px}
+.cloud form.login{margin-block:12px;padding-block:20px}
+.cloud .login>img{float:left;margin:0 12px 12px 0;width:46px;height:46px}
+.cloud .cloud-features{clear:both}

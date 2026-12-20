@@ -113,10 +113,8 @@ body>#map .pin:is(:focus-visible,.named,:hover) span{clip-path:inset(0);opacity:
 .management .trends .plot small{top:58%;font-size:11px}
 @media(min-width:1100px){
  .inside .ideas{top:58px}
- .inside #stock{max-width:calc(100vw - 730px)}
 }
-@media(max-width:1180px) and (min-width:851px) and (min-height:581px){
- .inside #stock{position:absolute;top:45px}
+@media(max-width:1199px) and (min-width:851px) and (min-height:581px){
  .inside .ideas{top:101px}
 }
 @media(max-width:850px),(max-height:580px){
@@ -137,7 +135,6 @@ body>#map .pin:is(:focus-visible,.named,:hover) span{clip-path:inset(0);opacity:
  .inside.extras-open .ideas{top:142px;max-height:calc(100dvh - 165px)}
  .inside.extras-open:has(.weather[open]) .ideas{display:none}
  .inside.extras-open .camera{max-width:calc(100vw - 175px)}
- .inside.extras-open .camp-actions{margin-top:48px}
  .inside.extras-open .ideas .ideas-title{font-size:12px}
  .inside.extras-open .ideas:not(:has([hidden])){top:189px}
 }
@@ -212,7 +209,6 @@ body:not(.inside) aside button.confirm-sharing{font-size:12px;color:var(--blue);
 .inside #tools .camera button[data-act=camera]{min-width:31px}
 .inside #tools .camera [aria-expanded=true]{color:white;background:var(--blue)}
 .inside #village .estimate:not(:empty),.inside #village .lane-tip,.inside #message:not(:empty){background:#0b0c10f7;color:#fff;border:1px solid #ffffff4a;border-radius:9px;box-shadow:0 3px 10px #0002;font-weight:550}
-.inside #village .estimate.invalid{box-shadow:inset 4px 0 #ff946f,0 3px 10px #0002}
 .inside .day-help{padding:3px;width:max-content}
 .inside #tools .sun .day-help .explore-globe{margin:0;padding:6px 10px;text-decoration:none}
 .inside .movement .weather .hours{grid-template-columns:repeat(4,1fr);gap:3px;background:#e6edfa;border-radius:9px;padding:3px}
@@ -323,3 +319,25 @@ body.at-window #village canvas:active{cursor:grabbing}
 .inside #village .window-bar button{color:white;background:#214e9b;border:1px solid #6491cc;border-radius:8px;min-width:38px;padding:9px;font:600 15px system-ui}
 @media(max-width:440px){.inside #village .window-bar button{font-size:12px;padding:8px 6px}}
 .inside #village .window-bar button:last-child{background:#fff;color:#153979;white-space:nowrap}
+
+.inside .camp-actions #stock{display:flex;flex:none;gap:0;height:29px;padding:0 2px;margin-left:2px;max-width:calc(100vw - 405px);overflow-x:auto;scrollbar-width:none;background:transparent;border:0;box-shadow:none;width:max-content}
+.inside #stock .stock-toggle{flex:none;padding:0 7px;height:100%;gap:5px;color:var(--blue);font-size:12px;letter-spacing:1px}
+.inside #stock .stock-toggle[aria-expanded=true]{position:sticky;right:0;background:var(--panel)}
+.inside #stock .stock-toggle:hover{background:#dfebff}
+.inside #stock .stock-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.inside #stock .stock-toggle svg{color:var(--blue)!important;width:18px}
+.inside #stock .food{flex:none}
+@media(min-width:1200px) and (min-height:581px){
+ .inside .camp-actions #stock{max-width:calc(100vw - 755px)}
+}
+@media(max-width:850px),(max-height:580px){
+ .inside.extras-open .camp-actions #stock{max-width:calc(100vw - 192px);height:33px}
+ .inside.extras-open .camp-actions:has(.stock-toggle[aria-expanded=true])>button{display:none}
+ .inside.extras-open .camp-actions #stock:has([aria-expanded=true]){max-width:calc(100vw - 64px)}
+}
+@media(max-width:360px){
+ .inside.extras-open #stock div,.inside.extras-open #stock .food{padding:0 3px}
+}
+@media(max-width:450px){
+ .inside #tools .sun b{display:none}
+}

@@ -11,6 +11,26 @@ page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))})
 await page.route('**/*',r=>new URL(r.request().url()).origin===url?r.continue():r.fulfill({json:[]}))
 const shot=async name=>{await page.waitForTimeout(650);if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+name+'.jpg',quality:80})}
 try{
+ for(const [lang,width] of [['fr',390],['en',1100]]){
+  for(const index of [0,1]){
+   await page.setViewportSize({width,height:750})
+   await page.goto(url+(lang==='fr'?'/fr':'')+'/roadmap/')
+   const link=page.locator('.waitlisted a').nth(index)
+   await link.scrollIntoViewIfNeeded()
+   if(!index)await shot('roadmap-'+lang)
+   await link.click()
+   await page.waitForSelector('#tab-cloud[aria-selected=true]')
+   await page.waitForSelector('.login input[type=email]')
+   assert.equal(await page.locator('html').getAttribute('lang'),lang)
+   assert.equal(new URL(page.url()).searchParams.has('cloud'),false)
+   assert.equal(await page.locator('.login .gold').innerText(),lang==='fr'?'M’inscrire sur la liste d’attente':'Join the waitlist')
+   if(!index)await shot('invitation-'+lang)
+   await page.click('#close')
+   await page.waitForFunction(()=>!history.state?.plopDesk&&!document.querySelector('#editor').open)
+   await page.waitForSelector('.identity')
+  }
+ }
+ console.log('Both roadmap entries opened the Cloud waitlist in French and English.')
  await page.goto(url+'/?essai&lang=fr');await page.waitForSelector('.identity')
  const spots=await page.evaluate(()=>{mapzeroTest.look(0,0,2,[.55,.58,1]);return mapzeroTest.grid.lots.filter(l=>l.open&&Math.hypot(l.x,l.z)<2).map(l=>[l.x,l.z])})
  await page.waitForTimeout(550)

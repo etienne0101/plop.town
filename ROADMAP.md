@@ -40,9 +40,9 @@ _Ideas that would need a server or an account. Always optional: offline play sta
 
 _Optional online features for saving and sharing towns._
 
-- Upload and share regional sound packs with local voices, ambient sounds and royalty-free music. *Requested by a player.* *Later.*
-- Save your towns in the cloud and share your creations. *Later.*
-- Multiplayer mode in real time. *Later.*
+- Multiplayer mode in real time. *In progress.*
+- Upload and share regional sound packs with local voices, ambient sounds and royalty-free music. *[Join the waitlist](https://plop.town/?lang=en&cloud=waitlist).*
+- Save your towns in the cloud and share your creations. *[Join the waitlist](https://plop.town/?lang=en&cloud=waitlist).*
 
 ## Done
 

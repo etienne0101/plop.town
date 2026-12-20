@@ -58,3 +58,17 @@ test('updates contain completed work while the roadmap contains future plans',()
   assert.doesNotMatch(files[plans],/<time datetime=/)
  }
 })
+
+test('Only waitlisted features invite players to register in their language',()=>{
+ const {items}=JSON.parse(readFileSync(paths.data,'utf8'))
+ const count=items.filter(i=>i.status==='waitlist').length
+ assert.ok(count>=2)
+ const pages=build()
+ for(const lang of ['fr','en']){
+  const html=pages[paths[lang]]
+  const links=html.split('<li class="waitlisted"><a href="/?lang='+lang+'&amp;cloud=waitlist">')
+  assert.equal(links.length,count+1)
+  for(const link of links.slice(1))assert.doesNotMatch(link.split('</a>')[0],/Requested by a player|Idée de joueur/)
+  assert.equal(html.split('cloud=waitlist').length,count+1)
+ }
+})

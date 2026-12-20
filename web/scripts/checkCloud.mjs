@@ -14,3 +14,5 @@ for(const [call,args] of [['plop_waitlist',{}],['plop_register',{address:'invali
 const users=await client.functions.invoke('plop-users',{body:{action:'list'}})
 assert.ok([401,403].includes(users.error?.context?.status))
 console.log('Public catalog, invalid visit and anonymous access checks passed.')
+const history=await client.from('plop_town_days').select('day').limit(1)
+assert.ok([401,403].includes(history.status),'Private town history '+history.status)

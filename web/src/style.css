@@ -396,8 +396,10 @@ button.danger:hover{background:#b94d36}
 .inside #dock .hint{font-size:11px;padding:3px 8px}
 .inside .estimate:not(:empty){bottom:126px;font-size:12px;padding:6px 11px}
 .inside #message:not(:empty){top:53px;font-size:12px;padding:6px 10px}
-@media(min-width:1020px){
+@media(min-width:1200px) and (min-height:581px){
  .inside .camp-actions{position:absolute;top:0;left:calc(100% + 4px);height:39px;margin:0;padding:3px}
+}
+@media(min-width:1020px){
  .inside .movement{top:var(--gutter);right:calc(var(--gutter) + 153px);height:35px}
  .inside .movement>div:first-child{height:29px}
  .inside .movement .exits:not(:empty),.inside .movement .legend:not([hidden]){position:absolute;top:38px;right:0;background:var(--panel);border-radius:7px;width:max-content;padding:3px}
@@ -501,9 +503,8 @@ button.danger:hover{background:#b94d36}
  .day-help{right:-41px;top:45px;width:184px;padding:7px 9px;font-size:11px}
  .inside:not(.extras-open) :is(.movement,.camera,.ideas,.camp-actions,#admin,#stock,.neighbourhoods),.inside:is(.extras-open,.sheet-open) .day-help{display:none!important}
  .inside.extras-open #admin{right:7px;top:46px;height:34px}
- .inside.extras-open #stock{position:fixed;top:53px;left:7px;max-width:calc(100vw - 55px);width:max-content;overflow:auto;gap:0;height:34px;padding:0 3px}
  .inside.extras-open #stock div,.inside.extras-open #stock .food{padding:0 5px;gap:2px;flex:none}
- .inside.extras-open .camp-actions{margin-top:47px}
+ .inside.extras-open .camp-actions{margin-top:6px;position:static}
  .inside.extras-open .camp-actions button.tool{height:33px;width:38px}
  .inside.extras-open .movement{inset:139px 7px auto auto;max-width:calc(100vw - 14px);padding:3px}
  .inside.extras-open .movement>div:first-child{flex-wrap:wrap;justify-content:flex-end}

@@ -62,7 +62,7 @@
     {
       "id": "cloud-sound-packs",
       "category": "cloud",
-      "status": "later",
+      "status": "waitlist",
       "by": "player",
       "text": "Upload and share regional sound packs with local voices, ambient sounds and royalty-free music.",
       "fr": "Importer et partager des packs sonores régionaux avec voix et langues locales, ambiances et musiques libres de droits."
@@ -235,14 +235,14 @@
     {
       "id": "cloud-saves",
       "category": "cloud",
-      "status": "later",
+      "status": "waitlist",
       "text": "Save your towns in the cloud and share your creations.",
       "fr": "Sauvegarder ses villes dans le cloud et partager ses créations."
     },
     {
       "id": "multiplayer",
       "category": "cloud",
-      "status": "later",
+      "status": "doing",
       "text": "Multiplayer mode in real time.",
       "fr": "Mode multijoueur en temps réel."
     },

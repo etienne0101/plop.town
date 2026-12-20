@@ -431,11 +431,27 @@ function leaveCamp(){
   dialog.showModal()
  })
 }
+let syncDays,loadingDays=false
+function historyFailure(){
+ say(english?'Town stats could not sync. Retrying on the next save.':'Synchronisation des statistiques interrompue. Nouvel essai à la prochaine sauvegarde.')
+}
+function startHistory(){
+ if(trial||loadingDays||!import.meta.env.VITE_SUPABASE_URL||!localStorage.getItem('plop.auth'))return
+ loadingDays=true
+ import('./cloudHistory.js').then(({cloudHistory})=>{
+  syncDays=cloudHistory(g,saveNow,historyFailure)
+ }).catch(()=>{loadingDays=false;historyFailure()})
+}
+addEventListener('online',()=>{if(syncDays)saveNow()})
+addEventListener('storage',e=>{if(e.key==='plop.auth'&&e.newValue)startHistory()})
 function saveNow(){
  if(reloading)return
  clearTimeout(saving);saving=0
  try{
+  if(syncDays?.active())for(const c of g.camps)c.cloudId??=crypto.randomUUID()
   storage.setItem(store,serialize())
+  if(syncDays)syncDays.push()
+  else startHistory()
   for(const c of g.camps)if(c.broadcast)broadcast(g,c)
   return true
  }
@@ -445,30 +461,35 @@ function save(){
  unexported=true
  if(!saving)saving=setTimeout(saveNow,700)
 }
+let stockOpen=false
 function totals(){
- const income=keys.map(()=>0)
- const camps=current?[current]:g.camps
- const stock=camps.length?keys.map((_,j)=>camps.reduce((n,c)=>n+c.stock[j],0)):g.stock
- camps.forEach(c=>production(g,c).forEach((v,j)=>income[j]+=v))
+ const panel=$('#stock')
+ if(!panel||!current)return
+ const title=stockOpen?(english?'Hide resources':'Masquer les ressources'):(english?'Show resources':'Afficher les ressources')
+ const toggle=btn('stock',stockOpen?icon('close',16):resource(0)+resource(1)+resource(2)+'<span>•••</span>','stock-toggle',
+  'title="'+title+'" aria-label="'+title+'" aria-expanded="'+stockOpen+'"')
+ if(!stockOpen){
+  if(!panel.querySelector('[aria-expanded=false]'))panel.innerHTML=toggle
+  return
+ }
+ const income=production(g,current)
+ const stock=current.stock
  const compact=n=>n>=10000?num(Math.round(n/100)/10)+'k':n
- $('#stock').title=current?'Réserves de '+cityName(current):'Total des réserves'
  const signed=n=>n>0?'+'+compact(n):compact(n)
- $('#stock').innerHTML=stock.map((v,j)=>{
-  const records=camps.map(c=>c.balance?.materials?.[j])
-  const known=records.length&&records.every(Boolean)
-  const change=known?records.reduce((n,r)=>n+r.net,0):income[j]
+ panel.innerHTML=stock.map((v,j)=>{
+  const record=current.balance?.materials?.[j]
+  const change=record?.net??income[j]
   let detail=labels[j]+' · '+v+' · Production brute '+signed(income[j])+' / j'
-  if(known){
-   const sum=key=>records.reduce((n,r)=>n+r[key],0)
-   const exports=camps.reduce((n,c)=>n+c.balance.externalGoods[j],0)
-   detail+=' · Dernier jour '+signed(change)+' (Production '+signed(sum('made'))+' · Échanges '+signed(sum('trade'))+' · Chantiers '+signed(-sum('works'))+' · Export '+signed(-exports)+')'
+  if(record){
+   const exports=current.balance.externalGoods[j]
+   detail+=' · Dernier jour '+signed(change)+' (Production '+signed(record.made)+' · Échanges '+signed(record.trade)+' · Chantiers '+signed(-record.works)+' · Export '+signed(-exports)+')'
   }
   return '<div title="'+detail+'"><em>'+resource(j)+'</em><span>'+labels[j]+'</span><b>'+compact(v)+'</b><small>'+signed(change)+'</small></div>'
  }).join('')
  if(current){
   const b=current.balance
   const detail=b?'Récolte '+b.harvest+' · Consommation '+b.consumed+' / '+b.need+' · Import '+b.imported+' · Export '+(b.exported+(b.outside??0)):'Le bilan sera disponible au prochain jour'
-  $('#stock').innerHTML+='<button data-act="food" class="food" title="Vivres · '+detail+'" aria-label="Vivres · Voir le bilan"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 10Q0 2 11 8Q10 2 17 2L14 9Q22 5 20 11" fill="#54804b"/><path d="M2 10h20l-3 11H5Z" fill="#af6732"/><path d="M2 12h20M6 16h12" stroke="#f0ba63" stroke-width="2"/></svg><b>'+compact(current.food??0)+'</b>'+(b&&b.consumed<b.need?'<i>!</i>':'')+'</button>'
+  panel.innerHTML+='<button data-act="food" class="food" title="Vivres · '+detail+'" aria-label="Vivres · Voir le bilan"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 10Q0 2 11 8Q10 2 17 2L14 9Q22 5 20 11" fill="#54804b"/><path d="M2 10h20l-3 11H5Z" fill="#af6732"/><path d="M2 12h20M6 16h12" stroke="#f0ba63" stroke-width="2"/></svg><b>'+compact(current.food??0)+'</b>'+(b&&b.consumed<b.need?'<i>!</i>':'')+'</button>'+toggle
  }
 }
 const info=(name,value)=>'<div class="row"><span>'+name+'</span><b>'+value+'</b></div>'
@@ -476,7 +497,7 @@ function render(){
  const savedTab=dock.querySelector('.switch')?.scrollLeft||0
  const savedScroll=dock.querySelector('.items')?.scrollLeft||0
  const savedY=dock.querySelector('.items')?.scrollTop||0
- totals()
+ if(!current)stockOpen=false
  if(!$('#map').closest('.management'))$('#map').hidden=!!current||offline
  document.body.classList.toggle('mapless',offline&&!current)
  $('#village').hidden=!current
@@ -488,7 +509,8 @@ function render(){
   const c=current
   const works=Object.values(c.zones??{}).some(z=>z.done<z.days)
   const identity=btn('campPanel','<b>'+esc(cityName(c))+'</b>'+'<small>'+icon('people',14)+c.pop+' / '+capacity(g,c)+(works?' · Travaux en cours':'')+'</small>','identity','title="'+label('Management')+'" aria-label="'+label('Management')+' · '+esc(cityName(c))+' · '+c.pop+' / '+capacity(g,c)+'"')
-  layer.innerHTML='<div class="campbar">'+toolButton('back',offline?(english?'Back to towns':'Retour aux cités'):'Retour au globe')+identity+'</div><div class="camp-actions">'+btn('post',icon('sail'),'tool transport','aria-label="'+label('Connections')+'" title="'+label('Connections')+'"')+toolButton('stats',label('Town stats'))+toolButton('studio',label('Workshop'))+'</div>'
+  layer.innerHTML='<div class="campbar">'+toolButton('back',offline?(english?'Back to towns':'Retour aux cités'):'Retour au globe')+identity+'</div><div class="camp-actions">'+btn('post',icon('sail'),'tool transport','aria-label="'+label('Connections')+'" title="'+label('Connections')+'"')+toolButton('stats',label('Town stats'))+toolButton('studio',label('Workshop'))+'<section id="stock"></section></div>'
+  totals()
   const extra=btn('extras','•••','extras','aria-label="Afficher les outils" aria-expanded="'+document.body.classList.contains('extras-open')+'"')
   const speeds=['Slow','Normal','Fast','Very fast','Real time'].map((v,i)=>
    btn('pace:'+i,label(v),'','aria-pressed="'+((g.pace??1)===i)+'"')).join('')
@@ -775,6 +797,10 @@ document.addEventListener('click',async e=>{
  case 'pace':g.pace=+id;model.activity.setPace();save();render();break
  case 'atlasMenu':
   tools.querySelector('.atlas-menu').setAttribute('aria-expanded',document.body.classList.toggle('atlas-open'))
+  break
+ case 'stock':
+  stockOpen=!stockOpen;totals()
+  $('#stock .stock-toggle').focus({preventScroll:true})
   break
  case 'extras':document.body.classList.toggle('extras-open');render();break
  case 'campPanel':return manage()
@@ -1242,12 +1268,22 @@ async function resume(){
   }
   if(context?.name&&$('#name'))$('#name').value=context.name
  }
- if(context){manage();$('#desk-panel').scrollTop=context.scroll}
+ if(context&&!waitlist){manage();$('#desk-panel').scrollTop=context.scroll}
 }
 addEventListener('plop-sync-failed',()=>say(english?'Live sharing interrupted':'Partage en direct interrompu'))
+const entryUrl=new URL(location.href)
+const waitlist=entryUrl.searchParams.get('cloud')==='waitlist'
+if(waitlist){
+ entryUrl.searchParams.delete('cloud')
+ history.replaceState(history.state,'',entryUrl)
+}
 resume().then(async()=>{
+ startHistory()
  if(import.meta.env.VITE_SUPABASE_URL&&new URLSearchParams(location.search).has('code')){
-  try{await (await import('./cloud.js')).signInCallback();manage('cloud')}
+  try{await (await import('./cloud.js')).signInCallback();startHistory();manage('cloud')}
   catch{say(english?'Link expired or opened in another browser':'Lien expiré ou ouvert dans un autre navigateur')}
+ }else if(waitlist){
+  if(import.meta.env.VITE_SUPABASE_URL)manage('cloud')
+  else say(label('Cloud unavailable'))
  }
 })
