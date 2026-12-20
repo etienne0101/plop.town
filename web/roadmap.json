@@ -55,11 +55,27 @@
     {
       "id": "living-fountains",
       "category": "life",
+      "status": "done",
+      "asked": "2026-12-18",
+      "text": "Water runs from square fountains into their basins.",
+      "fr": "L’eau coule des fontaines des places jusque dans leur bassin.",
+      "done": "2026-12-20",
+      "commit": "0fecc15"
+    },
+    {
+      "id": "rain-umbrellas",
+      "category": "life",
       "status": "todo",
       "priority": 3,
-      "asked": "2026-12-18",
-      "text": "Running water in fountains.",
-      "fr": "De l’eau qui coule dans les fontaines."
+      "text": "Walkers open umbrellas when it rains.",
+      "fr": "Les passants ouvrent leur parapluie quand il pleut."
+    },
+    {
+      "id": "frozen-fountains",
+      "category": "life",
+      "status": "later",
+      "text": "Fountains freeze over in frost.",
+      "fr": "Les fontaines gèlent par grand froid."
     },
     {
       "id": "style-neighbours",
