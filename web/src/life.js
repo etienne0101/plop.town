@@ -44,7 +44,7 @@ function figures(scene){
  const material=new T.MeshLambertMaterial()
  const shapes=[new T.BoxGeometry(),new T.DodecahedronGeometry(.5),new T.CylinderGeometry(.5,.5,1,10),new T.TorusGeometry(.44,.06,4,12).rotateY(Math.PI/2)]
  const meshes=shapes.map((geo,k)=>{
-  const m=new T.InstancedMesh(geo,material,maxActors*[40,7,2,4][k])
+  const m=new T.InstancedMesh(geo,material,maxActors*[40,9,2,4][k])
   m.instanceMatrix.setUsage(T.DynamicDrawUsage)
   m.frustumCulled=false;m.count=0;scene.add(m)
   return m
@@ -64,7 +64,9 @@ function figures(scene){
  // Notables (ids from 300000) wear dark tailored coats and dresses, with a
  // top hat or a parasol, so the rich quarters read at a glance.
  const finery=[0x1f2a44,0x4a1f2b,0x2c3b2e,0x5e4a86,0x7a2f3f,0xe8dcc4]
- let closeView=false
+ // Rain colours: plain dark cloth with a few cheerful exceptions.
+ const canopies=[0x1d1f24,0x233a5c,0x6e2232,0x2f5a3c,0x1d1f24,0xc9902f,0xb7412f,0x4b3f6b]
+ let closeView=false,wet=false
  function walker(id,phase,detail,sit,purpose,pushing=false,signal=0){
   const notable=!purpose&&id>=300000
   const dress=purpose==='furtive'?0x3e3847:purpose==='guard'?0x9c3036:purpose==='sailor'?0x214766:purpose==='artisan'?0xa96736:purpose==='promenade'?finery[id%finery.length]:null
@@ -72,6 +74,16 @@ function figures(scene){
   round(0,.009,0,.09,.008,.061,0x60563b)
   box(0,.105+bob,0,.052,.064,.039,coat,.061)
   round(0,.157+bob,.006,.048,.054,.048,face)
+  // Most walkers open an umbrella in the rain. Guards, sailors and
+  // anyone pushing a load carry on bareheaded, as do a few hardy souls.
+  const umbrella=wet&&!sit&&!signal&&!pushing&&purpose!=='guard'&&purpose!=='sailor'&&id%5!==3
+  if(umbrella){
+   const shade=canopies[id%canopies.length]
+   box(.028,.172+bob,.04,.005,.13,.005,0x2a2522)
+   round(.028,.236+bob,.04,.15,.022,.15,shade,.12)
+   round(.028,.247+bob,.042,.1,.03,.1,shade,.12)
+   box(.028,.265+bob,.044,.006,.014,.006,0x2a2522)
+  }
   if(closeView){
    for(const side of [-1,1])round(side*.009,.159+bob,.028,.0045,.0055,.004,0x382a24)
    round(0,.156+bob,.03,.007,.008,.006,face)
@@ -108,8 +120,10 @@ function figures(scene){
    box(0,.18+bob,.005,.04,.05,.04,0x17171b)
    box(0,.18+bob,.005,.066,.006,.066,0x17171b)
   }else if(notable){
-   box(.034,.13+bob,.01,.005,.11,.005,leather)
-   round(.034,.235+bob,.01,.13,.024,.13,[0xf2e6c9,0xd98aa0,0x9cc3d5][id%3])
+   if(!umbrella){
+    box(.034,.13+bob,.01,.005,.11,.005,leather)
+    round(.034,.235+bob,.01,.13,.024,.13,[0xf2e6c9,0xd98aa0,0x9cc3d5][id%3])
+   }
    box(0,.07+bob,0,.068,.07,.06,coat)
   }else{
    part(2,0,.181+bob,.004,.057,.017,.056,id%3?leather:linen)
@@ -137,6 +151,11 @@ function figures(scene){
    if(signal&&sign===1){
     box(.035,.126,.031,.02,.065,.02,coat,-1.36-signal*.7)
     round(.035,.121+signal*.036,.063,.022,.029,.015,face)
+    continue
+   }
+   if(umbrella&&sign===1){
+    box(.033,.118+bob,.018,.018,.05,.02,coat,-.8)
+    round(.031,.1+bob,.04,.019,.021,.019,face)
     continue
    }
    if(pushing){
@@ -240,7 +259,7 @@ function figures(scene){
  }
  return {
   fountain:spout,
-  begin(){for(const m of meshes)m.count=0},
+  begin(rain=false){wet=rain;for(const m of meshes)m.count=0},
   diner(seat,time){
    x=seat.x;y=seat.y;z=seat.z;yaw=seat.angle;u=Math.cos(yaw);v=Math.sin(yaw);size=1
    const s=seat.seed,gesture=Math.max(0,Math.sin(time*1.77+s*3))**4
@@ -626,7 +645,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   shown=document.timeline.currentTime
   const old=visible
   const actors=[]
-  visible=0;people.begin()
+  visible=0;people.begin(!!climate.rain.value)
   if(camera.zoom>.245&&!heat)for(const [k,route] of rounds.entries()){
    const span=Math.max(.1,route.len-.46),phase=(time*.34/span+k*.61)%2
    const p=place(route,.5+(1-Math.abs(phase-1)-.5)*span/Math.max(span,route.len),sample)

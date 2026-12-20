@@ -221,7 +221,7 @@ export function weather(hud,scene,overlay,draw,grid,camp,sample,fx,coast,peaks,h
  }
  melt.disabled=true
  return {
-  snow,dark,frost,view,sound,sync,setHour,linked,
+  snow,dark,frost,rain,view,sound,sync,setHour,linked,
   get hour(){return localHour},
   advance(hours,t,pace){
    const minute=Math.round(localHour*60)
