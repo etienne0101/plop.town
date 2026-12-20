@@ -50,6 +50,8 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       VITE_MAPTILER_STYLE: ${{ secrets.VITE_MAPTILER_STYLE }}
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
       VITE_POSTHOG_TOKEN: ${{ secrets.VITE_POSTHOG_TOKEN }}
       VITE_POSTHOG_REGION: ${{ secrets.VITE_POSTHOG_REGION }}
     steps:
@@ -78,9 +80,20 @@ jobs:
           export VITE_MAPTILER_STYLE="$(printf %s "$VITE_MAPTILER_STYLE" | tr -d '[:space:]')"
           export VITE_POSTHOG_TOKEN="$(printf %s "$VITE_POSTHOG_TOKEN" | tr -d '[:space:]')"
           export VITE_POSTHOG_REGION="$(printf %s "$VITE_POSTHOG_REGION" | tr -d '[:space:]')"
+          : "${VITE_SUPABASE_URL:?Missing Supabase project URL}"
+          : "${VITE_SUPABASE_PUBLISHABLE_KEY:?Missing Supabase publishable key}"
           npm run build
+          printf '{"commit":"%s"}\n' "$GITHUB_SHA" > dist/version.json
+          node scripts/budgets.mjs
+          node scripts/checkCloud.mjs
       - if: steps.ready.outputs.go == 'true'
         run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" != "$GITHUB_SHA" ]; then
+            echo "A newer commit is on main. Skipping this release."
+            exit 0
+          fi
           export CLOUDFLARE_API_TOKEN="$(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]')"
           export CLOUDFLARE_ACCOUNT_ID="$(printf %s "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]')"
-          npx --yes wrangler@4 deploy
+          npx --yes wrangler@4.176.0 deploy --keep-vars --old-asset-ttl 86400
+        env:
+          GH_TOKEN: ${{ github.token }}
