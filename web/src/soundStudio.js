@@ -1,4 +1,4 @@
-import {audioChain,maxBytes,warning,normalize} from './soundRules.js'
+import {audioChain,maxBytes,warning,normalize,playbackRules} from './soundRules.js'
 import {timeline,assemble} from './audioEdit.js'
 import {categories,categoryOf} from './toolbox.js'
 import {gardens,monuments} from './zones.js'
@@ -57,8 +57,7 @@ export function studio(host,g,camp,owner='fixture'){
  }
  start()
  function edit(item,id){
-  const r={...preset(),...structuredClone(item.rules)}
-  if(!Object.hasOwn(item.rules,'hourly'))r.hourly=false
+  const r={...preset(),...playbackRules(structuredClone(item.rules))}
   r.effects=[...new Set(r.effects.filter(Boolean))]
   const option=(v,text)=>`<option value="${v}">${text}</option>`
   const optional=t('Facultatif','Optional')

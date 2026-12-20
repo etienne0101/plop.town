@@ -75,7 +75,22 @@ test('Trimming and removing a split passage preserves source timing and both cha
  assert.equal(input.getChannelData(1)[65],165)
 })
 
-import {opportunities} from '../src/soundRules.js'
+import {opportunities,playbackRules,hourlyLimit} from '../src/soundRules.js'
+test('Old recordings are hourly unless a curator explicitly chooses a new playback mode',()=>{
+ for(const once of [false,true]){
+  assert.equal(playbackRules({once}).hourly,true)
+  assert.deepEqual(playbackRules({once,hourly:false}),{once,hourly:false})
+ }
+})
+test('The hour survives mixer restarts even without writable browser storage',()=>{
+ const blocked=()=>{throw Error('Unavailable')}
+ hourlyLimit(blocked).started('old',100)
+ const limit=hourlyLimit(blocked)
+ assert.ok(limit.active('old',3600099))
+ assert.equal(limit.active('old',3600100),false)
+ assert.equal(limit.active('different',100),false)
+ assert.ok(hourlyLimit(()=>({getItem:()=>String(3600100)})).active('after-reload',101))
+})
 test('A later opportunity counts distinct entries, independent of mixer tick rate',()=>{
  const event=opportunities(),a={id:'a',rules:{occasion:2}}
  assert.equal(event(a,true),false)

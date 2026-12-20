@@ -143,6 +143,36 @@ try{
  assert.deepEqual(saved.rules.effects,['soft','echo'])
  assert.equal(saved.rules.hourly,true);assert.equal(saved.published,true)
  assert.equal(saved.rules.rights,true);assert.equal(saved.rules.author,'Test')
+ // Reproduce the original zoom boundary with an older published recording.
+ const legacy={id:'old',path:'sample.mp3',rules:{once:false,min:.036,max:2,trim:1,volume:1,target:'none',effects:[],time:'any'}}
+ await page.route('**/rest/v1/plop_sounds*',r=>r.fulfill({json:[legacy]}))
+ let downloads=0
+ await page.route('**/storage/v1/object/authenticated/plop-sounds/sample.mp3',r=>{
+  downloads++
+  return r.fulfill({path:'soundbank/001990279d615eb0.mp3',contentType:'audio/mpeg'})
+ })
+ const plays=await page.evaluate(async()=>{
+  const {cloudPlayer}=await import('/src/cloudPlayer.js')
+  const ctx=new AudioContext(),bus=ctx.createGain()
+  await ctx.resume()
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+  const started=[],original=HTMLMediaElement.prototype.play
+  HTMLMediaElement.prototype.play=function(){started.push(this.loop);return original.call(this)}
+  let player=cloudPlayer(ctx,bus,{pop:10})
+  const zoom=z=>player.mix({zoom:z,focus:{x:0,z:0},bins:new Map()},0)
+  try{
+   zoom(3)
+   for(let i=0;i<40&&!sessionStorage.getItem('plop.heard.old');i++){zoom(1);await wait(50)}
+   for(let i=0;i<10;i++){zoom(3);zoom(1);await wait(30)}
+   player.dispose()
+   player=cloudPlayer(ctx,bus,{pop:10})
+   zoom(3);await wait(300);zoom(1);await wait(300)
+   return {started,cooling:+sessionStorage.getItem('plop.heard.old')>Date.now()}
+  }finally{player.dispose();HTMLMediaElement.prototype.play=original;await ctx.close()}
+ })
+ assert.deepEqual(plays,{started:[false],cooling:true})
+ assert.equal(downloads,1)
+ console.log('One non-looping play across ten zoom changes and a new mixer.')
  await page.route('**/rpc/plop_visit',r=>r.fulfill({json:{snapshot:payload,revision:crypto.randomUUID()}}))
  await page.goto(url+'/?lang=en#visit='+crypto.randomUUID())
  await page.reload()

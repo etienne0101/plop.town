@@ -2,6 +2,25 @@ import {categoryOf} from './toolbox.js'
 import {project} from './land.js'
 
 export const maxBytes=10*1024*1024,warning=3*1024*1024
+// Older recordings defaulted to a loop and did not record an explicit
+// frequency. Use the quiet default until the curator chooses another mode.
+export function playbackRules(rules){
+ return typeof rules.hourly==='boolean'?rules:{...rules,hourly:true,once:true}
+}
+const heard=new Map()
+export function hourlyLimit(storage){
+ return {
+  active(id,now=Date.now()){
+   if(heard.get(id)>now)return true
+   try{return Number(storage().getItem('plop.heard.'+id))>now}catch{return false}
+  },
+  started(id,now=Date.now()){
+   const until=now+3600000
+   heard.set(id,until)
+   try{storage().setItem('plop.heard.'+id,until)}catch{/* Keep the in-memory limit. */}
+  }
+ }
+}
 export function normalize(buffer){
  let energy=0,peak=0,count=0
  for(let ch=0;ch<buffer.numberOfChannels;ch++){
