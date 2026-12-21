@@ -49,6 +49,17 @@ export const hokkaidoRoof=lead=>hokkaidoRoofs[(Math.imul(lead+71,0x9e3779b1)>>>1
 // browns towards the eaves, a dark retaining board under the turf. More
 // common in the Faroes. Returns [eaves, ridge] or null, one per property.
 export const sodRoofs=[[0x4f6234,0x7a9446],[0x566a36,0x86a04c],[0x5a6233,0x8f9a4e],[0x4a5f38,0x6f8f4a],[0x61683a,0x9aa458]]
+// Painted front doors on Irish homes and Georgian brick terraces, an
+// artistic interpretation of Dublin doors and Irish village cottages:
+// pillar box red, royal blue, bottle green, yellow, plum, teal, orange,
+// and black. Most Irish doors are painted, about half of Georgian ones.
+// One colour per property, or null for natural wood.
+export const doorPaints=[0xa8302c,0x2c4f8c,0x2f5e3f,0xd9a531,0x5b3a6e,0x2b7578,0xc2562a,0x23262b]
+export function doorPaint(style,lead=0){
+ const share=style==='thatch'?.78:style==='england'?.5:0
+ const r=(Math.imul(lead+157,0x9e3779b1)>>>16)/65536
+ return r<share?doorPaints[Math.floor(r/share*doorPaints.length)]:null
+}
 export function sodRoof(code='',lead=0){
  const country=String(code??'').split('-')[0],share=country==='FO'?.55:country==='NO'?.32:0
  const r=(Math.imul(lead+113,0x9e3779b1)>>>16)/65536
@@ -141,6 +152,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
   const paint=style.custom||id!=='home'?null:style.id==='red'?nordicPaint(lead):facadePaint(style.id,lead)??null
   const tin=id==='home'&&north?hokkaidoRoof(lead):null
   const sod=id==='home'&&!style.custom&&['red','fjord'].includes(style.id)?sodRoof(camp.code,lead):null
+  const painted=id==='home'&&!style.custom?doorPaint(style.id,lead):null
   // Interpret the same kit as steeper cottages and lower shop roofs.
   const profileSeed=north?(Math.imul(lead^(lead>>>3),0x85ebca6b)>>>30):0
   // Machiya: straight posts without braces, wooden lattices on ground floor windows.
@@ -451,8 +463,9 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
       if(door){
        const width=works?.61:mass?.32:.235
        detail(a,0,width+.07,.404,.066,edge)
-       detail(a,0,width,.364,.028,0x643b26,.538)
-       for(const s of [-1,1])detail(a+s*width*.23,.048,width*.36,.23,.02,0x825034,.557)
+       detail(a,0,width,.364,.028,painted??0x643b26,.538)
+       for(const s of [-1,1])detail(a+s*width*.23,.048,width*.36,.23,.02,painted?tone(painted,.82):0x825034,.557)
+       if(painted)detail(a,.205,.034,.03,.02,0xd8b25a,.566)
        detail(a,.293,width*.81,.053,.014,0x243940,.56)
        const foot=ground.low-y-.1
        const steps=Math.min(4,Math.floor((y-grade)/.046))
