@@ -44,6 +44,16 @@ export const facadePaint=(style,lead)=>{const p=facadePaints[style];return p?.[(
 // and slate. One colour per property.
 export const hokkaidoRoofs=[0x3d6d8a,0x35607c,0x46789a,0xa4423a,0x93392f,0x4f7a5c,0x6b4a3a,0x5b6f7d]
 export const hokkaidoRoof=lead=>hokkaidoRoofs[(Math.imul(lead+71,0x9e3779b1)>>>16)%hokkaidoRoofs.length]
+// Turf roofs on some wooden homes in Norway and the Faroe Islands, an
+// artistic interpretation of torvtak: a lower pitch, grass that thins and
+// browns towards the eaves, a dark retaining board under the turf. More
+// common in the Faroes. Returns [eaves, ridge] or null, one per property.
+export const sodRoofs=[[0x4f6234,0x7a9446],[0x566a36,0x86a04c],[0x5a6233,0x8f9a4e],[0x4a5f38,0x6f8f4a],[0x61683a,0x9aa458]]
+export function sodRoof(code='',lead=0){
+ const country=String(code??'').split('-')[0],share=country==='FO'?.55:country==='NO'?.32:0
+ const r=(Math.imul(lead+113,0x9e3779b1)>>>16)/65536
+ return r<share?sodRoofs[Math.floor(r/share*sodRoofs.length)]:null
+}
 
 // each(group,generate,positions,colors), when given, decides for every
 // connected building whether to generate it or to reuse a cached copy.
@@ -54,9 +64,15 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
  const family=arcadeFamily(camp,design?null:standard)
  let active
  const positions=[],colors=[]
- function face(points,y,rise,color){
-  const c=new T.Color(color)
-  for(const [x,h,z] of points){const [u,v]=grid?grid.at(active,x-X(active),z-Y(active)):[x,z];positions.push(u,y+rise*h,v);colors.push(c.r,c.g,c.b)}
+ const shade=new T.Color()
+ // An optional crest colour blends towards the ridge.
+ function face(points,y,rise,color,crest){
+  const c=new T.Color(color),k=crest==null?null:new T.Color(crest)
+  for(const [x,h,z] of points){
+   const [u,v]=grid?grid.at(active,x-X(active),z-Y(active)):[x,z]
+   const t=k?shade.copy(c).lerp(k,Math.min(1,Math.max(0,h))):c
+   positions.push(u,y+rise*h,v);colors.push(t.r,t.g,t.b)
+  }
  }
  function generate(group){
   const lead=group[0],id=cells[lead].id
@@ -72,7 +88,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
    const ring=outlineLot(grid.lots[i],cells)
    if(ring.length!==4||Math.abs(ring[0][0])<.4999||Math.abs(ring[0][1])<.4999)clipped.set(i,ring)
   }
-  function cornerBay(i,top,rise,tiles,wall,trim,profile){
+  function cornerBay(i,top,rise,tiles,wall,trim,profile,crest){
     const footprint=clipped.get(i),ground=terrain.get(i),x=X(i),z=Y(i),h=cells[i].h
     const [cx,cz]=centre(footprint)
     let entrance=false
@@ -103,8 +119,8 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
      const middle=edge((a+u)/2,(b+v)/2)
      const y=profile?top+.018:top
      if(middle[1]){
-      face([edge(a,b),peak,middle,middle,peak,edge(u,v)],y,rise,tiles)
-     }else face([edge(a,b),peak,edge(u,v)],y,rise,tiles)
+      face([edge(a,b),peak,middle,middle,peak,edge(u,v)],y,rise,tiles,crest)
+     }else face([edge(a,b),peak,edge(u,v)],y,rise,tiles,crest)
     }
   }
   if(id==='college')return university(group,cells,base,terrain,grid,put,i=>{active=i;setLot(i)},face,style,clipped,cornerBay,family)
@@ -124,6 +140,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
   const north=style.id==='hokkaido'&&!works&&!noble
   const paint=style.custom||id!=='home'?null:style.id==='red'?nordicPaint(lead):facadePaint(style.id,lead)??null
   const tin=id==='home'&&north?hokkaidoRoof(lead):null
+  const sod=id==='home'&&!style.custom&&['red','fjord'].includes(style.id)?sodRoof(camp.code,lead):null
   // Interpret the same kit as steeper cottages and lower shop roofs.
   const profileSeed=north?(Math.imul(lead^(lead>>>3),0x85ebca6b)>>>30):0
   // Machiya: straight posts without braces, wooden lattices on ground floor windows.
@@ -135,8 +152,9 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
   const kind=style.custom?style.kind:noble||prestige&&!gothic?'ashlar':works?'log':style.kind
   const baseTrim=style.custom?style.trim:works?0x58331f:style.trim
   const baseWall=fort?tone(style.wall,.78):castle||manor?style.wall:prestige&&!gothic?0xeed9b3:works?0xb68053:tone(style.wall,.925+.145*seed)
-  const tiles=style.custom?style.roof:paris||flemish?style.roof:breton?[0x374451,0x434a57,0x414d5d,0x363e4b][cottage]:paint?.[2]?tone(paint[2],.94+.12*seed):tin?tone(tin,.95+.1*seed):noble?style.roof:hall?tone(style.roof,.91+.18*seed):academic&&family?style.roof:({school:0x88503d,library:0x416463,iron:0x4f4140})[id]||tone(style.roof,.875+.21*seed)
-  const rise=style.custom?style.rise:north?(tin?[.32,.51,.41,.56][profileSeed]:hall?.29:academic?.38:.25):breton?[.535,.48,.494,.56][cottage]:style.rise*(noble?1.14:hall?1.05+lift*.28:academic?1.04:1)*(id==='home'||noble||hall?.87+.05*form:1),stone=0x998a7b,ivory=0xefdbb8
+  const tiles=sod?tone(sod[0],.95+.1*seed):style.custom?style.roof:paris||flemish?style.roof:breton?[0x374451,0x434a57,0x414d5d,0x363e4b][cottage]:paint?.[2]?tone(paint[2],.94+.12*seed):tin?tone(tin,.95+.1*seed):noble?style.roof:hall?tone(style.roof,.91+.18*seed):academic&&family?style.roof:({school:0x88503d,library:0x416463,iron:0x4f4140})[id]||tone(style.roof,.875+.21*seed)
+  const crest=sod?tone(sod[1],.95+.1*seed):null
+  const rise=sod?.29+.06*seed:style.custom?style.rise:north?(tin?[.32,.51,.41,.56][profileSeed]:hall?.29:academic?.38:.25):breton?[.535,.48,.494,.56][cottage]:style.rise*(noble?1.14:hall?1.05+lift*.28:academic?1.04:1)*(id==='home'||noble||hall?.87+.05*form:1),stone=0x998a7b,ivory=0xefdbb8
   const courts=new Map()
   const decks=castle||fort?new Set():grid?terraces(cells,grid,group,courts):new Set(group.filter(i=>deck(cells,i)))
   if(venue||manor)for(const i of decks)if(!courts.has(i))decks.delete(i)
@@ -179,7 +197,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
    const {h}=cells[i],x=X(i),z=Y(i),top=base+h*.5+lift
    const ground=terrain.get(i)
    if(clipped.has(i)&&!fort){
-    cornerBay(i,top,rise,tiles,wall,trim,plans.get(i))
+    cornerBay(i,top,rise,tiles,wall,trim,plans.get(i),crest)
     continue
    }
    const joined=j=>cells[j]?.id===id&&cells[j].h===h&&!decks.has(j)&&(!fort||cells[j].parts?.[h-1]===3)
@@ -472,7 +490,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
      }
 
      if(j===h-1&&!decks.has(i)&&!joined(near(d))){
-      if(!breton||!roofEnds.some(t=>t[1][0]===x+dx*.5&&t[1][2]===z+dz*.5))detail(0,.49,1.042,.047,.115,tiles)
+      if(!breton||!roofEnds.some(t=>t[1][0]===x+dx*.5&&t[1][2]===z+dz*.5))detail(0,.49,1.042,.047,.115,sod?0x4e3d30:tiles)
       if(kind==='quebec')detail(0,.47,1.04,.035,.17,tiles)
      }
     }
@@ -603,7 +621,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
    }
    const {triangles,ends,walls=[]}=profile??roofCell(i,joined,style.gable,grid)
    for(const t of walls)face(t,top+.018,rise,wall)
-   for(const t of triangles)face(t,top+.018,rise,tiles)
+   for(const t of triangles)face(t,top+.018,rise,tiles,crest)
    const flue=breton&&ends.find(t=>{
     const d=2*(t[1][0]-x)+2*N*(t[1][2]-z)
     return !same(near(d),1)&&doorSide!==d&&porch==null
@@ -619,7 +637,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
     const pitch=rise*t[1][1]
     const cornice=(a,b,w,h,c,out=.517,roll=0)=>put(0,x+out*u+a*v,top+b,z+out*v-a*u,w,h,.047,c,Math.atan2(u,v),roll)
     for(const sign of [-1,1]){
-     cornice(sign*.25,pitch*.5,Math.hypot(.5,pitch)+.065,breton?.066:.044,breton?cottage===2?wall:granite:tiles,.518,-sign*Math.atan2(pitch,.5))
+     cornice(sign*.25,pitch*.5,Math.hypot(.5,pitch)+.065,breton?.066:sod?.072:.044,breton?cottage===2?wall:granite:sod?crest:tiles,.518,-sign*Math.atan2(pitch,.5))
      if(kind==='frame')cornice(sign*.22,.01,.03,pitch*.51,trim)
     }
     if(style.id==='fjord'){
@@ -684,7 +702,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
     const chimney=top+rise+(works?.51:.24)
     box(x-.24,top,z-.13,.122,chimney-top,.124,0x884e39)
     box(x-.24,chimney,z-.13,.155,.05,.157,stone)
-    if(id==='home'&&form%2)for(const u of [-.038,.038])put(11,x-.24+u,chimney+.05,z-.13,.056,.08,.056,tiles)
+    if(id==='home'&&form%2)for(const u of [-.038,.038])put(11,x-.24+u,chimney+.05,z-.13,.056,.08,.056,sod?0x884e39:tiles)
    }
    if(breton&&cottage!==2&&ends.length&&!joined(near(N))&&!ends.some(t=>t[1][2]>z)){
     for(const a of cottage===1?[-.219,.219]:[0]){
