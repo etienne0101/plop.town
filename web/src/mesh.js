@@ -1,3 +1,4 @@
+import {attachFree} from './footprints.js'
 import {contourGrid} from './contours.js'
 // Finite implementation of the construction described in the Sylves tutorial.
 // Doubled axial coordinates identify triangle midpoints across chunk seams.
@@ -244,6 +245,7 @@ function assemble(camp,faces,hubs,twist,adapt){
  const nearest=(x,z,accept=()=>true)=>{
   let min=Infinity,id=-1
   for(const l of lots){
+   if(l.empty)continue
    const d=(x-l.x)**2+(z-l.z)**2
    if(d<min&&accept(l)){min=d;id=l.i}
   }
@@ -273,6 +275,9 @@ function assemble(camp,faces,hubs,twist,adapt){
   }
   grid.reshape(camp.corners)
  }
+ grid.base=lots.length
+ grid.syncFree=(c,added)=>attachFree(grid,c,raster,added)
+ if(camp.free)grid.syncFree(camp)
  return grid
 }
 

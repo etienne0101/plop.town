@@ -1,3 +1,4 @@
+import {extraLots} from './footprints.js'
 import {surfaceUniforms,surfaceGLSL} from './surface.js'
 import {shoreline} from './coast.js'
 import {square} from './squares.js'
@@ -30,7 +31,7 @@ export function paving(camp,material,grid,scape,relief={},shades){
  }
  const earth=new T.DataTexture(soil,145,145)
  earth.magFilter=earth.minFilter=T.LinearFilter;earth.needsUpdate=true
- const rows=Math.ceil(grid.lots.length/256)
+ const rows=Math.ceil((grid.base+extraLots)/256)
  const pixels=new Uint8Array(256*rows*4)
  const texture=new T.DataTexture(pixels,256,rows)
  const hover=new T.Vector4(-1,-1,-1,-1),tint=new T.Color(),cursor=new T.Vector3(0,0,0)
@@ -449,7 +450,7 @@ export function softenBuildingShadows(shader){
 }
 // Apply the same bilinear map to details, walls and their shadow casters.
 export function warpInstances(mat,depth,grid,ghost,lots){
- const rows=Math.ceil(grid.lots.length/256)
+ const rows=Math.ceil((grid.base+extraLots)/256)
  const corners=new Float32Array(rows*256*8)
  for(const l of grid.lots)l.corners.forEach((v,j)=>{
   corners[8*l.i+2*j]=v.x;corners[8*l.i+2*j+1]=v.z

@@ -23,17 +23,17 @@ If MapTiler rejects a key, reaches a quota or cannot load the initial style, gen
 | Gesture | Result |
 |---|---|
 | Left-click or drag | Build, add a compatible floor or draw |
-| Short right-click | Remove one level or cancel a line |
-| G or Alt/Option + click | Erase without refunding building materials |
+| Right-drag | Cancel the stroke and rotate |
+| G, then click or sweep | Erase without refunding building materials |
 | Ctrl/Cmd + Z, Ctrl/Cmd + Shift + Z | Undo or redo the last gesture including cost |
 | Arrow keys, A/D, +/− | Move, rotate and zoom |
 | 1 to 5 | Buildings, streets, shops, gardens and monuments |
 | 6 to 8 | Agriculture, services and production |
-| X, C, Q, T | Toggle street drawing, recenter, next district, town |
+| X, C, Q, T | Toggle point-to-point drawing, recenter, next district, town |
 | P, F | Pause movement or display traffic |
 | Escape | Cancel selection, close an overlay or exit the workshop |
 
-Drag to pan and right-drag to rotate. Hold Shift to pan during drawing. On touchscreens use one finger to move in exploration mode and two to zoom and rotate. Open the overflow menu for tools. Undo retains up to 60 gestures in the current day. Changing towns, advancing time, validating logistics, editing rules or reloading clears that history.
+Drag to pan in exploration mode. Hold Space or Shift to pan during drawing. Two fingers cancel a stroke. On touchscreens use one finger to move in exploration mode and two to zoom and rotate. Open the overflow menu for tools. Undo retains up to 60 gestures in the current day. Changing towns, advancing time, validating logistics, editing rules or reloading clears that history.
 
 ## Custom architecture
 
@@ -57,7 +57,7 @@ The workshop is a separate model. Select a plan and style, add or remove floors,
 
 Use **Gardens** for decks and natural spaces. **Agriculture** groups kitchen gardens, pastures and vines. Grapes count toward the food harvest. The existing climate map and treeline give a broad planting range. Parish churches and abbeys use a country-level architectural default. Unmapped sites and the settings override keep these choices open. The roof forms and market stalls are original interpretations of the existing regional palettes, with no new external assets.
 
-Point-to-point streets can run diagonally. Use X for brush strokes and **Draw** for freehand construction. Select **Night** in Weather to follow evening visitors. A question mark above a guarded business explains how to shelter its entrance. The lane needs four consecutive street tiles with buildings on both sides and the business closing the end.
+Click for one footprint or drag a row, road or wall. Return to the start to form a courtyard. Trace back to shorten a stroke before release. Red marks blocked sections and gold shows an alternative. Hold Alt/Option to bypass alignment. Choose terraced or detached buildings per type. Redraw a section of a free street between two points on it to change its course. Use X for point-to-point input, then click the last point again or press Enter to finish. In this mode arrows move the cursor, Insert adds a point and Backspace removes one. Escape cancels. Select **Night** in Weather to follow evening visitors. A question mark above a guarded business explains how to shelter its entrance. The lane needs four consecutive street tiles with buildings on both sides and the business closing the end.
 
 Matching plots share foundations and roofs. Try a 3 × 3 terrace and raise the perimeter to make a patio. A tall central column can become a turret. Use porch mode to draw through buildings. The default slope limit is 30%. A dry interior ledge next to building land can also support a building if the local height difference allows a basement. Downhill walls expose lower windows and entrances. This exception does not open the plot to roads or gardens. Manors and castles become available at 500 local inhabitants. Universities develop galleries and a central dome.
 

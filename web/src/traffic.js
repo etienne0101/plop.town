@@ -162,7 +162,7 @@ export function streetGraph(grid,cells){
  for(const i of roads)links.set(i,grid.lots[i].neighbors.filter((j,side)=>
   roads.has(j)&&openSide(i,side)&&openSide(j,grid.lots[j].neighbors.indexOf(i))))
  // Quays and oblique bridges can cross a corner without a shared side.
- for(const i of roads)for(const j of [cells[i].over?.b,cells[i].next,cells[i].join,...(cells[i].oblique??[]).filter(j=>cells[j]?.oblique?.includes(i))]){
+ for(const i of roads)for(const j of [...grid.lots[i].links??[],cells[i].over?.b,cells[i].next,cells[i].join,...(cells[i].oblique??[]).filter(j=>cells[j]?.oblique?.includes(i))]){
   if(!roads.has(j)||links.get(i).includes(j))continue
   links.get(i).push(j);links.get(j).push(i)
  }

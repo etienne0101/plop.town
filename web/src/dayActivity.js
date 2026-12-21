@@ -32,7 +32,10 @@ export function measureTown(game,c,cache={}){
  if(!key||cache.key!==key){
   cache.grid=townMesh(c)
   cache.key=key
- }else cache.grid.reshape(c.corners)
+ }else{
+  cache.grid.reshape(c.corners)
+  if(c.free||cache.grid.space)cache.grid.syncFree(c)
+ }
  const grid=cache.grid
  convert(c,grid)
  const gates=gatesFor(game,c,grid)

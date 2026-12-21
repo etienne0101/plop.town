@@ -1,3 +1,4 @@
+import {validFree} from './footprints.js'
 import {validDesigns} from './designs.js'
 import {ids} from './land.js'
 import {townMesh} from './mesh.js'
@@ -31,9 +32,10 @@ export function readSave(text){
   requireValid(c.stock==null||vector(c.stock,5))
   for(const a of [c.field?.h,c.field?.water,c.field?.cover,c.site.mask,c.field?.ground??c.field.cover])requireValid(vector(a,ids.length))
   requireValid(c.site.mask.some(Boolean))
-  const limit=c.gridVersion>=2?townMesh(structuredClone(c),c.gridVersion===2).lots.length:ids.length
+  const limit=c.gridVersion>=2?townMesh({...structuredClone(c),free:undefined},c.gridVersion===2).lots.length:ids.length
+  requireValid(validFree(c,limit))
   for(const [index,cell] of Object.entries(c.cells)){
-   requireValid(/^\d+$/.test(index)&&Number(index)<limit&&typeof cell?.id==='string')
+   requireValid(/^\d+$/.test(index)&&typeof cell?.id==='string')
   }
  }
  if(game.routeStats!=null){
@@ -57,6 +59,9 @@ export function readSave(text){
   requireValid(/^[a-zA-Z0-9_-]+$/.test(id)&&typeof item?.name==='string'&&vector(item.cost,5))
  }
  requireValid(!validate(restored))
- for(const c of restored.camps)requireValid(vector(production(restored,c),5))
+ for(const c of restored.camps){
+  for(const key in c.free?.lots)requireValid(Object.hasOwn(restored.catalog,c.cells[key].id))
+  requireValid(vector(production(restored,c),5))
+ }
  return restored
 }

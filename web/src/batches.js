@@ -6,6 +6,7 @@ export function tilesFor(grid,geometry,material){
  const tiles=new Map(),vertices=geometry.attributes.position
  const point=new T.Vector3()
  for(const lot of grid.lots){
+  if(lot.i>=grid.base)break
   const key=Math.floor(lot.x/12)+100*Math.floor(lot.z/12)
   if(!tiles.has(key))tiles.set(key,{indices:[],lots:[],bounds:new T.Box3()})
   const tile=tiles.get(key)
