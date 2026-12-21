@@ -92,6 +92,8 @@ The Japanese palettes reuse original Plop Town code from commit 3737ba0 under th
 
 Turf roofs on some wooden homes in Norway and, more often, the Faroe Islands are an artistic interpretation of Nordic torvtak: a lower pitch, grass browning towards the eaves and a dark retaining board. The country code picks them, and players can choose another style in Game settings.
 
+Painted front doors on most Irish homes and about half of Georgian brick homes are an artistic interpretation of Dublin doors and Irish village cottages: red, blue, green, yellow, plum, teal, orange or black, with darker panels and a brass knocker. Other homes keep natural wood doors.
+
 Map data © MapTiler and OpenStreetMap contributors. For the default globe put the full style URL in VITE_MAPTILER_STYLE in web/.env.local. It must provide terrain_rgb and maptiler_planet_v4. Restrict browser keys by origin. The style is visible in network requests and built assets. Never commit a local build or credentials.
 
 The region generator in scripts/regions.py simplifies [Natural Earth Admin 1](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/) into public/regions.json. Boundaries and coastal assignments can be off by several kilometres. Regional palettes draw on sources including [Basse-Zorn](https://www.cc-basse-zorn.fr/FR/Decouvrir/Patrimoine-historique/Maisons-alsaciennes-traditionnelles.html) and [La Prairie](https://cpcq.gouv.qc.ca/app/uploads/2020/06/SP-LaPrairie-06032015.pdf#page=44). A generic style covers missing regions.
