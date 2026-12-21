@@ -59,8 +59,19 @@ function housesAt(space,p,same){
 function wing(edge,length,ok,snap,meet=()=>null){
  const {a,b,n}=edge
  const k=Math.max(1,Math.round(length/bay)),step=length/k
+ const station=s=>{
+  if(!s)return [a,b]
+  const m=move(mix(a,b),n,s),w=distance(a,b)/2
+  if(edge.target){
+   const [u,v]=edge.target
+   return [mix(a,u,s/length),mix(b,v,s/length)]
+  }
+  const t=Math.cos(heading(a,b)-n-Math.PI/2)>0?n+Math.PI/2:n-Math.PI/2
+  return [move(m,t,-w),move(m,t,w)]
+ }
  const cut=(s0,s1)=>{
-  const q=ccw([move(a,n,s0),move(a,n,s1),move(b,n,s1),move(b,n,s0)])
+  const [u,v]=station(s0),[x,y]=station(s1)
+  const q=ccw([u,x,y,v])
   if(s0===0)for(let i=0;i<4;i++)q[i]=distance(q[i],a)<1e-9?a:distance(q[i],b)<1e-9?b:q[i]
   return q
  }
@@ -73,7 +84,7 @@ function wing(edge,length,ok,snap,meet=()=>null){
    // if one still fits.
    let lo=0,hi=step
    for(let r=0;r<8;r++){const s=(lo+hi)/2;if(ok(cut(j*step,j*step+s)))lo=s;else hi=s}
-   if(lo<.4)break
+   if(lo<.48)break
    q=cut(j*step,j*step+lo)
    const tight=q.map(p=>snap(p)??p)
    quads.push(ok(tight)?tight:q)
@@ -139,11 +150,14 @@ export function attach(space,cells,raw,{ok,same,tap=false}){
   const {a,b,n}=edge,m=mix(a,b),w=distance(a,b)
   let best=null
   for(const e of walls(space,cells,move(m,n,length),1.6,same)){
-   if(Math.cos(e.n-n)>-.9||Math.abs(e.w-w)>.35)continue
+   if(Math.cos(e.n-n)>-.75||Math.abs(e.w-w)>.48)continue
    const o=mix(e.a,e.b),dx=o.x-m.x,dz=o.z-m.z
    const along=dx*Math.cos(n)+dz*Math.sin(n),aside=Math.abs(-dx*Math.sin(n)+dz*Math.cos(n))
-   if(aside>.42||along<length-.5||along>length+1.05)continue
-   if(best==null||along<best)best=along
+   if(aside>Math.min(.95,along*.34)||along<.48||Math.abs(along-length)>=1)continue
+   if(best==null||Math.abs(along-length)<Math.abs(best-length)){
+    best=along
+    edge.target=distance(a,e.a)+distance(b,e.b)<distance(a,e.b)+distance(b,e.a)?[e.a,e.b]:[e.b,e.a]
+   }
   }
   return best??length
  }
@@ -159,7 +173,7 @@ export function attach(space,cells,raw,{ok,same,tap=false}){
  if(tap){
   if(housesAt(space,first,same))return
   // The nearest outer wall within a bay: one more bay against it.
-  const best=walls(space,cells,first,.9,same).filter(e=>e.d<.9&&Math.cos(e.n-heading(project(first,e.a,e.b),first))>.3).sort((x,y)=>x.d-y.d)[0]
+  const best=walls(space,cells,first,1,same).filter(e=>e.d<1&&Math.cos(e.n-heading(project(first,e.a,e.b),first))>.3).sort((x,y)=>x.d-y.d)[0]
   if(!best)return
   // Beside a long side: the bay doubles the depth. At an end: the row
   // carries on by one bay.
@@ -170,28 +184,34 @@ export function attach(space,cells,raw,{ok,same,tap=false}){
  const from=housesAt(space,first,same)
  let k=0
  if(from)while(k<raw.length-1&&housesAt(space,raw[k],same))k++
- const exit=raw[k]
- if(distance(exit,end)<.3)return
- const v=heading(exit,end)
+ const exit=from&&k===raw.length-1?raw[k-1]:raw[k]
+ if(!from&&distance(exit,end)<.15)return
+ const v=heading(from&&distance(first,end)>1?first:exit,end)
  // Less than about a bay from a wall counts as drawn from it.
- const reach=.85
- const near=walls(space,cells,exit,reach,same).filter(e=>e.d<=reach)
+ const reach=1
+ const near=walls(space,cells,exit,reach,same).filter(e=>e.d<reach)
  if(!near.length)return
  // Away from a wall: a wing, or the row carried on.
- const away=near.filter(e=>Math.cos(v-e.n)>.55).sort((x,y)=>(x.d-Math.cos(v-x.n)*.4)-(y.d-Math.cos(v-y.n)*.4))[0]
- if(away){
+ const away=near.filter(e=>Math.cos(v-e.n)>.55).sort((x,y)=>(x.d-Math.cos(v-x.n)*1.9)-(y.d-Math.cos(v-y.n)*1.9))[0]
+ if(away&&Math.cos(v-away.n)>.7){
+  // On a bowed facade the local normal can miss the other side of the
+  // block. Turn the first bay while keeping its original shared wall.
+  const q=away.lot.corners
+  if(Math.abs(turn(v-away.n))>.15&&Math.abs(turn(v-away.n))<.78&&
+     Math.abs(turn(heading(q[0],q[3])-heading(q[1],q[2])))>.04)away.n=v
   const length=Math.max(0,(end.x-away.a.x)*Math.cos(away.n)+(end.z-away.a.z)*Math.sin(away.n))
   const quads=wing(away,ahead(away,Math.max(length,away.w>.92?deep:bay)),ok,snap,meet)
   return quads.length?{quads,h:away.cell.h??1,kind:'wing'}:undefined
  }
  // Along a side: every outer wall on that side the stroke passes.
- const side=near.find(e=>Math.abs(Math.cos(v-e.t))>.8)
+ const side=near.filter(e=>Math.abs(Math.cos(v-e.t))>.8).sort((a,b)=>a.d-b.d)[0]
  if(!side)return
  const span=raw.map(p=>(p.x-side.a.x)*Math.cos(side.t)+(p.z-side.a.z)*Math.sin(side.t))
  const lo=Math.min(...span)-.3,hi=Math.max(...span)+.3
  const run=[]
  const seen=new Set()
- for(const p of raw)for(const e of walls(space,cells,p,1,same)){
+ const steps=Math.ceil(distance(exit,end)/.5)
+ for(let j=0;j<=steps;j++)for(const e of walls(space,cells,mix(exit,end,j/steps),1,same)){
   const key=e.i+':'+e.t.toFixed(3)
   if(seen.has(key)||Math.cos(e.n-side.n)<.9||e.d>1.1)continue
   const off=(mix(e.a,e.b).x-side.a.x)*Math.cos(side.n)+(mix(e.a,e.b).z-side.a.z)*Math.sin(side.n)

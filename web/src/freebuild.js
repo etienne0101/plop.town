@@ -37,7 +37,11 @@ export function guidedLot(grid,cells,hit,previous){
 }
 
 export function buildingDraft(game,camp,grid,id,path,finish=0,part=0){
- const cells={...camp.cells},stock=[...(camp.stock??game.stock)],next={...camp,cells,stock}
+ // Existing roofs only need local copies. Read neighbours through the
+ // original table, and keep enumeration for prerequisite checks.
+ const local=path.size&&camp.cells[path.keys().next().value]&&!game.catalog[id].requires&&id!=='fortress'
+ const cells=local?Object.create(camp.cells):{...camp.cells}
+ const stock=[...(camp.stock??game.stock)],next={...camp,cells,stock}
  for(const i of path.keys()){
   if(cells[i])cells[i]={...cells[i]}
   const error=build(game,next,i,id,false,grid,null,part)

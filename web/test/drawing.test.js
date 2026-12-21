@@ -353,7 +353,7 @@ test('A stroke or a tap from the side or the end of a house extends that very bu
  }
  assert.ok(validFree(c,grid.base))
  // Further away, a new building of its own.
- const apart=build('home',line(pt(0,3.4),pt(1.5,3.4)))
+ const apart=build('home',line(pt(0,4.6),pt(1.5,4.6)))
  assert.notEqual(apart.reason,'Extends the building')
 })
 

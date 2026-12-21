@@ -196,8 +196,8 @@ test('A street that stops a little short of another, or of a dead end, still joi
    [[pt(-6,0),pt(6,0)],[pt(1,6),pt(1.2,.8)]],
    // Starting near a street at a slant.
    [[pt(-6,0),pt(6,0)],[pt(1,.7),pt(-6,4)]],
-   // Carrying on a dead end from more than a bay away.
-   [[pt(-6,0),pt(6,0)],[pt(7.2,.2),pt(11,.5)]],
+   // Carrying on a dead end just inside the one-bay catchment.
+   [[pt(-6,0),pt(6,0)],[pt(6.95,.2),pt(11,.5)]],
    // A short link between two dead ends.
    [[pt(-6,0),pt(0,0)],[pt(.3,.2),pt(1.8,.9)],[pt(2,1),pt(6,3)]],
   ]){

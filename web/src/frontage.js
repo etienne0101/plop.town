@@ -129,7 +129,7 @@ function widths(backAt,from,to,joints=[]){
 
 // ok(q) tells whether a footprint is buildable. Returns quads, or nothing
 // when the stroke is not along a street.
-export function frontRow(space,raw,{ok,isolated=false,tap=false,depth=houseDepth,setback=0}){
+export function frontRow(space,raw,{ok,opposite=false,isolated=false,tap=false,depth=houseDepth,setback=0}){
  const reach=1.9
  const start=nearestStreet(space,raw[0],reach)
  if(!start)return
@@ -148,6 +148,9 @@ export function frontRow(space,raw,{ok,isolated=false,tap=false,depth=houseDepth
  if(tap){
   const side=Math.sign((raw[0].x-start.p.x)*Math.cos(start.t+right)+(raw[0].z-start.p.z)*Math.sin(start.t+right))||1
   for(const s of samples)if(s)s.side=side,s.f=frontOf(s.street,s.street.p,side,s.street.kept)
+ }
+ if(opposite)for(const s of samples)if(s){
+  s.side*=-1;s.f=frontOf(s.street,s.p,s.side,s.street.kept)
  }
  const quads=[],bad=[],graze=new Map(),all=runs(samples),runCount=all.length
  for(const run of all){

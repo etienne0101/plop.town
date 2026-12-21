@@ -2,19 +2,37 @@
 // contents of cells in place because the renderer keeps that reference.
 export function edits(c){
  const past=[],future=[]
- let before,lot
+ let before,lot,intermediate
  // A single home edit cannot change neighbours, zones or free-drawn corners.
  const subset=obj=>lot==null?obj??{}:Object.fromEntries((Array.isArray(lot)?lot:[lot]).map(i=>[i,obj?.[i]??null]))
  const snapshot=()=>structuredClone({
   cells:subset(c.cells),
-  free:subset(c.free?.lots),corners:lot==null?c.corners??{}:{},zones:lot==null?c.zones??{}:{},squares:lot==null?c.squares??{}:{},
+  free:subset(c.free?.lots),corners:lot==null?c.corners??{}:{},zones:lot==null?c.zones??{}:{},squares:lot==null?c.squares??{}:{},yards:lot==null?c.yards??{}:{},
   stock:c.stock,pop:c.pop,style:c.style
  })
- function begin(i){if(!before){lot=i;before=snapshot()}}
+ function begin(i,raw){
+  if(before)return
+  lot=raw?[...new Set([...i,...Object.keys(raw.patch).map(Number)])]:i
+  before=snapshot()
+  if(raw){
+   intermediate=structuredClone(before)
+   Object.assign(intermediate.cells,structuredClone(raw.patch))
+   Object.assign(intermediate.free,structuredClone(raw.lots))
+   raw.quote.cost.forEach((v,j)=>intermediate.stock[j]-=v)
+  }
+ }
  function end(){
   if(!before)return
   const after=snapshot()
-  for(const type of ['cells','zones','corners','free','squares']){
+  if(intermediate&&JSON.stringify(after)!==JSON.stringify(before)){
+   record(before,structuredClone(intermediate))
+   before=intermediate
+  }
+  record(before,after)
+  intermediate=before=null
+ }
+ function record(before,after){
+  for(const type of ['cells','zones','corners','free','squares','yards']){
    for(const k of new Set([...Object.keys(before[type]),...Object.keys(after[type])])){
     if(JSON.stringify(before[type][k])===JSON.stringify(after[type][k])){
      delete before[type][k];delete after[type][k]
@@ -23,21 +41,20 @@ export function edits(c){
     }
    }
   }
-  if(Object.keys(before.free).length||Object.keys(before.corners).length||Object.keys(before.squares).length||Object.keys(before.cells).length||Object.keys(before.zones).length||before.style!==after.style){
+  if(Object.keys(before.free).length||Object.keys(before.corners).length||Object.keys(before.squares).length||Object.keys(before.yards).length||Object.keys(before.cells).length||Object.keys(before.zones).length||before.style!==after.style){
    past.push({before,after});future.length=0
    if(past.length>60)past.shift()
   }
-  before=null
  }
  function move(redo=false){
   end()
   const entry=(redo?future:past).pop()
   if(!entry)return false
   const state=structuredClone(redo?entry.after:entry.before)
-  c.zones??={};c.corners??={};c.squares??={}
-  for(const type of ['cells','zones','corners','free','squares'])for(const [key,value] of Object.entries(state[type])){
+  c.zones??={};c.corners??={};c.squares??={};c.yards??={}
+  for(const type of ['cells','zones','corners','free','squares','yards'])for(const [key,value] of Object.entries(state[type])){
    const target=type==='free'?(c.free??={v:1,lots:{}}).lots:c[type]
-   if(value)target[key]=value
+   if(value!=null)target[key]=value
    else delete target[key]
   }
   if(c.free&&!Object.keys(c.free.lots).length)delete c.free
@@ -52,8 +69,8 @@ export function edits(c){
    const {before,after}=stack[i]
    if(before.style!==id&&after.style!==id)continue
    for(const state of [before,after])if(state.style===id)state.style=fallback
-   if(before.style===after.style&&['cells','corners','zones','free','squares'].every(k=>!Object.keys(before[k]??{}).length))stack.splice(i,1)
+   if(before.style===after.style&&['cells','corners','zones','free','squares','yards'].every(k=>!Object.keys(before[k]??{}).length))stack.splice(i,1)
   }
  }
- return {begin,end,move,forgetStyle,clear(){past.length=future.length=0;before=null}}
+ return {begin,end,move,forgetStyle,clear(){past.length=future.length=0;intermediate=before=null}}
 }

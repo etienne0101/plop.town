@@ -34,8 +34,13 @@ export function readSave(text){
   requireValid(c.site.mask.some(Boolean))
   const limit=c.gridVersion>=2?townMesh({...structuredClone(c),free:undefined},c.gridVersion===2).lots.length:ids.length
   requireValid(validFree(c,limit))
+  if(c.squares!==undefined)requireValid(record(c.squares)&&Object.entries(c.squares).every(([key,r])=>
+   /^-?\d{1,3},-?\d{1,3}$/.test(key)&&Number.isFinite(r)&&r>=0&&r<=2.6))
+  if(c.yards!==undefined)requireValid(record(c.yards)&&Object.values(c.yards).every(v=>['lane','shared','joined'].includes(v)))
   for(const [index,cell] of Object.entries(c.cells)){
    requireValid(/^\d+$/.test(index)&&typeof cell?.id==='string')
+   if(cell.apron)requireValid(Number.isInteger(cell.apron.k)&&cell.apron.k>=0&&cell.apron.k<4&&typeof cell.apron.deep==='boolean')
+   if(cell.beacon)requireValid(cell.id==='quay'&&[cell.beacon.x,cell.beacon.z,cell.beacon.deck].every(Number.isFinite))
   }
  }
  if(game.routeStats!=null){

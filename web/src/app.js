@@ -128,9 +128,6 @@ function navigate(){
 }
 function undo(redo=false){
  model.refresh()
- // Undo first swaps a tidied shape for the stroke as drawn.
- if(!redo&&model.roughen?.(()=>historyLog.move(false))){metrics.track('undo');render();save();say('Tracé à main levée');return}
- model.forgetRough?.()
  if(historyLog.move(redo)){metrics.track(redo?'redo':'undo');model.redraw();render();save();say(redo?'Modification rétablie':'Modification annulée')}
  else say(redo?'Rien à rétablir':'Aucune modification à annuler aujourd’hui')
 }
@@ -703,7 +700,7 @@ async function enter(c,source='open'){
    }
    commitFree(c,plan)
    firstHouse=false
-   model.redraw(selected,null,false,plan)
+   model.redraw(selected,null,false,plan.square?undefined:plan)
    if(isStreet(selected))nameStreetsLater(c,grid,Object.keys(plan.patch).map(Number))
    save()
    if(selected==='home'&&!Object.values(g.catalog).some(b=>b.requires==='home')){
@@ -779,8 +776,7 @@ async function enter(c,source='open'){
  }
  model=village($('#village'),c,(...args)=>{
   if(dialog.classList.contains('inspecting'))return false
-  model?.forgetRough?.()
-  if(!dragging)historyLog.begin(args[3]?.free&&!args[3].projectPlan?[...args[0],...args[3].remove]:selected==='home'&&!args[3]&&!args[4]&&Number.isInteger(args[0])?args[0]:undefined)
+  if(!dragging)historyLog.begin(args[3]?.building&&!args[3].levels?args[0]:args[3]?.free&&!args[3].projectPlan&&!args[3].square?[...args[0],...args[3].remove]:selected==='home'&&!args[3]&&!args[4]&&Number.isInteger(args[0])?args[0]:undefined,args[3]?.intermediate)
   const result=modify(...args)
   if(result&&!args[4]&&selected!=='remove'){
    const sound=model.activity.plop,id=selected
@@ -790,7 +786,7 @@ async function enter(c,source='open'){
   if(result!==null)metrics.build(args[4]?'remove':selected,result,g.day,freeTool()?'free':'grid')
   if(!dragging)historyLog.end()
   return result
- },false,()=>dialog.classList.contains('inspecting')?{id:'nav'}:({id:selected,fortified,fortPart,profile:streetStyles[selected]??0,routeMode,finish:finish[selected],sketch:!elevated&&!routeMode&&!porchMode&&!!g.catalog[selected]&&!detached(selected),points:linear,isolated:canArch({id:selected})&&placement()==='alone',elevated:elevated&&isStreet(selected)&&!['bridge','quay'].includes(selected),fill:porchMode===2,porch:!!porchMode&&!folded&&!!g.catalog[selected]&&canArch({id:selected}),kind:selected==='bridge'?bridgeKind:variant,free:freeTool(),linear:touchUI.matches||linear||selected==='pedestrian'&&streetStyles.pedestrian===3||!!routeMode||selected==='cycleway',unit:g.catalog[selected]?.cost,price,quote:plan=>quoteLine(g,c,selected,plan)}),{
+ },false,()=>dialog.classList.contains('inspecting')?{id:'nav'}:({id:selected,fortified,fortPart,profile:streetStyles[selected]??0,routeMode,finish:finish[selected],sketch:!elevated&&!routeMode&&!porchMode&&!!g.catalog[selected],points:linear,isolated:canArch({id:selected})&&placement()==='alone',elevated:elevated&&isStreet(selected)&&!['bridge','quay'].includes(selected),fill:porchMode===2,porch:!!porchMode&&!folded&&!!g.catalog[selected]&&canArch({id:selected}),kind:selected==='bridge'?bridgeKind:variant,free:freeTool(),linear:touchUI.matches||linear||selected==='pedestrian'&&streetStyles.pedestrian===3||!!routeMode||selected==='cycleway',unit:g.catalog[selected]?.cost,price,quote:plan=>quoteLine(g,c,selected,plan)}),{
   game:g,save,
   scenery:offline||c.generated?null:async()=>{
    const key=sessionStorage.getItem(keySlot),preset=import.meta.env.VITE_MAPTILER_STYLE

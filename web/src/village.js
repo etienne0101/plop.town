@@ -1,6 +1,8 @@
+import {drawApron} from './shoreBuilding.js'
 import {draft} from './drawing.js'
 import {append,distance} from './stroke.js'
 import {demonstrate,hints,roadSurface,yardSurface} from './drawView.js'
+import {reshapeCourt} from './courtDrawing.js'
 import {backyards,gardenStyle,courtKinds} from './backyards.js'
 import {label} from './labels.js'
 import {icon} from './hud.js'
@@ -10,7 +12,7 @@ import {escarpments} from './escarpment.js'
 import {scenery} from './scenery.js'
 import {groundProfile} from './foundations.js'
 import {limestoneSites,ledges} from './limestone.js'
-import {marineTool,pierPoint,pierPlan,drawPier,marina} from './marina.js'
+import {marineTool,pierPoint,pierPlan,drawPier,marina,lightModel,waterfrontStyle,lighthouse} from './marina.js'
 import {patrols,place,watchtower} from './defence.js'
 import {styles,options} from './styles.js'
 import {neighbourhoodGuide} from './advice.js'
@@ -18,7 +20,7 @@ import {profiles,urbanPlan,dailyEvent,streetscape,fair} from './urban.js'
 import {shoreRock,slopeRock,granite} from './coast.js'
 import {bridgeLabels} from './bridgeLabels.js'
 import {streetLabels} from './streetNames.js'
-import {squareKey,squareRadius,squareRoom} from './streetNet.js'
+import {squareKey,squareRadius,squareRoom,squareNodes} from './streetNet.js'
 import {crossings} from './footprints.js'
 import {automaticCrossing,boulevardCrossing,overpass,drawOverpass} from './overpass.js'
 import {textiles} from './festoons.js'
@@ -694,9 +696,46 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  const courtLayer=document.createElement('div')
  courtLayer.className='court-choices'
  if(!preview)root.append(courtLayer)
- const courtNames={lane:'Separate gardens with a lane',joined:'Touching gardens',shared:'Shared court'}
+ const courtNames={lane:'Individual gardens',joined:'Join gardens',shared:'Shared court'}
+ let courtMenu
+ function closeCourt(){courtMenu?.remove();courtMenu=null}
+ function openCourt(b,c){
+  closeCourt()
+  courtMenu=document.createElement('div')
+  courtMenu.className='court-menu'
+  courtMenu.translate=false
+  const action=(title,fn,chosen=false)=>{
+   const button=document.createElement('button')
+   button.type='button';button.textContent=label(title)
+   button.setAttribute('aria-pressed',String(chosen))
+   button.onclick=()=>{closeCourt();fn()}
+   courtMenu.append(button)
+  }
+  for(const kind of courtKinds){
+   if(c.lots&&kind==='joined')continue
+   action(courtNames[kind],()=>{
+    play.begin()
+    camp.yards={...camp.yards,[c.key]:kind}
+    play.end();refreshYards()
+   },kind===c.kind)
+  }
+  if(c.lots)action(c.round?'Square court':'Round court',()=>{
+   const next=reshapeCourt(camp,grid,c,sample)
+   if(!next){status.textContent=label('No room here');return}
+   play.begin()
+   Object.assign(camp.free.lots,next)
+   if(!camp.yards?.[c.key])camp.yards={...camp.yards,[c.key]:c.round?'lane':'shared'}
+   play.end();redraw()
+  })
+  action('Close',()=>b.focus())
+  root.append(courtMenu)
+  const rect=b.getBoundingClientRect(),parent=root.getBoundingClientRect()
+  courtMenu.style.left=Math.max(6,Math.min(root.clientWidth-courtMenu.offsetWidth-6,rect.left-parent.left+rect.width/2-courtMenu.offsetWidth/2))+'px'
+  courtMenu.style.top=Math.max(6,Math.min(root.clientHeight-courtMenu.offsetHeight-6,rect.bottom-parent.top+4))+'px'
+  courtMenu.firstChild.focus()
+ }
  function refreshYards(){
-  yardTimer=0
+  yardTimer=0;closeCourt()
   refreshCrossings()
   if(yardMesh){yardMesh.parent?.remove(yardMesh);yardMesh.geometry.dispose();yardMesh=null}
   if(!grid.space||!camp.free){yards={plots:[],courts:[],fronts:[]};courtLayer.replaceChildren();draw();return}
@@ -710,10 +749,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    b.title=b.ariaLabel=label(courtNames[c.kind])
    b.onclick=e=>{
     e.stopPropagation()
-    const next=courtKinds[(courtKinds.indexOf(c.kind)+1)%courtKinds.length]
-    camp.yards={...camp.yards,[c.key]:next}
-    status.textContent=label(courtNames[next]);status.classList.remove('invalid')
-    refreshYards();play?.save?.()
+    openCourt(b,c)
    }
    return b
   }))
@@ -727,7 +763,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  if(!preview)root.append(crossLayer)
  let nodes=[],squareRing=null
  function refreshCrossings(){
-  nodes=camp.free&&grid.space?crossings(grid,camp.cells):[]
+  nodes=grid.space?squareNodes(grid,camp.squares,crossings(grid,camp.cells)):[]
   crossLayer.replaceChildren(...nodes.map(n=>{
    const b=document.createElement('button')
    b.type='button';b.className='crossing-handle'
@@ -739,7 +775,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  function widen(e,n,b){
   e.preventDefault();e.stopPropagation()
   b.setPointerCapture(e.pointerId)
-  const key=squareKey(n.p),max=squareRoom(grid.space,n.p),before=camp.squares?.[key]
+  const key=squareKey(n.p),max=Math.max(0,squareRoom(grid.space,n.p)-.1),before=camp.squares?.[key]
   let r=squareRadius(n,camp.squares)
   squareRing??=new T.Mesh(new T.RingGeometry(.94,1,48).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xfff1c4,transparent:true,opacity:.85,depthTest:false}))
   squareRing.renderOrder=9
@@ -756,10 +792,12 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    r=Math.min(max,distance(p,n.p))
    show()
   }
-  b.onpointerup=b.onpointercancel=()=>{
+  b.onpointerup=b.onpointercancel=event=>{
    b.onpointermove=b.onpointerup=b.onpointercancel=null
    objects.remove(squareRing)
-   const next=r<.3?0:Math.round(r*20)/20
+   if(event.type==='pointercancel'){draw();return}
+   if(Math.hypot(event.clientX-e.clientX,event.clientY-e.clientY)<5)r=Math.min(max,r<.3?.82:r+.2)
+   const next=r<.3?0:Math.min(max,Math.round(r*20)/20)
    if(next!==(before??squareRadius(n,{}))){
     play?.begin?.()
     camp.squares={...camp.squares,[key]:next}
@@ -820,7 +858,13 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   names?.rebuild(camp,grid)
   const posts=new Set()
   // No benches or lamps left standing inside a square or a roundabout.
-  const opened=camp.free?crossings(grid,cells).map(n=>({p:n.p,r:squareRadius(n,camp.squares)})).filter(n=>n.r>=.3):[]
+  const opened=grid.space?squareNodes(grid,camp.squares,crossings(grid,cells)).map(n=>({p:n.p,arms:n.arms,r:squareRadius(n,camp.squares)})).filter(n=>n.r>=.3):[]
+  for(const {p,r,arms} of opened)if(arms.length>4){
+   const y=sample(p.x,p.z)+.06
+   for(const [h,w,d,color] of [[0,.38,.06,0xa29380],[.06,.31,.012,0x68b2bf],[.07,.08,.17,0xe4d6b8],[.24,.18,.032,0xc8b39c]]){
+    put(6,p.x,y+h,p.z,Math.min(w,r),d,Math.min(w,r),color)
+   }
+  }
   const inSquare=l=>opened.some(n=>Math.hypot(l.x-n.p.x,l.z-n.p.z)<n.r+.35)
   for(const key of Object.keys(cells)){
    const i=+key,l=grid.lots[i],cell=cells[i]
@@ -829,13 +873,20 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    active=i
    const {id,h}=cell
    if(cell.over){active=-1;bridgeSurface(cell.over,streets);active=i}
+   if(cell.apron&&l.free){
+    active=-1;drawApron(l,cell.apron,grid,cells,sample,put);active=i
+   }
    if(cell.detached&&l.free&&!l.neighbors.some(j=>cells[j]?.id===id)){
     const y=altitude(x+.57,z)
     put(5,x+.57,y+.09,z,.12,.23,.47,0x678147)
    }
    if(id==='span')continue
    if(id==='bridge')continue
-   if(cell.piers){active=-1;drawPier(cell,sample,put);continue}
+   if(cell.piers){
+    active=-1;drawPier(cell,sample,put)
+    if(cell.beacon)lighthouse(cell.beacon,2,waterfrontStyle(camp,'port'),put,lightModel(camp))
+    continue
+   }
    if(id==='quay'){active=-1;drawDeck(cell,cells,sample,put,camp.center[1]);continue}
    if(isStreet(id)){if(!cell.fly&&!cell.tunnel&&!(l.free&&opened.length&&inSquare(l)))landscaping(i,cell,cells);continue}
    if(id==='wall'){wallSegments(l,cell,posts);continue}
@@ -1097,7 +1148,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
      warp.reshape(l);height[i]=sample(l.x,l.z)
     }
     for(const tile of woods.values())if(!proposal||proposal.good.some(q=>Math.abs(q[0].x-tile.x)<9&&Math.abs(q[0].z-tile.z)<9))dirtyForest.add(tile)
-    if(proposal&&extensions.length<18){
+    if(proposal&&!proposal.remove.size&&extensions.length<18){
      if(change==='home'){placeHomes(proposal);return}
      // Submit the carriageway on release. Batch the more expensive
      // junctions, street furniture and route updates with the next merge.
@@ -1300,8 +1351,8 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    if(!far)lightWindow()
    labels?.layout(camera,false)
    names?.layout(camera,sample,!far&&camera.zoom>.9&&!windowView?.active)
-   if(!preview)layoutCourts(!far&&camera.zoom>1.1&&!windowView?.active&&!strokeState)
-   if(!preview)layoutCrossings(!far&&camera.zoom>.9&&!windowView?.active&&!strokeState&&isStreet(tool().id)&&!!tool().sketch)
+   if(!preview)layoutCourts(camera.zoom>.32&&!windowView?.active&&!strokeState&&!isStreet(tool().id)&&tool().id!=='remove')
+   if(!preview)layoutCrossings(camera.zoom>.56&&!windowView?.active&&!strokeState&&isStreet(tool().id)&&!!tool().sketch)
    advice?.layout()
    if(activity)activity.show(true,light)
    else renderer.render(scene,camera)
@@ -1507,7 +1558,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    const floor=c?Math.min(c.h-1,first.level):1
    const plane=floorBase(first.i)+floor*.5
    const point=ray.ray.at((plane-ray.ray.origin.y)/ray.ray.direction.y,new T.Vector3())
-   const i=grid.nearest(point.x,point.z)
+   const i=grid.space?.at(point)?.l.i??grid.nearest(point.x,point.z)
    const l=grid.lots[i]
    if(!l||Math.hypot(l.x-point.x,l.z-point.z)>1)return false
    hit={i,x:point.x,z:point.z}
@@ -1583,7 +1634,11 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
      active=+key
      const delta={...cell,edges:cell.edges&~(cells[key]?.edges||0)}
      if(id==='bridge')continue
-     if(cell.piers){active=-1;drawPier(cell,sample,put);continue}
+     if(cell.piers){
+    active=-1;drawPier(cell,sample,put)
+    if(cell.beacon)lighthouse(cell.beacon,2,waterfrontStyle(camp,'port'),put,lightModel(camp))
+    continue
+   }
      if(id==='quay'){active=-1;drawDeck(cell,draft,sample,put,camp.center[1])}
      else if(id==='wall')wallSegments(grid.lots[key],delta,posts)
      else landscaping(+key,delta,draft)
@@ -1700,6 +1755,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  const inkView=hints(scene,sample)
  let strokeState=null,pins=[],placing=false,panKey=false,inkFrame=0,autoFrame=0,keyboard=null
  const cancelInk=()=>{
+  status.style.cssText=''
   cancelAnimationFrame(inkFrame);cancelAnimationFrame(autoFrame)
   inkFrame=autoFrame=0;strokeState=null;pins=[];placing=false;inkView.hide()
  }
@@ -1714,13 +1770,16 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   if(isStreet(t.id))t={...t,blocked:excluded??=neighbours(camp,play.game.camps).blocked}
   const d=draft(play.game,camp,grid,raw,t,sample,anchor)
   const error=d.error
-  const message=d.hint?error:error?(error.startsWith('Il manque')?'Need more supplies':['Too steep','Too narrow','On water'].includes(error)?error:'No room here'):d.work?.kind?({stone:'Stone bridge',wood:'Wooden bridge',double:'Double bridge'})[d.work.kind]:d.reason
+  const message=d.hint?error:error?(error.startsWith('Il manque')?'Need more supplies':['Too steep','Bridges too close','On water'].includes(error)?error:'No room here'):d.work?.kind?({stone:'Stone bridge',wood:'Wooden bridge',double:'Double bridge'})[d.work.kind]:d.reason
   status.textContent=(message?label(message)+'  ':'')+(d.quote?t.price(d.quote):'')
   status.classList.toggle('invalid',!!error&&!d.hint)
   if(d.work?.patch&&!error){
    active=-1;target=ghost
    riverSpans(d.work.patch,sample,deck=>bridgeSurface(deck,ghosts))
-   for(const cell of Object.values(d.work.patch))if(cell.piers)drawPier(cell,sample,put)
+   for(const cell of Object.values(d.work.patch))if(cell.piers){
+    drawPier(cell,sample,put)
+    if(cell.beacon)lighthouse(cell.beacon,2,waterfrontStyle(camp,'port'),put,lightModel(camp))
+   }
    ghost.flush(ghosts,true);target=real
   }
   inkView.show(d,t.id,grid);draw()
@@ -1743,6 +1802,13 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   if(!p){s.outside=true;return}
   s.outside=false
   const t={...tool(),alt:e.altKey}
+  if(s.touch){
+   const box=canvas.getBoundingClientRect()
+   status.style.left=Math.max(106,Math.min(box.width-106,e.clientX-box.left))+'px'
+   status.style.top=(e.clientY-box.top<130?e.clientY-box.top+50:e.clientY-box.top-82)+'px'
+   status.style.bottom='auto'
+   t.magnet=Math.min(1.9,28*8/(canvas.clientHeight*camera.zoom))
+  }
   if(t.id!==s.id){refresh();return}
   if(t.points)s.raw=pins.concat([p])
   else if(Math.hypot(e.clientX-s.x,e.clientY-s.y)>(s.touch?8:4)||s.raw.length>1)append(s.raw,p,Math.max(.04,12/canvas.clientHeight/camera.zoom))
@@ -1750,15 +1816,15 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    // Starting on a house raises every house the stroke crosses. Leaving
    // the houses for open ground draws a wing of the first one instead.
    const hit=s.raw.length>1?pick(e):null
-   const house=hit&&cells[hit.i]&&!isStreet(cells[hit.i].id)&&cells[hit.i].zone==null
-   const under=grid.space?.near(p,o=>!o.road&&o.l.free&&o.cell.zone==null&&inQuad(o.q,p))
+   const house=hit&&canArch(cells[hit.i])
+   const under=grid.space?.near(p,o=>o.l.free&&canArch(o.cell)&&inQuad(o.q,p))
    if(s.raw.length>1&&!house&&!under&&Math.hypot(e.clientX-s.x,e.clientY-s.y)>14){s.existing=null;s.raise.clear();s.plan=null;resetPlan()}
    else{
     inkView.hide()
     const grow=house&&!s.raise.has(hit.i)
     if(grow)s.raise.set(hit.i,hit)
     // Rebuild the preview only when the set of houses changes.
-    if(grow||!s.shown){s.shown=true;showBuilding(s.raise,t)}
+    if(grow||!s.shown){s.shown=true;s.upper=showBuilding(s.raise,t)}
     return
    }
   }
@@ -1771,12 +1837,9 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     activity?.plop?.('path')
     if(s.touch&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate?.(8)
    }
-   s.snap=s.plan.snap
+   s.snap={...s.plan.snap,intent:s.plan.intent}
   }
  }
- // The last tidied shape and its stroke: the first undo swaps it for the
- // shape as drawn, the second one removes it.
- let handDrawn=null
  function confirmInk(d){
   const message=status.textContent
   const t=tool()
@@ -1786,18 +1849,12 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    if(!d?.hint){status.classList.add('invalid');play?.blocked?.()}
    return
   }
+  if(d.rough&&!d.remove.size&&!d.projectPlan){
+   const raw=draft(play.game,camp,grid,d.rough,{...t,rough:true},sample)
+   if(raw.free&&!raw.error&&!raw.bad.length&&!raw.remove.size&&!raw.square&&
+      (d.good.length!==raw.good.length||d.good.some((q,k)=>q.some((p,i)=>distance(p,raw.good[k][i])>.055))))d.intermediate=raw
+  }
   onBuild(Object.keys(d.patch??{}).map(Number),grid,null,d.work??d)
-  handDrawn=d.rough&&!d.work?{raw:d.rough,t:{...t,rough:true}}:null
- }
- function roughen(undo){
-  const r=handDrawn
-  handDrawn=null
-  if(!r||tool().id!==r.t.id||!undo())return false
-  redraw()
-  const t=isStreet(r.t.id)?{...r.t,blocked:excluded??=neighbours(camp,play.game.camps).blocked}:r.t
-  const d=draft(play.game,camp,grid,r.raw,t,sample)
-  if(!d.error)onBuild(Object.keys(d.patch??{}).map(Number),grid,null,d)
-  return true
  }
  function scrollInk(){
   autoFrame=0
@@ -1824,7 +1881,8 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   resetPlan();start=null
   const hit=buildingTool(t)?pick(e):null
   const i=hit?.i
-  const existing=i!=null&&cells[i]&&!isStreet(cells[i].id)&&cells[i].zone==null?i:null
+  if(canArch(cells[i]))Object.assign(p,{x:hit.x,z:hit.z,i})
+  const existing=i!=null&&canArch(cells[i])?i:null
   strokeState={id:t.id,pointer:e.pointerId,x:e.clientX,y:e.clientY,raw:[p],touch,existing,raise:new Map(existing!=null?[[existing,hit]]:[])}
   sketchMove(e)
  }
@@ -1843,8 +1901,8 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   }else if(s.existing!=null&&buildingTool(t)){
    const lots=[...s.raise.keys()]
    refresh()
-   if(lots.length>1){play?.begin();for(const i of lots)onBuild(i,grid);play?.end()}
-   else onBuild(s.existing,grid)
+   if(s.upper)onBuild(lots,grid,null,{building:true,...s.upper})
+   else play.blocked?.()
   }else if(s.raw.length===1&&profiles[t.id]&&cells[s.raw[0].i]?.id===t.id&&(cells[s.raw[0].i].profile??0)!==t.profile){
    refresh();onBuild(s.raw[0].i,grid,null,{restyle:true})
   }else if(s.raw.length===1&&['bridge','quay','port','marina'].includes(t.id)){
@@ -1907,7 +1965,20 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    if(chain&&routed(id)){origin=end;highlight(null)}
   }
  }
+ // OrbitControls handles two-finger pan and zoom. Apply only the
+ // change in angle here, with a small dead band for a pinching finger.
+ let twist
+ canvas.addEventListener('touchmove',e=>{
+  if(e.touches.length!==2){twist=null;return}
+  const [a,b]=e.touches
+  const angle=Math.atan2(b.clientY-a.clientY,b.clientX-a.clientX)
+  if(twist==null)twist=angle
+  const delta=Math.atan2(Math.sin(angle-twist),Math.cos(angle-twist))
+  if(Math.abs(delta)>.028){controls.rotateLeft(delta);twist=angle}
+ },{passive:true})
+ for(const event of ['touchstart','touchend','touchcancel'])canvas.addEventListener(event,()=>{twist=null},{passive:true})
  canvas.addEventListener('pointerdown',e=>{
+  closeCourt()
   if(e.pointerType==='touch'&&!e.isPrimary){
    // A second finger must never finish a building on another plot.
    start=null
@@ -1915,12 +1986,15 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    if(painting){painting=erasing=false;play?.end()}
    return
   }
+  if(!preview&&e.button===1){
+   start=null;refresh();return
+  }
   if(!preview&&e.button===2){
    if(painting)play?.end()
    painting=erasing=false;refresh();start=null;right=[e.clientX,e.clientY];return
   }
   if(panKey||e.shiftKey&&!preview){controls.mouseButtons.LEFT=T.MOUSE.PAN;controls.touches.ONE=T.TOUCH.PAN;start=null;return}
-  if(e.pointerType==='touch')controls.touches.TWO=tool().sketch||tool().id!=='nav'?T.TOUCH.DOLLY_PAN:T.TOUCH.DOLLY_ROTATE
+  if(e.pointerType==='touch')controls.touches.TWO=T.TOUCH.DOLLY_PAN
   if(!preview&&e.button===0&&tool().sketch&&advice?.removal==null&&!origin){
    startInk(e,tool());return
   }
@@ -2000,7 +2074,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   }
   if(e.button===2&&unmoved(right,e)){
    const id=tool().id
-   if(origin||id==='nav')refresh()
+   if(origin)refresh()
    else{
     const hit=pick(e)
     if(hit&&tool().porch){
@@ -2041,7 +2115,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    }
    if(!['quay','port','marina','bridge'].includes(t.id)){
     const hit=buildingTool(t)&&pick(e)
-    if(hit&&cells[hit.i]&&!isStreet(cells[hit.i].id)&&cells[hit.i].zone==null){
+    if(hit&&canArch(cells[hit.i])){
      inkView.hide();showBuilding(new Map([[hit.i,hit]]),t);return
     }
     tracePreview([p],{...t,alt:e.altKey});return
@@ -2188,6 +2262,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  // Two fingers on a trackpad move the map, as in map and design tools.
  // A pinch (reported with ctrlKey) and a mouse wheel still zoom.
  canvas.addEventListener('wheel',e=>{
+  if(strokeState||placing)refresh()
   if(e.ctrlKey||preview)return
   const pad=e.deltaMode===0&&(e.deltaX!==0||e.wheelDeltaY&&e.wheelDeltaY%120!==0)
   if(!pad)return
@@ -2238,7 +2313,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   camera.zoom=T.MathUtils.clamp(v.zoom||1,controls.minZoom,controls.maxZoom)
   camera.updateProjectionMatrix();controls.update();draw()
  }
- return {activity,redraw,mergeHomes,roughen,forgetRough(){handDrawn=null},names(){names?.rebuild(camp,grid);draw()},focus,grid,coast,shoreFocus,cameraStep,view:()=>windowView?.view()||view(),setView,syncSun:()=>climate?.sync(),planning:()=>!!origin||!!sketch||!!strokeState||placing,district(){
+ return {activity,redraw,mergeHomes,names(){names?.rebuild(camp,grid);draw()},focus,grid,coast,shoreFocus,cameraStep,view:()=>windowView?.view()||view(),setView,syncSun:()=>climate?.sync(),planning:()=>!!origin||!!sketch||!!strokeState||placing,district(){
   focus(false,(districtIndex+1)%grid.hubs.length)
   return (districtIndex+1)+' / '+grid.hubs.length
  },refresh,dispose(){
@@ -2258,7 +2333,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   for(const obj of [mat,lawn,futureLawn,ghostMat,roofMat,...shapes,geometry,terrain,border.geometry,border.material])obj.dispose()
   cloth?.geometry.dispose();clothMat.dispose()
   yard?.geometry.dispose();yardMat.dispose();deckMat.dispose();deckGhost.dispose()
-  sun.shadow.dispose();status.remove();labels?.dispose();names?.dispose();clearTimeout(yardTimer);courtLayer.remove();crossLayer.remove();yardMesh?.geometry.dispose()
+  sun.shadow.dispose();status.remove();labels?.dispose();names?.dispose();clearTimeout(yardTimer);closeCourt();courtLayer.remove();crossLayer.remove();yardMesh?.geometry.dispose()
   renderer.dispose();renderer.forceContextLoss();canvas.remove()
  }}
 }

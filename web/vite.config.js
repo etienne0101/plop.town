@@ -40,6 +40,6 @@ const sharedSimulation={
 }
 
 export default defineConfig({
- build:{copyPublicDir:false},
+ build:{copyPublicDir:false,minify:'terser',terserOptions:{compress:{passes:2}}},
  plugins:[sharedSimulation,compactLabels,soundBank(),publicStories(),{name:'public-pages',configureServer:publicPages,configurePreviewServer:publicPages}]
 })

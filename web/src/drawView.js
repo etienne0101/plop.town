@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {mix,distance,move,heading,turn} from './stroke.js'
-import {kerbFillets,squareRadius} from './streetNet.js'
+import {kerbFillets,squareRadius,squareNodes} from './streetNet.js'
 import {crossings} from './footprints.js'
 import {isStreet} from './streets.js'
 import {monumentSize} from './zones.js'
@@ -36,11 +36,11 @@ export function hints(scene,sample){
   const flat=d.projectPlan?.kind==='plaza'||isStreet(id)||terrace(id)||['garden','pasture','marina'].includes(id)
   // Streets preview as a ribbon with its two edges; houses as boxes.
   // Problems are a soft red fill, never a mesh of thin red lines.
-  function shape(q,tint,ghost=true,outline=true){
+  function shape(q,tint,ghost=true,outline=true,levels=1){
    color.setHex(tint)
    let y=-Infinity
    for(const p of q)y=Math.max(y,sample(p.x,p.z))
-   const h=flat||!ghost?0:monument||(id==='wall'?.5:.56)
+   const h=flat||!ghost?0:monument||(id==='wall'?.5:.06+.5*levels)
    if(outline)for(let i=0;i<4;i++){
     const p=q[i],b=q[(i+1)%4],a=sample(p.x,p.z)+.035,c=sample(b.x,b.z)+.035
     if(flat&&(i===1||i===3))continue
@@ -53,8 +53,17 @@ export function hints(scene,sample){
    for(const i of [0,1,2,2,3,0])face(q[i],h?y+h:sample(q[i].x,q[i].z)+.04)
   }
   const tint=d.error?0xff7a5c:d.alternative?0xffcf5a:0xfff1c4
+  if(d.square){
+   const o=d.square,y=p=>sample(p.x,p.z)+.06
+   color.setHex(0xffedbb)
+   for(let j=0;j<36;j++){
+    const a=move(o,j*Math.PI/18,o.r+.1),b=move(o,(j+1)*Math.PI/18,o.r+.1)
+    face(o,y(o));face(b,y(b));face(a,y(a));line(a,y(a));line(b,y(b))
+   }
+  }
   for(const q of d.cursor??[])shape(q,0xfff1c4,true,true)
-  for(const q of d.good)shape(q,d.under?.has(q)?0x9b8f80:tint,true,!d.error)
+  const cells=Object.values(d.patch??{})
+  d.good.forEach((q,k)=>shape(q,d.under?.has(q)?0x9b8f80:tint,true,!d.error,cells[k]?.h))
   for(const q of d.bad)shape(q,0xff5a3c,true,false)
   for(const i of d.remove)shape(grid.lots[i].corners,0xeb966e,false,false)
   // A refused stroke with nothing to show is a soft band, never a bare
@@ -252,8 +261,21 @@ export function roadSurface(grid,cells,sample,material,parent,added,squares={}){
    for(let n=1;n<k.arc.length;n++){tri(k.corner,k.arc[n-1],k.arc[n],lift);tri(k.corner,k.arc[n],k.arc[n-1],lift)}
   }
   // Squares and roundabouts at crossings.
-  for(const node of crossings(grid,cells)){
+  for(const node of squareNodes(grid,squares,crossings(grid,cells))){
    const r=squareRadius(node,squares)
+   if(node.arms.length===4&&r<1){
+    for(const arm of node.arms){
+     if(arm.path)continue
+     const t=arm.t,centre=move(node.p,t,Math.max(.73,r+.26))
+     color.setHex(0xf4e5cd);code=0
+     for(let j=-2;j<=2;j++){
+      const mid=move(centre,t+Math.PI/2,j*arm.width*.26)
+      const a=move(mid,t,-.098),b=move(mid,t,.098),n=t+Math.PI/2,w=arm.width*.067
+      const q=[move(a,n,-w),move(b,n,-w),move(b,n,w),move(a,n,w)]
+      tri(q[0],q[1],q[2],.061);tri(q[0],q[2],q[3],.061)
+     }
+    }
+   }
    if(r<.3)continue
    const o=node.p,disc=(rr,tint,y,n=36)=>{color.setHex(tint);for(let k=0;k<n;k++){const a=move(o,k*2*Math.PI/n,rr),b=move(o,(k+1)*2*Math.PI/n,rr);tri(o,a,b,y);tri(o,b,a,y)}}
    code=9;disc(r+.1,0xd1c1a5,.05)
@@ -267,7 +289,7 @@ export function roadSurface(grid,cells,sample,material,parent,added,squares={}){
   // Turning circles at long dead ends.
   for(const i of roads){
    const c=cells[i],l=grid.lots[i]
-   if(!['roman','avenue','pedestrian'].includes(c.id)||(l.links?.length))continue
+   if(l.links?.length||c.tunnel)continue
    for(const side of [0,2]){
     if(l.neighbors[side]>=0)continue
     let run=0,j=i,from=-1
@@ -276,10 +298,10 @@ export function roadSurface(grid,cells,sample,material,parent,added,squares={}){
      const next=grid.lots[j].neighbors.find((k,s)=>(s===0||s===2)&&k>=0&&k!==from&&cells[k]?.id===c.id)
      from=j;j=next??-1
     }
-    if(run<4.8)continue
+    const turn=run>=4.8
     const [p0,p1]=side===0?[l.corners[1],l.corners[2]]:[l.corners[3],l.corners[0]]
-    const m=mix(p0,p1),t=side===0?heading(...axis(l)):heading(axis(l)[1],axis(l)[0]),R=distance(p0,p1)/2*.82
-    const o=move(m,t,R*.55)
+    const m=mix(p0,p1),t=side===0?heading(...axis(l)):heading(axis(l)[1],axis(l)[0]),R=distance(p0,p1)/2*(turn?1.15:.8)
+    const o=move(m,t,turn?R*.42:0)
     if(grid.space?.near(o,it=>!it.road&&distance(it.l,o)<R+.55))continue
     for(const [rr,tint,y,kind] of [[R+.12,0xd1c1a5,.022,9],[R*(1-2*kerbShare(c.id))+.12,carriage(c.id),.033+.003*(rank[c.id]??3),paveCode[c.id]??3]]){
      color.setHex(tint);code=kind
@@ -356,9 +378,9 @@ export function yardSurface(yards,sample,material,parent){
    wall(p.quad[3],p.quad[0],.07,.035)
    if(p.court!=='joined')wall(p.quad[2],p.quad[3],.07,.035)
   }
-  if(!shared&&p.depth>.45&&hash(p.i)<40)tree(mix(mix(p.quad[2],p.quad[3]),mix(p.quad[0],p.quad[1]),.35),.09)
+  if(yards.trees!==false&&!shared&&p.depth>.45&&hash(p.i)<40)tree(mix(mix(p.quad[2],p.quad[3]),mix(p.quad[0],p.quad[1]),.35),.09)
  }
- for(const c of yards.courts)if(c.kind==='shared')tree({x:c.x,z:c.z},.16)
+ for(const c of yards.courts)if(yards.trees!==false&&c.kind==='shared')tree({x:c.x,z:c.z},.16)
  // Front gardens: a paved path to the door, low box hedges along the
  // pavement with a gap for the path, flower beds under the windows and,
  // now and then, a small wooden terrace.

@@ -364,3 +364,8 @@ body.at-window #village canvas:active{cursor:grabbing}
 .tray.picked .items>:not(.gold),.tray.picked .palette>.prev,.tray.picked .palette>.more{display:none}
 .tray.picked .items>.gold::after{content:'';position:absolute;right:10px;top:50%;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg);opacity:.55}
 .tray.picked .items>.gold{position:relative}
+.court-menu{position:absolute;display:grid;gap:3px;z-index:6;padding:5px;border-radius:14px;background:white;box-shadow:0 5px 26px #18282944}
+.court-menu button{border:0;border-radius:9px;background:white;color:#162e4a;min-height:36px;padding:6px 14px}
+.court-menu button:is(:hover,:focus-visible,[aria-pressed=true]){color:white;background:#2149b3}
+.crossing-handle{width:26px;height:26px;touch-action:none}
+@media(pointer:coarse){.court-choice,.crossing-handle{width:48px;height:48px}.court-menu button{min-height:48px}}

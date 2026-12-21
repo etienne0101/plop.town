@@ -111,9 +111,9 @@ export function rhythm(d,isolated=false,width=1){
  const gap=isolated?.32:0
  const n=Math.max(1,Math.round((d+gap)/(width+gap)))
  const w=(d-gap*(n-1))/n
- if(w<.45)return []
+ if(w<.48)return []
  if(w>1.3)return Array.from({length:n+1},()=> (d-n*gap)/(n+1))
- return Array.from({length:n},(_,i)=>w+Math.min(.056,w-.45,1.3-w)*Math.sin((i+.5)*2*Math.PI/n))
+ return Array.from({length:n},(_,i)=>w+Math.min(.056,w-.48,1.3-w)*Math.sin((i+.5)*2*Math.PI/n))
 }
 export const corners=flat=>[0,2,4,6].map(i=>({x:flat[i],z:flat[i+1]}))
 export const flatten=ring=>ring.flatMap(p=>[p.x,p.z])

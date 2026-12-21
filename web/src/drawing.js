@@ -1,7 +1,10 @@
+import {shore,bridgeClear,seaward} from './shoreBuilding.js'
 import {raster} from './mesh.js'
-import {isStreet} from './streets.js'
+import {resolveIntent,lineError} from './intent.js'
+import {roadsideIntent,plaza} from './streetNet.js'
+import {roads,isStreet} from './streets.js'
 import {isZone} from './zones.js'
-import {quoteLine} from './game.js'
+import {quoteLine,canArch} from './game.js'
 import {crossing,chord} from './waterfront.js'
 import {pierPlan} from './marina.js'
 import {spatial,centre,extraLots,roadWidth} from './footprints.js'
@@ -19,7 +22,7 @@ const dot=(a,b,t)=>(b.x-a.x)*Math.cos(t)+(b.z-a.z)*Math.sin(t)
 function closest(space,p,max,road=true){
  let hit
  space.near(p,item=>{
-  if(item.road!==road)return
+  if(item.road!==road||item.cell.tunnel)return
   const q=road?project(p,item.a,item.b):item.l,d=distance(p,q)
   if(d<max){hit={...item,p:q,d};max=d}
  })
@@ -68,7 +71,22 @@ function works(c,grid,path,id,t,sample,game){
  const a=path[0],b=path.at(-1),start=grid.lots[a.i],end=grid.lots[b.i]
  if(!start||!end||start.free||end.free||start===end)return ['port','marina','quay','bridge'].includes(id)?{error:'No room here'}:undefined
  const wet=l=>c.field.water[l.r]
- if(id==='marina'||id==='port'||id==='quay'&&(wet(end)&&!wet(start)||t.free))return pierPlan(c,grid,a,b,id,sample)
+ if(id==='marina'||id==='port'||id==='quay'&&(wet(end)&&!wet(start)||t.free)){
+  let tip=b
+  if(!t.alt&&wet(end)&&!wet(start)){
+   const n=seaward(c,a)
+   if(n!=null&&Math.cos(heading(a,b)-n)>.45){
+    const p=move(a,n,distance(a,b))
+    if(c.field.water[raster(p.x,p.z)])tip={...p,i:grid.nearest(p.x,p.z,l=>!l.free)}
+   }
+  }
+  const plan=pierPlan(c,grid,a,tip,id,sample)
+  if(id==='quay'&&plan.patch&&wet(end)&&!wet(start)){
+   const cell=plan.patch[tip.i]
+   if(cell?.piers)cell.beacon=cell.piers.at(-1).q
+  }
+  return plan
+ }
  if(id==='quay'){
   const plan=crossing(c,grid,start,end,id)
   for(const {point} of Object.values(plan.patch??{}))if(point)point.deck=sample(point.x,point.z)+.085
@@ -90,7 +108,7 @@ function works(c,grid,path,id,t,sample,game){
  if(id!=='bridge'&&(first<1||last>=steps.length-1))return
  let from=id==='bridge'?start:steps[first-1].lot,to=id==='bridge'?end:steps[last+1].lot
  let approaches=steps
- if(!t.alt&&id!=='bridge'){
+ if(!t.alt){
   const span=perpendicular(c,grid,from,to)
   if(span){
    const connectors=[...chord(grid,start,span[0]),...chord(grid,span[1],end)]
@@ -166,20 +184,71 @@ function zonePlots(path,ref,flexible){
  for(let j=0;j<depth;j++)for(let i=0;i<width;i++)shapes.push(box(normal(move(origin,t,i),t,j),t,1,1))
  return {width,depth,shapes}
 }
-let refused=''
 export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
+ const space=grid.space??=spatial(grid,c.cells)
+ const {id,isolated,alt,rough}=t,first=raw[0],last=raw.at(-1),road=roads.includes(id)
+ const run=(mode,read,points=raw)=>proposal(game,c,grid,points,t,sample,anchor,mode,read)
+ if(alt||rough||['bridge','quay','port','marina'].includes(id))return run()
+ const near=closest(space,first,Math.max(t.magnet??0,anchor?.side?1.62:1.35))
+ const lot=grid.lots[first.i]
+ const ref=near?.t??closest(space,first,1.6,false)?.t??(lot?heading(...lot.corners):0)
+ const read=raw.length>1&&readStroke(raw,{radius:road?minimumRadius(id):.5,ref:road?undefined:ref,previous:anchor?.intent,prefer:t.prefer})
+ const options=[]
+ const offer=(kind,regularity,plan,miss=0)=>options.push({kind,regularity,plan,miss})
+ const base=read?.kind??(raw.length===1?'tap':'stroke')
+ if(road){
+  const side=roadsideIntent(space,raw,anchor?.intent)
+  if(side?.p)offer('square',2,()=>plaza(space,side.p,side.offset))
+  if(side?.shift)offer('parallel',1.6,()=>{
+   const shifted=raw.map(p=>normal(p,side.axis,side.shift))
+   const d=run('street',null,shifted)
+   if(d.error)return
+   return {...d,alternative:true,reason:'Parallel street'}
+  })
+  offer(base,1,()=>run('street',read))
+  if(raw.length>2&&!read?.closed&&lineError(raw)<.25)offer('chord',.55,()=>run('street',null,[first,last]),lineError(raw))
+ }else{
+  const house=canArch({id})
+  if(raw.length===1&&['college','castle','manor','market','fortress'].includes(id))offer('estate',1.85,()=>run('estate'))
+  if(house&&!isolated&&!read?.closed){
+   offer('extension',1.75,()=>run('extension',read))
+   if(raw.length>1)offer('join',1.68,()=>run('extension',read,raw.slice().reverse()))
+  }
+  if(house&&near&&!read?.closed){
+   offer('frontage',1.45,()=>run('frontage',read),near.d*.08)
+   offer('opposite',1.18,()=>run('opposite',read))
+  }
+  offer(base,1.1,()=>run('free',read),read?.miss??0)
+  if(house&&!isolated&&read?.closed&&['rectangle','ring'].includes(base)){
+   const other=base==='rectangle'?'ring':'rectangle'
+   offer(other,.75,()=>{
+    const alt=readStroke(raw,{radius:.5,ref,prefer:other})
+    return alt?.kind===other?run('free',alt):null
+   })
+  }
+  if(house&&!read?.closed&&raw.length>2&&lineError(raw)<.17)offer('line',.95,()=>run('free',{kind:'line',control:[first,last],perfect:true}),lineError(raw))
+ }
+ const d=resolveIntent(options,anchor)
+ d.intent.closed=!!read?.closed
+ if(!d.error&&!d.work&&!d.projectPlan&&!d.square&&!d.snap&&!d.remove.size&&raw.length>2&&read&&
+    (read.perfect||lineError(raw)>.018)&&!d.alternative)d.rough=raw.map(({x,z,i})=>({x,z,i}))
+
+ return d
+}
+
+function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
  const {id,isolated,alt}=t,road=isStreet(id),wall=id==='wall',zone=isZone(id),first=raw[0]
  const space=grid.space??=spatial(grid,c.cells)
  const reserved=grid.reserved??=new Set(c.site.bridges.flat())
  const single=raw.length===1||raw.length===2&&distance(first,raw[1])<.14
- const near=!alt&&closest(space,first,anchor?1.6:1.32)
+ const near=!alt&&closest(space,first,Math.max(t.magnet??0,anchor?.side?1.62:1.35))
  const neighbour=!near&&!alt&&closest(space,first,1.6,false)
  const lot=grid.lots[first.i]
  const ref=near?.t??neighbour?.t??(lot?heading(...lot.corners):0)
  // Buildings drawn away from a street: the stroke is read as a clean
  // line, square, rectangle, ring or curve; undo gives the rough one.
- const read=!single&&!road&&!wall&&!zone&&id!=='pasture'&&!alt&&!t.rough?readStroke(raw,{radius:.5,ref}):null
- let path=single?[first]:read?housePath(read):interpret(raw,ref,alt),snap=false,shapes,area
+
+ let path=single?[first]:read&&!road?housePath(read):interpret(raw,ref,alt||t.rough),snap=false,shapes,area
  const bad=[],good=[],patch={},lots={}
  let remove=new Set()
  if(single&&['port','marina','quay','bridge'].includes(id))return {error:'No room here',path,good,bad,remove}
@@ -192,6 +261,7 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
     if(space.near(grid.lots[key],o=>o.l.free&&!o.road&&overlaps(o.q,q)))work.error='No room here'
     good.push(q)
    }
+   if(work.patch&&work.kind&&!bridgeClear(space,Object.values(work.patch).filter(v=>v.id==='bridge').map(v=>v.point)))work.error='Bridges too close'
    const quote=quoteLine(game,c,id,work)
    return {work,good,bad,remove,quote,path,alternative:work.alternative,error:quote.error}
   }
@@ -205,13 +275,17 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
  // low walls take up to a third.
  const climb=id==='pedestrian'?(t.profile===3?.55:.3):({path:.3,cycleway:.16,boulevard:.18}[id]??.24)
  const site=(q,shapeOk=true,g=row?.graze?.get(q),under=false)=>{
+  if(shapeOk&&canArch({id})&&distance(q[0],q[1])<.48-1e-6)return 'Too narrow'
   if(shapeOk&&(!validQuad(q,(road||wall)?.03:.2,(road||wall)?.999:(area?.organic||row?.quads?.includes(q)?.9999:.708))||q.some((p,k)=>distance(p,q[(k+1)%4])>3)))return 'Too narrow'
   const p=centre(q)
+  let apron
   let high=-Infinity,low=Infinity,wild=false
   for(const v of [p,...q]){
    const r=raster(v.x,v.z)
    if(Math.max(Math.abs(v.x),Math.abs(v.z))>72)return 'No room here'
-   if(c.field.water[r])return 'On water'
+   if(c.field.water[r]){
+    if(!canArch({id})||!shapeOk||!(apron??=shore(c,q)))return 'On water'
+   }
    if(reserved.has(r))return 'No room here'
    // Off the town's first land a street or a house may still spread
    // into the hills: its own slope decides below.
@@ -233,11 +307,13 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
   const conflict=space.near(p,o=>{
    if(remove.has(o.l.i)||joined?.has(o.l.i)||distance(o.l,p)>2.2||!overlaps(fit,o.q))return false
    // A field gives way to a house built on it.
-   if(!road&&o.cell.id==='pasture'&&o.l.free&&o.cell.zone==null&&id!=='pasture')return false
+   if(canArch({id})&&o.cell.id==='pasture'&&o.cell.zone==null)return false
    if(!road||!o.road)return true
    return single||Math.abs(Math.cos(heading(q[0],q[1])-o.t))>.86
   })
   if(conflict)return 'No room here'
+  if(road&&good.some(other=>Math.abs(other[0].x-p.x)<3&&Math.abs(other[0].z-p.z)<3&&
+   Math.abs(Math.cos(heading(q[0],q[1])-heading(other[0],other[1])))>.85&&overlaps(q,other)))return 'No room here'
   if(!road&&(!area||area.organic)&&good.some(other=>Math.abs(other[0].x-p.x)<3&&Math.abs(other[0].z-p.z)<3&&overlaps(q,other)))return 'No room here'
  }
  const test=q=>site(q)
@@ -268,11 +344,7 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
   let fall=Math.atan2(gz,gx)
   if((b.x-a.x)*Math.cos(fall)+(b.z-a.z)*Math.sin(fall)<0)fall+=Math.PI
   const rise=(b.x-a.x)*Math.cos(fall)+(b.z-a.z)*Math.sin(fall),square=Math.abs(turn(fall-heading(a,b)))<.2
-  // While a drag stays put, a slope already found too steep is not
-  // searched again.
-  const key=[a.x,a.z,b.x,b.z].map(v=>Math.round(v*4)).join()+id+Object.keys(c.cells).length
-  if(refused===key)return
-  refused=key
+
   // Too steep even across the slope: no leg would hold.
   if(Math.hypot(gx,gz)/7*2*halfWidth(id)>.4)return
   // Cheap look along the centre line before cutting any lot.
@@ -285,17 +357,26 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
    const way=serpentine(a,b,m,rise/(2*(m+1))+extra,side,fall)
    if(!way||!gentle(way))continue
    const quads=lotsAlong(way,id,square?{first:net.first,last:net.last}:{})
-   if(quads.length&&quads.every(q=>!test(q))){refused='';return {quads,path:way,reason:'Switchbacks'}}
+   if(quads.length&&quads.every(q=>!test(q))){return {quads,path:way,reason:'Switchbacks'}}
   }
  }
- if(zone||id==='pasture'){
+ if(single&&['college','castle','manor','market','fortress'].includes(id)&&mode==='estate'){
+  const side=near&&dot(near.p,first,ref+right)<0?-1:1
+  const centre=near?normal(near.p,ref,side*(halfWidth(near.cell.id)+.65)):first
+  const facing=side>0?ref:ref+Math.PI
+  shapes=[]
+  for(let j=0;j<2;j++)for(let i=-1;i<=1;i++){
+   if(!i&&!j&&id!=='market')continue
+   shapes.push(box(normal(move(centre,facing,i),facing,j),facing,1,1))
+  }
+ }else if(zone||id==='pasture'){
   area=zonePlots(path,ref,id!=='monument');shapes=area.shapes
- }else if(single&&!isolated&&!road&&!wall&&!alt&&lot?.open&&!lot.free&&!c.cells[lot.i]&&lot.neighbors.some(i=>c.cells[i])&&!near){
+ }else if(mode==='free'&&single&&!isolated&&!road&&!wall&&!alt&&lot?.open&&!lot.free&&!c.cells[lot.i]&&lot.neighbors.some(i=>c.cells[i])&&!near){
   shapes=[lot.corners]
  }else if(road&&!wall){
   // Streets come from the network planner: smooth centre line, squared
   // junctions, retraces that replace what they follow.
-  net=planStreet(space,grid,raw,id,{alt,rough:t.rough})
+  net=planStreet(space,grid,raw,id,{alt,rough:t.rough,read})
   // Under the pointer, a square as wide as the street shows what the
   // stroke will lay down.
   if(net.tap)return {error:'Slide to draw',hint:true,good:[],bad:[],remove,path:raw,cursor:[box(first,ref,2*halfWidth(id),2*halfWidth(id))]}
@@ -304,24 +385,42 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
   // The street it carries on from may touch its first lot.
   joined=new Set(net.meets.filter(m=>m?.kind==='continue'&&m.lot!=null).map(m=>m.lot))
   shapes=lotsAlong(net.points,id,{first:net.first,last:net.last,closed:net.closed})
- }else if(!road&&!wall&&!zone&&id!=='pasture'&&!alt&&!isolated&&(joint=attach(space,c.cells,single?[first]:raw,{tap:single,
+  // A tangent constrained by a very short approach may fold a wide
+  // ribbon back on itself. Keep the nodes fixed and relax the tangent.
+  if(!net.closed&&net.meets.some(Boolean)&&(!shapes.length||shapes.some(q=>!validQuad(q,.03,.999)))){
+   const a=path[0],b=path.at(-1)
+   const head=heading(a,path[1]),tail=heading(path.at(-2),b)
+   const lead=Math.min(distance(a,b)*.43,minimumRadius(id)*2.2)
+   const u=move(a,head,lead),v=move(b,tail,-lead)
+   const curve=Array.from({length:25},(_,i)=>{
+    const t=i/24,mid=mix(u,v,t)
+    return mix(mix(mix(a,u,t),mid,t),mix(mid,mix(v,b,t),t),t)
+   })
+   for(const next of [curve,[a,b]]){
+    const quads=lotsAlong(next,id)
+    if(!quads.length||quads.some(q=>!validQuad(q,.03,.999)))continue
+    shapes=quads;path=next;break
+   }
+  }
+ }else if(mode==='extension'&&(joint=attach(space,c.cells,single?[first]:raw,{tap:single,
   ok:q=>!site(q),same:cell=>cell?.id===id&&!cell.detached&&cell.zone==null}))){
   // Drawn from or beside a building of the same kind: part of it.
   shapes=joint.quads;snap={join:joint.kind}
- }else if(!road&&!wall&&!alt&&near&&(single||distance(first,raw.at(-1))>.1)){
-  row=frontRow(space,single?[first]:raw,{ok:(q,g)=>!site(q,false,g),isolated,tap:single,setback:isolated?0:gardenStyle(c.code,c.center?.[1],game.designs?.find(d=>d.id===c.style)??styles[c.style]).front})
+ }else if(mode==='frontage'||mode==='opposite'){
+  row=frontRow(space,single?[first]:raw,{opposite:mode==='opposite',ok:(q,g)=>!site(q,false,g),isolated,tap:single,setback:isolated?0:gardenStyle(c.code,c.center?.[1],game.designs?.find(d=>d.id===c.style)??styles[c.style],id).front})
   if(row?.quads.length||row&&single){
    shapes=row.quads;snap={side:row.side}
    bad.push(...row.bad)
    if(!shapes.length)reason='No room here'
   }else row=null
  }
+ if(!shapes&&['extension','frontage','opposite'].includes(mode))return
  if(!shapes){
   if(single){
    let p=first
    shapes=wall||alt?[box(p,ref,width,depth)]:infill(space,p,ref,isolated,width,depth)
   }else{
-   if(!road&&!wall&&!alt&&!read){
+   if(!road&&!wall&&!alt&&!read&&!t.rough){
     // Curves stay curves; a square or a ring stays one.
     const closed=path.length>3&&distance(path[0],path.at(-1))<.01
     const sharp=path.some((p,k)=>k>0&&k<path.length-1&&Math.abs(turn(heading(p,path[k+1])-heading(path[k-1],p)))>.85)
@@ -331,8 +430,13 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
    shapes=segments(path,{road:road||wall,isolated:isolated&&!wall,depth,width})
   }
  }
- const errors=shapes.map(q=>test(q))
- shapes.forEach((q,k)=>{if(errors[k]){bad.push(q);reason=errors[k]}else good.push(q)})
+ const errors=[]
+ for(const q of shapes){
+  const error=test(q)
+  errors.push(error)
+  if(error){bad.push(q);reason=error}
+  else good.push(q)
+ }
  // A street the slope refuses: through the hill when it rises between
  // two easy ends, otherwise up it in switchbacks.
  let under=null
@@ -343,8 +447,8 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
  // A street is built whole or not at all: no stray pieces.
  if(road&&!wall&&bad.length&&good.length){reason||='No room here';bad.push(...good);good.length=0}
  if(joint&&good.length&&!bad.length)reason='Extends the building'
- if(!road&&id!=='pasture')for(const q of good)space.near(centre(q),o=>{
-  if(o.cell.id==='pasture'&&o.l.free&&o.cell.zone==null&&overlaps(q,o.q))remove.add(o.l.i)
+ if(canArch({id}))for(const q of good)space.near(centre(q),o=>{
+  if(o.cell.id==='pasture'&&o.cell.zone==null&&overlaps(q,o.q))remove.add(o.l.i)
  })
  if(road&&!remove.size&&!good.length&&reason==='Too steep'&&shapes.length){
   search:for(const shift of [.45,-.45,.9,-.9,1.35,-1.35]){
@@ -352,7 +456,7 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
    if(option.every(q=>!test(q))){good.push(...option);alternative=true;break search}
   }
  }
- if(!good.length&&single&&!zone&&!road&&!wall&&!space.at(first)){
+ if(!good.length&&single&&mode==='free'&&!zone&&!road&&!wall&&!space.at(first)){
   search:for(let r=.25;r<=1.5;r+=.25)for(let k=0;k<12;k++){
    const q=box(move(first,k*Math.PI/6,r),ref,width,depth)
    if(!test(q)){good.push(q);alternative=true;break search}
@@ -367,8 +471,12 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
   const cell=patch[i++]={id,h:1}
   const deep=under?.get(q)
   if(deep){cell.tunnel=true;cell.point=deep}
+  if(canArch(cell)){
+   const apron=shore(c,q)
+   if(apron)cell.apron=apron
+  }
   if(joint)cell.h=joint.h
-  if(isolated)cell.detached=true
+  if(isolated&&mode!=='estate')cell.detached=true
   if(t.profile)cell.profile=t.profile
   if(t.finish)cell.finish=t.finish
   if(id==='fortress')cell.parts=[t.fortPart??0]
@@ -376,11 +484,11 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
   if(id==='pedestrian'&&Math.abs(sample(q[0].x,q[0].z)-sample(q[1].x,q[1].z))>.16)cell.profile=3
  }
  const count=road||wall?Math.ceil(good.reduce((s,q)=>s+distance(mix(q[0],q[3]),mix(q[1],q[2])),0)-.001):good.length
- const plan={patch,count:Math.max(0,count-Math.floor([...remove].reduce((n,i)=>n+distance(...grid.lots[i].corners),0)+.001))}
+ const plan={patch,count:!road?count:Math.max(0,count-Math.floor([...remove].reduce((n,i)=>n+distance(...grid.lots[i].corners),0)+.001))}
  const quote=quoteLine(game,c,id,plan)
  const projectPlan=zone&&{id,kind:t.kind,lots:Object.keys(lots).map(Number),width:area.width,depth:area.depth,days:Math.min(100,4+count),cost:quote.cost,done:0}
  // Projects are paid in daily instalments, not on reservation.
- const error=!good.length||zone&&bad.length?reason||'Too narrow':zone&&quote.error.startsWith('Il manque')?'':quote.error
+ const error=!good.length||(zone||mode==='estate')&&bad.length?reason||'Too narrow':zone&&quote.error.startsWith('Il manque')?'':quote.error
  // A tidied shape remembers the stroke, so undo can give back the rough one.
  const rough=!t.rough&&(net?.perfect||(!row&&read?.perfect))?raw.map(p=>({x:p.x,z:p.z,i:p.i})):undefined
  return {free:true,good,bad,remove,patch,lots,quote,error,projectPlan,reason,path,snap,alternative,rough,under:under&&new Set(under.keys())}
@@ -393,6 +501,10 @@ function housePath(read){
 
 export function commitFree(c,d){
  if(d.error)return false
+ if(d.square){
+  c.squares={...c.squares,[d.square.key]:d.square.r}
+  return true
+ }
  const free=c.free??={v:1,lots:{}}
  for(const i of d.remove){delete c.cells[i];delete free.lots[i]}
  Object.assign(free.lots,d.lots)

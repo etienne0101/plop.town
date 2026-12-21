@@ -5,11 +5,12 @@
 // with a lane, separate gardens touching, or one shared court. Courts
 // closed on every side start shared. Nothing here changes the lots: the
 // gardens are only drawn, so old towns gain them without a migration.
+import {closedRows} from './courtDrawing.js'
 import {canArch} from './game.js'
 import {distance,heading,mix,move,overlaps} from './stroke.js'
 
 const apart=new Set(['castle','manor','fortress','parish','abbey','college','cathedral'])
-const housing=c=>canArch(c)&&!apart.has(c.id)&&!c.detached
+const housing=c=>canArch(c)&&!apart.has(c.id)
 // Front setback and garden depth, in lots (about 12.5 m). Observation:
 // detached and terraced houses in English speaking countries stand back
 // from the street behind a front garden; in the north of France, the Low
@@ -20,7 +21,13 @@ const regions=[
  [['BE','NL','LU','DE','DK','SE','NO','FI','IS','PL','CZ','AT','CH','EE','LV','LT'],{front:0,back:.8}],
  [['ES','PT','IT','GR','MT','CY','MA','TN','DZ','EG','TR'],{front:0,back:.35}]
 ]
-export function gardenStyle(code='',lat=48,style){
+export function gardenStyle(code='',lat=48,style,id='home'){
+ const custom=style?.parts?.default
+ if(custom){
+  const local=gardenStyle(code,lat)
+  const p={...custom,...style.parts[id]}
+  return {front:p.frontGarden??local.front,back:p.backGarden??local.back,trees:p.gardenTrees!==false}
+ }
  if(style?.garden)return {front:0,back:.6,...style.garden}
  const country=String(code).split('-')[0]
  if(country==='FR')return lat>=46.5?{front:0,back:.8}:{front:0,back:.45}
@@ -59,15 +66,19 @@ function inside(q,p){
  return true
 }
 
-export function backyards(grid,cells,{back=.8}={},choices={}){
+export function backyards(grid,cells,{back=.8,trees=true}={},choices={}){
  const space=grid.space
  if(!space)return {plots:[],courts:[],fronts:[]}
- const plots=[],fronts=[]
+ const plots=[],fronts=[],closed=closedRows(grid,cells,choices)
  for(const key in cells){
   const i=+key,l=grid.lots[i],c=cells[key]
   if(!l?.free||!housing(c))continue
   const q=l.corners,k=frontEdge(q,space)
   if(k<0)continue
+  const front=[q[k],q[(k+1)%4]],dir=heading(l,mix(...front))
+  const ahead=room(space,mix(...front),dir,i,.7)
+  if(ahead.d>.12&&ahead.d<.7&&!ahead.house)fronts.push({i,quad:[move(front[1],dir,ahead.d-.03),move(front[0],dir,ahead.d-.03),...front]})
+  if(closed.members.has(i))continue
   // A house with a street along one of its sides stands on a corner.
   const sides=[(k+1)%4,(k+3)%4].map(s=>{const m=mix(q[s],q[(s+1)%4]);return space.near(m,o=>o.road&&distance(m,o.l)<.75&&inside(o.q,move(m,heading(mix(q[k],q[(k+1)%4]),m),.12)))})
   if(sides.some(Boolean))continue
@@ -84,9 +95,6 @@ export function backyards(grid,cells,{back=.8}={},choices={}){
   const depth=Math.min(d0,d1)
   if(depth<.22)continue
   plots.push({i,quad:[b0,b1,move(b1,t1,d1),move(b0,t0,d0)],t:tm,facing,depth})
-  // A house set back from the street has a front garden up to the kerb.
-  const ahead=room(space,mix(f0,f1),tm+Math.PI,i,.7)
-  if(ahead.d>.14&&ahead.d<.7&&!ahead.house)fronts.push({i,quad:[move(f1,tm+Math.PI,ahead.d-.03),move(f0,tm+Math.PI,ahead.d-.03),f0,f1]})
  }
  // Gardens meeting across a lane form a court.
  const parent=plots.map((_,k)=>k)
@@ -122,6 +130,6 @@ export function backyards(grid,cells,{back=.8}={},choices={}){
   const s=Math.min(lane/2,.11)
   p.quad=[p.quad[0],p.quad[1],move(p.quad[2],heading(p.quad[1],p.quad[2]),s),move(p.quad[3],heading(p.quad[0],p.quad[3]),s)]
  }
- return {plots,courts,fronts}
+ return {plots:[...plots,...closed.plots],courts:[...courts,...closed.courts],fronts,trees}
 }
 export const courtKinds=['lane','joined','shared']
