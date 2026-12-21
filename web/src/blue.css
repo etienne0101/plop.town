@@ -272,6 +272,15 @@ body:not(.inside) aside button.confirm-sharing{font-size:12px;color:var(--blue);
  .inside:has(.estimate:not(:empty)) #dock .tool-tip{display:none}
 }
 .bridge-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.street-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.court-choices,.crossing-handles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.crossing-handle{position:absolute;left:0;top:0;pointer-events:auto;width:22px;height:22px;padding:0;border-radius:50%;border:2px solid #fff8;background:#fff3c840;box-shadow:0 0 0 4px #fff1c41f;cursor:ew-resize;touch-action:none}
+.crossing-handle:hover,.crossing-handle:focus-visible{background:#fff3c899;border-color:#fff}
+@media (pointer:coarse){.crossing-handle{width:34px;height:34px}}
+.court-choice{position:absolute;left:0;top:0;pointer-events:auto;width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid #ffffffcc;background:#3f6b33a6;color:#fff;display:grid;place-items:center;opacity:.6;cursor:pointer;transition:opacity .15s}
+.court-choice:hover,.court-choice:focus-visible{opacity:1}
+@media (pointer:coarse){.court-choice{width:40px;height:40px}}
+.street-labels span{position:absolute;left:0;top:0;font:600 11px/1 var(--serif,Georgia,serif);letter-spacing:.02em;color:#fff;white-space:nowrap;text-shadow:0 0 3px #2b2219,0 0 2px #2b2219,0 1px 1px #2b2219;opacity:.92}
 .bridge-labels span{position:absolute;left:0;top:0;font:700 12px/18px var(--mono);text-align:center;color:white;background:#2049a1;border:2px solid white;min-width:14px;padding:0 3px;border-radius:6px;box-shadow:0 1px 4px #111d3980}
 .bridge-labels span:after{content:"";position:absolute;bottom:-6px;left:50%;margin-left:-4px;border-top:4px solid white;border-inline:4px solid transparent}
 body:not(.inside) aside .camp-list{border:0;background:transparent;padding:0;margin-bottom:12px}
@@ -350,3 +359,8 @@ body.at-window #village canvas:active{cursor:grabbing}
 #editor .route-actions{display:flex;align-items:center;gap:4px 24px;flex-wrap:wrap}
 #editor .route-actions :is(#link,#unlink){display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:4px 0;border:0;box-shadow:none;background:none;color:#194eb8;font:600 13px/1.4 system-ui;text-decoration:underline;text-underline-offset:3px}
 #editor .route-actions button>*{pointer-events:none}
+
+/* A chosen street keeps the tray small, out of the way of the map. */
+.tray.picked .items>:not(.gold),.tray.picked .palette>.prev,.tray.picked .palette>.more{display:none}
+.tray.picked .items>.gold::after{content:'';position:absolute;right:10px;top:50%;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg);opacity:.55}
+.tray.picked .items>.gold{position:relative}

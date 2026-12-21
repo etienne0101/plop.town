@@ -10,6 +10,7 @@ import {edits} from '../src/history.js'
 import {readSave} from '../src/saves.js'
 import {brittany} from '../src/brittany.js'
 import {architecture} from '../src/architecture.js'
+import {buildings} from '../src/roof.js'
 import {streetGraph} from '../src/traffic.js'
 import {streetDoor} from '../src/streets.js'
 import {crossings,validFree} from '../src/footprints.js'
@@ -61,9 +62,11 @@ test('House rows follow a street, isolated placement keeps a gap and a shared se
  const path=[pt(-5,-1),pt(5,-1)]
  const row=build('home',path),alone=build('home',path,{isolated:true})
  assert.equal(row.good.length,10);assert.equal(row.bad.length,0)
- for(const q of row.good)assert.ok(Math.abs(q[2].z+.46)<1e-5)
+ // Each facade stands on the pavement edge.
+ for(const q of row.good)assert.ok(Math.abs(q[0].z+.46)<1e-5&&Math.abs(q[1].z+.46)<1e-5)
  assert.ok(alone.good.length<row.good.length)
- assert.ok(Math.abs(distance(alone.good[0][1],alone.good[1][0])-.32)<.001)
+ const gap=(a,b)=>Math.min(...a.flatMap(p=>b.map(q=>distance(p,q))))
+ for(let k=1;k<alone.good.length;k++)assert.ok(gap(alone.good[k-1],alone.good[k])>=.3)
  place(row)
  for(const key in row.patch)assert.ok(streetDoor(grid,c.cells,+key)!=null)
 })
@@ -78,8 +81,9 @@ test('A 9 m infill uses one bay and blocked plots split the preview',()=>{
  const d=build('home',[pt(0,0)])
  assert.equal(d.good.length,1);assert.ok(Math.abs(distance(...d.good[0])*12.5-9)<1e-6)
  const before=JSON.stringify(c.cells)
+ // A street is built whole or not at all: the blocked run shows in red.
  const street=build('path',[pt(-6,0),pt(6,0)])
- assert.ok(street.bad.length>0&&street.good.length>0)
+ assert.ok(street.bad.length>0);assert.equal(street.good.length,0)
  assert.equal(before,JSON.stringify(c.cells))
 })
 test('Free intersections connect and retracing does not stack roads',()=>{
@@ -136,18 +140,22 @@ test('Brittany survey positions and architectural pieces stay unchanged after re
  assert.deepEqual(parts(),before)
 })
 
-test('Both sides of a bend share the exact pavement edge without sliver bays',()=>{
+test('Both sides of a bend stand on the exact pavement edge without sliver bays',()=>{
  reset()
  const arc=r=>Array.from({length:38},(_,i)=>pt(r*Math.sin(i*.04-.74),r*Math.cos(i*.04-.74)))
  const street=build('roman',arc(6));place(street)
+ const onEdge=p=>street.good.some(q=>[[q[0],q[1]],[q[3],q[2]]].some(([a,b])=>{
+  const t=Math.max(0,Math.min(1,((p.x-a.x)*(b.x-a.x)+(p.z-a.z)*(b.z-a.z))/distance(a,b)**2))
+  return distance(p,{x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t})<.001
+ }))
  for(const r of [5,7]){
   const d=build('home',arc(r))
   assert.equal(d.bad.length,0)
-  assert.equal(d.good.length,street.good.length)
+  assert.ok(d.good.length>=7&&d.good.length<=11)
   for(const q of d.good){
    assert.ok(validQuad(q))
    assert.ok(Math.min(distance(q[0],q[1]),distance(q[2],q[3]))>=.45)
-   assert.ok(street.good.some(road=>q.filter(p=>road.some(v=>distance(p,v)<.0001)).length===2))
+   assert.ok(onEdge(q[0])&&onEdge(q[1]))
   }
  }
 })
@@ -173,11 +181,12 @@ test('Repainting a road replaces a bounded run, undo restores its geometry and c
  assert.ok(history.move());assert.deepEqual(c.free,before);assert.deepEqual(c.stock,stock)
  assert.ok(history.move(true));assert.notDeepEqual(c.free,before)
 })
-test('A field blocks a stroke, water blocks houses and an empty stock cannot spend',()=>{
+test('Houses replace a field, water blocks houses and an empty stock cannot spend',()=>{
  reset()
  place(build('pasture',[pt(0,0)]))
  const d=build('home',[pt(-4,0),pt(4,0)])
- assert.ok(d.bad.length&&d.good.length)
+ assert.equal(d.bad.length,0);assert.ok(d.good.length)
+ assert.ok(d.remove.has(grid.base))
  assert.equal(c.cells[grid.base].id,'pasture')
  reset()
  const water=field.water.slice()
@@ -237,12 +246,21 @@ test('Grade changes split a hillside row into stepped foundations',()=>{
  reset()
  const h=field.h.slice()
  try{
-  for(let i=0;i<field.h.length;i++)field.h[i]=(i%145-72)*2
-  const plan=draft(game,c,grid,[pt(-3,0),pt(3,0)],{id:'home'},x=>x*.16)
+  // About a storey per bay: each bay steps.
+  for(let i=0;i<field.h.length;i++)field.h[i]=(i%145-72)*3.2
+  const plan=draft(game,c,grid,[pt(-3,0),pt(3,0)],{id:'home'},x=>x*.256)
   place(plan)
   const bases=new Map()
-  architecture(c,grid.lots.map(l=>l.x*.16),()=>{},()=>{},grid,()=>{},null,x=>x*.16,bases)
+  architecture(c,grid.lots.map(l=>l.x*.256),()=>{},()=>{},grid,()=>{},null,x=>x*.256,bases)
   assert.ok(new Set(bases.values()).size>=4)
+  // About a metre per bay: the row steps only every few bays.
+  reset()
+  for(let i=0;i<field.h.length;i++)field.h[i]=(i%145-72)*1.1
+  place(draft(game,c,grid,[pt(-3,0),pt(3,0)],{id:'home'},x=>x*.088))
+  const gentle=new Map()
+  architecture(c,grid.lots.map(l=>l.x*.088),()=>{},()=>{},grid,()=>{},null,x=>x*.088,gentle)
+  const floors=new Set(gentle.values()).size
+  assert.ok(floors>=2&&floors<=3,floors)
  }finally{field.h.set(h)}
 })
 
@@ -298,4 +316,52 @@ test('Bridge plans preserve cost and both approaches across undo and redo',()=>{
  assert.deepEqual(town.stock,[1000,1000,1000,1000,1000])
  assert.ok(history.move(true))
  assert.deepEqual(town.cells,after)
+})
+
+test('A row stopped less than a house short of a corner runs on to it, and a stroke on the street keeps one side',()=>{
+ reset()
+ const line=(a,b,n=30)=>Array.from({length:n+1},(_,i)=>pt(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))
+ place(build('roman',line(pt(-6,0),pt(6,0),40)))
+ place(build('roman',line(pt(3,-4),pt(3.05,4),40)))
+ const row=build('home',line(pt(-4,.9),pt(1.9,.9)))
+ assert.equal(row.error,'')
+ const xs=row.good.flat().map(p=>p.x)
+ assert.ok(Math.max(...xs)>2.3,'the last house reaches the corner')
+ assert.ok(Math.min(...xs)>-4.2,'the free end stays where the stroke began')
+ // Four houses in a straight line, drawn wavering over the carriageway.
+ const wobble=Array.from({length:31},(_,i)=>pt(-5+4*i/30,.06*Math.sin(i*1.3)))
+ const on=build('home',wobble)
+ assert.equal(on.error,'')
+ const sides=new Set(on.good.map(q=>Math.sign(q[2].z+q[3].z)))
+ assert.equal(sides.size,1)
+ assert.ok(on.good.length>=3)
+})
+
+test('A stroke or a tap from the side or the end of a house extends that very building',()=>{
+ reset()
+ const line=(a,b,n=20)=>Array.from({length:n+1},(_,k)=>pt(a.x+(b.x-a.x)*k/n,a.z+(b.z-a.z)*k/n))
+ const one=()=>buildings(c.cells,grid).filter(g=>g.length>1)
+ place(build('home',line(pt(0,0),pt(4,0))))
+ assert.equal(one().length,1)
+ // A T from the middle of the roof, an L from the far end, a bay tapped
+ // against the front and a stroke along the back.
+ for(const next of [()=>build('home',line(pt(2,0),pt(2.1,3.2))),()=>build('home',line(pt(4.2,.1),pt(4.3,-2.6))),()=>build('home',[pt(.5,.9)]),()=>build('home',line(pt(.3,-.75),pt(3.6,-.8)))]){
+  const d=next()
+  assert.equal(d.error,'');assert.equal(d.reason,'Extends the building')
+  place(d)
+  assert.equal(one().length,1)
+ }
+ assert.ok(validFree(c,grid.base))
+ // Further away, a new building of its own.
+ const apart=build('home',line(pt(0,3.4),pt(1.5,3.4)))
+ assert.notEqual(apart.reason,'Extends the building')
+})
+
+test('Four rough strokes around a court close into one building',()=>{
+ const line=(a,b,n=20)=>Array.from({length:n+1},(_,k)=>pt(a.x+(b.x-a.x)*k/n,a.z+(b.z-a.z)*k/n))
+ for(const sides of [[[0,0,4.6,.2],[4.9,.4,5.2,4.8],[4.9,5.4,.3,5.2],[-.2,4.8,-.3,.9]],[[0,0,4.6,0],[4.9,.4,5,4.2],[4.7,4.6,.4,4.7],[-.2,4.3,-.1,1.4]]]){
+  reset()
+  for(const [ax,az,bx,bz] of sides)place(build('home',line(pt(ax,az),pt(bx,bz))))
+  assert.equal(buildings(c.cells,grid).length,1)
+ }
 })

@@ -1,5 +1,7 @@
 import {commitFree,detached} from './drawing.js'
+import {realStreets,nameStreets} from './streetNames.js'
 import {calendar} from './solar.js'
+import {paces} from './rhythm.js'
 import {broadcast} from './visits.js'
 import {daysPending,flushDays,recordDay} from './dayRecorder.js'
 import {published,loadStyles,keepStyle,regionalChoices} from './regionStyles.js'
@@ -117,7 +119,7 @@ const streetStyles={}
 let routeMode=''
 const placement=()=>storage.getItem('plop.placement.'+selected)??(detached(selected)?'alone':'row')
 let elevated=false,porchMode=false,cameraOpen=false
-let tab='buildings',variant='wild',bridgeKind='wood',freePier=false,linear=false,folded=false
+let tab='buildings',variant='wild',bridgeKind='wood',freePier=false,linear=false,folded=false,picked=false
 const freeTool=()=>['quay','port'].includes(selected)?freePier:!!g.catalog[selected]&&!porchMode&&!elevated&&!routeMode
 const shortcuts=Object.keys(categories)
 const lastTool={}
@@ -126,6 +128,9 @@ function navigate(){
 }
 function undo(redo=false){
  model.refresh()
+ // Undo first swaps a tidied shape for the stroke as drawn.
+ if(!redo&&model.roughen?.(()=>historyLog.move(false))){metrics.track('undo');render();save();say('Tracé à main levée');return}
+ model.forgetRough?.()
  if(historyLog.move(redo)){metrics.track(redo?'redo':'undo');model.redraw();render();save();say(redo?'Modification rétablie':'Modification annulée')}
  else say(redo?'Rien à rétablir':'Aucune modification à annuler aujourd’hui')
 }
@@ -188,7 +193,9 @@ function toolbar(c){
  }
  const controls=toggle+bridgeMode+(bridgeMode&&elevated||routeMode?'':mode)+military+porch+design+shape+
   (duty?'<small>'+icon('people',14)+duty.needed+' / '+duty.available+'</small>':'')
- const palette=folded||selected==='remove'?'':`<div class="tray">
+ // Once a street is chosen the list steps aside and keeps only that
+ // street and its options; touching it opens the list again.
+ const palette=folded||selected==='remove'?'':`<div class="tray${picked&&tab==='ways'?' picked':''}">
   <div class="tray-title">${icon(tab,20)}<b>${categories[tab]}</b>${toolButton('nav',label('Close tools'),'prev')}</div>
   <div class="palette">${toolButton('prev','Outils précédents')}<div class="items">${items}</div>${toolButton('more','Outils suivants')}</div>
   <div class="hint">${controls}</div>
@@ -516,8 +523,8 @@ function render(){
   layer.innerHTML='<div class="campbar">'+toolButton('back',offline?(english?'Back to towns':'Retour aux cités'):'Retour au globe')+identity+'</div><div class="camp-actions">'+btn('post',icon('sail'),'tool transport','aria-label="'+label('Connections')+'" title="'+label('Connections')+'"')+toolButton('stats',label('Town stats'))+toolButton('studio',label('Workshop'))+'<section id="stock"></section></div>'
   totals()
   const extra=btn('extras','•••','extras','aria-label="Afficher les outils" aria-expanded="'+document.body.classList.contains('extras-open')+'"')
-  const speeds=['Slow','Normal','Fast','Very fast','Real time'].map((v,i)=>
-   btn('pace:'+i,label(v),'','aria-pressed="'+((g.pace??1)===i)+'"')).join('')
+  const speeds=paces.map((v,i)=>v&&
+   btn('pace:'+i,label(v),'','aria-pressed="'+((g.pace??0)===i)+'"')).filter(Boolean).join('')
   const pace='<details class="tempo"><summary aria-label="'+label('Pace')+'" title="'+label('Pace')+'">'+
    icon('timer')+'</summary><div><strong>'+label('Pace')+'</strong>'+speeds+
    btn('pause',label(model?.activity?.paused()?'Resume':'Pause'))+'</div></details>'
@@ -697,6 +704,7 @@ async function enter(c,source='open'){
    commitFree(c,plan)
    firstHouse=false
    model.redraw(selected,null,false,plan)
+   if(isStreet(selected))nameStreetsLater(c,grid,Object.keys(plan.patch).map(Number))
    save()
    if(selected==='home'&&!Object.values(g.catalog).some(b=>b.requires==='home')){
     refreshIdentity(c);totals();tools.querySelector('.day-help')?.remove()
@@ -771,6 +779,7 @@ async function enter(c,source='open'){
  }
  model=village($('#village'),c,(...args)=>{
   if(dialog.classList.contains('inspecting'))return false
+  model?.forgetRough?.()
   if(!dragging)historyLog.begin(args[3]?.free&&!args[3].projectPlan?[...args[0],...args[3].remove]:selected==='home'&&!args[3]&&!args[4]&&Number.isInteger(args[0])?args[0]:undefined)
   const result=modify(...args)
   if(result&&!args[4]&&selected!=='remove'){
@@ -781,7 +790,7 @@ async function enter(c,source='open'){
   if(result!==null)metrics.build(args[4]?'remove':selected,result,g.day,freeTool()?'free':'grid')
   if(!dragging)historyLog.end()
   return result
- },false,()=>dialog.classList.contains('inspecting')?{id:'nav'}:({id:selected,fortified,fortPart,profile:streetStyles[selected]??0,routeMode,finish:finish[selected],sketch:!elevated&&!routeMode&&!porchMode&&!!g.catalog[selected],points:linear,isolated:canArch({id:selected})&&placement()==='alone',elevated:elevated&&isStreet(selected)&&!['bridge','quay'].includes(selected),fill:porchMode===2,porch:!!porchMode&&!folded&&!!g.catalog[selected]&&canArch({id:selected}),kind:selected==='bridge'?bridgeKind:variant,free:freeTool(),linear:touchUI.matches||linear||selected==='pedestrian'&&streetStyles.pedestrian===3||!!routeMode||selected==='cycleway',unit:g.catalog[selected]?.cost,price,quote:plan=>quoteLine(g,c,selected,plan)}),{
+ },false,()=>dialog.classList.contains('inspecting')?{id:'nav'}:({id:selected,fortified,fortPart,profile:streetStyles[selected]??0,routeMode,finish:finish[selected],sketch:!elevated&&!routeMode&&!porchMode&&!!g.catalog[selected]&&!detached(selected),points:linear,isolated:canArch({id:selected})&&placement()==='alone',elevated:elevated&&isStreet(selected)&&!['bridge','quay'].includes(selected),fill:porchMode===2,porch:!!porchMode&&!folded&&!!g.catalog[selected]&&canArch({id:selected}),kind:selected==='bridge'?bridgeKind:variant,free:freeTool(),linear:touchUI.matches||linear||selected==='pedestrian'&&streetStyles.pedestrian===3||!!routeMode||selected==='cycleway',unit:g.catalog[selected]?.cost,price,quote:plan=>quoteLine(g,c,selected,plan)}),{
   game:g,save,
   scenery:offline||c.generated?null:async()=>{
    const key=sessionStorage.getItem(keySlot),preset=import.meta.env.VITE_MAPTILER_STYLE
@@ -956,7 +965,7 @@ document.addEventListener('click',async e=>{
  case 'farms':case 'services':case 'industry':case 'ways':case 'shops':case 'buildings':case 'garden':case 'monument':{
   document.body.classList.remove('extras-open')
   if(tab===kind&&!folded&&selected!=='remove'){navigate();break}
-  routeMode='';elevated=porchMode=false;folded=false;tab=kind
+  routeMode='';elevated=porchMode=false;folded=false;tab=kind;picked=false
   selectTab(current)
   render()
   const row=dock.querySelector('.items')
@@ -971,11 +980,12 @@ document.addEventListener('click',async e=>{
  case 'walltype':fortified=!!+id;render();model.refresh();break
  case 'greenway':
   routeMode=''
-  streetStyles.boulevard=2;selected=lastTool.ways='boulevard';elevated=false;folded=false
+  streetStyles.boulevard=2;selected=lastTool.ways='boulevard';elevated=false;folded=false;picked=true
   render();model.refresh();break
  case 'choose':
   routeMode=''
   if(id==='boulevard'&&streetStyles[id]===2)streetStyles[id]=0
+  picked=isStreet(id)&&!(picked&&selected===id)
   elevated=porchMode=false;folded=false;selected=id
   if(id!=='remove')lastTool[tab]=id
   render();model.refresh()
@@ -1053,6 +1063,23 @@ function nextDay(){
   }else render()
   if(due.length)say('Courrier livré à '+[...new Set(due.map(m=>cityName(g.camps[m.b])))].join(', '))
 }
+// Real street names load once per town, in the background. A street
+// built before they arrive is named as soon as they do.
+const realNames=new Map()
+function nameStreetsLater(c,grid,lots){
+ if(offline||c.generated)return
+ if(!realNames.has(c)){
+  const key=sessionStorage.getItem(keySlot),preset=import.meta.env.VITE_MAPTILER_STYLE
+  realNames.set(c,(async()=>{
+   const style=world?.style??(key?personalStyle(key):preset?await json(preset):null)
+   return style?realStreets(c.center,style,language):null
+  })().catch(()=>null))
+ }
+ realNames.get(c).then(real=>{
+  if(!real||!nameStreets(c,grid,lots.filter(i=>c.cells[i]&&c.cells[i].sn==null),real))return
+  if(current===c){model?.names?.();save()}
+ })
+}
 function manage(section='general'){
  if(current)model.mergeHomes()
  flushDays()
@@ -1060,7 +1087,7 @@ function manage(section='general'){
  management(dialog,g,current,section,{
   saveNow,esc,num,metrics,download,guide,guideLink,settings,nextDay,
   activity:current?model.activity:null,
-  sun(on){g.solarCycle=on;if(!on&&g.pace===4){g.pace=1;render()}model?.syncSun();saveNow()},
+  sun(on){g.solarCycle=on;if(!on&&g.pace===4){g.pace=0;render()}model?.syncSun();saveNow()},
   atlasHelp:offline&&!current&&!atlasStatus?atlasHelp():'',
   forget:sessionStorage.getItem(keySlot)?()=>{sessionStorage.removeItem(keySlot);withoutAtlas()}:null,
   languageChanged(next){

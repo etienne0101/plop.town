@@ -53,6 +53,18 @@
 <dt>Son</dt><dd>Web Audio · MP3 mono · 24 kHz · jusqu’à quatre pistes à la demande</dd>
 <dt>Stockage</dt><dd>Navigateur · export JSON ou ZIP avec styles et GeoJSON</dd>
 </dl>
+<section id="street-names">
+<h2>Noms de rues</h2>
+<p>Une nouvelle rue prend le nom d’une vraie rue proche, lu dans les tuiles de la carte (données OpenStreetMap servies par MapTiler).</p>
+<ul>
+<li>Si la nouvelle rue suit une vraie rue sur la plus grande partie de sa longueur, elle prend ce nom.</li>
+<li>Sinon, elle prend le vrai nom le plus proche qui n’est pas encore utilisé en ville.</li>
+<li>Un nom couvre au plus quatre pâtés de maisons. Quand la ville a plus de rues que le lieu réel, les rues en trop restent sans nom plutôt que de répéter un nom.</li>
+<li>Un anneau ou une petite boucle prend le nom de la vraie place la plus proche.</li>
+<li>Le nom est choisi une fois, à la construction de la rue, et enregistré avec la ville : il reste quand la carte est indisponible.</li>
+<li>Les noms sont écrits comme sur place, dans la langue et l’alphabet du lieu. Désactive <i>Noms de rues comme sur place</i> dans les réglages de jeu pour les lire dans ta langue quand la carte a une traduction.</li>
+</ul>
+</section>
 <section id="measurements" aria-live="polite"><p>Mesures disponibles dans la version compilée.</p></section>
 <p class="method">Moyennes de cinq constructions du même modèle après préchauffage. Mémoire retenue après nettoyage du tas JavaScript, tampons inclus. Navigateur et GPU exclus. Taille totale hors tuiles distantes.</p>
 <footer><a class="repo" href="https://github.com/etienne0101/plop.town"><img src="/github.svg" alt="" width="24" height="24">Dépôt GitHub</a> · <a href="https://github.com/etienne0101/plop.town/blob/main/CONTRIBUTING.md">Protocole de mesure</a></footer>

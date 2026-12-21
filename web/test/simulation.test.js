@@ -12,7 +12,7 @@ test('starter supplies cover thirty house blocks, both producers and twelve path
  assert.equal(build(g,c,C+N,'saw'),'')
  assert.equal(build(g,c,C+N+1,'quarry'),'')
  for(let i=0;i<12;i++)assert.equal(build(g,c,C-N+i,'path'),'')
- assert.deepEqual(c.stock,[576,324,0,0,0])
+ assert.deepEqual(c.stock,[1008,692,300,0,0])
  assert.equal(g.day,1)
 })
 test('upgrade only an unstarted legacy game, preserving custom supplies and existing camps',()=>{
@@ -51,7 +51,7 @@ test('progression et économie',()=>{
  const g=initial(),f=field(),c={field:f,site:shape(f,defaults),cells:{},pop:6}
  g.camps.push(c)
  assert.ok(reason(g,c,'kiln'));assert.equal(build(g,c,C,'home'),'')
- assert.deepEqual(g.stock,[762,429,0,0,0])
+ assert.deepEqual(g.stock,[1194,797,300,0,0])
  build(g,c,C+1,'quarry');advance(g);advance(g)
  assert.equal(c.pop,10);assert.equal(reason(g,c,'kiln'),'')
  assert.equal(build(g,c,C+2,'kiln'),'');advance(g);assert.ok(g.stock[2]>0)

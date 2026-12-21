@@ -1,0 +1,216 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {centreLine,readStroke,kerbFillets,squareRadius,squareRoom,squareKey} from '../src/streetNet.js'
+import {draft,commitFree} from '../src/drawing.js'
+import {townMesh} from '../src/mesh.js'
+import {shape,ids} from '../src/land.js'
+import {initial} from '../src/game.js'
+import {edits} from '../src/history.js'
+import {crossings} from '../src/footprints.js'
+import {distance,heading,turn} from '../src/stroke.js'
+
+const pt=(x,z)=>({x,z})
+const line=(a,b,n=20)=>Array.from({length:n+1},(_,i)=>pt(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))
+function town(){
+ const field={h:new Float32Array(ids.length),water:new Uint8Array(ids.length),cover:new Uint8Array(ids.length)}
+ const game=initial()
+ const c={name:'Streets',style:'loire',center:[2,47],site:shape(field,game.rules),field,stock:[9e5,9e5,9e5,9e5,9e5],pop:6,gridVersion:3,cells:{}}
+ game.camps=[c]
+ const grid=townMesh(c)
+ const build=(id,points)=>{const d=draft(game,c,grid,points,{id});assert.equal(d.error,'');commitFree(c,d);grid.syncFree(c,d.remove.size?null:d.lots);return d}
+ return {c,grid,build,game}
+}
+// Largest heading change per unit of length along a polyline.
+function sharpest(ps){
+ let worst=0
+ for(let i=1;i<ps.length-1;i++){
+  const d=(distance(ps[i-1],ps[i])+distance(ps[i],ps[i+1]))/2
+  if(d>.02)worst=Math.max(worst,Math.abs(turn(heading(ps[i],ps[i+1])-heading(ps[i-1],ps[i])))/d)
+ }
+ return worst
+}
+
+test('A hand drawn bend flows as one curve, a deliberate corner stays a corner',()=>{
+ const wobbly=Array.from({length:40},(_,i)=>{const a=i/39*Math.PI*.9;return pt(Math.cos(Math.PI-a)*2.2+Math.sin(i*1.7)*.03,-Math.sin(a)*2.6)})
+ const curve=centreLine(wobbly)
+ assert.ok(sharpest(curve.points)<1.1)
+ const corner=centreLine([...line(pt(0,0),pt(4,0),12),...line(pt(4,0),pt(4,4),12).slice(1)])
+ const bends=corner.points.slice(1,-1).map((p,i)=>Math.abs(turn(heading(p,corner.points[i+2])-heading(corner.points[i],p))))
+ assert.ok(bends.reduce((a,b)=>a+b,0)>1.4)
+ assert.ok(distance(corner.points[0],pt(0,0))<.01&&distance(corner.points.at(-1),pt(4,4))<.01)
+})
+
+test('Retracing a street straightens it and a tee gets rounded kerbs',()=>{
+ const {c,grid,build}=town()
+ build('roman',[pt(-5,0),pt(-2,-.5),pt(0,-.7),pt(2,-.5),pt(5,0)])
+ const again=build('roman',[pt(-5,0),pt(-2,-.2),pt(0,-.25),pt(2,-.2),pt(5,0)])
+ assert.ok(again.remove.size>0)
+ for(const q of again.good)for(const p of q)assert.ok(Math.abs(p.z)<.6)
+ build('roman',line(pt(1,5),pt(1,.6)))
+ const roads=Object.keys(c.cells).map(Number)
+ assert.ok(kerbFillets(grid,c.cells,roads).length>=2)
+})
+
+test('A four way crossing opens into a square that undo can close again',()=>{
+ const {c,grid,build}=town()
+ build('roman',line(pt(-6,0),pt(6,0)));build('roman',line(pt(0,-6),pt(.1,6)))
+ const [node]=crossings(grid,c.cells)
+ assert.equal(node.arms.length,4)
+ assert.equal(squareRadius(node),.6)
+ build('home',line(pt(2,1),pt(5,1)))
+ const room=squareRoom(grid.space,node.p)
+ assert.ok(room>1&&room<2.6)
+ const history=edits(c)
+ history.begin();c.squares={...c.squares,[squareKey(node.p)]:1.5};history.end()
+ assert.equal(squareRadius(node,c.squares),1.5)
+ assert.ok(history.move())
+ assert.equal(squareRadius(node,c.squares),.6)
+})
+
+test('Undo after a retrace brings back the old line, a second undo removes the street',()=>{
+ const {c,grid,game}=town()
+ const history=edits(c)
+ const step=points=>{history.begin();const d=draft(game,c,grid,points,{id:'roman'});assert.equal(d.error,'');commitFree(c,d);history.end();grid.syncFree(c,null);return d}
+ step([pt(-5,0),pt(-2,-.5),pt(0,-.7),pt(2,-.5),pt(5,0)])
+ const curved=JSON.stringify(c.free.lots)
+ step([pt(-5,0),pt(-2,-.2),pt(0,-.25),pt(2,-.2),pt(5,0)])
+ assert.notEqual(JSON.stringify(c.free.lots),curved)
+ assert.ok(history.move());grid.syncFree(c,null)
+ assert.equal(JSON.stringify(c.free.lots),curved)
+ assert.ok(history.move())
+ assert.ok(!c.free||!Object.keys(c.free.lots).length)
+})
+
+const jitter=(ps,a=.04)=>ps.map((p,i)=>pt(p.x+Math.sin(i*2.3)*a,p.z+Math.cos(i*1.7)*a))
+test('A rough square becomes a true square and a rough ring a circle',()=>{
+ const sq=jitter([...line(pt(0,0),pt(4,.3),30),...line(pt(4,.3),pt(4.2,4),30).slice(1),...line(pt(4.2,4),pt(.1,3.8),30).slice(1),...line(pt(.1,3.8),pt(0,.1),30).slice(1)])
+ const square=readStroke(sq,{radius:.68})
+ assert.equal(square.kind,'rectangle');assert.ok(square.perfect)
+ const v=square.control
+ for(let k=0;k<4;k++){
+  const bend=Math.abs(turn(heading(v[k+1],v[(k+2)%4])-heading(v[k],v[k+1])))
+  assert.ok(Math.abs(bend-Math.PI/2)<1e-6)
+  assert.ok(Math.abs(distance(v[k],v[k+1])-distance(v[0],v[1]))<1e-6)
+ }
+ const ring=Array.from({length:80},(_,i)=>{const a=i/79*2*Math.PI;return pt(Math.cos(a)*2*(1+.08*Math.sin(3*a)),Math.sin(a)*2*(1+.05*Math.cos(2*a)))})
+ const circle=readStroke(ring,{radius:.68})
+ assert.equal(circle.kind,'ring')
+ const o=circle.control.reduce((m,p)=>({x:m.x+p.x/circle.control.length,z:m.z+p.z/circle.control.length}),{x:0,z:0})
+ const radii=circle.control.map(p=>distance(p,o))
+ assert.ok(Math.max(...radii)-Math.min(...radii)<.05)
+})
+
+test('Going back over a stroke rubs it out, a curl vanishes and a short last move still turns',()=>{
+ const back=readStroke([...line(pt(0,0),pt(5,0),40),...line(pt(5,0),pt(3,0),20).slice(1),...line(pt(3,0),pt(3,3),20).slice(1)],{radius:.68})
+ assert.equal(back.control.length,3);assert.ok(distance(back.control[1],pt(3,0))<.05)
+ const curl=readStroke([...line(pt(0,0),pt(3,0),20),...Array.from({length:20},(_,i)=>{const a=i/19*2*Math.PI;return pt(3+Math.sin(a)*.3,.3-Math.cos(a)*.3)}),...line(pt(3,0),pt(6,0),20)],{radius:.68})
+ assert.equal(curl.kind,'line')
+ const ell=readStroke(jitter([...line(pt(0,0),pt(5,0),40),...line(pt(5,0),pt(5.1,.8),8).slice(1)],.02),{radius:.68})
+ assert.equal(ell.control.length,3)
+ const street=centreLine([...line(pt(0,0),pt(5,0),40),...line(pt(5,0),pt(5.1,.8),8).slice(1)])
+ assert.ok(Math.abs(turn(heading(street.points.at(-2),street.points.at(-1))-Math.PI/2))<.05)
+ const skew=readStroke(jitter([...line(pt(0,0),pt(5,0),40),...line(pt(5,0),pt(5.8,4),30).slice(1)],.03),{radius:.68})
+ assert.ok(Math.abs(turn(heading(skew.control[1],skew.control[2])-heading(skew.control[0],skew.control[1]))-Math.PI/2)<1e-6)
+})
+
+test('A tidied street keeps its stroke so undo can give back the rough version',()=>{
+ const {c,grid,game}=town()
+ const ring=Array.from({length:80},(_,i)=>{const a=i/79*2*Math.PI;return pt(Math.cos(a)*3*(1+.06*Math.sin(3*a)),Math.sin(a)*3)})
+ const d=draft(game,c,grid,ring,{id:'roman'})
+ assert.equal(d.error,'');assert.ok(d.rough)
+ const rough=draft(game,c,grid,d.rough,{id:'roman',rough:true})
+ assert.equal(rough.error,'');assert.ok(!rough.rough)
+})
+
+test('Drawing over a street of another kind replaces it, and a street can carry on from any dead end',()=>{
+ const {c,grid,build}=town()
+ build('roman',line(pt(-5,0),pt(5,0)))
+ const avenue=build('avenue',line(pt(-5,.1),pt(5,-.1),30))
+ assert.ok(avenue.remove.size>0)
+ assert.ok(Object.values(c.cells).every(cell=>cell.id==='avenue'))
+ const next=build('pedestrian',line(pt(5.3,0),pt(5.4,4),20))
+ assert.equal(next.error,'')
+ assert.ok(Object.values(c.cells).some(cell=>cell.id==='pedestrian'))
+})
+
+test('A street too steep for the slope is offered as switchbacks that climb gently',()=>{
+ const {c,grid,game}=town()
+ const slope=(x,z)=>.32*x
+ const d=draft(game,c,grid,line(pt(-4,0),pt(4,0),40),{id:'roman'},slope)
+ assert.equal(d.error,'')
+ assert.equal(d.reason,'Switchbacks')
+ assert.equal(d.alternative,true)
+ assert.equal(d.bad.length,0)
+ assert.ok(d.good.length>20)
+ // Long legs follow the contour; the path still ends where the stroke did.
+ assert.ok(distance(d.path[0],pt(-4,0))<.05&&distance(d.path.at(-1),pt(4,0))<.05)
+ assert.ok(sharpest(d.path)<1/.55)
+ commitFree(c,d)
+ assert.equal(Object.keys(c.cells).length,d.good.length)
+ // A cliff stays refused.
+ const cliff=draft(game,c,grid,line(pt(-4,6),pt(4,6),40),{id:'roman'},(x,z)=>.7*x)
+ assert.equal(cliff.error,'Too steep')
+})
+
+test('A street through a ridge becomes a tunnel between two portals',()=>{
+ const {c,grid,game}=town()
+ const ridge=(x,z)=>Math.max(0,1.6-Math.abs(x)*.55)
+ const d=draft(game,c,grid,line(pt(-6,0),pt(6,0),40),{id:'roman'},ridge)
+ assert.equal(d.error,'')
+ assert.equal(d.reason,'Tunnel through the hill')
+ const inside=Object.values(d.patch).filter(cell=>cell.tunnel)
+ assert.ok(inside.length>=3&&inside.length<d.good.length)
+ // Walkers inside keep to the level of the portals, under the hill.
+ for(const cell of inside)assert.ok(Math.abs(cell.point.deck)<.01&&ridge(cell.point.x,cell.point.z)>cell.point.deck)
+ commitFree(c,d);grid.syncFree(c,d.lots)
+ // The hill above has no frontage: a house there does not join the tunnel.
+ const house=draft(game,c,grid,line(pt(-.5,.9),pt(.5,.9),10),{id:'home'},ridge)
+ assert.ok(!house.snap)
+})
+
+test('Streets are judged on their climb: along a contour a slope is fine',()=>{
+ const {c,grid,game}=town()
+ const slope=(x,z)=>.3*x
+ assert.equal(draft(game,c,grid,line(pt(-4,-4),pt(-4,4),30),{id:'roman'},slope).error,'')
+ const up=draft(game,c,grid,line(pt(-4,-8),pt(-1,-8),30),{id:'roman'},slope)
+ assert.notEqual(up.reason,'')
+})
+
+test('A street that stops a little short of another, or of a dead end, still joins it',()=>{
+ const pieces=(c,grid)=>{
+  const streets=Object.keys(c.cells).map(Number),seen=new Set()
+  let n=0
+  for(const s of streets){
+   if(seen.has(s))continue
+   n++;seen.add(s)
+   for(const q=[s];q.length;){
+    const i=q.pop()
+    for(const j of [...grid.lots[i].neighbors,...(grid.lots[i].links??[])])if(j>=0&&c.cells[j]&&!seen.has(j)){seen.add(j);q.push(j)}
+   }
+  }
+  return n
+ }
+ for(const id of ['avenue','pedestrian','path']){
+  for(const [first,second,other] of [
+   // Stopping half a bay before the kerb, on the way to it.
+   [[pt(-6,0),pt(6,0)],[pt(1,6),pt(1.2,.8)]],
+   // Starting near a street at a slant.
+   [[pt(-6,0),pt(6,0)],[pt(1,.7),pt(-6,4)]],
+   // Carrying on a dead end from more than a bay away.
+   [[pt(-6,0),pt(6,0)],[pt(7.2,.2),pt(11,.5)]],
+   // A short link between two dead ends.
+   [[pt(-6,0),pt(0,0)],[pt(.3,.2),pt(1.8,.9)],[pt(2,1),pt(6,3)]],
+  ]){
+   const {c,grid,build}=town()
+   build('avenue',line(...first))
+   if(other)build('avenue',line(...other))
+   build(id,line(second[0],second[1]))
+   assert.equal(pieces(c,grid),1)
+  }
+  // Running alongside, a street keeps its distance.
+  const {c,grid,build}=town()
+  build('avenue',line(pt(-6,0),pt(6,0)))
+  build(id,line(pt(-4,1.3),pt(4,1.4)))
+  assert.equal(pieces(c,grid),2)
+ }
+})

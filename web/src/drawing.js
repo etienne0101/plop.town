@@ -5,7 +5,12 @@ import {quoteLine} from './game.js'
 import {crossing,chord} from './waterfront.js'
 import {pierPlan} from './marina.js'
 import {spatial,centre,extraLots,roadWidth} from './footprints.js'
-import {interpret,segments,distance,move,heading,project,mix,box,overlaps,flatten,validQuad,rounded} from './stroke.js'
+import {interpret,segments,distance,move,heading,project,mix,box,overlaps,flatten,validQuad,turn} from './stroke.js'
+import {attach} from './joinery.js'
+import {plan as planStreet,lotsAlong,centreLine,readStroke,fillet,soften,halfWidth,minimumRadius,serpentine} from './streetNet.js'
+import {frontRow} from './frontage.js'
+import {gardenStyle} from './backyards.js'
+import {styles} from './styles.js'
 
 const right=Math.PI/2
 export const detached=id=>['castle','manor','fortress','parish','abbey','college'].includes(id)
@@ -19,35 +24,6 @@ function closest(space,p,max,road=true){
   if(d<max){hit={...item,p:q,d};max=d}
  })
  return hit
-}
-function along(space,path,depth,isolated,anchor){
- const first=path[0],last=path.at(-1)
- if(distance(first,last)<.1)return
- const left=closest(space,first,anchor?1.65:1.4),end=closest(space,last,1.45)
- if(!left||!end)return
- if(Math.abs(dot(first,last,left.t))<distance(first,last)*.62)return
- const side=anchor?.side??(dot(left.p,first,left.t+right)<0?-1:1)
- const out=[],front=new Map()
- let prev
- for(let i=1;i<path.length;i++){
-  const a=path[i-1],b=path[i],n=Math.ceil(distance(a,b)/.3)
-  for(let j=i===1?0:1;j<=n;j++){
-   const p=mix(a,b,j/n),o=closest(space,p,1.6)
-   if(!o)return
-   const t=o.t+(Math.cos(o.t-left.t)<0?Math.PI:0)
-   if(o.l.free&&!isolated){
-    // Use the actual pavement edge, including the two different normals
-    // of a tapered bend. Adjacent facades share their rear endpoints.
-    const q=o.q,k=side*Math.cos(o.t-left.t)>0?2:0
-    const extend=m=>move(q[m],heading(q[3-m],q[m]),depth)
-    front.set(o.l.i,k?[q[3],q[2],extend(2),extend(3)]:[extend(0),extend(1),q[1],q[0]])
-   }
-   const q=normal(o.p,t,side*((roadWidth(o.cell.id)+depth)/2+(isolated?.2:0)))
-   if(!prev||distance(q,prev)>.055)out.push(q)
-   prev=q
-  }
- }
- if(out.length>1)return {path:out,side,front:front.size>1&&Math.abs(Math.sin(left.t-end.t))>.015&&[...front.values()].every(q=>validQuad(q)&&Math.min(distance(q[0],q[1]),distance(q[2],q[3]))>=.45)?[...front.values()]:null}
 }
 function infill(space,p,t,isolated,w,depth){
  let low=-Infinity,high=Infinity
@@ -66,47 +42,6 @@ function infill(space,p,t,isolated,w,depth){
   else if(Math.abs(high-w/2)<.32)p=move(p,t,high-w/2)
  }
  return [box(p,t,w,depth)]
-}
-function junction(space,p,to){
- const o=closest(space,p,.78)
- if(!o)return p
- // Use an existing side street's end as the centre of the opposite arm.
- let best=.8,result=o.p
- space.near(p,s=>{
-  if(!s.road||Math.abs(Math.cos(s.t-o.t))>.5||dot(p,s.l,heading(p,to))>=0)return
-  for(const q of [s.a,s.b]){
-   const d=distance(q,o.p)
-   if(d<best&&Math.abs(dot(o.p,q,o.t+right))<.12){best=d;result=q}
-  }
- })
- return result
-}
-// A correction is confined to a continuous run of matching street pieces.
-// Two independent intersections with the same road type are not a splice.
-function correction(space,grid,c,path,id){
- const last=path.at(-1),range=.75*roadWidth(id)
- const a=closest(space,path[0],range),b=closest(space,last,range)
- if(!a?.l.free||!b?.l.free||[a,b].some(o=>o.cell.id!==id)||a.l===b.l)return
- const t=heading(path[0],path[1]),end=heading(path.at(-2),last)
- if(Math.abs(Math.cos(t-a.t))<.72||Math.abs(Math.cos(end-b.t))<.72)return
- const start=Math.cos(t-a.t)>0?0:2,seen=new Set()
- let p=a.l,side=start
- while(p&&seen.size<256&&!seen.has(p.i)&&c.cells[p.i]?.id===id){
-  seen.add(p.i)
-  if(p===b.l){
-   const from=start?a.b:a.a,to=side?b.a:b.b
-   const u=start?a.a:a.b,v=side?b.b:b.a
-   const len=distance(from,to)
-   if(len<.64||seen.size>2*path.reduce((s,q,k)=>k?s+distance(path[k-1],q):0,0)+3)return
-   path.splice(0,1,from,mix(from,u,.35))
-   path.splice(-1,1,mix(to,v,.35),to)
-   return seen
-  }
-  const next=grid.lots[p.neighbors[side]]
-  if(!next?.free)break
-  side=(next.neighbors.indexOf(p.i)+2)%4
-  p=next
- }
 }
 // Estimate the normal of a river from wet samples around its bank.
 // For ambiguous banks keep the drawn direction. A rotated span must
@@ -231,6 +166,7 @@ function zonePlots(path,ref,flexible){
  for(let j=0;j<depth;j++)for(let i=0;i<width;i++)shapes.push(box(normal(move(origin,t,i),t,j),t,1,1))
  return {width,depth,shapes}
 }
+let refused=''
 export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
  const {id,isolated,alt}=t,road=isStreet(id),wall=id==='wall',zone=isZone(id),first=raw[0]
  const space=grid.space??=spatial(grid,c.cells)
@@ -240,7 +176,10 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
  const neighbour=!near&&!alt&&closest(space,first,1.6,false)
  const lot=grid.lots[first.i]
  const ref=near?.t??neighbour?.t??(lot?heading(...lot.corners):0)
- let path=single?[first]:interpret(raw,ref,alt),snap=false,shapes,area
+ // Buildings drawn away from a street: the stroke is read as a clean
+ // line, square, rectangle, ring or curve; undo gives the rough one.
+ const read=!single&&!road&&!wall&&!zone&&id!=='pasture'&&!alt&&!t.rough?readStroke(raw,{radius:.5,ref}):null
+ let path=single?[first]:read?housePath(read):interpret(raw,ref,alt),snap=false,shapes,area
  const bad=[],good=[],patch={},lots={}
  let remove=new Set()
  if(single&&['port','marina','quay','bridge'].includes(id))return {error:'No room here',path,good,bad,remove}
@@ -259,79 +198,154 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
  }
  const depth=road||wall?roadWidth(id):detached(id)?1:.88
  const width=detached(id)?1.15:1
- if(zone||id==='pasture'){
-  area=zonePlots(path,ref,id!=='monument');shapes=area.shapes
- }else if(single&&!isolated&&!road&&!wall&&!alt&&lot?.open&&!lot.free&&!c.cells[lot.i]&&lot.neighbors.some(i=>c.cells[i])){
-  shapes=[lot.corners]
- }else if(single){
-  let p=first
-  if(near&&!road&&!wall){
-   const side=dot(near.p,p,ref+right)<0?-1:1
-   p=normal(near.p,ref,side*((roadWidth(near.cell.id)+depth)/2+(isolated?.2:0)))
-   snap={side}
-  }
-  shapes=road||wall||alt?[box(p,ref,width,depth)]:infill(space,p,ref,isolated,width,depth)
- }else{
-  if(road){
-   if(!alt&&distance(path[0],path.at(-1))>.8){
-    const replace=correction(space,grid,c,path,id)
-    if(replace)remove=replace
-    else{
-     for(const k of [path.length-1,0]){
-      const j=k? k-1:1,p=junction(space,path[k],path[j])
-      const street=closest(space,path[k],.78)
-      if(street&&Math.abs(Math.cos(heading(p,path[j])-street.t))<.342){
-       const n=normal(p,street.t,Math.sign(dot(p,path[j],street.t+right))*Math.min(.65,distance(p,path[j])*.35))
-       path[k]=p
-       if(k)path.splice(k,0,n)
-       else path.splice(1,0,n)
-       if(!k)break
-      }else path[k]=p
-     }
-    }
-   }
-   path=rounded(path,id==='path'?.32:['avenue','boulevard'].includes(id)?1.6:.64)
-  }else if(!alt&&!wall&&near){
-   snap=along(space,path,depth,isolated,anchor)
-   if(snap)path=snap.path
-  }
-  shapes=snap?.front??segments(path,{road:road||wall,isolated:isolated&&!wall,depth,width})
- }
- let reason='',alternative=false
- const test=q=>{
-  if(!validQuad(q,(road||wall)?.03:.2,(road||wall)?.999:(area?.organic ? .9999 : .708))||q.some((p,k)=>distance(p,q[(k+1)%4])>3))return 'Too narrow'
+ let reason='',alternative=false,net,row,joined=null,joint=null
+ // Terrain and neighbours, without the shape checks: also used to probe
+ // thin strips while laying out a row.
+ // The steepest a street may climb along its axis; across it, cuts and
+ // low walls take up to a third.
+ const climb=id==='pedestrian'?(t.profile===3?.55:.3):({path:.3,cycleway:.16,boulevard:.18}[id]??.24)
+ const site=(q,shapeOk=true,g=row?.graze?.get(q),under=false)=>{
+  if(shapeOk&&(!validQuad(q,(road||wall)?.03:.2,(road||wall)?.999:(area?.organic||row?.quads?.includes(q)?.9999:.708))||q.some((p,k)=>distance(p,q[(k+1)%4])>3)))return 'Too narrow'
   const p=centre(q)
-  let high=-Infinity,low=Infinity
+  let high=-Infinity,low=Infinity,wild=false
   for(const v of [p,...q]){
    const r=raster(v.x,v.z)
    if(Math.max(Math.abs(v.x),Math.abs(v.z))>72)return 'No room here'
    if(c.field.water[r])return 'On water'
    if(reserved.has(r))return 'No room here'
-   if(v===p&&!c.site.mask[r]&&!(r===lot?.r&&(lot.basement&&!road||id==='pedestrian'&&lot.stair)))return 'Too steep'
+   // Off the town's first land a street or a house may still spread
+   // into the hills: its own slope decides below.
+   if(!under&&!road&&v===p&&!c.site.mask[r]&&!(r===lot?.r&&lot.basement))wild=true
    const y=sample(v.x,v.z);high=Math.max(high,y);low=Math.min(low,y)
   }
-  if(high-low>(road?(id==='pedestrian'?.55:id==='path'?.35:.26):.55))return 'Too steep'
+  if(under);
+  else if(road){
+   // Streets are judged on their own climb: along the axis, steeper on
+   // a tight bend as on a hairpin, and across it.
+   const h=v=>sample(v.x,v.z),m0=mix(q[0],q[3]),m1=mix(q[1],q[2])
+   const bend=Math.abs(turn(heading(q[3],q[0])-heading(q[2],q[1])))
+   const along=Math.abs(h(m1)-h(m0))/Math.max(.05,distance(m0,m1))
+   const across=Math.max(Math.abs(h(q[0])-h(q[3])),Math.abs(h(q[1])-h(q[2])))
+   if(along>climb*(bend>.2?1.8:1)||across>.4)return 'Too steep'
+  }else if(high-low>(wild?.24:.55))return 'Too steep'
+  // A facade on the outside of a bend may graze a kerb corner.
+   const fit=g?[move(q[0],heading(q[0],q[3]),g),move(q[1],heading(q[1],q[2]),g),q[2],q[3]]:q
   const conflict=space.near(p,o=>{
-   if(remove.has(o.l.i)||distance(o.l,p)>2.2||!overlaps(q,o.q))return false
+   if(remove.has(o.l.i)||joined?.has(o.l.i)||distance(o.l,p)>2.2||!overlaps(fit,o.q))return false
+   // A field gives way to a house built on it.
+   if(!road&&o.cell.id==='pasture'&&o.l.free&&o.cell.zone==null&&id!=='pasture')return false
    if(!road||!o.road)return true
    return single||Math.abs(Math.cos(heading(q[0],q[1])-o.t))>.86
   })
   if(conflict)return 'No room here'
   if(!road&&(!area||area.organic)&&good.some(other=>Math.abs(other[0].x-p.x)<3&&Math.abs(other[0].z-p.z)<3&&overlaps(q,other)))return 'No room here'
  }
- for(let q of shapes){
-  let error=test(q)
-  if(error&&snap&&!road&&!isolated){
-   const street=closest(space,centre(q),1.55)
-   if(street){
-    const back=distance(street.p,q[0])>distance(street.p,q[3])?0:2
-    const smaller=q.map((p,i)=>Math.floor(i/2)===back/2?mix(p,q[3-i],.29):p)
-    if(!test(smaller)){q=smaller;error=''}
+ const test=q=>site(q)
+ function hillside(errors){
+  const n=shapes.length,i0=errors.indexOf('Too steep'),i1=errors.lastIndexOf('Too steep')
+  const h=v=>sample(v.x,v.z),ends=q=>[mix(q[0],q[3]),mix(q[1],q[2])]
+  if(i0>0&&i1<n-1){
+   let len=0
+   const at=[]
+   for(let k=i0;k<=i1;k++){const [m0,m1]=ends(shapes[k]),d=distance(m0,m1);at.push(len+d/2);len+=d}
+   const ya=h(ends(shapes[i0])[0]),yb=h(ends(shapes[i1])[1]),deck=s=>ya+(yb-ya)*s/len
+   let cover=0,ok=len>=1.2&&Math.abs(yb-ya)<=len*climb
+   for(let k=i0;ok&&k<=i1;k++){
+    const c=h(centre(shapes[k]))-deck(at[k-i0])
+    cover=Math.max(cover,c)
+    if(c<-.05||site(shapes[k],true,undefined,true))ok=false
+   }
+   if(ok&&cover>=.45){
+    const under=new Map()
+    for(let k=i0;k<=i1;k++){const o=centre(shapes[k]);under.set(shapes[k],{x:o.x,z:o.z,deck:deck(at[k-i0])})}
+    return {quads:shapes,under,path,reason:'Tunnel through the hill'}
    }
   }
-  if(error){bad.push(q);reason=error}
-  else good.push(q)
+  // Switchbacks climb across the fall line between the two ends.
+  const a=path[0],b=path.at(-1),rmin=Math.max(minimumRadius(id)*.9,halfWidth(id)+.08)
+  let gx=0,gz=0
+  for(let k=0;k<=6;k++){const p=mix(a,b,k/6);gx+=h(move(p,0,.5))-h(move(p,0,-.5));gz+=h(move(p,Math.PI/2,.5))-h(move(p,Math.PI/2,-.5))}
+  let fall=Math.atan2(gz,gx)
+  if((b.x-a.x)*Math.cos(fall)+(b.z-a.z)*Math.sin(fall)<0)fall+=Math.PI
+  const rise=(b.x-a.x)*Math.cos(fall)+(b.z-a.z)*Math.sin(fall),square=Math.abs(turn(fall-heading(a,b)))<.2
+  // While a drag stays put, a slope already found too steep is not
+  // searched again.
+  const key=[a.x,a.z,b.x,b.z].map(v=>Math.round(v*4)).join()+id+Object.keys(c.cells).length
+  if(refused===key)return
+  refused=key
+  // Too steep even across the slope: no leg would hold.
+  if(Math.hypot(gx,gz)/7*2*halfWidth(id)>.4)return
+  // Cheap look along the centre line before cutting any lot.
+  const gentle=way=>{
+   let from=way[0]
+   for(const p of way){const d=distance(from,p);if(d<.4)continue;if(Math.abs(h(p)-h(from))/d>climb*1.8)return false;from=p}
+   return true
+  }
+  for(let m=1;m<=8&&rise/(2*(m+1))>=rmin;m++)for(const extra of [1,1.8,2.8,4])for(const side of [1,-1]){
+   const way=serpentine(a,b,m,rise/(2*(m+1))+extra,side,fall)
+   if(!way||!gentle(way))continue
+   const quads=lotsAlong(way,id,square?{first:net.first,last:net.last}:{})
+   if(quads.length&&quads.every(q=>!test(q))){refused='';return {quads,path:way,reason:'Switchbacks'}}
+  }
  }
+ if(zone||id==='pasture'){
+  area=zonePlots(path,ref,id!=='monument');shapes=area.shapes
+ }else if(single&&!isolated&&!road&&!wall&&!alt&&lot?.open&&!lot.free&&!c.cells[lot.i]&&lot.neighbors.some(i=>c.cells[i])&&!near){
+  shapes=[lot.corners]
+ }else if(road&&!wall){
+  // Streets come from the network planner: smooth centre line, squared
+  // junctions, retraces that replace what they follow.
+  net=planStreet(space,grid,raw,id,{alt,rough:t.rough})
+  // Under the pointer, a square as wide as the street shows what the
+  // stroke will lay down.
+  if(net.tap)return {error:'Slide to draw',hint:true,good:[],bad:[],remove,path:raw,cursor:[box(first,ref,2*halfWidth(id),2*halfWidth(id))]}
+  path=net.points
+  remove=net.remove
+  // The street it carries on from may touch its first lot.
+  joined=new Set(net.meets.filter(m=>m?.kind==='continue'&&m.lot!=null).map(m=>m.lot))
+  shapes=lotsAlong(net.points,id,{first:net.first,last:net.last,closed:net.closed})
+ }else if(!road&&!wall&&!zone&&id!=='pasture'&&!alt&&!isolated&&(joint=attach(space,c.cells,single?[first]:raw,{tap:single,
+  ok:q=>!site(q),same:cell=>cell?.id===id&&!cell.detached&&cell.zone==null}))){
+  // Drawn from or beside a building of the same kind: part of it.
+  shapes=joint.quads;snap={join:joint.kind}
+ }else if(!road&&!wall&&!alt&&near&&(single||distance(first,raw.at(-1))>.1)){
+  row=frontRow(space,single?[first]:raw,{ok:(q,g)=>!site(q,false,g),isolated,tap:single,setback:isolated?0:gardenStyle(c.code,c.center?.[1],game.designs?.find(d=>d.id===c.style)??styles[c.style]).front})
+  if(row?.quads.length||row&&single){
+   shapes=row.quads;snap={side:row.side}
+   bad.push(...row.bad)
+   if(!shapes.length)reason='No room here'
+  }else row=null
+ }
+ if(!shapes){
+  if(single){
+   let p=first
+   shapes=wall||alt?[box(p,ref,width,depth)]:infill(space,p,ref,isolated,width,depth)
+  }else{
+   if(!road&&!wall&&!alt&&!read){
+    // Curves stay curves; a square or a ring stays one.
+    const closed=path.length>3&&distance(path[0],path.at(-1))<.01
+    const sharp=path.some((p,k)=>k>0&&k<path.length-1&&Math.abs(turn(heading(p,path[k+1])-heading(path[k-1],p)))>.85)
+    if(closed&&path.length!==5){const loop=centreLine(raw,{id:'home',closed:true});if(loop)path=loop.points}
+    else if(!closed&&!sharp&&path.length>2){const line=centreLine(raw,{id:'home'});if(line)path=line.points}
+   }
+   shapes=segments(path,{road:road||wall,isolated:isolated&&!wall,depth,width})
+  }
+ }
+ const errors=shapes.map(q=>test(q))
+ shapes.forEach((q,k)=>{if(errors[k]){bad.push(q);reason=errors[k]}else good.push(q)})
+ // A street the slope refuses: through the hill when it rises between
+ // two easy ends, otherwise up it in switchbacks.
+ let under=null
+ if(net&&!remove.size&&!net.closed&&bad.length&&errors.every(e=>!e||e==='Too steep')){
+  const way=hillside(errors)
+  if(way){good.length=bad.length=0;good.push(...way.quads);path=way.path;under=way.under;reason=way.reason;alternative=true}
+ }
+ // A street is built whole or not at all: no stray pieces.
+ if(road&&!wall&&bad.length&&good.length){reason||='No room here';bad.push(...good);good.length=0}
+ if(joint&&good.length&&!bad.length)reason='Extends the building'
+ if(!road&&id!=='pasture')for(const q of good)space.near(centre(q),o=>{
+  if(o.cell.id==='pasture'&&o.l.free&&o.cell.zone==null&&overlaps(q,o.q))remove.add(o.l.i)
+ })
  if(road&&!remove.size&&!good.length&&reason==='Too steep'&&shapes.length){
   search:for(const shift of [.45,-.45,.9,-.9,1.35,-1.35]){
    const option=shapes.map(q=>q.map(p=>normal(p,heading(path[0],path.at(-1)),shift)))
@@ -344,13 +358,16 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
    if(!test(q)){good.push(q);alternative=true;break search}
   }
  }
- if(bad.length&&remove.size){bad.push(...good);good.length=0;remove.clear()}
+ if(road&&bad.length&&remove.size){bad.push(...good);good.length=0;remove.clear()}
  let i=grid.base
  for(const q of good){
   while(c.cells[i]&&!remove.has(i))i++
   if(i>=grid.base+extraLots)return {error:'No room here',bad:good,good:[],remove,path}
   lots[i]=flatten(q)
   const cell=patch[i++]={id,h:1}
+  const deep=under?.get(q)
+  if(deep){cell.tunnel=true;cell.point=deep}
+  if(joint)cell.h=joint.h
   if(isolated)cell.detached=true
   if(t.profile)cell.profile=t.profile
   if(t.finish)cell.finish=t.finish
@@ -364,7 +381,14 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
  const projectPlan=zone&&{id,kind:t.kind,lots:Object.keys(lots).map(Number),width:area.width,depth:area.depth,days:Math.min(100,4+count),cost:quote.cost,done:0}
  // Projects are paid in daily instalments, not on reservation.
  const error=!good.length||zone&&bad.length?reason||'Too narrow':zone&&quote.error.startsWith('Il manque')?'':quote.error
- return {free:true,good,bad,remove,patch,lots,quote,error,projectPlan,reason,path,snap,alternative}
+ // A tidied shape remembers the stroke, so undo can give back the rough one.
+ const rough=!t.rough&&(net?.perfect||(!row&&read?.perfect))?raw.map(p=>({x:p.x,z:p.z,i:p.i})):undefined
+ return {free:true,good,bad,remove,patch,lots,quote,error,projectPlan,reason,path,snap,alternative,rough,under:under&&new Set(under.keys())}
+}
+function housePath(read){
+ if(read.kind==='ring'||read.closed)return read.control.map(p=>({x:p.x,z:p.z}))
+ if(read.control.length===2||read.kind==='lines')return read.control.map(p=>({x:p.x,z:p.z}))
+ return fillet(soften(read.control),{radius:.5})
 }
 
 export function commitFree(c,d){

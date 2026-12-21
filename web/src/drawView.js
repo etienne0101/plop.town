@@ -1,6 +1,7 @@
-import {crossings} from './footprints.js'
 import * as T from 'three'
-import {mix,distance,move} from './stroke.js'
+import {mix,distance,move,heading,turn} from './stroke.js'
+import {kerbFillets,squareRadius} from './streetNet.js'
+import {crossings} from './footprints.js'
 import {isStreet} from './streets.js'
 import {monumentSize} from './zones.js'
 import {terrace} from './roadside.js'
@@ -28,31 +29,47 @@ export function hints(scene,sample){
    geo.attributes.color.setXYZ(data.n++,color.r,color.g,color.b)
   }
  }
- const face=layer(false,.19),line=layer(true,.95)
+ const face=layer(false,.3),line=layer(true,.9)
  function show(d,id,grid){
   for(const l of layers)l.n=0
   const monument=d.projectPlan?.id==='monument'?monumentSize(d.projectPlan.width,d.projectPlan.depth).height:0
   const flat=d.projectPlan?.kind==='plaza'||isStreet(id)||terrace(id)||['garden','pasture','marina'].includes(id)
-  function shape(q,tint,ghost=true){
+  // Streets preview as a ribbon with its two edges; houses as boxes.
+  // Problems are a soft red fill, never a mesh of thin red lines.
+  function shape(q,tint,ghost=true,outline=true){
    color.setHex(tint)
    let y=-Infinity
    for(const p of q)y=Math.max(y,sample(p.x,p.z))
    const h=flat||!ghost?0:monument||(id==='wall'?.5:.56)
-   for(let i=0;i<4;i++){
+   if(outline)for(let i=0;i<4;i++){
     const p=q[i],b=q[(i+1)%4],a=sample(p.x,p.z)+.035,c=sample(b.x,b.z)+.035
+    if(flat&&(i===1||i===3))continue
     line(p,a);line(b,c)
     if(h){
      line(p,y+h);line(b,y+h);line(p,a);line(p,y+h)
      face(p,a);face(b,c);face(b,y+h);face(p,a);face(b,y+h);face(p,y+h)
     }
    }
-   if(ghost)for(const i of [0,1,2,2,3,0])face(q[i],h?y+h:sample(q[i].x,q[i].z)+.035)
+   for(const i of [0,1,2,2,3,0])face(q[i],h?y+h:sample(q[i].x,q[i].z)+.04)
   }
-  for(const q of d.good)shape(q,d.error?0xff5035:d.alternative?0xffb31b:0xffecac)
-  for(const q of d.bad)shape(q,0xff482d,false)
-  for(const i of d.remove)shape(grid.lots[i].corners,0xeb966e,false)
-  color.setHex(d.snap?0x88ffec:0xffefac)
-  for(let i=1;i<d.path.length;i++)for(const p of [d.path[i-1],d.path[i]])line(p,sample(p.x,p.z)+.058)
+  const tint=d.error?0xff7a5c:d.alternative?0xffcf5a:0xfff1c4
+  for(const q of d.cursor??[])shape(q,0xfff1c4,true,true)
+  for(const q of d.good)shape(q,d.under?.has(q)?0x9b8f80:tint,true,!d.error)
+  for(const q of d.bad)shape(q,0xff5a3c,true,false)
+  for(const i of d.remove)shape(grid.lots[i].corners,0xeb966e,false,false)
+  // A refused stroke with nothing to show is a soft band, never a bare
+  // wire.
+  if(d.error&&!d.hint&&!d.good.length&&!d.bad.length&&d.path.length>1){
+   color.setHex(0xff7a5c)
+   for(let i=1;i<d.path.length;i++){
+    const a=d.path[i-1],b=d.path[i],t=heading(a,b)+Math.PI/2,o=.18
+    const q=[move(a,t,-o),move(b,t,-o),move(b,t,o),move(a,t,o)]
+    for(const k of [0,1,2,2,3,0])face(q[k],sample(q[k].x,q[k].z)+.04)
+   }
+  }else if(!flat||!isStreet(id)){
+   color.setHex(d.snap?0x88ffec:0xffefac)
+   for(let i=1;i<d.path.length;i++)for(const p of [d.path[i-1],d.path[i]])line(p,sample(p.x,p.z)+.058)
+  }
   for(const {geo,mesh,n} of layers){
    mesh.visible=!!n;geo.setDrawRange(0,n)
    for(const attr of Object.values(geo.attributes)){
@@ -63,56 +80,212 @@ export function hints(scene,sample){
  return {show,hide(){for(const l of layers)l.mesh.visible=false},dispose(){for(const l of layers){l.geo.dispose();l.mesh.material.dispose()}}}
 }
 
-export function roadSurface(grid,cells,sample,material,parent,added){
- const vertices=[],colors=[],color=new T.Color()
- const emit=(p,lift)=>{vertices.push(p.x,sample(p.x,p.z)+lift,p.z);colors.push(color.r,color.g,color.b)}
+// Free streets as continuous ribbons: a pavement band, then the
+// carriageway above it. Where streets meet, the upper carriageway covers
+// the kerb of the other one and a small arc rounds each corner. A long
+// dead end gets a turning circle when there is room for it.
+const rank={path:0,cycleway:1,pedestrian:2,roman:3,avenue:4,boulevard:5}
+const kerbShare=id=>id==='path'?.04:id==='pedestrian'?0:.17
+function carriage(id){return {path:0xcdb18a,cycleway:0xa87560,pedestrian:0xbab3a8,roman:0xa8a094,avenue:0xd1b892}[id]??0x9c9689}
+// Stone patterns follow each street: courses run across the carriageway
+// and keep their rhythm around bends and from one lot to the next.
+const paveCode={path:1,pedestrian:2,roman:3,avenue:4,boulevard:5,cycleway:6}
+const paveGLSL=`
+varying vec3 vPave;
+float paveHash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+vec3 setts(vec2 p,vec2 scale,vec3 base,float depth){
+ vec2 s=p*scale;
+ s.x+=.5*mod(floor(s.y),2.);
+ float fade=depth*(1.-smoothstep(.3,.85,max(fwidth(s.x),fwidth(s.y))));
+ float stone=paveHash(floor(s));
+ vec2 e=abs(fract(s)-.5);
+ float mortar=smoothstep(.421,.492,max(e.x,e.y));
+ return base*(1.+fade*((stone-.5)*.23-.26*mortar+.08*(fract(s.y)-.5)));
+}
+vec3 paved(vec3 c,vec3 v){
+ int kind=int(v.z+.5);
+ vec2 p=v.xy;
+ if(kind==1){
+  float g=paveHash(floor(p*36.));
+  float fade=1.-smoothstep(.3,.85,fwidth(p.x*36.));
+  return c*(1.+fade*(.1*(g-.5)+.05*sin(p.x*23.+p.y*17.)));
+ }
+ if(kind==2)return setts(mat2(.707,.707,-.707,.707)*p,vec2(10.,20.),c,1.);
+ if(kind==3||kind==5)return setts(p,vec2(6.,9.),c,1.);
+ if(kind==4)return setts(p,vec2(11.,16.),c,.46);
+ if(kind==6)return setts(p,vec2(4.,4.),c,.6);
+ if(kind==8)return setts(p,vec2(9.,9.),c,.9);
+ if(kind==9)return setts(p,vec2(8.,8.),c,.8);
+ return c;
+}
+`
+const streetMats=new WeakMap()
+function streetMaterial(base){
+ let m=streetMats.get(base)
+ if(m)return m
+ m=base.clone()
+ m.onBeforeCompile=shader=>{
+  shader.vertexShader='attribute vec3 pave;\nvarying vec3 vPave;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPave=pave;')
+  shader.fragmentShader=paveGLSL+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=paved(diffuseColor.rgb,vPave);')
+ }
+ m.customProgramCacheKey=()=>'street-paving'
+ base.addEventListener('dispose',()=>m.dispose())
+ streetMats.set(base,m)
+ return m
+}
+// Distance along each chain of street lots, so paving runs on without a
+// seam where two lots meet, whichever way each one was drawn.
+function chainLength(grid,cells,roads){
+ const ends=new Map(),out=new Map(),key=p=>Math.round(p.x*200)+','+Math.round(p.z*200)
+ const mids=i=>{const c=grid.lots[i].corners;return [mix(c[0],c[3]),mix(c[1],c[2])]}
+ for(const i of roads)mids(i).forEach((p,end)=>{const k=key(p);if(!ends.has(k))ends.set(k,[]);ends.get(k).push([i,end])})
+ const step=(from,p,skip)=>(ends.get(key(p))??[]).find(([j])=>j!==from&&!skip.has(j)&&cells[j].id===cells[from].id)
+ for(const i of roads){
+  if(out.has(i))continue
+  let cur=i,end=0
+  const seen=new Set([i])
+  for(let g=0;g<4096;g++){
+   const next=step(cur,mids(cur)[end],seen)
+   if(!next)break
+   seen.add(next[0]);cur=next[0];end=1-next[1]
+  }
+  let s=0
+  for(let g=0;g<4096&&cur!=null;g++){
+   const m=mids(cur),span=distance(m[0],m[1])
+   out.set(cur,end===0?{s0:s,dir:1}:{s0:s+span,dir:-1})
+   s+=span
+   const next=step(cur,m[1-end],out)
+   if(!next)break
+   cur=next[0];end=next[1]
+  }
+ }
+ return out
+}
+export function roadSurface(grid,cells,sample,material,parent,added,squares={}){
+ const vertices=[],colors=[],paves=[],color=new T.Color()
+ let code=0
+ // Without street coordinates a vertex carries its world position, so
+ // squares and corners keep a stone pattern too.
+ const emit=(p,lift,ps=p.x,pt=p.z)=>{vertices.push(p.x,sample(p.x,p.z)+lift,p.z);colors.push(color.r,color.g,color.b);paves.push(ps,pt,code)}
+ const tri=(a,b,c,lift)=>{emit(a,lift);emit(c,lift);emit(b,lift)}
  const count=added?added.length:grid.lots.length-grid.base
+ const roads=[]
  for(let k=0;k<count;k++){
   const i=added?added[k]:grid.base+k
   const l=grid.lots[i],c=cells[i]
-  if(!c||!isStreet(c.id))continue
-  const [a,b,d,e]=l.corners
-  const strip=(from,to,lift,tint)=>{
-   color.setHex(tint)
-   const steps=Math.ceil(distance(a,b)*4)
-   for(let k=0;k<steps;k++){
-    const p=mix(a,b,k/steps),q=mix(e,d,k/steps),r=mix(a,b,(k+1)/steps),s=mix(e,d,(k+1)/steps)
-    for(const v of [mix(p,q,from),mix(p,q,to),mix(r,s,to),mix(p,q,from),mix(r,s,to),mix(r,s,from)])emit(v,lift)
-   }
-  }
-  const path=c.id==='path',w=path?.04:.17
-  strip(0,1,.021,path?0xb29b73:0xd1c1a5)
-  strip(w,1-w,.033,path?0xcdb18a:c.id==='cycleway'?0xa87560:c.id==='pedestrian'?0xb6a993:0x908a7e)
-  if(c.id==='boulevard')strip(.435,.565,.04,c.profile===2?0xa87560:0x7f995d)
-  if(c.profile===3&&c.id==='pedestrian')for(let j=0;j<5;j++){
-   color.setHex(0xe8dcc1)
-   for(const v of [a,e])emit(mix(v,v===a?b:d,j/5),.048)
-   emit(mix(a,b,(j+.24)/5),.048)
-  }
+  if(c&&isStreet(c.id)&&l?.free)roads.push(i)
  }
- // Two concentric contours carry the sidewalk around each corner and
- // hide the ends of the central reservation inside a crossing.
- for(const {p,arms} of added?[]:crossings(grid,cells)){
-  arms.sort((a,b)=>a.t-b.t)
-  const square=arms.length>4||arms.some((a,i)=>Math.cos(a.t-arms[(i+1)%arms.length].t)>.55)
-  for(const kerb of [true,false]){
-   const y=kerb?.045:.051,ring=[]
-   if(square){
-    const r=Math.max(...arms.map(a=>a.width))*(kerb?1.23:1)
-    for(let k=0;k<20;k++)ring.push(move(p,k*Math.PI/10,r))
-   }else for(let k=0;k<arms.length;k++){
-    const a=arms[k],b=arms[(k+1)%arms.length],gap=(b.t-a.t+2*Math.PI)%(2*Math.PI)
-    const w=o=>o.width*(kerb?1:o.path?.92:.66)
-    const start=move(p,a.t+Math.PI/2,w(a)),end=move(p,b.t-Math.PI/2,w(b))
-    if(gap>2.85){ring.push(start,end);continue}
-    const corner=move(start,a.t,Math.min(1,(w(b)+w(a)*Math.cos(gap))/Math.sin(gap)))
-    const r=kerb?.08:.18
-    const v=move(corner,a.t,r),u=move(corner,b.t,r)
-    for(let h=0;h<=4;h++)ring.push(mix(mix(v,corner,h/4),mix(corner,u,h/4),h/4))
+ const along=chainLength(grid,cells,roads)
+ // A tunnel mouth: a stone headwall with a dark arched opening, at each
+ // end where the street enters the hill.
+ const at3=(x,y,z)=>{vertices.push(x,y,z);colors.push(color.r,color.g,color.b);paves.push(x,z,0)}
+ const wall3=(ps,tint)=>{
+  color.setHex(tint)
+  for(let k=1;k+1<ps.length;k++)for(const p of [ps[0],ps[k],ps[k+1],ps[0],ps[k+1],ps[k]])at3(...p)
+ }
+ function portal(p,q,out){
+  const m=mix(p,q),half=distance(p,q)/2,t=heading(p,q),y=sample(m.x,m.z)
+  const spot=(s,h,f=0)=>{const o=move(move(m,t,s),out,f);return [o.x,y+h,o.z]}
+  const open=half*.92,spring=Math.min(.2,half*.45),crown=spring+open
+  const ring=(r,f)=>{const o=[];for(let k=0;k<=10;k++){const a=Math.PI*k/10;o.push(spot(Math.cos(a)*r,spring+Math.sin(a)*r,f))}return o}
+  // Headwall a little wider and taller than the arch, under a coping.
+  const W=half+.22,H=crown+.14
+  wall3([spot(-W,-.06),spot(W,-.06),spot(W,H),spot(-W,H)],0x958a78)
+  wall3([spot(-W-.03,H,.02),spot(W+.03,H,.02),spot(W+.03,H+.05,.02),spot(-W-.03,H+.05,.02)],0xa79c88)
+  // Voussoirs, then the dark mouth.
+  const outer=ring(open+.07,.012),inner=ring(open,.012)
+  color.setHex(0xc2b49c)
+  for(let k=0;k<10;k++)for(const v of [outer[k],inner[k],inner[k+1],outer[k],inner[k+1],outer[k+1],outer[k],inner[k+1],inner[k],outer[k],outer[k+1],inner[k+1]])at3(...v)
+  wall3([spot(open,.004,.016),...ring(open,.016),spot(-open,.004,.016)],0x17171b)
+ }
+ for(const i of roads){
+  const l=grid.lots[i],c=cells[i]
+  if(c.tunnel){
+   const tunnelled=j=>j>=0&&cells[j]?.tunnel
+   const [p0,p1,p2,p3]=l.corners
+   if(!tunnelled(l.neighbors[2]))portal(p0,p3,heading(mix(p1,p2),mix(p0,p3)))
+   if(!tunnelled(l.neighbors[0]))portal(p2,p1,heading(mix(p0,p3),mix(p1,p2)))
+   continue
+  }
+  const [a,b,d,e]=l.corners
+  const lift=.033+.003*(rank[c.id]??3)
+  // Between its two cross sections a lot is drawn along a cubic curve
+  // leaving each section square to it, so a bend reads as one smooth
+  // ribbon while neighbours still meet exactly on the shared section.
+  const m0=mix(a,e),m1=mix(b,d),w0=distance(a,e)/2,w1=distance(b,d)/2,span=distance(m0,m1)
+  const n0=heading(a,e),n1=heading(b,d)
+  const t0=n0-Math.PI/2,t1=n1-Math.PI/2
+  const bent=Math.abs(turn(n1-n0))>.02
+  const at=(u,v)=>{
+   if(!bent)return mix(mix(a,e,v),mix(b,d,v),u)
+   const h00=2*u**3-3*u**2+1,h10=u**3-2*u**2+u,h01=-2*u**3+3*u**2,h11=u**3-u**2
+   const x=h00*m0.x+h10*span*Math.cos(t0)+h01*m1.x+h11*span*Math.cos(t1)
+   const z=h00*m0.z+h10*span*Math.sin(t0)+h01*m1.z+h11*span*Math.sin(t1)
+   const n=n0+turn(n1-n0)*u,w=w0+(w1-w0)*u,o=(v*2-1)*w
+   return {x:x+Math.cos(n)*o,z:z+Math.sin(n)*o}
+  }
+  const {s0,dir}=along.get(i)??{s0:0,dir:1}
+  const strip=(from,to,y,tint,kind=0)=>{
+   color.setHex(tint);code=kind
+   const steps=Math.max(1,Math.ceil(span*(bent?6:3)))
+   const put=(u,v)=>emit(at(u,v),y,(v*2-1)*(w0+(w1-w0)*u)*dir,s0+dir*u*span)
+   for(let k=0;k<steps;k++){
+    const u=k/steps,u1=(k+1)/steps
+    for(const [p,q] of [[u,from],[u,to],[u1,to],[u,from],[u1,to],[u1,from]])put(p,q)
    }
-   color.setHex(kerb?0xd1c1a5:square?0xb6a993:arms.every(a=>a.path)?0xcdb18a:0x908a7e)
-   for(let k=0;k<ring.length;k++){
-    emit(p,y);emit(ring[(k+1)%ring.length],y);emit(ring[k],y)
+   code=0
+  }
+  const w=kerbShare(c.id)
+  if(w)strip(0,1,.021,c.id==='path'?0xb29b73:0xd1c1a5,c.id==='path'?1:9)
+  strip(w,1-w,lift,c.profile===3&&c.id==='pedestrian'?0xc3b59a:carriage(c.id),paveCode[c.id]??3)
+  if(w>.1){
+   // A thin kerb stone line on each side.
+   strip(w-.012,w,.03,0xe9e0cc);strip(1-w,1-w+.012,.03,0xe9e0cc)
+  }
+  if(c.id==='boulevard')strip(.435,.565,lift+.006,c.profile===2?0xa87560:0x7f995d)
+ }
+ if(!added){
+  const axis=l=>[mix(l.corners[0],l.corners[3]),mix(l.corners[1],l.corners[2])]
+  for(const k of kerbFillets(grid,cells,roads,kerbShare)){
+   color.setHex(carriage(k.id));code=paveCode[k.id]??3
+   const lift=.034+.003*(rank[k.id]??3)
+   for(let n=1;n<k.arc.length;n++){tri(k.corner,k.arc[n-1],k.arc[n],lift);tri(k.corner,k.arc[n],k.arc[n-1],lift)}
+  }
+  // Squares and roundabouts at crossings.
+  for(const node of crossings(grid,cells)){
+   const r=squareRadius(node,squares)
+   if(r<.3)continue
+   const o=node.p,disc=(rr,tint,y,n=36)=>{color.setHex(tint);for(let k=0;k<n;k++){const a=move(o,k*2*Math.PI/n,rr),b=move(o,(k+1)*2*Math.PI/n,rr);tri(o,a,b,y);tri(o,b,a,y)}}
+   code=9;disc(r+.1,0xd1c1a5,.05)
+   code=r>=1?3:8;disc(r,r>=1?carriage('roman'):0xc4b8a2,.053)
+   code=0
+   if(r>=1){
+    disc(r-.6,0xe9e0cc,.056)
+    disc(r-.66,0x86ad5b,.058)
+   }
+  }
+  // Turning circles at long dead ends.
+  for(const i of roads){
+   const c=cells[i],l=grid.lots[i]
+   if(!['roman','avenue','pedestrian'].includes(c.id)||(l.links?.length))continue
+   for(const side of [0,2]){
+    if(l.neighbors[side]>=0)continue
+    let run=0,j=i,from=-1
+    while(j>=0&&run<6){
+     run+=distance(...axis(grid.lots[j]))
+     const next=grid.lots[j].neighbors.find((k,s)=>(s===0||s===2)&&k>=0&&k!==from&&cells[k]?.id===c.id)
+     from=j;j=next??-1
+    }
+    if(run<4.8)continue
+    const [p0,p1]=side===0?[l.corners[1],l.corners[2]]:[l.corners[3],l.corners[0]]
+    const m=mix(p0,p1),t=side===0?heading(...axis(l)):heading(axis(l)[1],axis(l)[0]),R=distance(p0,p1)/2*.82
+    const o=move(m,t,R*.55)
+    if(grid.space?.near(o,it=>!it.road&&distance(it.l,o)<R+.55))continue
+    for(const [rr,tint,y,kind] of [[R+.12,0xd1c1a5,.022,9],[R*(1-2*kerbShare(c.id))+.12,carriage(c.id),.033+.003*(rank[c.id]??3),paveCode[c.id]??3]]){
+     color.setHex(tint);code=kind
+     for(let k=0;k<24;k++){const a=move(o,k*Math.PI/12,rr),b=move(o,(k+1)*Math.PI/12,rr);tri(o,a,b,y);tri(o,b,a,y)}
+    }
+    code=0
    }
   }
  }
@@ -120,8 +293,9 @@ export function roadSurface(grid,cells,sample,material,parent,added){
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ geo.setAttribute('pave',new T.Float32BufferAttribute(paves,3))
  geo.computeVertexNormals()
- const road=new T.Mesh(geo,material)
+ const road=new T.Mesh(geo,streetMaterial(material))
  road.receiveShadow=true;parent.add(road)
 }
 
@@ -139,4 +313,91 @@ export function demonstrate(root,canvas){
  canvas.addEventListener('pointerdown',done)
  demo.onanimationend=done
  return done
+}
+
+// Gardens behind and in front of free houses: lawn, low hedges along
+// their sides, and here and there a small tree. A shared court is one
+// lawn with a tree in the middle and no hedge across it.
+export function yardSurface(yards,sample,material,parent){
+ const vertices=[],colors=[],color=new T.Color()
+ const emit=(x,y,z)=>{vertices.push(x,y,z);colors.push(color.r,color.g,color.b)}
+ const ground=p=>sample(p.x,p.z)
+ const quad=(q,lift)=>{for(const k of [0,2,1,0,3,2])emit(q[k].x,ground(q[k])+lift,q[k].z)}
+ const wall=(a,b,h,w)=>{
+  const t=heading(a,b)+Math.PI/2,o={x:Math.cos(t)*w/2,z:Math.sin(t)*w/2}
+  const ya=ground(a),yb=ground(b)
+  const A={x:a.x-o.x,z:a.z-o.z},B={x:b.x-o.x,z:b.z-o.z},C={x:b.x+o.x,z:b.z+o.z},D={x:a.x+o.x,z:a.z+o.z}
+  for(const [p,q,yp,yq] of [[A,B,ya,yb],[C,D,yb,ya],[B,C,yb,yb],[D,A,ya,ya]]){
+   emit(p.x,yp+.01,p.z);emit(q.x,yq+.01,q.z);emit(q.x,yq+h,q.z)
+   emit(p.x,yp+.01,p.z);emit(q.x,yq+h,q.z);emit(p.x,yp+h,p.z)
+  }
+  for(const [p,q,r] of [[A,B,C],[A,C,D]])for(const v of [p,r,q])emit(v.x,(v===A||v===D?ya:yb)+h,v.z)
+ }
+ const tree=(p,r)=>{
+  const y=ground(p)
+  color.setHex(0x6b5034);wall(move(p,0,-.012),move(p,0,.012),r*1.4,.024)
+  color.setHex(0x557a3a)
+  const top=y+r*2.4,mid=y+r*1.5,low=y+r*.75
+  const ring=[0,1,2,3,4,5].map(k=>({x:p.x+Math.cos(k*Math.PI/3)*r,z:p.z+Math.sin(k*Math.PI/3)*r}))
+  for(let k=0;k<6;k++){
+   const a=ring[k],b=ring[(k+1)%6]
+   emit(p.x,top,p.z);emit(b.x,mid,b.z);emit(a.x,mid,a.z)
+   emit(p.x,low,p.z);emit(a.x,mid,a.z);emit(b.x,mid,b.z)
+  }
+ }
+ const hash=i=>((i*2654435761)>>>0)%97
+ for(const p of yards.plots){
+  const shared=p.court==='shared'
+  color.setHex(shared?0x93b867:[0x8cb35f,0x95ba66,0x86ad5b][hash(p.i)%3])
+  quad(p.quad,.014)
+  color.setHex(0x4f6f34)
+  if(!shared){
+   wall(p.quad[1],p.quad[2],.07,.035)
+   wall(p.quad[3],p.quad[0],.07,.035)
+   if(p.court!=='joined')wall(p.quad[2],p.quad[3],.07,.035)
+  }
+  if(!shared&&p.depth>.45&&hash(p.i)<40)tree(mix(mix(p.quad[2],p.quad[3]),mix(p.quad[0],p.quad[1]),.35),.09)
+ }
+ for(const c of yards.courts)if(c.kind==='shared')tree({x:c.x,z:c.z},.16)
+ // Front gardens: a paved path to the door, low box hedges along the
+ // pavement with a gap for the path, flower beds under the windows and,
+ // now and then, a small wooden terrace.
+ const flowers=[0xe0546b,0xf2c14e,0xf6f1e7,0xc77dd1,0xff8a5b,0xe9a0b8]
+ for(const f of yards.fronts){
+  const [K1,K0,F0,F1]=f.quad
+  const at=(u,v)=>mix(mix(K0,K1,u),mix(F0,F1,u),v)
+  const patch=(u0,u1,v0,v1,lift)=>quad([at(u0,v0),at(u1,v0),at(u1,v1),at(u0,v1)],lift)
+  const h=hash(f.i)
+  color.setHex(0x86ad5b);quad(f.quad,.014)
+  color.setHex(0xcbbfa8);patch(.42,.58,0,1,.02)
+  color.setHex(0x4f6f34)
+  wall(at(.01,.03),at(.4,.03),.05,.03);wall(at(.6,.03),at(.99,.03),.05,.03)
+  wall(at(.01,.03),at(.01,.97),.05,.03)
+  const deck=h%4===0
+  const beds=deck?[[.06,.36]]:[[.06,.36],[.64,.94]]
+  for(const [u0,u1] of beds){
+   color.setHex(0x6b4a32);patch(u0,u1,.6,.93,.018)
+   color.setHex(0x557a3a)
+   wall(at(u0,.6),at(u1,.6),.03,.02)
+   for(let k=0;k<6;k++){
+    color.setHex(flowers[(h+k*7)%flowers.length])
+    const p=at(u0+(u1-u0)*(k+.5)/6,.72+.1*((k+h)%2))
+    wall(p,move(p,heading(K0,K1),.03),.045,.035)
+   }
+  }
+  if(deck){
+   color.setHex(0x9a6b43);patch(.62,.95,.52,.97,.03)
+   color.setHex(0x7d5434)
+   for(let k=1;k<4;k++)patch(.62,.95,.52+k*.1125-.006,.52+k*.1125+.006,.032)
+  }
+ }
+ if(!vertices.length)return
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ geo.computeVertexNormals()
+ const mesh=new T.Mesh(geo,material)
+ mesh.receiveShadow=true;mesh.castShadow=true
+ parent.add(mesh)
+ return mesh
 }

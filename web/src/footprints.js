@@ -3,6 +3,8 @@ import {corners,move,distance,heading,mix,project,overlaps,box,validQuad} from '
 
 export const extraLots=16384
 export const roadWidth=id=>({path:.46,pedestrian:.58,cycleway:.52,boulevard:1.48,wall:.13}[id]??.92)
+// Ground a building may span on one floor, in metres.
+const storey=3
 const pointKey=p=>Math.round(p.x*10000)+','+Math.round(p.z*10000)
 export const centre=q=>mix(mix(q[0],q[2]),mix(q[1],q[3]))
 export function axisOf(l,cell){
@@ -74,6 +76,21 @@ export function attachFree(grid,c,raster,added){
   added=null
  }
  const {vertices,edges}=grid.topology??={vertices:new Map(),edges:new Map()}
+ // Lowest and highest ground under the building around j.
+ function span(j,seen,range){
+  const stack=[j];seen.add(j)
+  while(stack.length){
+   const k=stack.pop(),h=c.field.h[lots[k].r]
+   range[0]=Math.min(range[0],h);range[1]=Math.max(range[1],h)
+   for(const n of lots[k].neighbors)if(n>=0&&!seen.has(n)&&lots[n]?.free&&c.cells[n]&&!isStreet(c.cells[n].id)&&c.cells[n].zone==null){seen.add(n);stack.push(n)}
+  }
+  return range
+ }
+ function level(a,b){
+  const seen=new Set(),range=span(a,seen,[Infinity,-Infinity])
+  if(!seen.has(b))span(b,seen,range)
+  return range[1]-range[0]<storey
+ }
  const keys=Object.keys(added??c.free?.lots??{}).map(Number)
  for(const key of keys){
   const i=+key,q=corners(c.free.lots[key]),{x,z}=centre(q),r=raster(x,z)
@@ -90,9 +107,10 @@ export function attachFree(grid,c,raster,added){
    let e=edges.get(q.id+':'+p.id)
    if(e&&e.b===-1){
     e.b=i;e.t=s
-    // Step foundations at material changes in grade. Each wing keeps its
-    // own flat floor and a closed end wall at a change of level.
-    if(isStreet(c.cells[i].id)||c.cells[i].zone!=null||Math.abs(c.field.h[lots[e.a].r]-c.field.h[r])<1.1){
+    // A building stays one piece, with one floor and one roof, while the
+    // ground under it falls by less than a storey; past that it steps to
+    // a new floor with a closed end wall.
+    if(isStreet(c.cells[i].id)||c.cells[i].zone!=null||level(e.a,i)){
      lots[e.a].neighbors[e.s]=i;l.neighbors[s]=e.a
     }
    }else{
@@ -150,9 +168,10 @@ export function crossings(grid,cells){
    const s=((c.x-a.x)*Math.sin(u)-(c.z-a.z)*Math.cos(u))/det
    const p=move(a,t,s)
    if(s<-.03||s>distance(a,b)+.03||distance(p,project(p,c,d))>.03)continue
-   const key=Math.round(p.x*10)+','+Math.round(p.z*10)
-   if(!nodes.has(key))nodes.set(key,{p,arms:[]})
-   const arms=nodes.get(key).arms
+   // Merge by distance: rounding alone splits a crossing on a boundary.
+   let node=[...nodes.values()].find(n=>distance(n.p,p)<.06)
+   if(!node)nodes.set(nodes.size,node={p,arms:[]})
+   const arms=node.arms
    function arm(q,id){
     const t=heading(p,q)
     if(distance(p,q)<.02||arms.some(a=>Math.cos(t-a.t)>.96))return

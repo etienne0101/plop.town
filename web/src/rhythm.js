@@ -1,6 +1,12 @@
 // Pace drives the animated clock only. Economic days still require Next.
+// Slow is the default: one minute of town life per second. Normal and
+// Fast keep the earlier slow and fast paces; real time follows the clock.
+export const paces=['Slow','Normal','Fast',,'Real time']
 export function hoursPerSecond(pace,cycle){
- return pace===4?1/3600:([.4,1,2,4][pace]??1)*16/cycle
+ if(pace===4)return 1/3600
+ if(pace===1)return .4*16/cycle
+ if(pace===2)return 2*16/cycle
+ return 1/60
 }
 export function localTime(camp,now=new Date()){
  if(camp.zone){
