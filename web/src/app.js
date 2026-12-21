@@ -1038,6 +1038,7 @@ function manage(section='general'){
    remember()
    sessionStorage.setItem('plop.resume',JSON.stringify({globeMode,placeIndex,selected,tab,folded,variant,weather:$('#village .weather select')?.value,paused:model?.activity?.paused(),center:proposal?.center,name:$('#name')?.value,scroll:$('#desk-panel').scrollTop}))
    localStorage.setItem('mapzero.language',next)
+   if(next==='en'&&location.pathname==='/fr/jouer/')history.replaceState(history.state,'','/'+location.search+location.hash)
    reloading=true;location.reload()
    return true
   },

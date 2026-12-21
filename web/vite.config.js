@@ -1,3 +1,4 @@
+import {publicStories} from './scripts/pages.mjs'
 import {soundBank} from './scripts/bank.mjs'
 import {defineConfig} from 'vite'
 
@@ -15,7 +16,18 @@ function publicPages(server){
  })
 }
 
+// Cluster related labels for transfer compression. These are lookup tables.
+// The HUD separately orders translation matches by descending phrase length.
+const compactLabels={
+ name:'compact-labels',enforce:'pre',apply:'build',
+ transform(source,id){
+  if(!/\/src\/(en|fr)\.json$/.test(id))return
+  const labels=JSON.parse(source)
+  return {code:JSON.stringify(labels,Object.keys(labels).sort()),map:null}
+ }
+}
+
 export default defineConfig({
  build:{copyPublicDir:false},
- plugins:[soundBank(),{name:'public-pages',configureServer:publicPages,configurePreviewServer:publicPages}]
+ plugins:[compactLabels,soundBank(),publicStories(),{name:'public-pages',configureServer:publicPages,configurePreviewServer:publicPages}]
 })

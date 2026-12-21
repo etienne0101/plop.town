@@ -3,9 +3,10 @@ import french from './fr.json' with {type:'json'}
 // A guide can launch the game in its own language. Remove the hint so
 // subsequent language changes in Settings still take effect after reload.
 const entry=new URL(globalThis.location?.href??'https://plop.town/')
-const requested=entry.searchParams.get('lang')
+const requested=entry.searchParams.get('lang')??(entry.pathname==='/fr/jouer/'?'fr':null)
 if(requested==='fr'||requested==='en'){
  localStorage.setItem('mapzero.language',requested)
+ if(requested==='en'&&entry.pathname==='/fr/jouer/')entry.pathname='/'
  entry.searchParams.delete('lang')
  history.replaceState(history.state,'',entry)
 }
