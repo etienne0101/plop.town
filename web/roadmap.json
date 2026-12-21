@@ -143,11 +143,19 @@
     {
       "id": "nordic-sod-roofs",
       "category": "look",
-      "status": "todo",
-      "priority": 3,
+      "status": "done",
       "asked": "2026-12-19",
       "text": "Grass roofs on some houses in Norway and the Faroe Islands.",
-      "fr": "Des toits végétalisés sur certaines maisons en Norvège et aux îles Féroé."
+      "fr": "Des toits végétalisés sur certaines maisons en Norvège et aux îles Féroé.",
+      "done": "2026-12-21",
+      "commit": "55146d8"
+    },
+    {
+      "id": "turf-flowers",
+      "category": "look",
+      "status": "later",
+      "text": "Wildflowers and young birches on Nordic turf roofs.",
+      "fr": "Des fleurs sauvages et de jeunes bouleaux sur les toits en herbe nordiques."
     },
     {
       "id": "gassho-farms",
