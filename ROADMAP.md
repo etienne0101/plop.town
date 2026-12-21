@@ -9,8 +9,8 @@ _Regional styles, buildings, colours, materials and visual detail._
 - Extend workshop components to monument ornaments, gardens, harbour structures and street furniture.
 - Better neighbouring styles in the workshop for Scandinavia, Eastern Europe, Greece, Britain and the Andes.
 - Steep thatched farmhouses in Japanese mountain villages.
-- Brightly painted front doors on Irish and Georgian homes.
 - Wildflowers and young birches on Nordic turf roofs. *Later.*
+- Fanlights above Georgian front doors. *Later.*
 
 ## Town life
 
@@ -50,6 +50,7 @@ _Optional online features for saving and sharing towns._
 | 2026-12-21 | Town life | Walkers shelter under arcades and porches when it rains. | 5d762c9 |
 | 2026-12-21 | Town life | Outdoor tables empty out when it rains. | 5d762c9 |
 | 2026-12-21 | Architecture and look | Grass roofs on some houses in Norway and the Faroe Islands. | 55146d8 |
+| 2026-12-21 | Architecture and look | Brightly painted front doors on Irish and Georgian homes. | f4cf9d9 |
 | 2026-12-20 | Town life | Water runs from square fountains into their basins. | 0fecc15 |
 | 2026-12-20 | Town life | Walkers open umbrellas when it rains. | 05cbae3 |
 | 2026-12-19 | Architecture and look | More colours on Ligurian facades, Maritime shingles and Greek shutters. *Requested by a player.* | 8f494ca |

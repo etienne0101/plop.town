@@ -276,10 +276,18 @@
     {
       "id": "painted-doors",
       "category": "look",
-      "status": "todo",
-      "priority": 3,
+      "status": "done",
+      "done": "2026-12-21",
+      "commit": "f4cf9d9",
       "text": "Brightly painted front doors on Irish and Georgian homes.",
       "fr": "Des portes d’entrée aux couleurs vives pour les maisons irlandaises et géorgiennes."
+    },
+    {
+      "id": "fanlights",
+      "category": "look",
+      "status": "later",
+      "text": "Fanlights above Georgian front doors.",
+      "fr": "Des impostes en éventail au-dessus des portes géorgiennes."
     }
   ]
 }
