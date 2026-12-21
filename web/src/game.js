@@ -37,10 +37,10 @@ export const catalog={
  pasture:row('Prairie et élevage',[1]),woodDeck:row('Terrasse en bois',[2]),flowerDeck:row('Terrasse fleurie',[1,1]),garden:row('Jardin',[2]),monument:row('Monument',[3,6,2]),path:row('Chemin de terre',[0,1]),pedestrian:row('Rue piétonne',[0,2,1]),cycleway:row('Piste cyclable',[1,2]),roman:row('Voie romaine',[0,4]),avenue:row('Voie arborée',[3,2]),boulevard:row('Boulevard',[4,6,2]),wall:row('Mur',[0,4]),quay:row('Quai',[2,4]),bridge:row('Pont',[5,3])
 }
 // Four starter sets of thirty houses, a sawmill, a quarry and twelve paths.
-const startingStock=[768,432,0,0,0]
+const startingStock=[1200,800,300,0,0]
 export function initial(){
  const today=new Date()
- return {startDate:Date.UTC(today.getFullYear(),today.getMonth(),today.getDate()),solarCycle:true,slopeUpdated:true,sevenLevels:true,roads:[],transit:[],mail:[],day:1,stock:[...startingStock],rules:{...defaults},catalog:structuredClone(catalog),camps:[],rates:structuredClone(factors),expandFree:false}
+ return {startDate:Date.UTC(today.getFullYear(),today.getMonth(),today.getDate()),pace:0,paces:2,starterGiven:true,solarCycle:true,slopeUpdated:true,sevenLevels:true,roads:[],transit:[],mail:[],day:1,stock:[...startingStock],rules:{...defaults},catalog:structuredClone(catalog),camps:[],rates:structuredClone(factors),expandFree:false}
 }
 export function floors(camp,id){
  if(id!=='home')return Object.values(camp.cells).reduce((n,c)=>n+(c.id===id?usableFloors(c):0),0)
@@ -281,7 +281,10 @@ export function migrate(g){
  // Upgrade only the previous default once. Keep player-defined limits.
  if(!g.slopeUpdated&&g.rules.slope===18)g.rules.slope=defaults.slope
  g.slopeUpdated=true
- if(![0,1,2,3,4].includes(g.pace))g.pace=1
+ // The earlier five paces become Slow, Normal, Fast and Real time: the
+ // old default turns into the new slow default, the old slow into Normal.
+ if(!g.paces){g.pace=[1,0,2,2,4][g.pace]??0;g.paces=2}
+ if(![0,1,2,4].includes(g.pace))g.pace=0
  g.solarCycle=g.solarCycle!==false
  if(!Number.isSafeInteger(g.startDate)||Math.abs(g.startDate)>8e15)delete g.startDate
  if(!Number.isFinite(g.solarHour)||g.solarHour<0||g.solarHour>=24)delete g.solarHour
@@ -296,10 +299,13 @@ export function migrate(g){
  // Split legacy shared stores exactly once, including the remainders.
  const n=g.camps.length
  // Older browsers autosaved the untouched title screen before founding.
- if(!n&&g.day===1&&['36,30,0,0,0','192,108,0,0,0'].includes(g.stock?.join(',')))g.stock=[...startingStock]
+ if(!n&&g.day===1&&['36,30,0,0,0','192,108,0,0,0','768,432,0,0,0'].includes(g.stock?.join(',')))g.stock=[...startingStock]
  g.camps.forEach((c,i)=>{
   c.stock??=g.stock.map(v=>Math.floor(v/n)+Number(i<v%n))
   c.books??=0;c.plans??=[]
+  // Towns founded before the more generous start get a small reserve of
+  // wood, stone and bricks once, during their first year only.
+  if(!g.starterGiven&&g.day<=365)[400,300,120].forEach((v,k)=>{c.stock[k]=Math.max(c.stock[k],v)})
   if(c.activityHistory){
    const valid=['day','flow','cycles','deliveries','employed','home','shop','visit','central','score']
    c.activityHistory=Array.isArray(c.activityHistory)?c.activityHistory.filter(r=>
@@ -309,6 +315,7 @@ export function migrate(g){
   c.populationHistory=Array.isArray(series)&&series.every(n=>Number.isSafeInteger(n)&&n>=0)
    ?series.slice(Math.max(0,series.length-(g.day-1))):[]
  })
+ g.starterGiven=true
  return g
 }
 export const roadBetween=(g,a,b)=>g.roads.find(r=>r.a===a&&r.b===b||r.a===b&&r.b===a)

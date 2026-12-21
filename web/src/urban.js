@@ -170,7 +170,7 @@ export function wornPaths(c,grid,trails,day){
 export function restyle(cells,grid,i,profile){
  const first=cells[i]
  if(!profiles[first?.id]?.[profile]||first.fly)return []
- const connected=j=>[...grid.lots[j].neighbors,...(cells[j].oblique??[])].filter(k=>isStreet(cells[k]?.id))
+ const connected=j=>[...grid.lots[j].neighbors,...grid.lots[j].links??[],...(cells[j].oblique??[])].filter(k=>isStreet(cells[k]?.id))
  const changed=new Set([i])
  for(const j of changed){
   const links=connected(j)

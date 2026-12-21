@@ -150,7 +150,7 @@ export function ambience(input,grid,camp,coast,focus,camera,climate,water,sample
   prepare()
   if(ctx.state!=='running'&&!document.hidden)ctx.resume().catch(()=>{})
  }
- function plop(tool){
+ function plop(tool,note){
   if(!+effects.value||document.hidden||signal.aborted)return
   start()
   // The audio clock can stand still during the first gesture on mobile.
@@ -160,7 +160,7 @@ export function ambience(input,grid,camp,coast,focus,camera,climate,water,sample
   const now=Math.max(ctx.currentTime,available)
   available=now+.075
   const bubble=ctx.createOscillator(),env=ctx.createGain()
-  const pitch=plopPitch(tool,step++)*(.975+Math.random()*.05)
+  const pitch=note==null?plopPitch(tool,step++)*(.975+Math.random()*.05):plopPitch(tool,0)*2**(note/12)
   bubble.frequency.setValueAtTime(pitch*.69,now)
   bubble.frequency.exponentialRampToValueAtTime(pitch*1.64,now+.039)
   bubble.frequency.exponentialRampToValueAtTime(pitch*1.23,now+.115)

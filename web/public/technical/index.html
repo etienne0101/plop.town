@@ -53,6 +53,18 @@
 <dt>Sound</dt><dd>Web Audio · mono MP3 · 24 kHz · up to four layers · on demand</dd>
 <dt>Storage</dt><dd>Browser · JSON or ZIP export with styles and GeoJSON</dd>
 </dl>
+<section id="street-names">
+<h2>Street names</h2>
+<p>A new street takes the name of a real street nearby, read from the map tiles (OpenStreetMap data served by MapTiler).</p>
+<ul>
+<li>If the new street follows a real street along most of its length, it takes that name.</li>
+<li>Otherwise it takes the nearest real name not yet used in town.</li>
+<li>A name covers at most four blocks. When the town has more streets than the real place, the extra streets stay unnamed rather than repeat a name.</li>
+<li>A ring or a small loop takes the name of the nearest real square.</li>
+<li>The name is chosen once, when the street is built, and saved with the town, so it stays when the map is unavailable.</li>
+<li>Names are written as on the spot, in the local language and alphabet. Turn off <i>Street names as written locally</i> in Game settings to read them in your language when the map has a translation.</li>
+</ul>
+</section>
 <section id="measurements" aria-live="polite"><p>Measurements are available in the built game.</p></section>
 <p class="method">Five builds of the same model after warm-up. Retained JS heap and buffers after garbage collection. Browser and GPU excluded. Total size excludes remote tiles.</p>
 <footer><a class="repo" href="https://github.com/etienne0101/plop.town"><img src="/github.svg" alt="" width="24" height="24">GitHub repository</a> · <a href="https://github.com/etienne0101/plop.town/blob/main/CONTRIBUTING.md">Measurement method</a></footer>

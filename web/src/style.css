@@ -733,3 +733,19 @@ body:not(.inside) aside .metrics-choice input{min-height:16px;padding:0}
 #map .suggestion:before{content:"";display:block;margin:auto;width:8px;height:8px;background:#513e23;border-radius:50%}
 .terrain-key .basement:before{background:#105ea6}
 .sun-calendar{color:#62543c;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
+
+@media(pointer:coarse),(max-width:760px){
+ .inside #dock .hint .mode,.inside #dock .hint select,.inside #dock .palette .items button{min-width:44px;min-height:44px}
+ .inside .estimate:not(:empty){top:92px;bottom:auto}
+}
+@media(max-width:760px){
+ .inside #dock .belt button,.inside #dock .belt .switch button,.inside #dock .palette>.tool{min-width:44px;min-height:44px}
+ .inside #dock .belt .switch{overflow-x:auto;touch-action:pan-x}
+}
+.stroke-demo{position:absolute;top:42%;left:50%;transform:translateX(-50%);pointer-events:none;color:#ffefab;filter:drop-shadow(0 2px 4px #172d34);animation:stroke-fade 2s both}
+.stroke-demo path:first-child{animation:stroke-trail 2s both}
+.stroke-demo path+path{animation:stroke-hand 2s both}
+@keyframes stroke-fade{0%,100%{opacity:0}15%,80%{opacity:1}}
+@keyframes stroke-trail{0%,16%{stroke-dashoffset:180}80%,100%{stroke-dashoffset:0}}
+@keyframes stroke-hand{0%,16%{transform:translate(10px,52px)}48%{transform:translate(83px,23px)}80%,100%{transform:translate(159px,36px)}}
+@media(prefers-reduced-motion:reduce){.stroke-demo{display:none}}

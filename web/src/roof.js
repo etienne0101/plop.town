@@ -115,8 +115,10 @@ export function roofPlan(group,cells,grid,omit,gabled,clipped=new Map()){
    cut||=clipped.has(i)
    for(const j of neighbors(i))if(left.has(j)&&cells[j].h===level){left.delete(j);floor.push(j)}
   }
-  const w=maxX-minX+1,d=maxZ-minZ+1,rectangle=w*d===floor.length&&!cut
-  const alongZ=d>w,ends=gabled&&rectangle
+  const w=maxX-minX+1,d=maxZ-minZ+1
+  const free=grid?.lots[first].free
+  const rectangle=!cut&&(free?floor.length>1&&floor.every(i=>[1,3].every(k=>!floor.includes(neighbors(i)[k]))):w*d===floor.length)
+  const alongZ=!free&&d>w,ends=gabled&&rectangle
   const points=new Map(),queue=[]
   const point=key=>{
    if(!points.has(key))points.set(key,{h:Infinity,near:[]})
@@ -193,7 +195,7 @@ export function roofPlan(group,cells,grid,omit,gabled,clipped=new Map()){
   // The distance from the ridge to the eaves gives the usable span.
   // Adding a narrow service wing must not demote a full auditorium.
   ridge.width=ridge.h
-  ridge.length=rectangle?Math.max(w,d):ridge.width
+  ridge.length=rectangle?(free?floor.length:Math.max(w,d)):ridge.width
   ridge.h=height(ridge.h)
   ridge.size=floor.length
   if(!main||level>main.level||level===main.level&&ridge.size>main.size)main=ridge

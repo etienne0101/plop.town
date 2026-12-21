@@ -1,0 +1,222 @@
+// A building drawn from the side or the end of another becomes part of
+// it: its first bay takes the very edge it leaves from, so both share a
+// wall and the roof runs on. A stroke away from that edge adds a wing (an
+// L at a corner, a T from the middle) or carries the row on; a stroke
+// along a side doubles the depth of the bays it passes; a tap beside a
+// house adds one bay. Further than about a bay away, the new building
+// stands apart. The wing is straight and square to the building, whatever
+// the ground grid around it.
+import {distance,heading,move,mix,turn,project} from './stroke.js'
+
+export const bay=.96
+export const deep=.88
+
+function inside(q,p){
+ let sign=0
+ for(let k=0;k<4;k++){
+  const a=q[k],b=q[(k+1)%4],c=(b.x-a.x)*(p.z-a.z)-(b.z-a.z)*(p.x-a.x)
+  if(Math.abs(c)<1e-9)continue
+  if(sign&&Math.sign(c)!==sign)return false
+  sign=Math.sign(c)
+ }
+ return true
+}
+// Counter-clockwise, as every other footprint.
+function ccw(q){
+ let area=0
+ for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4];area+=a.x*b.z-b.x*a.z}
+ return area>0?q:[q[1],q[0],q[3],q[2]]
+}
+// Outer walls of matching buildings around p: the edge, its outward
+// normal and the lot it belongs to.
+function walls(space,cells,p,reach,same){
+ const out=[]
+ space.near(p,o=>{
+  if(o.road||!o.l.free||!same(o.cell)||distance(o.l,p)>reach+1.6)return
+  const c=o.l.corners,m=mix(mix(c[0],c[2]),mix(c[1],c[3]))
+  for(let s=0;s<4;s++){
+   const j=o.l.neighbors[s]
+   if(j>=0&&same(cells[j]))continue
+   const a=c[(s+1)%4],b=c[(s+2)%4],t=heading(a,b)
+   let n=t+Math.PI/2
+   const e=mix(a,b)
+   if(Math.cos(n-heading(m,e))<0)n-=Math.PI
+   out.push({i:o.l.i,cell:o.cell,a,b,n,t,d:distance(p,project(p,a,b)),w:distance(a,b),lot:o.l})
+  }
+ })
+ return out
+}
+function housesAt(space,p,same){
+ let hit=null
+ space.near(p,o=>{
+  if(!o.road&&o.l.free&&same(o.cell)&&inside(o.q,p)){hit=o;return true}
+ })
+ return hit
+}
+// Bays out from an edge, each sharing the far side of the previous one.
+// Their ridge runs out along the wing. A bay that ends on another
+// building's corners takes those very corners, so the two join.
+function wing(edge,length,ok,snap,meet=()=>null){
+ const {a,b,n}=edge
+ const k=Math.max(1,Math.round(length/bay)),step=length/k
+ const cut=(s0,s1)=>{
+  const q=ccw([move(a,n,s0),move(a,n,s1),move(b,n,s1),move(b,n,s0)])
+  if(s0===0)for(let i=0;i<4;i++)q[i]=distance(q[i],a)<1e-9?a:distance(q[i],b)<1e-9?b:q[i]
+  return q
+ }
+ const quads=[]
+ let prev=null
+ for(let j=0;j<k;j++){
+  let q=cut(j*step,(j+1)*step)
+  if(!ok(q)){
+   // Stop flush against whatever is in the way, with a shorter last bay
+   // if one still fits.
+   let lo=0,hi=step
+   for(let r=0;r<8;r++){const s=(lo+hi)/2;if(ok(cut(j*step,j*step+s)))lo=s;else hi=s}
+   if(lo<.4)break
+   q=cut(j*step,j*step+lo)
+   const tight=q.map(p=>snap(p)??p)
+   quads.push(ok(tight)?tight:q)
+   break
+  }
+  // Consecutive bays share the very same corner objects.
+  if(prev)for(let i=0;i<4;i++){const o=prev.find(p=>distance(p,q[i])<1e-9);if(o)q[i]=o}
+  quads.push(q);prev=q
+ }
+ const last=quads.at(-1)
+ if(last){
+  // Up against a wall of the same building, the last bay takes that
+  // wall's two corners: the wing closes onto it.
+  const far=[0,1,2,3].filter(i=>last[i]!==a&&last[i]!==b&&!(quads.length>1&&quads.at(-2).includes(last[i])))
+  const wall=far.length===2&&meet(last[far[0]],last[far[1]],n)
+  if(wall){
+   const q=last.slice(),flip=distance(last[far[0]],wall[0])+distance(last[far[1]],wall[1])>distance(last[far[0]],wall[1])+distance(last[far[1]],wall[0])
+   q[far[0]]=wall[flip?1:0];q[far[1]]=wall[flip?0:1]
+   if(ok(q)){quads[quads.length-1]=q;return quads}
+  }
+  if(quads.length===k){
+   const tight=last.map(p=>snap(p)??p)
+   if(tight.some((p,i)=>p!==last[i])&&ok(tight))quads[quads.length-1]=tight
+  }
+ }
+ return quads
+}
+// Bays alongside a run of outer walls, sharing their corners.
+function lining(edges,ok){
+ const out=new Map()
+ for(const e of edges)for(const v of [e.a,e.b]){
+  const key=v.id??(v.x+','+v.z)
+  const o=out.get(key)??{v,x:0,z:0,count:0}
+  o.x+=Math.cos(e.n);o.z+=Math.sin(e.n);o.count++
+  out.set(key,o)
+ }
+ // Where two walls meet at an angle, the shared corner goes out along
+ // their mean normal, far enough to keep the depth on both.
+ const far=v=>{
+  const o=out.get(v.id??(v.x+','+v.z)),len=Math.hypot(o.x,o.z)
+  return move(v,Math.atan2(o.z,o.x),deep/Math.max(.75,len/o.count))
+ }
+ const quads=[]
+ for(const e of edges){
+  const q=ccw([e.a,e.b,far(e.b),far(e.a)])
+  if(ok(q))quads.push(q)
+ }
+ return quads
+}
+
+// raw: the stroke. Returns {quads,h,kind} or nothing.
+export function attach(space,cells,raw,{ok,same,tap=false}){
+ const first=raw[0],end=raw.at(-1)
+ // An outer wall of the same building facing the end of a wing.
+ const meet=(p,q,n)=>{
+  const m=mix(p,q)
+  const e=walls(space,cells,m,.5,same).filter(e=>Math.cos(e.n-n)<-.9&&distance(mix(e.a,e.b),m)<.45&&Math.abs(e.w-distance(p,q))<.35).sort((x,y)=>distance(mix(x.a,x.b),m)-distance(mix(y.a,y.b),m))[0]
+  return e?[e.a,e.b]:null
+ }
+ // A wing that stops less than a bay short of a facing wall of the same
+ // building runs on to it.
+ const ahead=(edge,length)=>{
+  const {a,b,n}=edge,m=mix(a,b),w=distance(a,b)
+  let best=null
+  for(const e of walls(space,cells,move(m,n,length),1.6,same)){
+   if(Math.cos(e.n-n)>-.9||Math.abs(e.w-w)>.35)continue
+   const o=mix(e.a,e.b),dx=o.x-m.x,dz=o.z-m.z
+   const along=dx*Math.cos(n)+dz*Math.sin(n),aside=Math.abs(-dx*Math.sin(n)+dz*Math.cos(n))
+   if(aside>.42||along<length-.5||along>length+1.05)continue
+   if(best==null||along<best)best=along
+  }
+  return best??length
+ }
+ // An existing building corner close to p.
+ const snap=p=>{
+  let best=null,d=.08
+  space.near(p,o=>{
+   if(o.road||!o.l.free)return
+   for(const v of o.l.corners){const e=distance(v,p);if(e<d){d=e;best=v}}
+  })
+  return best
+ }
+ if(tap){
+  if(housesAt(space,first,same))return
+  // The nearest outer wall within a bay: one more bay against it.
+  const best=walls(space,cells,first,.9,same).filter(e=>e.d<.9&&Math.cos(e.n-heading(project(first,e.a,e.b),first))>.3).sort((x,y)=>x.d-y.d)[0]
+  if(!best)return
+  // Beside a long side: the bay doubles the depth. At an end: the row
+  // carries on by one bay.
+  const quads=best.w>.92?lining([best],ok):wing(best,bay,ok,snap,meet)
+  return quads.length?{quads,h:best.cell.h??1,kind:'bay'}:undefined
+ }
+ // From inside a house, the stroke counts from where it leaves it.
+ const from=housesAt(space,first,same)
+ let k=0
+ if(from)while(k<raw.length-1&&housesAt(space,raw[k],same))k++
+ const exit=raw[k]
+ if(distance(exit,end)<.3)return
+ const v=heading(exit,end)
+ // Less than about a bay from a wall counts as drawn from it.
+ const reach=.85
+ const near=walls(space,cells,exit,reach,same).filter(e=>e.d<=reach)
+ if(!near.length)return
+ // Away from a wall: a wing, or the row carried on.
+ const away=near.filter(e=>Math.cos(v-e.n)>.55).sort((x,y)=>(x.d-Math.cos(v-x.n)*.4)-(y.d-Math.cos(v-y.n)*.4))[0]
+ if(away){
+  const length=Math.max(0,(end.x-away.a.x)*Math.cos(away.n)+(end.z-away.a.z)*Math.sin(away.n))
+  const quads=wing(away,ahead(away,Math.max(length,away.w>.92?deep:bay)),ok,snap,meet)
+  return quads.length?{quads,h:away.cell.h??1,kind:'wing'}:undefined
+ }
+ // Along a side: every outer wall on that side the stroke passes.
+ const side=near.find(e=>Math.abs(Math.cos(v-e.t))>.8)
+ if(!side)return
+ const span=raw.map(p=>(p.x-side.a.x)*Math.cos(side.t)+(p.z-side.a.z)*Math.sin(side.t))
+ const lo=Math.min(...span)-.3,hi=Math.max(...span)+.3
+ const run=[]
+ const seen=new Set()
+ for(const p of raw)for(const e of walls(space,cells,p,1,same)){
+  const key=e.i+':'+e.t.toFixed(3)
+  if(seen.has(key)||Math.cos(e.n-side.n)<.9||e.d>1.1)continue
+  const off=(mix(e.a,e.b).x-side.a.x)*Math.cos(side.n)+(mix(e.a,e.b).z-side.a.z)*Math.sin(side.n)
+  const at=(mix(e.a,e.b).x-side.a.x)*Math.cos(side.t)+(mix(e.a,e.b).z-side.a.z)*Math.sin(side.t)
+  if(Math.abs(off)>.3||at<lo||at>hi)continue
+  seen.add(key);run.push(e)
+ }
+ // Along the end of a row and on past it: a corner bay carries the row
+ // on, and the wing turns square from it. Along a longer side, the bays
+ // passed are doubled instead.
+ const sign=Math.sign(Math.cos(v-side.t))
+ const past=sign*((end.x-side.a.x)*Math.cos(side.t)+(end.z-side.a.z)*Math.sin(side.t))-(sign>0?side.w:0)
+ if(run.length<=1&&side.w<1.2&&past>.6){
+  const corner=wing(side,deep,ok,snap)
+  const q=corner[0]
+  if(q&&corner.length===1&&distance(q[0],q[1])>.6){
+   const a=sign>0?side.b:side.a
+   const b=q.find(p=>p!==side.a&&p!==side.b&&distance(p,move(a,side.n,deep))<1e-6)
+   if(b){
+    const edge={a,b,n:side.t+(sign>0?0:Math.PI)}
+    const turn=wing(edge,ahead(edge,Math.max(past,deep)),ok,snap,meet)
+    return {quads:[q,...turn],h:side.cell.h??1,kind:'corner'}
+   }
+  }
+ }
+ const quads=lining(run.length?run:[side],ok)
+ return quads.length?{quads,h:side.cell.h??1,kind:'double'}:undefined
+}

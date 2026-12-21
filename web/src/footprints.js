@@ -1,0 +1,185 @@
+import {isStreet} from './streets.js'
+import {corners,move,distance,heading,mix,project,overlaps,box,validQuad} from './stroke.js'
+
+export const extraLots=16384
+export const roadWidth=id=>({path:.46,pedestrian:.58,cycleway:.52,boulevard:1.48,wall:.13}[id]??.92)
+// Ground a building may span on one floor, in metres.
+const storey=3
+const pointKey=p=>Math.round(p.x*10000)+','+Math.round(p.z*10000)
+export const centre=q=>mix(mix(q[0],q[2]),mix(q[1],q[3]))
+export function axisOf(l,cell){
+ if(l.free)return [mix(l.corners[0],l.corners[3]),mix(l.corners[1],l.corners[2])]
+ const k=cell.vertical?1:0
+ return [mix(l.corners[k],l.corners[(k+3)%4]),mix(l.corners[k+1],l.corners[k+2])]
+}
+export function validFree(c,base){
+ const f=c.free
+ if(f===undefined)return Object.keys(c.cells).every(i=>+i<base)
+ if(c.gridVersion!==3||f?.v!==1||!f.lots||typeof f.lots!=='object'||Array.isArray(f.lots)||Object.keys(f).length!==2)return false
+ for(const [key,q] of Object.entries(f.lots)){
+  const i=+key
+  if(!Number.isSafeInteger(c.cells[key]?.h)||c.cells[key].h<1||c.cells[key].h>7)return false
+  if(!Number.isInteger(i)||String(i)!==key||i<base||i>=base+extraLots||!c.cells[key])return false
+  if(!Array.isArray(q)||q.length!==8||!q.every(n=>Number.isFinite(n)&&Math.abs(n)<=73))return false
+  const ring=corners(q)
+  if(!validQuad(ring,.025,.9999)||ring.some((p,k)=>distance(p,ring[(k+1)%4])>3))return false
+ }
+ return Object.keys(c.cells).every(i=>+i<base||Object.hasOwn(f.lots,i))
+}
+
+// Four-unit bins keep collision tests proportional to the length drawn.
+export function spatial(grid,cells){
+ const buckets=new Map()
+ function insert(key,cell){
+  const l=grid.lots[key]
+  if(!l||l.empty)return
+  const road=isStreet(cell.id),[a,b]=axisOf(l,cell)
+  if(road&&!l.free){
+   const vertical=l.neighbors.map(i=>isStreet(cells[i]?.id))
+   if((vertical[1]||vertical[3])&&!vertical[0]&&!vertical[2]){
+    a.x=(l.corners[0].x+l.corners[1].x)/2;a.z=(l.corners[0].z+l.corners[1].z)/2
+    b.x=2*l.x-a.x;b.z=2*l.z-a.z
+   }
+  }
+  const item={l,cell,road,a,b,t:heading(a,b),q:l.corners}
+  if(road){
+   if(!l.free&&roadWidth(cell.id)<.9)item.q=box(l,item.t,1,roadWidth(cell.id))
+  }
+  const k=Math.floor(l.x/4)+64*Math.floor(l.z/4)
+  if(!buckets.has(k))buckets.set(k,[])
+  buckets.get(k).push(item)
+ }
+ function near(p,visit){
+  const k=Math.floor(p.x/4)+64*Math.floor(p.z/4)
+  for(let j=k-64;j<=k+64;j+=64)for(let i=j-1;i<=j+1;i++){
+   const list=buckets.get(i)
+   if(list)for(const item of list)if(visit(item))return item
+  }
+ }
+ const at=p=>near(p,o=>o.l.free&&o.q.every((a,i)=>{
+  const b=o.q[(i+1)%4]
+  return (b.x-a.x)*(p.z-a.z)>=(b.z-a.z)*(p.x-a.x)-.00001
+ }))
+ for(const key in cells)insert(key,cells[key])
+ return {near,at,insert}
+}
+
+// Survey vertices are immutable. Only the appended portion is projected
+// into local coordinates, sharing vertices and edges for continuous roofs.
+export function attachFree(grid,c,raster,added){
+ const {lots,base}=grid
+ // New strokes only touch their own bins and the doors along their
+ // edges. Undo, demolition and corrections can split an existing run.
+ if(!added||!grid.space){
+  grid.topology=null
+  lots.length=base
+  added=null
+ }
+ const {vertices,edges}=grid.topology??={vertices:new Map(),edges:new Map()}
+ // Lowest and highest ground under the building around j.
+ function span(j,seen,range){
+  const stack=[j];seen.add(j)
+  while(stack.length){
+   const k=stack.pop(),h=c.field.h[lots[k].r]
+   range[0]=Math.min(range[0],h);range[1]=Math.max(range[1],h)
+   for(const n of lots[k].neighbors)if(n>=0&&!seen.has(n)&&lots[n]?.free&&c.cells[n]&&!isStreet(c.cells[n].id)&&c.cells[n].zone==null){seen.add(n);stack.push(n)}
+  }
+  return range
+ }
+ function level(a,b){
+  const seen=new Set(),range=span(a,seen,[Infinity,-Infinity])
+  if(!seen.has(b))span(b,seen,range)
+  return range[1]-range[0]<storey
+ }
+ const keys=Object.keys(added??c.free?.lots??{}).map(Number)
+ for(const key of keys){
+  const i=+key,q=corners(c.free.lots[key]),{x,z}=centre(q),r=raster(x,z)
+  const l=lots[i]={i,x,z,r,free:true,open:true,col:i,row:0,rotation:0,neighbors:[-1,-1,-1,-1],edges:[]}
+  l.corners=q.map(p=>{
+   const k=pointKey(p)
+   if(!vertices.has(k))vertices.set(k,{...p,id:50000+vertices.size,faces:[],edges:[]})
+   const v=vertices.get(k)
+   v.faces.push(i)
+   return v
+  })
+  for(let s=0;s<4;s++){
+   const p=l.corners[(s+1)%4],q=l.corners[(s+2)%4],k=p.id+':'+q.id
+   let e=edges.get(q.id+':'+p.id)
+   if(e&&e.b===-1){
+    e.b=i;e.t=s
+    // A building stays one piece, with one floor and one roof, while the
+    // ground under it falls by less than a storey; past that it steps to
+    // a new floor with a closed end wall.
+    if(isStreet(c.cells[i].id)||c.cells[i].zone!=null||level(e.a,i)){
+     lots[e.a].neighbors[e.s]=i;l.neighbors[s]=e.a
+    }
+   }else{
+    e={p,q,a:i,s,b:-1,t:-1,id:grid.edges.length+edges.size}
+    edges.set(k,e);p.edges.push(e);q.edges.push(e)
+   }
+   l.edges.push(e)
+  }
+ }
+ if(added){
+  for(const i of keys)grid.space.insert(i,c.cells[i])
+ }else{
+  for(let i=base;i<lots.length;i++)lots[i]??={...lots[0],i,empty:true,open:false}
+  grid.space=spatial(grid,c.cells)
+ }
+ function doors(l,a,b,id,i){
+  for(let j=0;j<4;j++)if(l.neighbors[j]<0){
+   const p=mix(l.corners[(j+1)%4],l.corners[(j+2)%4])
+   if(distance(p,project(p,a,b))<=roadWidth(id)/2+.27)l.neighbors[j]=i
+  }
+ }
+ for(const i of keys){
+  const l=lots[i]
+  const cell=c.cells[i],road=isStreet(cell.id),[a,b]=axisOf(l,cell)
+  grid.space.near(l,o=>{
+   if(o.l===l||distance(l,o.l)>2)return
+   if(!o.road){
+    if(added&&road&&o.l.free)doors(o.l,a,b,cell.id,i)
+    return
+   }
+   if(road){
+    if(!l.neighbors.includes(o.l.i)&&(overlaps(l.corners,o.q)||Math.min(distance(a,project(a,o.a,o.b)),distance(b,project(b,o.a,o.b)))<.075)){
+     l.links??=[];l.links.push(o.l.i)
+     if(added&&o.l.free&&!added[o.l.i])(o.l.links??=[]).push(i)
+    }
+   }else doors(l,o.a,o.b,o.cell.id,o.l.i)
+  })
+ }
+ return keys
+}
+
+// Accumulate arms at actual intersections of the drawn centre lines.
+// A road can end at a joint between two bays. Merge those hits before
+// deciding whether the junction is a T, a crossing or a small square.
+export function crossings(grid,cells){
+ const nodes=new Map()
+ for(let i=grid.base;i<grid.lots.length;i++){
+  const l=grid.lots[i]
+  if(!l.links)continue
+  for(const j of l.links){
+   if(j>=i||j<grid.base)continue
+   const [a,b]=axisOf(l,cells[i]),[c,d]=axisOf(grid.lots[j],cells[j])
+   const t=heading(a,b),u=heading(c,d),det=Math.sin(u-t)
+   if(Math.abs(det)<.45)continue
+   const s=((c.x-a.x)*Math.sin(u)-(c.z-a.z)*Math.cos(u))/det
+   const p=move(a,t,s)
+   if(s<-.03||s>distance(a,b)+.03||distance(p,project(p,c,d))>.03)continue
+   // Merge by distance: rounding alone splits a crossing on a boundary.
+   let node=[...nodes.values()].find(n=>distance(n.p,p)<.06)
+   if(!node)nodes.set(nodes.size,node={p,arms:[]})
+   const arms=node.arms
+   function arm(q,id){
+    const t=heading(p,q)
+    if(distance(p,q)<.02||arms.some(a=>Math.cos(t-a.t)>.96))return
+    arms.push({t,width:roadWidth(id)/2,path:id==='path'})
+   }
+   arm(a,cells[i].id);arm(b,cells[i].id)
+   arm(c,cells[j].id);arm(d,cells[j].id)
+  }
+ }
+ return [...nodes.values()].filter(n=>n.arms.length>2)
+}

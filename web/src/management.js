@@ -1,3 +1,4 @@
+import {localNames,setLocalNames} from './streetNames.js'
 import {calendar} from './solar.js'
 import {cityName,language,label as t} from './labels.js'
 import {icon} from './hud.js'
@@ -45,6 +46,8 @@ function gameplay(host,g,current,ctx){
  host.innerHTML=`<div class="desk-columns"><div>
   ${ctx.sun?`<label class="sun-option">${icon('day')}${t('Day and night cycle')}<input type="checkbox" name="solarCycle" ${g.solarCycle?'checked':''}></label>
    <details class="info"><summary aria-label="${t('More information')}">i</summary><p>${t('Sunlight follows local solar time. Next day advances the season by one day.')}</p></details>`:''}
+  <label class="sun-option">${icon('nav')}${t('Street names as written locally')}<input type="checkbox" name="localNames" ${localNames()?'checked':''}></label>
+   <details class="info"><summary aria-label="${t('More information')}">i</summary><p>${t('New streets take the names of real streets nearby, in the local language and alphabet. Turn this off to read them in your language when the map has a translation.')}</p></details>
   ${current?`<h2>${icon('district')}${ctx.esc(cityName(current))} · ${ctx.num(current.site.area)} km²</h2>${ctx.expand()}${ctx.projects()}`:''}
   <h2>${icon('buildings')}${t('My towns')}</h2>
   ${g.camps.map((c,i)=>`<button class="visit" data-act="camp:${i}" ${current===c?'disabled':''}>${ctx.esc(cityName(c))} <span>${icon('people',16)} ${ctx.num(c.pop)} ↗</span></button>`).join('')}
@@ -53,6 +56,7 @@ function gameplay(host,g,current,ctx){
   <p>${language==='fr'?'Pour regarder par une fenêtre, choisis Explorer (Échap), puis touche une façade. Fais glisser pour regarder autour de toi.':'To look through a window, choose Explore (Esc), then tap a facade. Drag to look around.'}</p>
   <nav>${ctx.guide}</nav></div></div>`
  if(ctx.sun)host.querySelector('[name=solarCycle]').onchange=e=>ctx.sun(e.target.checked)
+ host.querySelector('[name=localNames]').onchange=e=>setLocalNames(e.target.checked)
 }
 
 export function management(root,g,current,initial,ctx){

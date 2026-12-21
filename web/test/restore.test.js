@@ -68,6 +68,21 @@ test('pace and complete activity samples round trip without inventing older obse
  assert.deepEqual(restored.camps[0].activityHistory,c.activityHistory)
  g.pace=55;c.activityHistory=[null,{day:6},{...c.activityHistory[1],day:104}]
  const invalid=readSave(JSON.stringify(g))
- assert.equal(invalid.pace,1)
+ assert.equal(invalid.pace,0)
  assert.deepEqual(invalid.camps[0].activityHistory,[])
+})
+
+test('Older paces move to the new scale once and early towns receive a starter reserve',()=>{
+ const g=fixture()
+ delete g.paces;delete g.starterGiven;g.day=12;g.camps[0].stock=[50,50,0,0,0]
+ for(const [old,next] of [[0,1],[1,0],[2,2],[3,2],[4,4]]){
+  g.pace=old
+  assert.equal(readSave(JSON.stringify(g)).pace,next)
+ }
+ const once=readSave(JSON.stringify(g))
+ assert.deepEqual(once.camps[0].stock.slice(0,3),[400,300,120])
+ once.camps[0].stock[2]=3
+ assert.equal(readSave(JSON.stringify(once,(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v)).camps[0].stock[2],3)
+ g.day=900
+ assert.equal(readSave(JSON.stringify(g)).camps[0].stock[2],0)
 })
