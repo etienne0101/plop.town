@@ -8,7 +8,7 @@ import {isStreet} from './streets.js'
 
 // A college has a single great hall, flanked by galleries. The widest
 // exposed frontage determines where the portico and clock belong.
-export function university(group,cells,base,terrain,grid,put,set,face,style,clipped,cornerBay){
+export function university(group,cells,base,terrain,grid,put,set,face,style,clipped,cornerBay,family){
  const neighbor=(i,k)=>grid?grid.lots[i].neighbors[k]:i+dirs[k]
  const has=i=>cells[i]?.id==='college'
  const front=group.filter(i=>!clipped.has(i)&&!has(neighbor(i,1)))
@@ -33,9 +33,13 @@ export function university(group,cells,base,terrain,grid,put,set,face,style,clip
   if(bay!=null){hall=bay;break}
  }
  const large=group.length>=5
- const limestone=style.custom?style.wall:0xf4dfb0,stone=0xb19b79,brick=style.custom||style.kind==='brick'?style.wall:0xb87551
+ const moor=family==='maghreb',arch=moor?17:18
+ const nordic=['red','fjord','baltic'].includes(style.id)
+ const local=style.custom||family||nordic||style.kind==='brick'
+ const limestone=nordic?style.trim:family||style.custom?style.wall:0xf4dfb0
+ const stone=family?style.trim:0xb19b79,brick=local?style.wall:0xb87551
  const dark=0x263b49,copper=0x367369,brass=0xeaba57,banner=0x862d3e
- const roof=style.custom||style.kind==='brick'?style.roof:0x3a4959
+ const roof=local?style.roof:0x3a4959
  for(const i of group){
   set(i)
   const x=X(i),z=Y(i),h=cells[i].h,principal=i===hall
@@ -45,12 +49,12 @@ export function university(group,cells,base,terrain,grid,put,set,face,style,clip
   const block=(a,b,c,w,t,d,color,angle=0,roll=0)=>put(0,x+a,b,z+c,w,t,d,color,angle,roll)
   const round=(b,w,t,c)=>put(6,x,b,z,w,t,w,c)
   const ground=terrain.get(i),porch=cells[i].porch,cut=.5*clearance(cells[i])
-  const wall=principal?limestone:brick
+  const wall=principal&&!nordic?limestone:brick
   if(clipped.has(i)){
    cornerBay(i,top,.274,roof,brick,limestone)
    continue
   }
-  foundation(put,i,cells[i],base,ground,k=>cells[neighbor(i,k)],wall,stone,limestone,brass)
+  foundation(put,i,cells[i],base,ground,k=>cells[neighbor(i,k)],wall,stone,limestone,family?style.trim:brass,family)
   block(0,base+cut,0,1,top-base-cut,1,wall)
   for(let side=0;side<4;side++){
    const next=neighbor(i,side),other=has(next)?cells[next].h:0
@@ -67,7 +71,40 @@ export function university(group,cells,base,terrain,grid,put,set,face,style,clip
    }
    for(let j=Math.max(other,cut*2);j<h;j++){
     const y=base+j*.5+(j?.18:0),height=j?.5:.68
-    if(!style.custom&&grand&&j===1)continue
+    if((family||!style.custom)&&grand&&j===1)continue
+    if(family&&!j){
+     const sill=entry?landing:base+.038
+     const cap=grand?base+1.115:base+.619
+     const foot=ground.low-.13
+     if(entry)for(let k=0;k<3;k++){
+      const level=landing-.026*k
+      at(0,0,foot,.852+.046*k,level-foot,.214+.064*k,k%2?stone:limestone,.613+.032*k)
+     }
+     // Recessed arcade behind a projecting colonnade and tiled eaves.
+     const w=entry?.59:.354
+     for(const a of entry?[0]:[-.212,.212]){
+      const h=cap-sill-.081
+      at(arch,a,sill,w+.067,h,.02,stone,.533)
+      at(arch,a,sill,w+.027,h-.027,.02,moor?0xe1a353:limestone,.541)
+      at(arch,a,sill,w-.022,h-.056,.02,dark,.55)
+      if(entry)for(const s of [-1,1]){
+       at(0,s*.103,sill,.196,h*.64,.034,style.door??0x81452c,.556)
+       at(9,s*.103,sill+.044,.146,h*.64-.089,.021,0x603626,.579)
+       at(0,s*.04,sill+h*.31,.017,.052,.017,brass,.586)
+      }
+      else at(15,a,sill+.046,.187,.231,.025,style.trim,.565)
+     }
+     for(const a of entry?[-.383,.383]:[-.433,0,.433]){
+      const out=entry?.699:.59
+      at(0,a,sill-.038,.109,.082,.107,stone,out)
+      at(moor?0:6,a,sill+.044,.069,cap-sill-.174,.076,limestone,out)
+      at(0,a,cap-.13,.124,.056,.125,stone,out)
+     }
+     at(0,0,cap-.078,1,.088,entry?.309:.19,limestone,entry?.641:.571)
+     at(0,0,cap+.009,1.025,.05,entry?.334:.222,roof,entry?.641:.571)
+     if(moor)for(let k=-4;k<=4;k++)at(0,k*.101,cap-.059,.041,.041,.021,k%2?stone:brass,entry?.801:.671,Math.PI/4)
+     continue
+    }
     if(style.custom){
      customFacade(style,(shape,a,b,w,t,d,color,out,roll)=>at(shape,a,y+b,w,t,d,color,out,roll),entry&&!j)
      continue
@@ -140,7 +177,52 @@ export function university(group,cells,base,terrain,grid,put,set,face,style,clip
     }
    }
   }
-  if(principal){
+  if(nordic){
+   // Steep timber gables and a stepped bell tower over the main hall.
+   const rise=principal?.621:.442
+   put(4,x,top,z,1.078,rise,1.066,roof)
+   for(const s of [-1,1])for(const e of [-1,1]){
+    block(.27*s,top+rise*.5,.537*e,Math.hypot(.54,rise)+.051,.047,.053,limestone,0,-s*Math.atan2(rise,.54))
+   }
+   if(principal){
+    block(0,top+.271,0,.413,.481,.413,wall)
+    block(0,top+.749,0,.523,.061,.523,limestone)
+    for(const a of [-.181,.181])for(const b of [-.181,.181])block(a,top+.809,b,.051,.233,.051,limestone)
+    put(1,x,top+1.041,z,.556,.587,.556,roof)
+    put(5,x,top+1.61,z,.089,.132,.089,brass)
+    put(7,x,top+.066,z+.542,.293,.293,.049,brass)
+    put(2,x,top+.083,z+.55,.253,.253,.039,dark)
+    block(0,top+.174,.572,.017,.123,.017,limestone)
+   }
+  }else if(principal&&family){
+   block(0,top,0,1.042,.088,1.042,limestone)
+   if(moor){
+    // A shallow dome rises on a drum of inset windows.
+    round(top+.085,.887,.217,limestone)
+    for(let k=0;k<10;k++){
+     const a=k*Math.PI/5
+     put(17,x+Math.sin(a)*.449,top+.111,z+Math.cos(a)*.449,.141,.156,.02,style.trim,a)
+    }
+    round(top+.299,.968,.065,stone)
+    put(2,x,top+.168,z,.935,.656,.935,roof)
+    round(top+.794,.102,.082,brass)
+    put(5,x,top+.871,z,.082,.124,.082,brass)
+   }else{
+    // A square clock lantern with open belfry and a tiled pyramid.
+    block(0,top+.087,0,.615,.427,.615,wall)
+    for(let k=0;k<4;k++){
+     const a=k*Math.PI/2,u=Math.sin(a),v=Math.cos(a)
+     put(7,x+.317*u,top+.147,z+.317*v,.322,.322,.047,stone,a)
+     put(2,x+.321*u,top+.171,z+.321*v,.269,.269,.037,0xffebbb,a)
+     put(0,x+.351*u,top+.285,z+.351*v,.019,.116,.018,dark,a,.52)
+     put(0,x+.351*u,top+.247,z+.351*v,.018,.08,.019,dark,a,-1.03)
+    }
+    block(0,top+.51,0,.711,.065,.711,style.trim)
+    for(const a of [-.239,.239])for(const b of [-.239,.239])block(a,top+.571,b,.089,.267,.089,wall)
+    put(3,x,top+.6,z,.233,.19,.233,brass)
+    put(1,x,top+.834,z,.786,.319,.786,roof)
+   }
+  }else if(principal){
    // Gilt clock, pediment, copper dome, drum and lantern.
    block(0,top-.054,.584,1.08,.062,.359,limestone)
    put(4,x,top,z+.593,1.07,.327,.319,limestone)
@@ -165,7 +247,14 @@ export function university(group,cells,base,terrain,grid,put,set,face,style,clip
   }else{
    const join=j=>has(j)&&!clipped.has(j)&&j!==hall&&cells[j].h===h&&!pavilion&&!(large&&main.length>2&&(j===main[0]||j===main.at(-1)))
    if(style.custom)customRoof(style,x,z,top,roofCell(i,join,style.gable,grid),dirs.map((_,k)=>!join(neighbor(i,k))),face,put,i===group[0])
-   else for(const t of roofCell(i,join,false,grid).triangles)face(t,top,.274,roof)
+   else if(moor){
+    block(0,top,0,1,.036,1,roof)
+    for(let k=0;k<4;k++)if(!join(neighbor(i,k))){
+     const dx=[1,0,-1,0][k],dz=[0,1,0,-1][k]
+     block(.462*dx,top,.462*dz,dx?.076:1,.143,dz?.076:1,wall)
+     block(.462*dx,top+.14,.462*dz,dx?.089:1,.025,dz?.089:1,roof)
+    }
+   }else for(const t of roofCell(i,join,false,grid).triangles)face(t,top,family?.185:.274,roof)
    if(pavilion){
     block(0,top+.201,0,.033,.44,.033,brass)
     block(.142,top+.469,0,.272,.157,.021,banner)

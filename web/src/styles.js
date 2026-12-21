@@ -98,7 +98,9 @@ export function options(code='',lat=0,lon){
  let id=Object.keys(table).find(k=>!table[k]||table[k].split(' ').includes(families[country]?part:country))
  if(!id&&lon>=-18&&lon<=45){
   const biome=climate(lon,lat)
-  if(lat>=17&&lat<=34&&biome==='desert')id='maghreb'
+  // Include the northern coast if the regional outlines are offline.
+  const coast=!country&&lat>=28&&lat<37.3&&lon>=-10&&lon<35&&(lat<35.8||lon>=-2&&lon<=11)
+  if(coast||lat>=17&&lat<=34&&biome==='desert')id='maghreb'
   else if(biome==='savanna'||biome==='semiarid')id='savanna'
  }
  if(country==='GB'&&lat>55)id='breton'
@@ -107,6 +109,14 @@ export function options(code='',lat=0,lon){
  id??=Math.abs(lat)>50?'cabin':'local'
  const extras=variants[id]?.split(' ')||[...Object.keys(families[country]||{}),'local',Math.abs(lat)>45?'east':'provence']
  return [...new Set([id,...extras])].slice(0,id==='loire'?4:3)
+}
+// Saved custom palettes carry their own colours. Use the location for
+// the architectural features that are not part of a workshop design.
+export function arcadeFamily(c,style){
+ const id=!style||style.custom||style.id==='local'?options(c.code,c.center?.[1],c.center?.[0])[0]:style.id
+ if(id==='maghreb')return 'maghreb'
+ if(['south','provence','romanTile','greek','tuscan','apulia','ligure','catalan'].includes(id))return 'med'
+ return ''
 }
 let data
 export async function region(center){

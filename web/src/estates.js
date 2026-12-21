@@ -1,5 +1,5 @@
 // All pieces use the same instanced shapes and local basis as the house.
-export function archway(put,x,z,base,axis,wall,stone,light,trim,open,levels=1,horseshoe=false){
+export function archway(put,x,z,base,axis,wall,stone,light,trim,open,levels=1,family=''){
  const extra=(levels-1)*.5
  const turn=axis?0:Math.PI/2
  function part(a,b,y,w,h,d,c,roll=0){
@@ -15,16 +15,24 @@ export function archway(put,x,z,base,axis,wall,stone,light,trim,open,levels=1,ho
  }
  base+=extra
  // The inner edge of the stone ring follows the elliptical vault.
+ const horseshoe=family==='maghreb',round=family==='med'
  const sweep=horseshoe?.52:0,count=horseshoe?15:11
- const step=(Math.PI+2*sweep)/count,ry=horseshoe?.147:.189
+ if(family)for(const end of open){
+  part(0,end*.544,.453,1,.045,.097,trim)
+  for(const s of [-1,1]){
+   part(.411*s,end*.542,-extra,.074,extra+.193,.089,light)
+   part(.411*s,end*.542,.185,.132,.062,.119,round?light:trim)
+  }
+ }
+ const step=(Math.PI+2*sweep)/count,ry=horseshoe?.147:round?.229:.189
  for(let k=0;k<count;k++){
-  const t=(k+.5)*step-sweep,a=.344*Math.cos(t),y=(horseshoe?.30:.258)+ry*Math.sin(t)
+  const t=(k+.5)*step-sweep,a=.344*Math.cos(t),y=(horseshoe?.30:round?.22:.258)+ry*Math.sin(t)
   const roll=Math.atan2(-ry*Math.cos(t),.344*Math.sin(t))
   const w=step*1.075*Math.hypot(.344*Math.sin(t),ry*Math.cos(t))
   part(a,0,y-.048,w,.096,1,k%2?stone:wall,roll)
   const high=.5-y
   part(a,0,y,w*1.05,high,1,wall)
-  for(const s of open)part(a,s*.514,y-.057,w*1.01,k===(count>>1)?.132:.109,.041,k===(count>>1)?trim:k%2?horseshoe?0xae5536:stone:light,roll)
+  for(const s of open)part(a,s*.514,y-.057,w*1.01,k===(count>>1)?.132:.109,.041,k===(count>>1)?trim:k%2?horseshoe?0xae5536:round?0xd19a67:stone:light,roll)
  }
 }
 

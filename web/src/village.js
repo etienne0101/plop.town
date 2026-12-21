@@ -93,12 +93,13 @@ function dune(){
  geo.setIndex(indices);geo.computeVertexNormals()
  return geo
 }
-function horseshoe(){
+function archPanel(round=false){
  const shape=new T.Shape()
- shape.moveTo(-.39,-.5)
- shape.lineTo(-.39,.09)
- shape.absellipse(0,.245,.5,.255,Math.PI+.67,-.67,true)
- shape.lineTo(.39,-.5)
+ const w=round?.5:.39,angle=round?0:.67
+ shape.moveTo(-w,-.5)
+ shape.lineTo(-w,round?.15:.09)
+ shape.absellipse(0,round?.15:.245,.5,round?.35:.255,Math.PI+angle,-angle,true)
+ shape.lineTo(w,-.5)
  return new T.ShapeGeometry(shape,10)
 }
 
@@ -216,7 +217,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  shapes.push(prism)
  shapes.push(new T.IcosahedronGeometry(.5,0),new T.CylinderGeometry(.5,.5,1,16),
   new T.TorusGeometry(.433,.066,5,20),new T.CylinderGeometry(.32,.5,1,4).rotateY(Math.PI/4),new T.PlaneGeometry(),
-  new T.ConeGeometry(.5,1,7),new T.CylinderGeometry(.5,.5,1,6),sandstone(0),sandstone(1),sandstone(2),new T.PlaneGeometry(),dune(),horseshoe())
+  new T.ConeGeometry(.5,1,7),new T.CylinderGeometry(.5,.5,1,6),sandstone(0),sandstone(1),sandstone(2),new T.PlaneGeometry(),dune(),archPanel(),archPanel(true))
  const futureLawn=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.67})
  const lawn=gardenMaterial(paint)
  const mat=new T.MeshLambertMaterial()
@@ -252,11 +253,11 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   for(const k of [0,1,2,2,3,0])emit(k,y+h)
   owners.push(owner,owner)
  }
- function put(shape,x,y,z,w,h,d,color,angle=0,roll=0){
+ function put(shape,x,y,z,w,h,d,color,angle=0,roll=0,landmark=false){
   if(buildShell&&active>=0&&shape===6&&(w===.946||w===.994))envelope(x,y,z,.9,.86,.9)
   if(buildShell&&active>=0&&!shape&&w===1&&(d===1||d===.3)&&Number.isInteger(x)&&Number.isInteger(z))envelope(x,y,z,w,h,d)
   if(active>=0){x-=X(active);z-=Y(active)}
-  const detail=buildShell&&(Math.min(w,h,d)<.013||Math.max(w,h,d)<.075)?'fine':shape===15||Math.max(w,h,d)<.32||Math.min(w,h,d)<.061
+  const detail=landmark?false:buildShell&&(Math.min(w,h,d)<.013||Math.max(w,h,d)<.075)?'fine':shape===15||Math.max(w,h,d)<.32||Math.min(w,h,d)<.061
   // Tiny round pieces reuse the existing low-poly solids, including
   // during motion. Keep table tops, tree trunks and lanterns together.
   if(shape===6&&Math.max(w,d)<.19)shape=11

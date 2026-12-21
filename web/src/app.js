@@ -160,7 +160,8 @@ function toolbar(c){
  const duty=['wall','fortress'].includes(selected)?garrison(c.cells):null
  const military=selected==='wall'?['Mur simple','Mur fortifié'].map((s,k)=>btn('walltype:'+k,s,'mode','aria-pressed="'+(!!k===fortified)+'"')).join(''):selected==='fortress'?modules.map((s,k)=>btn('module:'+k,s,'mode','aria-pressed="'+(fortPart===k)+'"')).join(''):''
  const hint=porchMode?porchMode===2?'Select an archway to fill one level.':'Select a building to open a passage.':
-  ['quay','port','marina','bridge'].includes(selected)?'Start at the water’s edge.':
+  selected==='port'||selected==='marina'?'Start on the shore. A local lighthouse marks the end of the pier.':
+  ['quay','bridge'].includes(selected)?'Start at the water’s edge.':
   isZone(selected)?'Pick two opposite corners.':freeTool()?'Drag to sketch the footprint.':
   arches&&followStreet?'Drag along the street.':
   touchUI.matches&&selected==='home'?'Tap a plot to build a house.':

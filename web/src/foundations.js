@@ -11,7 +11,7 @@ export function groundProfile(i,height,grid,sample){
  return {centre,edge,low:Math.min(centre,...corners),high:Math.max(centre,...corners)}
 }
 
-export function foundation(put,i,c,base,ground,neighbor,wall,stone,light,trim,horseshoe=false){
+export function foundation(put,i,c,base,ground,neighbor,wall,stone,light,trim,family=''){
  const x=X(i),z=Y(i),bottom=ground.low-.14,axis=c.porch
  if(axis==null){
   put(0,x,bottom,z,1,base-bottom,1,wall)
@@ -21,7 +21,7 @@ export function foundation(put,i,c,base,ground,neighbor,wall,stone,light,trim,ho
  const floors=Math.max(0,Math.floor((base-ground.high-.42)*2))
  const crown=base+clearance(c)*.5-floors*.5
  // Carry both piers past the lowest corner. Only the arch head is level.
- archway(put,x,z,bottom,axis,wall,stone,light,trim,mouths,(crown-bottom)*2,horseshoe)
+ archway(put,x,z,bottom,axis,wall,stone,light,trim,mouths,(crown-bottom)*2,family)
  if(!floors)return
  put(0,x,crown,z,1,floors*.5,1,wall)
  for(let k=0;k<4;k++){

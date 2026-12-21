@@ -3,7 +3,7 @@ import {dirs,N} from './land.js'
 import {chord,drawDeck} from './waterfront.js'
 import {berth,portOf,approach} from './ports.js'
 import {raster} from './mesh.js'
-import {styles,options} from './styles.js'
+import {styles,options,arcadeFamily} from './styles.js'
 import {manors} from './households.js'
 import {usableFloors} from './commerce.js'
 
@@ -97,8 +97,7 @@ export function marina(c,grid,sample,put){
  const main=portOf(c)
  if(main!=null)for(const p of approach(c,main))occupied.add(raster(p.x,p.z))
  const piers=lots.flatMap(l=>c.cells[l.i].piers??[])
- const design=designFor(c)
- const style=design?partStyle(design,'marina'):styles[c.style]??styles[options(c.code??'',c.center?.[1]??47,c.center?.[0])[0]]
+ const style=waterfrontStyle(c,'marina')
  const remaining=new Set(lots.map(l=>l.i))
  for(const i of remaining){
   const group=[i]
@@ -217,10 +216,20 @@ const lights={
  cape:[11,1.23,.91,.23,0xf2deb7,ink,'012789',10,.24,11],
  harbour:[6,1,1,.26,ivory,red,'78',10,.21,6]
 }
+export function waterfrontStyle(c,id){
+ const design=designFor(c)
+ return design?partStyle(design,id):styles[c.style]??styles[options(c.code,c.center?.[1],c.center?.[0])[0]]
+}
 export function lightModel(c){
  const [country,part]=(c.code??'').split('-')
  const [lon,lat]=c.center??[0,47]
- if(!country&&c.style==='breton')return 'iroise'
+ if(!country){
+  const style=waterfrontStyle(c,'port')
+  if(style.id==='breton')return 'iroise'
+  const region=arcadeFamily(c,style)
+  if(region)return region
+  if(style.id==='fjord'||style.id==='red')return 'skerry'
+ }
  if(country==='FR'){
   if(['22','29','35','56'].includes(part))return 'iroise'
   return lat>48?'channel':lat<44&&lon>2?'med':'atlantic'
@@ -240,14 +249,18 @@ export function lightModel(c){
  return 'harbour'
 }
 
-export function lighthouse(p,length,style,put,model){
- const [section,scale,foot,taper,wall,band,stripes,cap,rise,deck]=lights[model]
+export function lighthouse(p,length,style,put,model,depth=0){
+ const [section,scale,foot,taper,stone,mark,stripes,cap,rise,deck]=lights[model]
+ const wall=style.custom?style.wall:stone,band=style.custom?style.trim:mark
  const dark=style.custom?style.roof:ink
  const height=(.84+Math.min(1.48,.26*Math.sqrt(length)))*scale
- const width=(.357+.081*height)*foot
- const tower=(y,w,h,color,shape=section)=>put(shape,p.x,p.deck+y,p.z,w,h,w,color)
- tower(-.56,width*1.51,.64,0x797571)
- tower(.08,width*1.59,.081,0xe2d6be)
+ // Keep the main port's existing pier footprint and reach the seabed
+ // even where the warehouse sits high above a cliff.
+ const width=depth?Math.min(.414,(.333+.033*height)*foot):(.357+.081*height)*foot
+ const tower=(y,w,h,color,shape=section)=>put(shape,p.x,p.deck+y,p.z,w,h,w,color,0,0,1)
+ const bottom=depth||.56
+ tower(-bottom,depth?.46:width*1.51,bottom+.08,0x797571)
+ tower(.08,depth?.48:width*1.59,.081,0xe2d6be)
  const start=.161,top=start+height
  for(let j=0;j<10;j++){
   const w=width*(1-j*taper/10),y=start+j*height/10
@@ -255,7 +268,7 @@ export function lighthouse(p,length,style,put,model){
   if(model==='gulf'&&j<7){
    // An open iron frame on piles, with a watch room above it.
    if(j===0)for(const a of [-1,1])for(const b of [-1,1]){
-    put(0,p.x+a*width*.34,p.deck+y,p.z+b*width*.34,.043,height*.7,.043,band)
+    put(0,p.x+a*width*.34,p.deck+y,p.z+b*width*.34,.043,height*.7,.043,band,0,0,1)
     put(0,p.x,p.deck+y,p.z+b*width*.34,.032,Math.hypot(height*.7,width*.68),.032,band,0,a*Math.atan2(width*.68,height*.7))
    }
    continue
@@ -268,7 +281,7 @@ export function lighthouse(p,length,style,put,model){
  tower(top,gallery*.87,.067,dark,deck)
  tower(top+.066,gallery,.054,ivory,deck)
  tower(top+.12,width*.65,.064,dark,6)
- tower(top+.184,width*.55,.241,0xffd473,6)
+ tower(top+.184,width*.55,.241,depth?0xffdb78:0xffd473,6)
  for(let j=0;j<10;j++){
   const a=j*Math.PI/5
   for(const outer of [true,false]){

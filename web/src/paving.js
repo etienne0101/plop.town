@@ -521,7 +521,7 @@ export function warpInstances(mat,depth,grid,ghost,lots){
     }
    `)
    shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-    if(night>.5 && diffuseColor.r>.995 && abs(diffuseColor.g-.715)<.012 && abs(diffuseColor.b-.25)<.025)
+    if(night>.5 && diffuseColor.r>.995 && (abs(diffuseColor.g-.715)<.012 && abs(diffuseColor.b-.25)<.025 || abs(diffuseColor.g-.684)<.03 && abs(diffuseColor.b-.18)<.016))
      totalEmissiveRadiance+=vec3(1.,.59,.17);
    `)
   }

@@ -1,15 +1,20 @@
 import {X,Y,dirs} from './land.js'
 import {portOf,portLevel,approach} from './ports.js'
 import {raster} from './mesh.js'
+import {lighthouse,lightModel,waterfrontStyle} from './marina.js'
+import {arcadeFamily} from './styles.js'
 
 const granite=0x938a7c,stone=0xc6bba5,cap=0xe4d9c0,iron=0x29464b,oak=0x865335
-const red=0xb44c35,slate=0x435463,plaster=0xf3e8ce
 
 // Each corner belongs to all the adjoining aprons. The shared apron
 // climbs with the bank while buildings sit on level granite plinths.
 export function harbour(c,grid,sample,put,triangle){
  const main=portOf(c)
  if(main==null)return
+ const style=waterfrontStyle(c,'port'),model=lightModel(c)
+ const family=arcadeFamily(c,style),north=['skerry','baltic','northSea'].includes(model)
+ const {wall:plaster,roof:slate,trim}=style
+ const red=family||style.custom?trim:0xb44c35
  const water=c.field.water,level=portLevel(c),base=grid.lots[main]
  // Keep free-form pier segments aligned with the pointer. Only widen
  // individual landings that need a building above them.
@@ -85,7 +90,9 @@ export function harbour(c,grid,sample,put,triangle){
    const q=pos(a,b)
    put(shape,q.x,y+t,q.z,w,h,d,color,Math.atan2(-v,u),roll)
   }
-  return {part,pos,y}
+  // Arched openings face the sea. Their width runs along the quay.
+  const front=(shape,b,t,w,h,col,a)=>{const q=pos(a,b);put(shape,q.x,y+t,q.z,w,h,.02,col,Math.atan2(u,v))}
+  return {part,pos,y,front}
  }
  const {part,pos,y}=frame(base)
  const channel=approach(c,main)
@@ -131,21 +138,7 @@ export function harbour(c,grid,sample,put,triangle){
    part(a,off,.074,.018,.004,.29,granite)
   }
  }
- const tall=.38+.22*Math.min(7,Math.sqrt(level))
- const tower=(t,w,h,col,k=6)=>part(tip,off,t,w,h,w,col,k)
- tower(-depth,.46,depth+.09,granite);tower(.09,.48,.06,cap)
- tower(.15,.314,tall*.34,plaster);tower(.15+tall*.34,.284,tall*.21,red)
- tower(.15+tall*.55,.25,tall*.45,plaster)
- const gallery=.15+tall
- tower(gallery,.365,.06,iron);tower(gallery+.06,.212,.167,0xffdb78)
- for(let k=0;k<8;k++){
-  const a=Math.cos(k*Math.PI/4),b=Math.sin(k*Math.PI/4)
-  part(tip+a*.109,off+b*.109,gallery+.06,.014,.18,.014,iron)
-  if(level>2)part(tip+a*.162,off+b*.162,gallery+.054,.014,.093,.014,iron)
- }
- tower(gallery+.226,.302,.041,iron);tower(gallery+.267,.284,.14,red,10)
- tower(gallery+.4,.018,.105,iron)
- for(let k=0;k<3;k++)part(tip+.138-k*.016,off,.21+k*tall*.27,.036,.084,.047,iron)
+ lighthouse({...end,deck:y},level,style,put,model,depth)
  // Spread the one-off installations over the connected waterfront.
  const wings=lots.filter(p=>p!==base).sort((a,b)=>Math.hypot(a.x-base.x,a.z-base.z)-Math.hypot(b.x-base.x,b.z-base.z)||a.i-b.i)
 
@@ -154,7 +147,7 @@ export function harbour(c,grid,sample,put,triangle){
  const office=wings.find(p=>p!==crane&&p!==market)
  const tanks=wings.find(p=>p!==crane&&p!==market&&p!==office)
  for(const p of lots){
-  const {part:f,y:top}=frame(p)
+  const {part:f,y:top,front}=frame(p)
   const min=Math.min(floor.get(p.i),...p.corners.map(v=>heights.get(v)))-.07
   const mainHall=p===base
   const plinth=(a,w,d)=>f(a,0,min-top,w,top-min+.027,d,granite)
@@ -199,12 +192,33 @@ export function harbour(c,grid,sample,put,triangle){
   const h=(mainHall?.48:.41)+.112*Math.min(7,Math.sqrt(level))
   plinth(-.145,.552,.807)
   f(-.145,0,.025,.51,h,.78,mainHall?plaster:stone)
-  f(-.145,0,h+.021,.566,.047,.824,iron)
-  f(-.145,0,h+.068,.596,.215,.853,slate,4)
-  f(-.145,0,h+.266,.047,.034,.876,granite)
+  const flat=style.custom?style.roofType==='flat':family==='maghreb'
+  const pitch=flat?0:style.custom?style.rise*.68:north?.365:family?.148:.215
+  f(-.145,0,h+.021,.566,.047,.824,trim)
+  if(flat){
+   f(-.145,0,h+.068,.56,.034,.813,slate)
+   for(const s of [-1,1]){
+    f(-.145+s*.248,0,h+.089,.047,.101,.807,plaster)
+    f(-.145,s*.38,h+.089,.51,.101,.047,plaster)
+   }
+   if(mainHall)f(-.145,0,h+.089,.407,.196,.407,trim,2)
+  }else{
+   f(-.145,0,h+.068,.596,pitch,.853,slate,4)
+   f(-.145,0,h+.053+pitch,.047,.034,.876,family?slate:granite)
+  }
+  if(north&&!family)for(const b of [-.397,.397]){
+   for(const s of [-1,1])f(-.145+s*.146,b,h+.045+pitch*.5,.48,.038,.052,trim,0,-s*.884)
+   f(-.145,b,h+.11,.094,.094,.084,iron,6)
+  }
   for(const b of [-.247,0,.247]){
-   f(.117,b,.03,.036,.254,.178,iron)
-   f(.14,b,.28,.045,.036,.216,cap)
+   if(family){
+    const shape=family==='maghreb'?17:18
+    front(shape,b,.03,.231,.289,trim,.118)
+    front(shape,b,.03,.186,.261,iron,.124)
+   }else{
+    f(.117,b,.03,.036,.254,.178,iron)
+    f(.14,b,.28,.045,.036,.216,cap)
+   }
    for(let y=.378;y+.12<h;y+=.225){
     f(.12,b,y,.035,.117,.122,iron)
     f(.142,b,y-.009,.029,.138,.013,cap)
@@ -216,15 +230,17 @@ export function harbour(c,grid,sample,put,triangle){
    f(-.145,b,.106,.018,.18,.039,stone)
   }
   if(mainHall||p===office){
-   f(.193,0,.323,.206,.034,.82,iron)
+   f(.193,0,.323,.206,.034,.82,family?slate:trim)
+   if(family)for(const b of [-.36,-.122,.122,.36])f(.265,b,.284,.059,.04,.068,trim)
    for(const b of [-.36,-.122,.122,.36])f(.265,b,.027,.032,.296,.032,cap)
    if(p===office){
-    f(-.145,0,h+.17,.216,.324,.218,plaster)
+    f(-.145,0,h+.084,.216,.41,.218,plaster)
     f(-.025,0,h+.34,.021,.116,.116,iron,6)
     f(-.145,0,h+.49,.294,.194,.294,slate,1)
    }else{
-    f(-.145,0,h+.285,.018,.354,.018,iron)
-    f(-.145,.087,h+.535,.023,.093,.17,red)
+    const ridge=h+(flat?.27:pitch+.061)
+    f(-.145,0,ridge,.018,.354,.018,iron)
+    f(-.145,.087,ridge+.25,.023,.093,.17,red)
    }
   }
  }

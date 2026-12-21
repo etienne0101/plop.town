@@ -13,7 +13,7 @@ import {clearance,shops,isResidence,shopFacade,prestigeFacade,manner} from './co
 import * as T from 'three'
 import {dirs,N,X,Y} from './land.js'
 import {buildings,roofPlan,roofCell,deck,terraces,stairwells} from './roof.js'
-import {styles,options} from './styles.js'
+import {styles,options,arcadeFamily} from './styles.js'
 
 // Painted Nordic wooden houses: Falun red stays the most common, beside
 // yellow ochre, whitewashed boards with a few red tile roofs, grey-blue and
@@ -50,7 +50,8 @@ export const hokkaidoRoof=lead=>hokkaidoRoofs[(Math.imul(lead+71,0x9e3779b1)>>>1
 export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sample=null,bases=new Map(),urban=null){
  const {cells}=camp
  const design=designFor(camp)
- const standard=styles[camp.style]||styles[options(camp.code,camp.center[1],camp.center[0])[0]]
+ const standard=styles[camp.style]||styles[options(camp.code,camp.center?.[1],camp.center?.[0])[0]]
+ const family=arcadeFamily(camp,design?null:standard)
  let active
  const positions=[],colors=[]
  function face(points,y,rise,color){
@@ -106,7 +107,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
      }else face([edge(a,b),peak,edge(u,v)],y,rise,tiles)
     }
   }
-  if(id==='college')return university(group,cells,base,terrain,grid,put,i=>{active=i;setLot(i)},face,style,clipped,cornerBay)
+  if(id==='college')return university(group,cells,base,terrain,grid,put,i=>{active=i;setLot(i)},face,style,clipped,cornerBay,family)
   const shop=shops[id],hall=id==='market',size=group.length
   const venue=venues.has(id),lift=venueLift(id,size)
   const academic=['library','school'].includes(id),works=['paper','saw','kiln','iron'].includes(id)
@@ -134,7 +135,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
   const kind=style.custom?style.kind:noble||prestige&&!gothic?'ashlar':works?'log':style.kind
   const baseTrim=style.custom?style.trim:works?0x58331f:style.trim
   const baseWall=fort?tone(style.wall,.78):castle||manor?style.wall:prestige&&!gothic?0xeed9b3:works?0xb68053:tone(style.wall,.925+.145*seed)
-  const tiles=style.custom?style.roof:paris||flemish?style.roof:breton?[0x374451,0x434a57,0x414d5d,0x363e4b][cottage]:paint?.[2]?tone(paint[2],.94+.12*seed):tin?tone(tin,.95+.1*seed):noble?style.roof:hall?tone(style.roof,.91+.18*seed):({school:0x88503d,library:0x416463,iron:0x4f4140})[id]||tone(style.roof,.875+.21*seed)
+  const tiles=style.custom?style.roof:paris||flemish?style.roof:breton?[0x374451,0x434a57,0x414d5d,0x363e4b][cottage]:paint?.[2]?tone(paint[2],.94+.12*seed):tin?tone(tin,.95+.1*seed):noble?style.roof:hall?tone(style.roof,.91+.18*seed):academic&&family?style.roof:({school:0x88503d,library:0x416463,iron:0x4f4140})[id]||tone(style.roof,.875+.21*seed)
   const rise=style.custom?style.rise:north?(tin?[.32,.51,.41,.56][profileSeed]:hall?.29:academic?.38:.25):breton?[.535,.48,.494,.56][cottage]:style.rise*(noble?1.14:hall?1.05+lift*.28:academic?1.04:1)*(id==='home'||noble||hall?.87+.05*form:1),stone=0x998a7b,ivory=0xefdbb8
   const courts=new Map()
   const decks=castle||fort?new Set():grid?terraces(cells,grid,group,courts):new Set(group.filter(i=>deck(cells,i)))
@@ -198,7 +199,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
    const module=cells[i].parts?.[h-1]??0
    const peak=dirs.every(d=>!same(near(d),h))
    const tower=fort?module===1||module===0&&h>=3&&peak:towers.has(i)
-   foundation(put,i,cells[i],base,ground,k=>cells[near(dirs[k])],wall,stone,ivory,trim,style.id==='maghreb')
+   foundation(put,i,cells[i],base,ground,k=>cells[near(dirs[k])],wall,stone,ivory,trim,family)
    const cut=clearance(cells[i])*.5
    const side=stairs.get(i),access=side!=null
    if(!access)box(x,base+cut,z,1,h*.5+lift-cut,1,wall)
@@ -244,6 +245,31 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
      }
      function pane(a,b,w,t,color,out=.524){
       put(15,x+dx*out+a*dz,y+b,z+dz*out-a*dx,w,t,north?(w>.35?.25:.125):.025,color,Math.atan2(dx,dz))
+     }
+     if(family&&!j&&!lower&&porch==null&&(academic||hall||!style.custom&&shop&&!venue&&d===doorSide)){
+      const shape=family==='maghreb'?17:18
+      const door=d===doorSide,accent=shop?.color??trim
+      const cap=.5+lift
+      for(const a of door?[0]:[-.212,.212]){
+       const w=door?.427:.302,sill=door?0:.064
+       at(shape,a,y+sill,w+.074,cap-sill-.047,.02,trim,.539)
+       at(shape,a,y+sill,w+.037,cap-sill-.065,.02,ivory,.546)
+       at(shape,a,y+sill,w,cap-sill-.09,.02,door?style.door??0x65402c:0x20384a,.553)
+       if(door){
+        detail(0,.012,.012,cap-.137,.034,trim,.556)
+        for(const s of [-1,1])detail(s*.043,.151,.016,.04,.024,0xeab858,.568)
+       }else pane(a,.084,.18,.197,trim,.56)
+      }
+      detail(0,cap-.049,1,.049,.136,accent,.542)
+      if(door){
+       for(const s of [-1,1]){
+        detail(s*.364,ground.low-y,.072,y-ground.low+cap-.074,.079,ivory,.662)
+        detail(s*.364,cap-.119,.113,.062,.128,trim,.662)
+       }
+       detail(0,cap-.057,.958,.06,.32,tiles,.612)
+       if(shop)for(let k=-3;k<=3;k++)detail(.123*k,cap-.044,.119,.049,.025,k%2?ivory:accent,.779)
+      }
+      continue
      }
      if(style.custom&&!(fort&&porch!=null)){
       const surface=(shape,a,b,w,t,depth,c,out,roll=0)=>put(shape,x+dx*out+a*dz,y+b,z+dz*out-a*dx,w,t,depth,c,Math.atan2(dx,dz),roll)
@@ -393,12 +419,13 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
      const bays=door?[0]:tin&&profileSeed%2===0?[0]:castle?[-.22,.22]:academic||manor||len>=4&&seed>.63?[-.31,0,.31]:[-.224,.224]
      const w=tin&&bays.length===1?.46:castle?.092:bays.length===3?.142:works?.232:.161+.023*seed+.009*variant
      for(const a of bays){
-      if(style.id==='maghreb'&&id==='home'){
+      if(family==='maghreb'&&(id==='home'||academic||manor)){
        const width=door?.36:w+.052,sill=door?0:.092,t=door?.426:.315
        const arch=(out,width,h,color)=>put(17,x+dx*out+a*dz,y+sill,z+dz*out-a*dx,width,h,.02,color,Math.atan2(dx,dz))
        arch(.535,width+.075,t+.034,trim)
        arch(.542,width+.037,t+.016,ivory)
        arch(.549,width,t,door?0x6d3a23:0x223940)
+       if(!door)pane(a,sill+.035,width*.59,t*.55,trim,.557)
        detail(a,sill,width+.084,.028,.114,tiles,.548)
        if(door)for(const s of [-1,1])detail(s*.034,.14,.016,.069,.024,0xe9b856,.564)
        continue
@@ -641,6 +668,15 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
    }
    if(venue)continue
    if(academic&&i===entrance){
+    if(family){
+     const moor=family==='maghreb'
+     box(x,top,z,.382,.497,.382,wall)
+     for(const s of [-1,1])put(moor?17:18,x,top+.244,z+.193*s,.17,.223,.02,trim,s<0?Math.PI:0)
+     box(x,top+.49,z,.444,.047,.444,trim)
+     if(moor)put(2,x,top+.482,z,.379,.276,.379,tiles)
+     else put(1,x,top+.535,z,.518,.214,.518,tiles)
+     continue
+    }
     box(x,top+.15,z,.35,.645,.35,wall)
     for(const a of [-1,1])box(x,top+.56,z+a*.178,.134,.173,.026,0x302e26)
     put(1,x,top+.795,z,.47,.456,.47,tiles)
