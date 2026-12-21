@@ -16,8 +16,7 @@ _Regional styles, buildings, colours, materials and visual detail._
 
 _Walkers, traffic, weather, water, animals and animation._
 
-- Walkers shelter under arcades and porches when it rains.
-- Outdoor tables empty out when it rains.
+- Walkers close their umbrellas under covered galleries.
 - More varied recordings for rain, wind, village crowds and craft workshops. *Requested by a player.*
 - Fountains freeze over in frost. *Later.*
 
@@ -48,6 +47,8 @@ _Optional online features for saving and sharing towns._
 
 | Date | Area | Change | Commit |
 |---|---|---|---|
+| 2026-12-21 | Town life | Walkers shelter under arcades and porches when it rains. | 5d762c9 |
+| 2026-12-21 | Town life | Outdoor tables empty out when it rains. | 5d762c9 |
 | 2026-12-20 | Town life | Water runs from square fountains into their basins. | 0fecc15 |
 | 2026-12-20 | Town life | Walkers open umbrellas when it rains. | 05cbae3 |
 | 2026-12-19 | Architecture and look | More colours on Ligurian facades, Maritime shingles and Greek shutters. *Requested by a player.* | 8f494ca |

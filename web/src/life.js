@@ -10,6 +10,7 @@ import {breakers} from './coast.js'
 import {weather} from './weather.js'
 import {shops,residences,hallName,shopTitle,shopLevel} from './commerce.js'
 import {square,furniture,offset,fountain} from './squares.js'
+import {isStreet} from './streets.js'
 import * as T from 'three'
 import {cycle,clockHour,atHour,position,separate,trafficPlan,gatesFor} from './traffic.js'
 
@@ -66,11 +67,11 @@ function figures(scene){
  const finery=[0x1f2a44,0x4a1f2b,0x2c3b2e,0x5e4a86,0x7a2f3f,0xe8dcc4]
  // Rain colours: plain dark cloth with a few cheerful exceptions.
  const canopies=[0x1d1f24,0x233a5c,0x6e2232,0x2f5a3c,0x1d1f24,0xc9902f,0xb7412f,0x4b3f6b]
- let closeView=false,wet=false
+ let closeView=false,wet=false,standing=false
  function walker(id,phase,detail,sit,purpose,pushing=false,signal=0){
   const notable=!purpose&&id>=300000
   const dress=purpose==='furtive'?0x3e3847:purpose==='guard'?0x9c3036:purpose==='sailor'?0x214766:purpose==='artisan'?0xa96736:purpose==='promenade'?finery[id%finery.length]:null
-  const swing=signal?0:Math.sin(phase)*(1-sit),bob=.004*Math.abs(swing)-.013*sit,coat=dress??(notable?finery[id%finery.length]:coats[id%coats.length]),face=skin[id%skin.length]
+  const swing=signal||standing?0:Math.sin(phase)*(1-sit),bob=.004*Math.abs(swing)-.013*sit,coat=dress??(notable?finery[id%finery.length]:coats[id%coats.length]),face=skin[id%skin.length]
   round(0,.009,0,.09,.008,.061,0x60563b)
   box(0,.105+bob,0,.052,.064,.039,coat,.061)
   round(0,.157+bob,.006,.048,.054,.048,face)
@@ -136,7 +137,7 @@ function figures(scene){
   }
   box(0,.13+bob,.005,.052,.01,.046,id%4?linen:0xd68c48)
   for(const sign of [-1,1]){
-   const step=sign*swing,lift=signal?0:Math.max(0,sign*Math.cos(phase))*(1-sit)
+   const step=sign*swing,lift=signal||standing?0:Math.max(0,sign*Math.cos(phase))*(1-sit)
    const knee=.012*step+.009*lift
    if(closeView&&!sit){
     const toe=.029*step+.004,sole=.009+.018*lift
@@ -270,6 +271,20 @@ function figures(scene){
    box(0,.053,.021,.043,.022,.063,0x3b4245)
    box(.027,.108+gesture*.011,.027,.017,.019,.054,face,-gesture*.82)
    round(.027,.112+gesture*.026,.051-gesture*.026,.021,.021,.021,face)
+  },
+  // Someone waiting out the rain under a porch or a covered gallery stands
+  // still, umbrella furled, and only turns to look now and then.
+  shelter(spot,zoom,turn){
+   x=spot.x;y=spot.y;z=spot.z;yaw=spot.angle+turn;u=Math.cos(yaw);v=Math.sin(yaw)
+   size=(1+Math.max(0,Math.min(.36,.98/zoom-1)))*(1+(spot.person%6-2)*.036)
+   const rain=wet;wet=false;standing=true
+   walker(spot.person,0,true,0,null)
+   wet=rain;standing=false
+   if(spot.person%3){
+    box(.041,.048,.012,.012,.062,.012,canopies[spot.person%canopies.length])
+    box(.041,.011,.012,.004,.016,.004,0x2a2522)
+    box(.041,.084,.012,.005,.012,.005,0x2a2522)
+   }
   },
   actor(p,h,trip,zoom){
    x=p.x;y=h;z=p.z;yaw=p.yaw;u=Math.cos(yaw);v=Math.sin(yaw)
@@ -535,12 +550,14 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  }
  off.onclick=()=>{atlas.value='';atlas.onchange()}
  let rounds=[]
- let diners=[],onscreen=[],fast=false,springs=[],flowing=[]
+ let diners=[],onscreen=[],fast=false,springs=[],flowing=[],shelters=[],waiting=[]
+ // Rain empties terraces and fills porches gradually, over a few seconds.
+ let wetness=null,soaked=0
  function replan(){
   climate.rebuild();sound?.rebuild()
   delayed.clear()
   rounds=patrols(camp.cells)
-  diners=[];springs=[]
+  diners=[];springs=[];shelters=[]
   const urban=neighbourhood?.()??urbanPlan(camp,grid,game.day)
   const oldPlan=plan
   plan=trafficPlan(camp,grid,game,gates,urban)
@@ -577,6 +594,26 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
    if(!spring)continue
    const x=grid.lots[i].x+spring.x,z=grid.lots[i].z+spring.z
    springs.push({x,z,y:sample(x,z),seed:i%7*.9})
+  }
+  // Porches and covered galleries keep a few people dry when it rains.
+  for(const key in camp.cells){
+   const i=+key,c=camp.cells[i],l=grid.lots[i]
+   if(!l)continue
+   const spot=([a,b],[ta,tb],k)=>{
+    const [x,z]=grid.at(i,a,b),[tx,tz]=grid.at(i,ta,tb)
+    shelters.push({x,z,y:sample(x,z)+.012,angle:Math.atan2(tx-x,tz-z),person:1000+i*2+k,seed:(i*7+k*5)%13/13})
+   }
+   if(c.porch===0||c.porch===1){
+    // Against each pier of the passage, looking out of opposite mouths.
+    for(const s of [-1,1])spot(offset(c.porch,s*.22,s*.2),offset(c.porch,s*.22,s*.9),s>0?1:0)
+   }else if(c.id==='pedestrian'&&c.profile===2){
+    const links=l.neighbors.map(j=>isStreet(camp.cells[j]?.id)||camp.cells[j]?.porch!=null)
+    if(links.filter(Boolean).length>2||square(grid,camp.cells,i))continue
+    const side=links.findIndex(Boolean),vertical=side<0?c.vertical:side%2===1
+    const local=(a,b)=>vertical?[-b,a]:[a,b]
+    // Along both shop fronts under the glass roof, facing across the street.
+    for(const s of [-1,1])spot(local(s*.24,s*.16),local(s*.1,-s*.6),s>0?1:0)
+   }
   }
   plan.skip=rideSample(plan.trips)
   plan.night.skip=rideSample(plan.night.trips)
@@ -626,6 +663,12 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
     if(Math.abs(point.x)<1.03&&Math.abs(point.y)<1.03)onscreen.push(seat)
     if(onscreen.length>=32)break
    }
+   waiting=[]
+   if(camera.zoom>.74)for(const spot of shelters){
+    point.set(spot.x,spot.y,spot.z).project(camera)
+    if(Math.abs(point.x)<1.03&&Math.abs(point.y)<1.03)waiting.push(spot)
+    if(waiting.length>=24)break
+   }
    flowing=[]
    if(camera.zoom>.74)for(const f of springs){
     point.set(f.x,f.y,f.z).project(camera)
@@ -646,6 +689,9 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   const old=visible
   const actors=[]
   visible=0;people.begin(!!climate.rain.value)
+  const now=performance.now(),dry=climate.rain.value?1:0
+  wetness=wetness==null?dry:wetness+Math.sign(dry-wetness)*Math.min(Math.abs(dry-wetness),Math.min(1,(now-soaked)/1000)/14)
+  soaked=now
   if(camera.zoom>.245&&!heat)for(const [k,route] of rounds.entries()){
    const span=Math.max(.1,route.len-.46),phase=(time*.34/span+k*.61)%2
    const p=place(route,.5+(1-Math.abs(phase-1)-.5)*span/Math.max(span,route.len),sample)
@@ -713,7 +759,13 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   }
   if(!heat&&!light)for(const seat of onscreen){
    if(visible>=maxActors)break
+   if(wetness>.1+.85*(seat.seed*.618%1))continue
    if(night?seat.venue==='bar'?seat.seed%3!==0:seat.venue==='restaurant'&&time<cycle*.4&&seat.seed%3===0:occupiedSeat(seat,clockHour(time))){people.diner(seat,time);visible++}
+  }
+  if(!heat&&!light&&wetness>.1)for(const spot of waiting){
+   if(visible>=maxActors)break
+   if(wetness<=.1+.85*spot.seed||night&&spot.seed>.4)continue
+   people.shelter(spot,camera.zoom,calm?0:.3*Math.sin(now*.00045+spot.person));visible++
   }
   if(!heat&&!light)for(const f of flowing){
    if(visible>=maxActors)break
@@ -738,7 +790,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  let pace=16.7,previousFrame=0
  function tick(t){
   frame=0
-  if(!climate.active()&&(paused||!climate.linked()&&!waves&&!plan.trips.length&&!plan.night.trips.length&&!plan.posts.size&&!diners.length&&!springs.length&&!rounds.length))return
+  if(!climate.active()&&(paused||!climate.linked()&&!waves&&!plan.trips.length&&!plan.night.trips.length&&!plan.posts.size&&!diners.length&&!springs.length&&!rounds.length&&!wetness))return
   frame=requestAnimationFrame(tick)
   // Figures move at 60 fps while frames keep pace, and fall back to
   // 30 fps on a loaded or hot machine. The town stays cached.
