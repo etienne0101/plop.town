@@ -81,11 +81,12 @@
     {
       "id": "rain-shelter",
       "category": "life",
-      "status": "todo",
-      "priority": 2,
+      "status": "done",
       "asked": "2026-12-18",
       "text": "Walkers shelter under arcades and porches when it rains.",
-      "fr": "Les passants s’abritent sous les arcades et les porches quand il pleut."
+      "fr": "Les passants s’abritent sous les arcades et les porches quand il pleut.",
+      "done": "2026-12-21",
+      "commit": "5d762c9"
     },
     {
       "id": "living-fountains",
@@ -109,10 +110,19 @@
     {
       "id": "rain-terraces",
       "category": "life",
+      "status": "done",
+      "text": "Outdoor tables empty out when it rains.",
+      "fr": "Les terrasses se vident quand il pleut.",
+      "done": "2026-12-21",
+      "commit": "5d762c9"
+    },
+    {
+      "id": "gallery-umbrellas",
+      "category": "life",
       "status": "todo",
       "priority": 3,
-      "text": "Outdoor tables empty out when it rains.",
-      "fr": "Les terrasses se vident quand il pleut."
+      "text": "Walkers close their umbrellas under covered galleries.",
+      "fr": "Les passants ferment leur parapluie sous les galeries couvertes."
     },
     {
       "id": "frozen-fountains",
