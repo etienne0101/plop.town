@@ -10,7 +10,7 @@ export function resolveIntent(options,previous){
   const d=plan()
   if(!d)continue
   const blocked=d.bad.length/Math.max(1,d.good.length+d.bad.length)
-  const value=fit-(d.error?100:0)-blocked*2-(d.alternative?.16:0)
+  const value=fit-(d.error?100:0)-blocked*2-(d.alternative ? .16 : 0)
   if(value<=score)continue
   score=value
   d.intent={kind,score,miss}

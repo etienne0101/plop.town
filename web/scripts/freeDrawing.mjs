@@ -57,6 +57,39 @@ try{
   assert.equal(homes,16)
   const act=async id=>page.locator('[data-act="'+id+'"]:visible').first().click({timeout:3000})
   await act('undo');assert.equal(await size(),0)
+  if(!mobile){
+   // Draw an avenue across the survey axes. Follow the inner kerb with a
+   // bowed row. After undo, both the scene and inventory must be empty.
+   await act('ways');await act('choose:avenue')
+   const arc=r=>Array.from({length:11},(_,k)=>{
+    const a=(k-5)*.144+.23
+    return [r*Math.sin(a),r*Math.cos(a)-5]
+   })
+   await draw(arc(6))
+   assert.ok(await size()>6)
+   await act('buildings')
+   await draw(arc(5.15))
+   const front=await page.evaluate(()=>{
+    const {camp,grid}=mapzeroTest
+    return Object.entries(camp.cells).filter(([,c])=>c.id==='home').map(([i])=>{
+     const l=grid.lots[i]
+     return {r:Math.hypot(l.x,l.z+5),adjacent:l.neighbors.filter(k=>camp.cells[k]?.id==='home').length}
+    })
+   })
+   assert.ok(front.length>=5,JSON.stringify(front))
+   assert.ok(front.every(h=>h.r>4.7&&h.r<5.45&&h.adjacent>0),JSON.stringify(front))
+   if(process.env.SHOTS){
+    await page.click('.weather summary')
+    await page.locator('.hours button').nth(2).click()
+    if(await page.locator('.hours').isVisible())await page.click('.weather summary')
+    await page.evaluate(()=>mapzeroTest.look(0,-.4,.78,[.42,.88,1]))
+    await page.waitForTimeout(800)
+    await page.screenshot({path:process.env.SHOTS+'avenue.png'})
+    await look()
+   }
+   for(let k=0;k<4&&await size();k++)await act('undo')
+   assert.equal(await size(),0)
+  }
   if(mobile){
    const small=await page.locator('#dock button:visible,#dock select:visible').evaluateAll(nodes=>nodes.filter(n=>{
     const r=n.getBoundingClientRect()
@@ -66,7 +99,15 @@ try{
   }
   // Keep enough curvature to make the raw version visibly different.
   const bowed=[[-2,-2],[0,-2.42],[2,-2],[2.42,0],[2,2],[0,2.42],[-2,2],[-2.42,0],[-2,-2]]
+  await page.evaluate(()=>mapzeroTest.recordStrokes('automated'))
   await draw(bowed)
+  const batch=await page.evaluate(()=>mapzeroTest.takeStrokes())
+  assert.equal(batch.traces.length,1)
+  assert.deepEqual(batch.traces[0].points[0],[0,0])
+  if(process.env.TRACES){
+   const {writeFile}=await import('node:fs/promises')
+   await writeFile(process.env.TRACES+(mobile?'touch':'mouse')+'.json',JSON.stringify(batch))
+  }
   const geometry=()=>page.evaluate(()=>JSON.stringify(mapzeroTest.camp.free?.lots))
   const tidy=await geometry()
   await act('ways')
@@ -79,10 +120,42 @@ try{
   await act('buildings')
   await page.evaluate(()=>mapzeroTest.look(0,0,.51,[0,1,.15]))
   const garden=page.locator('.court-choice:visible').first()
-  await garden.click({timeout:3000})
-  await page.getByRole('button',{name:mobile?'Cour ronde':'Round court',exact:true}).click({timeout:2500})
+  const gardens=async name=>{
+   if(!mobile){
+    await garden.hover()
+    await page.waitForTimeout(180)
+    assert.equal(await garden.evaluate(b=>getComputedStyle(b).opacity),'1')
+   }
+   await garden.click({timeout:3000})
+   await page.getByRole('button',{name,exact:true}).click({timeout:2500})
+  }
+  await gardens(mobile?'Cour collective':'Shared court')
+  await page.waitForFunction(()=>mapzeroTest.yards().courts[0]?.kind==='shared')
+  if(process.env.SHOTS&&!mobile){
+   await page.evaluate(()=>mapzeroTest.look(-1.3,0,1.03,[.2,1,.38]))
+   await page.mouse.move(1050,230)
+   await page.waitForTimeout(550)
+   await page.screenshot({path:process.env.SHOTS+'square-shared.png'})
+  }
+  await act('undo')
+  await page.waitForFunction(()=>mapzeroTest.yards().courts[0]?.kind==='lane')
+  await gardens(mobile?'Cour ronde':'Round court')
   await page.waitForFunction(()=>mapzeroTest.yards().courts[0]?.round)
-  if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+(mobile?'round-phone':'round')+'.png'})
+  if(process.env.SHOTS){
+   if(!mobile){
+    await page.click('.weather summary')
+    await page.locator('.hours button').nth(2).click()
+    if(await page.locator('.hours').isVisible())await page.click('.weather summary')
+   }
+   await page.evaluate(m=>mapzeroTest.look(m?0:-1.15,0,m?.43:.99,[.32,.98,1]),mobile)
+   if(!mobile)await page.mouse.move(1030,110)
+   await page.waitForTimeout(650)
+   await page.screenshot({path:process.env.SHOTS+(mobile?'round-phone':'round')+'.png'})
+  }
+  await gardens(mobile?'Jardins individuels':'Individual gardens')
+  await page.waitForFunction(()=>mapzeroTest.yards().courts[0]?.kind==='lane')
+  await act('undo')
+  await page.waitForFunction(()=>mapzeroTest.yards().courts[0]?.kind==='shared')
   await act('undo')
   assert.equal(await geometry(),tidy)
   await act('undo');await act('undo');assert.equal(await size(),0)
@@ -97,6 +170,19 @@ try{
   assert.equal(await size(),homes)
   await act('undo');assert.equal(await size(),0)
   await act('redo');assert.equal(await size(),homes)
+  if(!mobile){
+   // Raise exactly one bay, then remove all its floors in one click.
+   const roof=await point([-1,-3])
+   await page.mouse.click(...roof)
+   const levels=()=>page.evaluate(()=>Object.values(mapzeroTest.camp.cells).map(c=>c.h))
+   assert.equal((await levels()).filter(h=>h===2).length,1)
+   await page.mouse.click(...roof,{button:'right'})
+   assert.equal((await levels()).length,homes-1)
+   await act('undo')
+   assert.equal((await levels()).filter(h=>h===2).length,1)
+   await act('undo')
+   assert.equal((await levels()).filter(h=>h===2).length,0)
+  }
   await act('ways');await act('choose:path')
   await draw([[-4,2.6],[0,2.2],[4,2.7]])
 

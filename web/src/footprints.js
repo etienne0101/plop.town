@@ -68,6 +68,8 @@ export function spatial(grid,cells){
 // into local coordinates, sharing vertices and edges for continuous roofs.
 export function attachFree(grid,c,raster,added){
  const {lots,base}=grid
+ grid.intersections=null
+ grid.wet=(x,z)=>c.field.water[raster(x,z)]
  // New strokes only touch their own bins and the doors along their
  // edges. Undo, demolition and corrections can split an existing run.
  if(!added||!grid.space){
@@ -75,21 +77,29 @@ export function attachFree(grid,c,raster,added){
   lots.length=base
   added=null
  }
- const {vertices,edges}=grid.topology??={vertices:new Map(),edges:new Map()}
- // Lowest and highest ground under the building around j.
- function span(j,seen,range){
-  const stack=[j];seen.add(j)
-  while(stack.length){
-   const k=stack.pop(),h=c.field.h[lots[k].r]
-   range[0]=Math.min(range[0],h);range[1]=Math.max(range[1],h)
-   for(const n of lots[k].neighbors)if(n>=0&&!seen.has(n)&&lots[n]?.free&&c.cells[n]&&!isStreet(c.cells[n].id)&&c.cells[n].zone==null){seen.add(n);stack.push(n)}
+ const {vertices,edges,levels}=grid.topology??={vertices:new Map(),edges:new Map(),levels:new Map()}
+ // Each connected floor carries its elevation range. Appending a bay
+ // touches its neighbours, even on a long terrace. Removal resets topology.
+ function floor(i){
+  let f=levels.get(i)
+  if(!f){
+   const h=c.field.h[lots[i].r]
+   levels.set(i,f={low:h,high:h,size:1})
   }
-  return range
+  while(f.parent){
+   if(f.parent.parent)f.parent=f.parent.parent
+   f=f.parent
+  }
+  return f
  }
  function level(a,b){
-  const seen=new Set(),range=span(a,seen,[Infinity,-Infinity])
-  if(!seen.has(b))span(b,seen,range)
-  return range[1]-range[0]<storey
+  let x=floor(a),y=floor(b)
+  if(x===y)return true
+  const low=Math.min(x.low,y.low),high=Math.max(x.high,y.high)
+  if(high-low>=storey)return false
+  if(x.size<y.size)[x,y]=[y,x]
+  y.parent=x;x.size+=y.size;x.low=low;x.high=high
+  return true
  }
  const keys=Object.keys(added??c.free?.lots??{}).map(Number)
  for(const key of keys){
@@ -156,6 +166,7 @@ export function attachFree(grid,c,raster,added){
 // A road can end at a joint between two bays. Merge those hits before
 // deciding whether the junction is a T, a crossing or a small square.
 export function crossings(grid,cells){
+ if(grid.intersections)return grid.intersections.slice()
  const nodes=new Map()
  for(let i=grid.base;i<grid.lots.length;i++){
   const l=grid.lots[i]
@@ -175,11 +186,12 @@ export function crossings(grid,cells){
    function arm(q,id){
     const t=heading(p,q)
     if(distance(p,q)<.02||arms.some(a=>Math.cos(t-a.t)>.96))return
-    arms.push({t,width:roadWidth(id)/2,path:id==='path'})
+    arms.push({t,width:roadWidth(id)/2,path:id==='path',id})
    }
    arm(a,cells[i].id);arm(b,cells[i].id)
    arm(c,cells[j].id);arm(d,cells[j].id)
   }
  }
- return [...nodes.values()].filter(n=>n.arms.length>2)
+ grid.intersections=[...nodes.values()].filter(n=>n.arms.length>2)
+ return grid.intersections.slice()
 }

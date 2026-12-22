@@ -2,7 +2,7 @@
 // contents of cells in place because the renderer keeps that reference.
 export function edits(c){
  const past=[],future=[]
- let before,lot,intermediate
+ let before,lot,intermediate,tunnel,restore
  // A single home edit cannot change neighbours, zones or free-drawn corners.
  const subset=obj=>lot==null?obj??{}:Object.fromEntries((Array.isArray(lot)?lot:[lot]).map(i=>[i,obj?.[i]??null]))
  const snapshot=()=>structuredClone({
@@ -10,8 +10,9 @@ export function edits(c){
   free:subset(c.free?.lots),corners:lot==null?c.corners??{}:{},zones:lot==null?c.zones??{}:{},squares:lot==null?c.squares??{}:{},yards:lot==null?c.yards??{}:{},
   stock:c.stock,pop:c.pop,style:c.style
  })
- function begin(i,raw){
+ function begin(i,raw,proposal){
   if(before)return
+  tunnel=proposal
   lot=raw?[...new Set([...i,...Object.keys(raw.patch).map(Number)])]:i
   before=snapshot()
   if(raw){
@@ -42,13 +43,14 @@ export function edits(c){
    }
   }
   if(Object.keys(before.free).length||Object.keys(before.corners).length||Object.keys(before.squares).length||Object.keys(before.yards).length||Object.keys(before.cells).length||Object.keys(before.zones).length||before.style!==after.style){
-   past.push({before,after});future.length=0
+   past.push({before,after,tunnel});future.length=0
    if(past.length>60)past.shift()
   }
  }
  function move(redo=false){
   end()
   const entry=(redo?future:past).pop()
+  restore=redo?null:entry?.tunnel
   if(!entry)return false
   const state=structuredClone(redo?entry.after:entry.before)
   c.zones??={};c.corners??={};c.squares??={};c.yards??={}
@@ -72,5 +74,5 @@ export function edits(c){
    if(before.style===after.style&&['cells','corners','zones','free','squares','yards'].every(k=>!Object.keys(before[k]??{}).length))stack.splice(i,1)
   }
  }
- return {begin,end,move,forgetStyle,clear(){past.length=future.length=0;intermediate=before=null}}
+ return {begin,end,move,forgetStyle,get restore(){return restore},clear(){past.length=future.length=0;intermediate=before=null}}
 }

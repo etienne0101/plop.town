@@ -9,10 +9,11 @@ import {edits} from '../src/history.js'
 import {buildings} from '../src/roof.js'
 import {backyards} from '../src/backyards.js'
 import {reshapeCourt} from '../src/courtDrawing.js'
+import {trafficIslands,circulate} from '../src/roundabouts.js'
 import {streetGraph} from '../src/traffic.js'
-import {squareNodes} from '../src/streetNet.js'
+import {squareNodes,squareRadius,squareKey,roundabout} from '../src/streetNet.js'
 import {readSave} from '../src/saves.js'
-import {validFree} from '../src/footprints.js'
+import {validFree,crossings} from '../src/footprints.js'
 import {bridgeClear} from '../src/shoreBuilding.js'
 
 const p=(x,z)=>({x,z})
@@ -217,4 +218,68 @@ test('I-2. Replay the same short, shaky and overshooting gestures on flat ground
   place(d)
  }
  assert.equal(refused,0,'Rejected '+refused+' of '+runs)
+})
+
+test('B-13. A loop drawn over four kerbs fits the whole block and closes the corner houses',()=>{
+ for(const angle of [0,.43]){
+  reset()
+  const v=(x,z)=>p(x*Math.cos(angle)-z*Math.sin(angle),z*Math.cos(angle)+x*Math.sin(angle))
+  for(const i of [-4,4])place(plan('path',[v(i,-6),v(i,6)]))
+  for(const i of [-4,4])place(plan('path',[v(-6,i),v(6,i)]))
+  const loop=[v(-3.8,-3.9),v(3.6,-3.8),v(3.9,3.8),v(-3.9,3.9),v(-3.8,-3.9)]
+  const d=plan('home',loop)
+  assert.equal(d.intent.kind,'block')
+  assert.equal(d.bad.length,0)
+  disjoint(d.good)
+  for(const q of d.good)for(const r of q)assert.ok(Math.max(Math.abs(r.x*Math.cos(angle)+r.z*Math.sin(angle)),Math.abs(r.z*Math.cos(angle)-r.x*Math.sin(angle)))<=3.771)
+  place(d)
+  assert.equal(backyards(grid,c.cells).courts.length,1)
+ }
+})
+
+test('R-15. Five, six and eight approaches share one island, including radial cycleways and boulevards',()=>{
+ const errors=[]
+ for(const count of [5,6,8])for(const kind of ['roman','avenue','path','pedestrian','boulevard','cycleway','mixed'])for(const direction of [1,-1]){
+  reset()
+  for(let k=0;k<count;k++){
+   const t=k*2*Math.PI/count+.17
+   const id=kind==='mixed'?['path','cycleway','roman','avenue','boulevard'][k%5]:kind
+   const trace=line(p(7*Math.cos(t),7*Math.sin(t)),p(.12*Math.sin(3*k),.16*Math.cos(2*k)))
+   const d=plan(id,direction===1?trace:trace.reverse())
+   if(d.error||d.remove.size||d.square){errors.push([count,kind,direction,k,d.error||'replaced']);break}
+   place(d)
+  }
+  const nodes=crossings(grid,c.cells)
+  if(nodes.length!==1||nodes[0].arms.length!==count||squareRadius(nodes[0])<1){
+   errors.push([count,kind,direction,nodes.map(n=>n.arms.length)])
+  }
+  assert.equal(new Set(streetGraph(grid,c.cells).component.values()).size,1)
+ }
+ assert.deepEqual(errors,[],JSON.stringify(errors))
+})
+
+test('R-15. Four diameters form eight exits and the island radius survives undo and redo',()=>{
+ reset()
+ for(let i=0;i<4;i++){
+  const t=i*Math.PI/4
+  place(plan('cycleway',line(p(-7*Math.cos(t),-7*Math.sin(t)),p(7*Math.cos(t),7*Math.sin(t)))))
+ }
+ const nodes=crossings(grid,c.cells)
+ assert.deepEqual(nodes.map(n=>n.arms.length),[8])
+ assert.equal(roundabout(squareRadius(nodes[0]),nodes[0].arms).lanes,1)
+ const history=edits(c)
+ history.begin()
+ c.squares={[squareKey(nodes[0].p)]:2.1}
+ history.end()
+ const ring=()=>roundabout(squareRadius(nodes[0],c.squares),nodes[0].arms)
+ assert.equal(ring().lanes,2)
+ assert.ok(ring().cycle)
+ const path=Object.keys(c.cells).map(Number).filter(i=>Math.abs(grid.lots[i].z)<.04)
+ const route=circulate(path.map(i=>grid.lots[i]),path,trafficIslands(grid,c.cells,c.squares),2)
+ assert.ok(route.length>path.length)
+ for(const q of route)assert.ok(distance(p(0,0),q)>ring().island)
+ history.move()
+ assert.equal(ring().lanes,1)
+ history.move(true)
+ assert.equal(ring().lanes,2)
 })

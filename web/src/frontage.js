@@ -153,6 +153,13 @@ export function frontRow(space,raw,{ok,opposite=false,isolated=false,tap=false,d
   s.side*=-1;s.f=frontOf(s.street,s.p,s.side,s.street.kept)
  }
  const quads=[],bad=[],graze=new Map(),all=runs(samples),runCount=all.length
+ // At a bend the scan may meet multiple disjoint streets. A tap fills
+ // just the closest gap, even if there is room for two narrow bays.
+ if(tap&&all.length>1){
+  const miss=run=>Math.min(...run.map(s=>distance(raw[0],s.f)))
+  all.sort((a,b)=>miss(a)-miss(b))
+  all.length=1
+ }
  for(const run of all){
   const pts=resample(run.map(s=>s.f),step)
   if(pts.length<2)continue
@@ -242,7 +249,7 @@ export function frontRow(space,raw,{ok,opposite=false,isolated=false,tap=false,d
     continue
    }
    const backAt=s=>{const o=at(s);return move(o.p,o.n,o.d)}
-   const cuts=widths(backAt,a,b,joints)
+   const cuts=tap&&b-a>=.48?[a,b]:widths(backAt,a,b,joints)
    if(!cuts.length){if(chosen.length===1&&runCount===1)bad.push(strip(at((a+b)/2).p,0,0,.4));continue}
    // Each cut has one depth, the smaller of the two bays it separates.
    const bayDepth=[]
@@ -282,4 +289,34 @@ export function frontRow(space,raw,{ok,opposite=false,isolated=false,tap=false,d
  }
  const s0=samples.find(Boolean)
  return {quads,bad,graze,side:s0?.side??1}
+}
+
+// Match all four kerbs before moving a closed court. Two extra samples
+// on each side keep a short crossing from being mistaken for a frontage.
+export function streetBlock(space,control,setback){
+ const middle=mix(control[0],control[2]),lines=[]
+ for(let i=0;i<4;i++){
+  const a=control[i],b=control[i+1],t=heading(a,b)
+  const along=o=>Math.abs(Math.cos(t-o.t))>.975
+  const hit=nearestStreet(space,mix(a,b),1.85,along)
+  if(!hit)return
+  let n=hit.t+right
+  if(Math.cos(n-heading(hit.p,middle))<0)n+=Math.PI
+  const signed=p=>(p.x-hit.p.x)*Math.cos(n)+(p.z-hit.p.z)*Math.sin(n)
+  if(signed(middle)<sideOf(hit)+houseDepth)return
+  for(const f of [.23,.77]){
+   const side=nearestStreet(space,mix(a,b,f),1.85,along)
+   if(!side||Math.abs(signed(side.p))>.09)return
+  }
+  lines.push({p:move(hit.p,n,sideOf(hit)+houseDepth/2+setback),t:hit.t})
+ }
+ const corners=[]
+ for(let i=0;i<4;i++){
+  const {p,t}=lines[i],other=lines[(i+3)%4],u=other.t+right
+  const d=((other.p.x-p.x)*Math.cos(u)+(other.p.z-p.z)*Math.sin(u))/Math.cos(t-u)
+  const corner=move(p,t,d)
+  if(distance(corner,control[i])>2.1)return
+  corners.push(corner)
+ }
+ return [...corners,corners[0]]
 }

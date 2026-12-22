@@ -150,7 +150,7 @@ export function passage(grid,cells,i){
  }
  return best?.path
 }
-export function build(g,c,i,id,vertical=false,grid,edge,part=0){
+export function build(g,c,i,id,vertical=false,grid,edge,part=0,demolish=false){
  const line=grid&&isLine(id)
  const plan=line?planEdge(grid,c.cells,edge,id):null
  if(plan?.error)return plan.error
@@ -198,11 +198,12 @@ export function build(g,c,i,id,vertical=false,grid,edge,part=0){
    if(parts.length>1)return 'Vise le bord à retirer.'
    if(parts.length){eraseEdge(c.cells,parts[0],prev.id);return ''}
   }
-  const tunnel=passage(grid,c.cells,i)
+  const whole=demolish&&canArch(prev)
+  const tunnel=!whole&&passage(grid,c.cells,i)
   if(prev.id==='fortress'||prev.id==='wall'||tunnel){
    const draft={...c.cells}
    if(tunnel){for(const [j,porch] of tunnel)draft[j]={...draft[j],porch}}
-   else if(prev.h===clearance(prev)+1)delete draft[i]
+   else if(whole||prev.h===clearance(prev)+1)delete draft[i]
    else draft[i]={...prev,h:prev.h-1}
    const {error}=garrison(draft)
    if(error)return error
@@ -214,7 +215,7 @@ export function build(g,c,i,id,vertical=false,grid,edge,part=0){
   }
   if(prev.mate!=null)delete c.cells[prev.mate]
   if(prev.homes&&!--prev.homes)delete prev.homes
-  if(--prev.h===clearance(prev))delete c.cells[i]
+  if(whole||--prev.h===clearance(prev))delete c.cells[i]
   else if(prev.parts)prev.parts=prev.parts.slice(0,prev.h)
   c.pop=Math.min(c.pop,capacity(g,c))
   return ''

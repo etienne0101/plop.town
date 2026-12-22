@@ -55,6 +55,12 @@ test('Built streets keep their names in the save and continuations share them',(
  const cross=build('roman',line(pt(3,5),pt(3,.6)))
  nameStreets(c,grid,cross,real)
  assert.notEqual(c.cells[cross[0]].sn,c.cells[first[0]].sn)
+ const square=draft(game,c,grid,[pt(-2,.4)],{id:'roman'})
+ assert.ok(commitFree(c,square))
+ assert.ok(nameStreets(c,grid,[],real,square.square))
+ assert.deepEqual(c.streetNames[c.squareNames[square.square.key]],['Place du Marché','Market Square'])
+ assert.equal(nameStreets(c,grid,[],real,square.square),false)
  const saved=readSave(JSON.stringify(game,(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v)).camps[0]
  assert.deepEqual(saved.streetNames,c.streetNames)
+ assert.deepEqual(saved.squareNames,c.squareNames)
 })

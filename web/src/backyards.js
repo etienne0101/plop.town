@@ -99,12 +99,23 @@ export function backyards(grid,cells,{back=.8,trees=true}={},choices={}){
  // Gardens meeting across a lane form a court.
  const parent=plots.map((_,k)=>k)
  const find=k=>parent[k]===k?k:parent[k]=find(parent[k])
- for(let a=0;a<plots.length;a++)for(let b=a+1;b<plots.length;b++){
-  const p=plots[a],r=plots[b]
-  if(Math.abs(p.quad[0].x-r.quad[0].x)>4||Math.abs(p.quad[0].z-r.quad[0].z)>4)continue
-  const grow=(g,s)=>[g[0],g[1],move(g[2],heading(g[1],g[2]),s),move(g[3],heading(g[0],g[3]),s)]
-  const side=Math.cos(p.t-r.t)>.5&&p.quad.some(u=>r.quad.some(v=>distance(u,v)<.02))
-  if(side||Math.cos(p.t-r.t)<.2&&overlaps(grow(p.quad,lane*.75),grow(r.quad,lane*.75)))parent[find(a)]=find(b)
+ const buckets=new Map()
+ const grow=g=>[g[0],g[1],move(g[2],heading(g[1],g[2]),lane*.75),move(g[3],heading(g[0],g[3]),lane*.75)]
+ for(const [a,p] of plots.entries()){
+  const {x,z}=p.quad[0],k=Math.floor(x/4)+64*Math.floor(z/4)
+  for(let row=k-64;row<=k+64;row+=64)for(let key=row-1;key<=row+1;key++){
+   const candidates=buckets.get(key)
+   if(!candidates)continue
+   for(const b of candidates){
+    const r=plots[b]
+    if(Math.abs(x-r.quad[0].x)>4||Math.abs(z-r.quad[0].z)>4)continue
+    const cos=Math.cos(p.t-r.t)
+    const side=cos>.5&&p.quad.some(u=>r.quad.some(v=>distance(u,v)<.02))
+    if(side||cos<.2&&overlaps(grow(p.quad),grow(r.quad)))parent[find(b)]=find(a)
+   }
+  }
+  if(!buckets.has(k))buckets.set(k,[])
+  buckets.get(k).push(a)
  }
  const groups=new Map()
  plots.forEach((p,k)=>{const g=find(k);if(!groups.has(g))groups.set(g,[]);groups.get(g).push(p)})

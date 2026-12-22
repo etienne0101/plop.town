@@ -5,6 +5,7 @@
 // chosen once, when the street is built, and kept in the save, so a town
 // keeps its names offline. By default the name is written as it is on
 // the spot, in the local language and alphabet.
+import {nearestStreet} from './streetNet.js'
 import {S} from './land.js'
 import {isStreet} from './streets.js'
 import {distance,heading,mix,project} from './stroke.js'
@@ -83,18 +84,18 @@ export function chooseName(points,real,{taken=new Map(),follows,blocks=1,ring=fa
   if(square&&distance(square.p,c)<40)return square
  }
  if(follows&&(taken.get(follows.local)??0)+blocks<=4)return follows
- // A street drawn over a real one takes its name, used or not.
+ // Compare the full stroke. Keep a matched street within its four blocks.
  const ps=samples(points)
  let match,score=Infinity
  for(const s of real.streets){
   let sum=0,along=0
-  for(const p of ps){
+  for(const [k,p] of ps.entries()){
    const o=nearest(s,p)
    sum+=o.d
-   if(o.d<1.6&&Math.abs(Math.cos(o.t-heading(ps[Math.max(0,ps.indexOf(p)-1)],ps[Math.min(ps.length-1,ps.indexOf(p)+1)])))>.75)along++
+   if(o.d<1.6&&Math.abs(Math.cos(o.t-heading(ps[Math.max(0,k-1)],ps[Math.min(ps.length-1,k+1)])))>.75)along++
   }
   const mean=sum/ps.length
-  if(along>=ps.length*.6&&mean<1.6&&mean<score&&(taken.get(s.local)??0)+blocks<=8){score=mean;match=s}
+  if(along>=ps.length*.6&&mean<1.6&&mean<score&&(taken.get(s.local)??0)+blocks<=4){score=mean;match=s}
  }
  if(match)return match
  // Otherwise the nearest real name not yet used in town.
@@ -110,8 +111,8 @@ export function chooseName(points,real,{taken=new Map(),follows,blocks=1,ring=fa
 
 // Name the street lots just built. A stroke crossing other streets is
 // cut into blocks at each junction and takes a new name every four blocks.
-export function nameStreets(c,grid,lots,real){
- if(!real||!lots.length)return false
+export function nameStreets(c,grid,lots,real,square){
+ if(!real||!lots.length&&!square)return false
  c.streetNames??=[]
  const index=n=>{
   let k=c.streetNames.findIndex(([a])=>a===n.local)
@@ -119,9 +120,9 @@ export function nameStreets(c,grid,lots,real){
   return k
  }
  const taken=new Map()
- const seen=new Set()
+ const seen=new Set(),newLots=new Set(lots)
  for(const [i,cell] of Object.entries(c.cells)){
-  if(cell.sn==null||!isStreet(cell.id)||lots.includes(+i))continue
+  if(cell.sn==null||!isStreet(cell.id)||newLots.has(+i))continue
   const name=c.streetNames[cell.sn]?.[0]
   const l=grid.lots[+i]
   // Count blocks: one per lot that meets another street.
@@ -129,16 +130,26 @@ export function nameStreets(c,grid,lots,real){
   if(name&&l?.links?.length)taken.set(name,(taken.get(name)??0)+1)
  }
  for(const [k,v] of taken)taken.set(k,Math.max(1,Math.ceil(v/2)))
+ for(const [key,sn] of Object.entries(c.squareNames??{})){
+  if(c.squares?.[key]&&c.streetNames[sn])taken.set(c.streetNames[sn][0],4)
+ }
+ if(square){
+  if(!c.squares?.[square.key]||c.squareNames?.[square.key]!=null)return false
+  const best=real.squares.filter(n=>!taken.has(n.local)).sort((a,b)=>distance(a.p,square)-distance(b.p,square))[0]
+  if(!best)return false
+  ;(c.squareNames??={})[square.key]=index(best)
+  return true
+ }
  // Order the new lots along their chain.
  const fresh=lots.filter(i=>isStreet(c.cells[i]?.id)&&grid.lots[i])
  if(!fresh.length)return false
  const set=new Set(fresh)
  const chains=[]
  const used=new Set()
- for(const start of fresh){
+ // Visit endpoints first, then closed rings that have no endpoint.
+ const ends=fresh.filter(i=>grid.lots[i].neighbors.filter(j=>set.has(j)).length<2)
+ for(const start of [...ends,...fresh]){
   if(used.has(start))continue
-  const back=grid.lots[start].neighbors.filter(j=>set.has(j)&&!used.has(j))
-  if(back.length>1)continue
   const chain=[start];used.add(start)
   let cur=start
   for(;;){
@@ -148,7 +159,6 @@ export function nameStreets(c,grid,lots,real){
   }
   chains.push(chain)
  }
- for(const i of fresh)if(!used.has(i))chains.push([i])
  let changed=false
  for(const chain of chains){
   // What the chain continues, at either end.
@@ -172,7 +182,7 @@ export function nameStreets(c,grid,lots,real){
    const n=chooseName(points,real,{taken,follows:k?undefined:follows,blocks:Math.min(4,blocks.length-k),ring})
    if(!n)continue
    const sn=index(n)
-   for(const i of part){c.cells[i]={...c.cells[i],sn};changed=true}
+   for(const i of part){c.cells[i].sn=sn;changed=true}
    taken.set(n.local,(taken.get(n.local)??0)+Math.min(4,blocks.length-k))
   }
  }
@@ -189,6 +199,10 @@ export function streetLabels(root){
  let dirty=true
  function rebuild(c,grid){
   runs.length=0
+  for(const [key,sn] of Object.entries(c.squareNames??{})){
+   const names=c.streetNames?.[sn],[x,z]=key.split(',').map(v=>+v/10)
+   if(names&&c.squares?.[key]&&grid.space&&nearestStreet(grid.space,{x,z},.12))runs.push({names,x,z,t:0})
+  }
   const by=new Map()
   for(const [i,cell] of Object.entries(c.cells??{})){
    if(cell.sn==null||!isStreet(cell.id)||!grid.lots[+i])continue

@@ -1,3 +1,4 @@
+import {trafficIslands,circulate} from './roundabouts.js'
 import {secluded,shift,foodShops,lunch,detour,nightLife,eveningWeight} from './routines.js'
 import {trafficSpace,clearWheels,doorClearance} from './rightOfWay.js'
 import {manors,units} from './households.js'
@@ -247,6 +248,7 @@ function sidewalkPoints(points,track){
 }
 export function trafficPlan(c,grid,game,gates=[],urban=urbanPlan(c,grid,game.day)){
  const graph=streetGraph(grid,c.cells),{roads,links,component,entrances,route}=graph
+ const islands=trafficIslands(grid,c.cells,c.squares)
  const homes=[],workplaces=[],visits=[],suppliers=[],sites=[],markets=[],people=[],trips=[],flow=new Map()
  const hub=grid.lots[grid.hubs[0]],distance=i=>(grid.lots[i].x-hub.x)**2+(grid.lots[i].z-hub.z)**2
  const depots=new Map()
@@ -346,11 +348,16 @@ export function trafficPlan(c,grid,game,gates=[],urban=urbanPlan(c,grid,game.day
   const walking=hasTrack&&!cargo&&person<500000&&person%4>=2
   const bike=hasTrack&&!walking&&!from.rebuff&&!to.rebuff
   const offset=from.gate?from.outside.length:Number(from.i!==from.j)
-  const track=k=>Number(elevated?points[k]?.upper==='cycleway'||bikeRoad(c.cells[points[k]?.i]):bikeRoad(c.cells[path[k-offset]]))
+  let diverted=false
+  const track=k=>Number(elevated||diverted?points[k]?.upper==='cycleway'||bikeRoad(c.cells[points[k]?.i]):bikeRoad(c.cells[path[k-offset]]))
   const sidewalk=walking
   const bypass=!cargo&&!hasTrack&&!elevated&&posts.size>0&&path.some(i=>posts.has(i))
   if(bypass)points=detour(points,posts,person)
   if(walking)points=sidewalkPoints(points,track)
+  if(islands&&!elevated){
+   const next=circulate(points,path,islands,person)
+   diverted=next!==points;points=next
+  }
   const lengths=[0]
   for(let k=1;k<points.length;k++)lengths.push(lengths[k-1]+Math.hypot(points[k].x-points[k-1].x,points[k].z-points[k-1].z))
   const length=lengths.at(-1)
@@ -370,7 +377,7 @@ export function trafficPlan(c,grid,game,gates=[],urban=urbanPlan(c,grid,game.day
   const gate=from.gate||to.gate
   const crossing=gate?times[from.gate?from.outside.length:points.length-to.outside.length-1]/times.at(-1)*duration:0
   const start=Math.max(0,Math.min(cycle-duration,atHour(hour)-crossing))
-  const trip={path,points,lengths,elevated,sidewalk,bypass,times:bike?times:null,length,start,duration,person,cargo,vehicle,door:to,origin:from.i,...(gate?{gate:gate.b,sea:!!gate.water,inbound:!!from.gate,crossing}:null)}
+  const trip={path,points,lengths,elevated,sidewalk,bypass:bypass||diverted,times:bike?times:null,length,start,duration,person,cargo,vehicle,door:to,origin:from.i,...(gate?{gate:gate.b,sea:!!gate.water,inbound:!!from.gate,crossing}:null)}
   if(vehicle)trip.clearance=doorClearance(trip,from,to)
   list.push(trip)
   return trip

@@ -120,6 +120,8 @@ test('A tidied street keeps its stroke so undo can give back the rough version',
  assert.equal(d.error,'');assert.ok(d.rough)
  const rough=draft(game,c,grid,d.rough,{id:'roman',rough:true})
  assert.equal(rough.error,'');assert.ok(!rough.rough)
+ assert.notDeepEqual(rough.lots,d.lots)
+ assert.ok(distance(rough.path[0],rough.path.at(-1))<.01)
 })
 
 test('Drawing over a street of another kind replaces it, and a street can carry on from any dead end',()=>{
@@ -162,7 +164,16 @@ test('A street through a ridge becomes a tunnel between two portals',()=>{
  assert.ok(inside.length>=3&&inside.length<d.good.length)
  // Walkers inside keep to the level of the portals, under the hill.
  for(const cell of inside)assert.ok(Math.abs(cell.point.deck)<.01&&ridge(cell.point.x,cell.point.z)>cell.point.deck)
- commitFree(c,d);grid.syncFree(c,d.lots)
+ const history=edits(c)
+ history.begin(Object.keys(d.patch).map(Number),null,d.tunnel)
+ commitFree(c,d);history.end();grid.syncFree(c,d.lots)
+ assert.ok(history.move())
+ assert.equal(Object.keys(c.cells).length,0)
+ assert.equal(history.restore.id,'roman')
+ assert.deepEqual(history.restore.raw,line(pt(-6,0),pt(6,0),40))
+ assert.ok(history.move(true))
+ assert.equal(history.restore,null)
+ grid.syncFree(c)
  // The hill above has no frontage: a house there does not join the tunnel.
  const house=draft(game,c,grid,line(pt(-.5,.9),pt(.5,.9),10),{id:'home'},ridge)
  assert.ok(!house.snap)

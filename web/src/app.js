@@ -127,8 +127,11 @@ function navigate(){
  folded=true;selected='nav';model.refresh();render()
 }
 function undo(redo=false){
+ if(!redo&&model.tunnelPending()){model.refresh();return}
  model.refresh()
- if(historyLog.move(redo)){metrics.track(redo?'redo':'undo');model.redraw();render();save();say(redo?'Modification rétablie':'Modification annulée')}
+ if(historyLog.move(redo)){metrics.track(redo?'redo':'undo');model.redraw();render();save();say(redo?'Modification rétablie':'Modification annulée')
+  if(historyLog.restore)model.restoreTunnel(historyLog.restore)
+ }
  else say(redo?'Rien à rétablir':'Aucune modification à annuler aujourd’hui')
 }
 function selectTab(c){
@@ -190,8 +193,8 @@ function toolbar(c){
  }
  const controls=toggle+bridgeMode+(bridgeMode&&elevated||routeMode?'':mode)+military+porch+design+shape+
   (duty?'<small>'+icon('people',14)+duty.needed+' / '+duty.available+'</small>':'')
- // Once a street is chosen the list steps aside and keeps only that
- // street and its options; touching it opens the list again.
+ // Choose Streets again to reopen the list. Keep the selected
+ // profile and construction options accessible while drawing.
  const palette=folded||selected==='remove'?'':`<div class="tray${picked&&tab==='ways'?' picked':''}">
   <div class="tray-title">${icon(tab,20)}<b>${categories[tab]}</b>${toolButton('nav',label('Close tools'),'prev')}</div>
   <div class="palette">${toolButton('prev','Outils précédents')}<div class="items">${items}</div>${toolButton('more','Outils suivants')}</div>
@@ -701,7 +704,7 @@ async function enter(c,source='open'){
    commitFree(c,plan)
    firstHouse=false
    model.redraw(selected,null,false,plan.square?undefined:plan)
-   if(isStreet(selected))nameStreetsLater(c,grid,Object.keys(plan.patch).map(Number))
+   if(isStreet(selected))nameStreetsLater(c,grid,Object.keys(plan.patch).map(Number),plan.square)
    save()
    if(selected==='home'&&!Object.values(g.catalog).some(b=>b.requires==='home')){
     refreshIdentity(c);totals();tools.querySelector('.day-help')?.remove()
@@ -713,7 +716,7 @@ async function enter(c,source='open'){
    for(const hit of plan.erase){
     const zone=c.zones?.[c.cells[hit.i]?.zone]
     if(zone&&!confirm(translate('Retirer toute la zone « '+zoneName(zone)+' » ('+zone.lots.length+' cases) sans remboursement ?')))continue
-    const error=build(g,c,hit.i,'remove',false,grid,hit.edge)
+    const error=build(g,c,hit.i,'remove',false,grid,hit.edge,0,true)
     if(!error)changed=true
     else if(c.cells[hit.i])say(error)
    }
@@ -752,7 +755,7 @@ async function enter(c,source='open'){
   if(action==='remove'&&zone&&!confirm(translate('Retirer toute la zone « '+zoneName(zone)+' » ('+zone.lots.length+' cases) sans remboursement ?')))return null
   let changed=false
   for(const j of Array.isArray(i)?i:[i]){
-   const error=j<0?'Hors du périmètre.':build(g,c,j,action,false,grid,edge,fortPart)
+   const error=j<0?'Hors du périmètre.':build(g,c,j,action,false,grid,edge,fortPart,erase)
    if(error){say(error);break}
    if(streetStyles[action]&&c.cells[j]?.id===action)c.cells[j].profile=streetStyles[action]
    changed=true
@@ -776,7 +779,7 @@ async function enter(c,source='open'){
  }
  model=village($('#village'),c,(...args)=>{
   if(dialog.classList.contains('inspecting'))return false
-  if(!dragging)historyLog.begin(args[3]?.building&&!args[3].levels?args[0]:args[3]?.free&&!args[3].projectPlan&&!args[3].square?[...args[0],...args[3].remove]:selected==='home'&&!args[3]&&!args[4]&&Number.isInteger(args[0])?args[0]:undefined,args[3]?.intermediate)
+  if(!dragging)historyLog.begin(args[3]?.building&&!args[3].levels?args[0]:args[3]?.free&&!args[3].projectPlan&&!args[3].square?[...args[0],...args[3].remove]:selected==='home'&&!args[3]&&!args[4]&&Number.isInteger(args[0])?args[0]:undefined,args[3]?.intermediate,args[3]?.tunnel)
   const result=modify(...args)
   if(result&&!args[4]&&selected!=='remove'){
    const sound=model.activity.plop,id=selected
@@ -960,7 +963,7 @@ document.addEventListener('click',async e=>{
   break
  case 'farms':case 'services':case 'industry':case 'ways':case 'shops':case 'buildings':case 'garden':case 'monument':{
   document.body.classList.remove('extras-open')
-  if(tab===kind&&!folded&&selected!=='remove'){navigate();break}
+  if(tab===kind&&!folded&&selected!=='remove'&&!(picked&&tab==='ways')){navigate();break}
   routeMode='';elevated=porchMode=false;folded=false;tab=kind;picked=false
   selectTab(current)
   render()
@@ -971,7 +974,7 @@ document.addEventListener('click',async e=>{
   dock.querySelector('.chosen')?.scrollIntoView({block:'nearest',inline:'nearest'})
   model.refresh();break}
  case 'variant':lastTool[tab]=variant=id;selected=toolId(id);porchMode=false;render();model.refresh();break
- case 'span':elevated=false;bridgeKind=id;selected=lastTool[tab]='bridge';folded=false;render();model.refresh();break
+ case 'span':picked=true;elevated=false;bridgeKind=id;selected=lastTool[tab]='bridge';folded=false;render();model.refresh();break
  case 'module':fortPart=+id;render();model.refresh();break
  case 'walltype':fortified=!!+id;render();model.refresh();break
  case 'greenway':
@@ -981,7 +984,7 @@ document.addEventListener('click',async e=>{
  case 'choose':
   routeMode=''
   if(id==='boulevard'&&streetStyles[id]===2)streetStyles[id]=0
-  picked=isStreet(id)&&!(picked&&selected===id)
+  picked=isStreet(id)
   elevated=porchMode=false;folded=false;selected=id
   if(id!=='remove')lastTool[tab]=id
   render();model.refresh()
@@ -1062,8 +1065,10 @@ function nextDay(){
 // Real street names load once per town, in the background. A street
 // built before they arrive is named as soon as they do.
 const realNames=new Map()
-function nameStreetsLater(c,grid,lots){
+function nameStreetsLater(c,grid,lots,square){
  if(offline||c.generated)return
+ // A late tile must never rename an unrelated street that reused a slot.
+ const pending=lots.map(i=>[i,c.cells[i]])
  if(!realNames.has(c)){
   const key=sessionStorage.getItem(keySlot),preset=import.meta.env.VITE_MAPTILER_STYLE
   realNames.set(c,(async()=>{
@@ -1072,7 +1077,7 @@ function nameStreetsLater(c,grid,lots){
   })().catch(()=>null))
  }
  realNames.get(c).then(real=>{
-  if(!real||!nameStreets(c,grid,lots.filter(i=>c.cells[i]&&c.cells[i].sn==null),real))return
+  if(!real||!nameStreets(c,grid,pending.filter(([i,v])=>v&&v===c.cells[i]&&v.sn==null).map(([i])=>i),real,square))return
   if(current===c){model?.names?.();save()}
  })
 }

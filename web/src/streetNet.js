@@ -10,7 +10,7 @@ import {isStreet as isStreetId} from './streets.js'
 import {distance,heading,move,mix,turn,project} from './stroke.js'
 
 const right=Math.PI/2
-export const minimumRadius=id=>({path:.34,pedestrian:.42,cycleway:.4,boulevard:1.6,avenue:1.1}[id]??.68)
+export const minimumRadius=id=>({path:.34,pedestrian:.42,cycleway:.4,boulevard:1.6,avenue:1.6}[id]??.68)
 export const halfWidth=id=>({path:.23,pedestrian:.29,cycleway:.26,boulevard:.74,wall:.065}[id]??.46)
 // Shorter strokes are taps or hesitations, never a street.
 export const shortest=.96
@@ -165,31 +165,15 @@ function roughLine(raw,{id='roman',ref,closed}={}){
  const d=length(pts)
  if(pts.length<2||d<shortest)return
  const a=pts[0],b=pts.at(-1),R=minimumRadius(id)
- closed??=d>4&&distance(a,b)<Math.max(.5,d*.08)
+ closed??=d>4&&distance(a,b)<Math.max(1,d*.08)
+ // Retain deviations above normal input jitter. Re-fitting the same
+ // circle or straight line here would hide the first undo.
  if(closed){
   const loop=pts.slice(0,-1)
-  const c=fitCircle(loop)
-  if(c&&c.rms<Math.max(.06,c.r*.09)&&c.r>=R*1.3&&Math.abs(Math.abs(sweep(c.o,[...loop,loop[0]]))-2*Math.PI)<.6){
-   const pts=arcPoints(c.o,c.r,heading(c.o,a),2*Math.PI*Math.sign(sweep(c.o,[...loop,loop[0]])))
-   pts[pts.length-1]=pts[0]
-   return {points:pts,closed:true,kind:'ring'}
-  }
-  const q=markCorners(simplify([...loop,loop[0]],Math.max(.1,Math.min(.4,d*.03))).slice(0,-1),loop,true)
+  const q=markCorners(simplify([...loop,loop[0]],.055).slice(0,-1),loop,true)
   if(q.length>=3)return {points:fillet(q,{radius:R,closed:true}),closed:true,kind:'loop'}
  }
- const deviation=Math.max(...pts.map(p=>distance(p,project(p,a,b))))
- if(deviation<=Math.max(.07,.045*d)){
-  const t=square(heading(a,b),ref)
-  return {points:[a,move(a,t,distance(a,b)*Math.cos(t-heading(a,b)))],kind:'line'}
- }
- if(pts.length>=5&&d>=1.4){
-  const c=fitCircle(pts),turnAngle=c&&sweep(c.o,pts)
-  if(c&&c.rms<Math.max(.045,c.r*.05)&&c.r>=R&&Math.abs(turnAngle)>.3&&Math.abs(turnAngle)<5.6){
-   const start=heading(c.o,a)
-   return {points:arcPoints(c.o,c.r,start,turnAngle),kind:'arc'}
-  }
- }
- const q=markCorners(simplify(pts,Math.max(.08,Math.min(.24,d*.028))),pts)
+ const q=markCorners(simplify(pts,.05),pts)
  return {points:fillet(soften(q),{radius:R}),kind:'curve',control:q}
 }
 // The centre line of a drawn street, without the network. Returns dense
@@ -566,6 +550,25 @@ export function freeEnd(space,grid,p,max=.55){
  return best
 }
 
+// Once two arms share a point, new spokes keep their own bearing into
+// that point. Squaring every arrival against the nearest arm would turn
+// a fifth approach back onto one of the first four streets.
+function junctionAt(space,grid,p){
+ let hit,best=1
+ space.near(p,o=>{
+  if(!o.road||o.cell.tunnel||!o.l.free||distance(o.l,p)>2.5)return
+  for(const j of o.l.links??[]){
+   if(j>=o.l.i||!grid.lots[j]?.free)continue
+   const [a,b]=axisOfLot(grid.lots[j])
+   const cross=crossesAt(o.a,o.b,a,b)
+   if(!cross)continue
+   const d=distance(p,cross.p)
+   if(d<best){best=d;hit=cross.p}
+  }
+ })
+ return hit
+}
+
 // Fit a new street into the network. Returns the dense centre line, the
 // pinned end sections, the run of lots to replace, and how each end met
 // the network.
@@ -601,6 +604,16 @@ export function plan(space,grid,raw,id,{alt=false,rough=false,read}={}){
   // A dead end less than a bay away carries on when the stroke leaves it
   // forward or sideways. Beyond one bay this is a separate road.
   const cont=freeEnd(space,grid,p,1)
+  const axis=heading(p,pts[end?0:pts.length-1])
+  const hub=junctionAt(space,grid,p)??(cont&&cont.d<.38&&Math.cos(axis-cont.t)>-.82?cont.m:null)
+  if(hub){
+   const order=end?control.slice().reverse():control
+   while(order.length>2&&distance(order[1],hub)<1)order.splice(1,1)
+   order[0]=fixed(hub)
+   if(end)control=order.reverse()
+   meets[end]={kind:'hub',at:hub}
+   continue
+  }
   if(cont&&Math.cos(heading(cont.m,toward)-cont.t)>-.35){
    // Carry on from a free end: same section, same direction.
    // Room to turn when the stroke leaves the end sideways.
@@ -650,14 +663,15 @@ export function plan(space,grid,raw,id,{alt=false,rough=false,read}={}){
  }
  // Crossings: square up the run across each street the stroke passes.
  const before=control.length
- if(!alt)control=squareCrossings(space,control,id,meets)
+ if(!alt)control=squareCrossings(space,grid,control,id,meets)
  if(control.length<2||length(control)<shortest)return {tap:true}
  const straight=control.length===2||control.every(p=>distance(p,project(p,control[0],control.at(-1)))<Math.max(.07,.04*length(control)))
  let points,closed=false
- if(!meets[0]&&!meets[1]&&control.length===before){
+ if(control.length===3&&control[1].fixed&&control.length!==before)points=control
+ else if(!meets[0]&&!meets[1]&&control.length===before){
   // Nothing to join: a free street keeps its own line, arc, ring or
   // rectangle.
-  const line=centreLine(pts,{id,rough:rough||alt,closed:shape?.closed??false,shape})
+  const line=centreLine(pts,{id,rough:rough||alt,closed:shape?.closed,shape})
   points=line?.points??control;closed=!!line?.closed
  }else if(straight)points=[control[0],control.at(-1)]
  else{const soft=soften(control);points=fillet(soft,{radius:minimumRadius(id),pinned:[0,soft.length-1]})}
@@ -671,11 +685,11 @@ export function crossesAt(a,b,c,d){
  const den=r.x*s.z-r.z*s.x
  if(Math.abs(den)<1e-9)return
  const t=((c.x-a.x)*s.z-(c.z-a.z)*s.x)/den,u=((c.x-a.x)*r.z-(c.z-a.z)*r.x)/den
- if(t<0||t>1||u<0||u>1)return
+ if(t< -1e-6||t>1+1e-6||u< -1e-6||u>1+1e-6)return
  return {t,p:mix(a,b,t)}
 }
 const fixed=p=>({x:p.x,z:p.z,fixed:true})
-function squareCrossings(space,control,id,meets){
+function squareCrossings(space,grid,control,id,meets){
  const w=halfWidth(id),hits=[]
  // Arc length of every crossing with an existing street axis.
  let acc=0
@@ -695,6 +709,12 @@ function squareCrossings(space,control,id,meets){
  for(const h of hits){
   if(keep.length&&h.s-keep.at(-1).s<.3)continue
   if(h.s<.3&&meets[0]||total-h.s<.3&&meets[1])continue
+  // A diameter through an existing junction contributes two new arms.
+  // Preserve its bearing instead of turning it onto a previous diameter.
+  const hub=junctionAt(space,grid,h.p)
+  if(hub&&distance(h.p,hub)<.55&&control.length===2&&h.s>1&&total-h.s>1){
+   return [control[0],fixed(hub),control[1]]
+  }
   h.reach=Math.max(.65,sideOf(h.o)+w+.15)
   if(h.s<h.reach*.6||total-h.s<h.reach*.6)continue
   keep.push(h)
@@ -869,23 +889,8 @@ export function kerbFillets(grid,cells,roads,kerbShare=()=>.17){
  return out
 }
 
-// A crossing of four streets opens into a small paved square. The player
-// drags its centre to widen it; past a lot in radius it becomes a
-// roundabout with a planted island. Buildings around set the limit.
-export const squareKey=p=>Math.round(p.x*10)+','+Math.round(p.z*10)
-export function squareRadius(node,squares={}){
- const r=squares[squareKey(node.p)]
- if(r!=null)return r
- return node.arms.length>4?.86:node.arms.length===4&&node.arms.every(a=>!a.path)?.6:0
-}
-export function squareRoom(space,p,limit=2.6){
- let room=limit
- space?.near(p,o=>{
-  if(o.road)return
-  for(let k=0;k<4;k++){const q=project(p,o.q[k],o.q[(k+1)%4]);room=Math.min(room,distance(p,q)-.08)}
- })
- return Math.max(0,room)
-}
+import {squareKey,squareRoom} from './roundabouts.js'
+export {squareKey,squareRoom,squareRadius,roundabout} from './roundabouts.js'
 
 // Distinguish repainting the centre line from drawing a second edge of
 // a square. Sample along the whole stroke, including between sparse taps.
@@ -911,9 +916,9 @@ export function roadsideIntent(space,raw,previous){
  if(d<gap)return {shift:side*(gap-d),axis:t}
 }
 
-export function plaza(space,p,offset=0){
+export function plaza(space,p,offset=0,wet){
  const key=squareKey(p),[x,z]=key.split(',').map(v=>+v/10)
- const r=Math.min(Math.max(.82,offset+.08),squareRoom(space,{x,z})-.1)
+ const r=Math.min(Math.max(.82,offset+.08),squareRoom(space,{x,z},2.6,wet)-.1)
  if(r<.3)return
  return {free:true,reason:'Small square',square:{key,x,z,r},patch:{},lots:{},good:[],bad:[],remove:new Set(),path:[p],error:''}
 }
@@ -925,7 +930,10 @@ export function squareNodes(grid,squares,nodes){
  for(const key in squares){
   if(keys.has(key)||!squares[key])continue
   const [x,z]=key.split(',').map(v=>+v/10)
-  if(nearestStreet(grid.space,{x,z},.12))nodes.push({p:{x,z},arms:[]})
+  if(grid.space&&nearestStreet(grid.space,{x,z},.12))nodes.push({p:{x,z},arms:[]})
+ }
+ for(const n of nodes)if(n.arms.length>4||squares?.[squareKey(n.p)]){
+  n.limit=Math.max(0,squareRoom(grid.space,n.p,2.6,grid.wet)-.1)
  }
  return nodes
 }

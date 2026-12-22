@@ -26,17 +26,14 @@ try{
      const shoulder=-z-5+1.8*Math.sin(.23*x)+1.4*Math.cos(.47*x)
      return 2610+Math.max(0,Math.min(265,shoulder*(10+3*Math.sin(x*.225)+1.7*Math.cos(.49*z))))
     }
-    return 90+(mode==='ridge'?10*Math.exp(-x*x/5.4):0)
+    return 90+(mode==='ridge'?Math.max(0,20-7*Math.abs(x)):0)
    })
    const ground=Uint8Array.from(ids,i=>mode==='mountain'&&Y(i)<-11&&Math.abs(X(i)+6+2*Math.cos(Y(i)*.3))<3.5?8:0)
    const field={h,ground,water:new Uint8Array(ids.length),cover:new Uint8Array(ids.length)}
-   const game=initial(),c={code:'FR',field,center:[6,45],site:shape(field,game.rules),cells:{},stock:mode==='shortage'?[0,0,0,0,0]:game.stock.slice(),pop:40,name:'Valmont',gridVersion:3,meshAngle:0,plans:[]}
+   const game=initial(),c={code:'FR',field,center:[6,45],site:shape(mode==='ridge'?{...field,h:new Float32Array(ids.length).fill(90)}:field,game.rules),cells:{},stock:mode==='shortage'?[0,0,0,0,0]:game.stock.slice(),pop:40,name:'Valmont',gridVersion:3,meshAngle:0,plans:[]}
    const grid=townMesh(c),l=grid.lots[grid.hubs[0]]
    const lot=(x,y)=>grid.lotAt(l.col+x,l.row+y)
-   if(mode==='bridge'||mode==='ridge'){
-    for(let j=-6;j<=6;j++)c.cells[lot(0,j).i]={id:'avenue',h:1}
-    for(const j of [-4,-3,-2,2,3,4])for(const k of [-2,2])c.cells[lot(k,j).i]={id:'home',h:2}
-   }
+   if(mode==='bridge')for(const i of ids)if(Math.abs(X(i))<=1)field.water[i]=1
    game.camps.push(c)
    sessionStorage.setItem('mapzero.solo.1',JSON.stringify(game,(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v))
    sessionStorage.setItem('mapzero.view.1','{"camp":0}')
@@ -46,7 +43,8 @@ try{
   await page.waitForFunction(()=>window.mapzeroTest)
   await page.evaluate(([mode,spots])=>{
    if(mode==='mountain')mapzeroTest.look(0,-10,.25,[.27,.78,1])
-   else mapzeroTest.look(...spots[1],.66,[.6,1,1])
+   else if(mode==='shortage')mapzeroTest.look(...spots[1],.66,[.6,1,1])
+   else mapzeroTest.look(0,0,.51,[0,1,.05])
   },[mode,spots])
   await page.waitForTimeout(1000)
   const point=async i=>page.evaluate(p=>mapzeroTest.screen(...p),spots[i])
@@ -60,19 +58,41 @@ try{
   }else{
    await page.click('[data-act=ways]')
    await page.click('[data-act="choose:path"]')
-   await page.mouse.click(...await point(0))
-   await page.mouse.move(...await point(2))
-   await page.waitForTimeout(250)
-   console.log(mode,await page.locator('.estimate').textContent())
-   await page.mouse.click(...await point(2))
+   assert.equal(await page.locator('#dock .items:visible').count(),0)
+   const [a,b]=await page.evaluate(()=>[-6,6].map(x=>mapzeroTest.screen(x,0)))
+   const draw=async()=>{
+    await page.mouse.move(...a)
+    await page.mouse.down()
+    await page.mouse.move(...b,{steps:36})
+    console.log(mode,await page.locator('.estimate').textContent())
+    await page.mouse.up()
+   }
+   await draw()
+   const count=()=>page.evaluate(()=>Object.keys(mapzeroTest.camp.cells).length)
+   if(mode==='ridge'){
+    const offer=page.getByRole('button',{name:'Tunnel ?',exact:true})
+    await offer.waitFor()
+    assert.equal(await count(),0)
+    await page.keyboard.press('Escape')
+    assert.equal(await count(),0)
+    await draw()
+    await offer.click()
+    assert.ok(await page.evaluate(()=>Object.values(mapzeroTest.camp.cells).some(c=>c.tunnel)))
+    await page.click('[data-act=undo]')
+    await offer.waitFor()
+    assert.equal(await count(),0)
+    await page.click('[data-act=undo]')
+    assert.equal(await offer.count(),0)
+    await page.click('[data-act=redo]')
+    assert.ok(await count()>0)
+   }else assert.ok(await page.evaluate(()=>Object.values(mapzeroTest.camp.cells).some(c=>c.id==='bridge')))
    await page.mouse.move(5,5)
    await page.keyboard.press('Escape')
    await shot(mode)
    assert.equal(await page.locator('.bridge-labels span:visible').count(),0)
    await page.click('[data-act=ways]')
    await page.click('[data-act="span:wood"]')
-   await page.waitForSelector('.bridge-labels span:visible')
-   assert.equal(await page.locator('.bridge-labels span').first().textContent(),mode==='bridge'?'1':'T1')
+   assert.equal(await page.locator('.bridge-labels span:visible').count(),0)
    await page.keyboard.press('Escape')
    if(mode==='bridge'){
     await page.click('.weather summary')

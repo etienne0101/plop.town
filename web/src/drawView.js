@@ -1,6 +1,7 @@
+import {apronFootprint} from './shoreBuilding.js'
 import * as T from 'three'
 import {mix,distance,move,heading,turn} from './stroke.js'
-import {kerbFillets,squareRadius,squareNodes} from './streetNet.js'
+import {kerbFillets,squareRadius,squareNodes,roundabout} from './streetNet.js'
 import {crossings} from './footprints.js'
 import {isStreet} from './streets.js'
 import {monumentSize} from './zones.js'
@@ -52,7 +53,7 @@ export function hints(scene,sample){
    }
    for(const i of [0,1,2,2,3,0])face(q[i],h?y+h:sample(q[i].x,q[i].z)+.04)
   }
-  const tint=d.error?0xff7a5c:d.alternative?0xffcf5a:0xfff1c4
+  const tint=d.error&&!d.bad.length?0xff7a5c:d.alternative?0xffcf5a:0xfff1c4
   if(d.square){
    const o=d.square,y=p=>sample(p.x,p.z)+.06
    color.setHex(0xffedbb)
@@ -64,6 +65,8 @@ export function hints(scene,sample){
   for(const q of d.cursor??[])shape(q,0xfff1c4,true,true)
   const cells=Object.values(d.patch??{})
   d.good.forEach((q,k)=>shape(q,d.under?.has(q)?0x9b8f80:tint,true,!d.error,cells[k]?.h))
+  for(const [k,c] of cells.entries())if(c.apron&&d.good[k])shape(apronFootprint(d.good[k],c.apron),0xffd897,false,true)
+  for(const q of d.context??[])shape(q,0xfff1c4,true,false)
   for(const q of d.bad)shape(q,0xff5a3c,true,false)
   for(const i of d.remove)shape(grid.lots[i].corners,0xeb966e,false,false)
   // A refused stroke with nothing to show is a soft band, never a bare
@@ -277,14 +280,33 @@ export function roadSurface(grid,cells,sample,material,parent,added,squares={}){
     }
    }
    if(r<.3)continue
-   const o=node.p,disc=(rr,tint,y,n=36)=>{color.setHex(tint);for(let k=0;k<n;k++){const a=move(o,k*2*Math.PI/n,rr),b=move(o,(k+1)*2*Math.PI/n,rr);tri(o,a,b,y);tri(o,b,a,y)}}
-   code=9;disc(r+.1,0xd1c1a5,.05)
-   code=r>=1?3:8;disc(r,r>=1?carriage('roman'):0xc4b8a2,.053)
-   code=0
-   if(r>=1){
-    disc(r-.6,0xe9e0cc,.056)
-    disc(r-.66,0x86ad5b,.058)
+   const o=node.p,ring=roundabout(r,node.arms)
+   // Use narrow annuli so the paving follows the same surface as the
+   // approaching arms. Interrupt the outer kerb at each entrance.
+   const band=(lo,hi,tint,y,kind=0,include=null)=>{
+    color.setHex(tint);code=kind
+    const n=64
+    for(let k=0;k<n;k++){
+     const t=k*Math.PI/32,u=t+Math.PI/32
+     if(include&&!include((t+u)/2,k))continue
+     const a=move(o,t,lo),b=move(o,t,hi),c=move(o,u,hi),d=move(o,u,lo)
+     tri(a,b,c,y);if(lo)tri(a,c,d,y)
+    }
+    code=0
    }
+   const kerb=t=>!node.arms.some(a=>Math.cos(t-a.t)>0&&Math.abs(Math.sin(t-a.t))*r<a.width*.85)
+   if(!ring){
+    band(0,r+.1,0xd1c1a5,.059,9);band(0,r,0xc4b8a2,.064,8)
+    continue
+   }
+   const {island,cycle,lanes,width}=ring
+   const tint=cycle?0xb47964:0x918575
+   band(island-.05,r+.11,tint,.06,cycle?0:3)
+   band(r,r+.11,0xd9cbb6,.066,9,kerb)
+   band(r-.024,r,0xffeccf,.068,0,kerb)
+   if(lanes===2)band(r-width/2-.014,r-width/2+.014,0xfbf4db,.07,0,(_,k)=>k%4<2)
+   band(0,island+.02,0xe8daca,.071,9)
+   band(0,island-.05,0x87a956,.079)
   }
   // Turning circles at long dead ends.
   for(const i of roads){
@@ -370,7 +392,7 @@ export function yardSurface(yards,sample,material,parent){
  const hash=i=>((i*2654435761)>>>0)%97
  for(const p of yards.plots){
   const shared=p.court==='shared'
-  color.setHex(shared?0x93b867:[0x8cb35f,0x95ba66,0x86ad5b][hash(p.i)%3])
+  color.setHex(shared?0x96b26a:[0x8cb35f,0x95ba66,0x86ad5b][hash(p.i)%3])
   quad(p.quad,.014)
   color.setHex(0x4f6f34)
   if(!shared){
@@ -380,7 +402,42 @@ export function yardSurface(yards,sample,material,parent){
   }
   if(yards.trees!==false&&!shared&&p.depth>.45&&hash(p.i)<40)tree(mix(mix(p.quad[2],p.quad[3]),mix(p.quad[0],p.quad[1]),.35),.09)
  }
- for(const c of yards.courts)if(yards.trees!==false&&c.kind==='shared')tree({x:c.x,z:c.z},.16)
+ // A stone forecourt with a raised two-tier basin. The surround and
+ // paths follow the terrain. Each water surface stays horizontal.
+ for(const c of yards.courts){
+  if(c.kind!=='shared'||c.clear===false)continue
+  if(!c.lots){if(yards.trees!==false)tree(c,.16);continue}
+  const y=ground(c),r=c.radius,n=24
+  const slab=(radius,low,high,tint,follow=false)=>{
+   color.setHex(tint)
+   for(let j=0;j<n;j++){
+    const a=move(c,2*Math.PI*j/n,radius),b=move(c,2*Math.PI*(j+1)/n,radius)
+    const ya=follow?ground(a):y,yb=follow?ground(b):y
+    emit(c.x,y+high,c.z);emit(b.x,yb+high,b.z);emit(a.x,ya+high,a.z)
+    if(high===low)continue
+    for(const [p,h] of [[a,ya+low],[a,ya+high],[b,yb+high],[a,ya+low],[b,yb+high],[b,yb+low]])emit(p.x,h,p.z)
+   }
+  }
+  const inner=Math.min(r*.58,1.05)
+  color.setHex(0xd8c9aa)
+  const step=Math.ceil(c.lots.length/4)
+  for(let j=0;j<c.lots.length;j+=step){
+   const end=c.lots[j],t=heading(c,end),f=move(c,t,Math.min(r,distance(c,end)-.44))
+   quad([move(c,t-1.571,.085),move(f,t-1.571,.085),move(f,t+1.571,.085),move(c,t+1.571,.085)],.021)
+  }
+  slab(inner,.024,.024,0xa99c82,true)
+  slab(inner*.92,.027,.027,0xe0d2b6,true)
+  if(r<.78||Math.abs(ground(move(c,0,.4))-ground(move(c,0,-.4)))>.12)continue
+  const w=Math.min(.32,inner*.55)
+  slab(w+.04,-.045,.06,0xb7a589)
+  slab(w,.06,.123,0xf1dfbc)
+  slab(w-.035,.124,.129,0x59acbd)
+  slab(.045,.13,.26,0xe5d0ac)
+  slab(.13,.26,.29,0xc2a783)
+  slab(.11,.29,.297,0x81cbd4)
+  slab(.022,.297,.37,0xb6e4ef)
+  if(yards.trees!==false&&r>1.25)for(let i=0;i<4;i++)tree(move(c,heading(c,c.lots[0])+(i+.5)*Math.PI/2,r*.8),.15)
+ }
  // Front gardens: a paved path to the door, low box hedges along the
  // pavement with a gap for the path, flower beds under the windows and,
  // now and then, a small wooden terrace.

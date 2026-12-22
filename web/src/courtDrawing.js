@@ -42,14 +42,15 @@ export function closedRows(grid,cells,choices){
   const radius=Math.min(...sides.map(({u,v})=>distance(m,mix(u,v))))
   if(radius<.35)continue
   const ratio=kind==='shared'?0:Math.max(.25,1-.86/radius)
+  const group=new Set(lots)
   for(const {i,u,v} of sides){
    const quad=[v,u,mix(u,m,1-ratio),mix(v,m,1-ratio)]
    const o=mix(u,v)
-   if(grid.space.near(centre(quad),item=>!lots.includes(item.l)&&overlaps(quad,item.q)))continue
+   if(grid.space.near(centre(quad),item=>!group.has(item.l)&&overlaps(quad,item.q)))continue
    plots.push({i,quad,court:kind,t:heading(o,m),depth:distance(o,m)*(1-ratio)})
   }
   for(const l of lots)members.add(l.i)
-  courts.push({...m,key,kind,round,lots,count:n})
+  courts.push({...m,key,kind,round,lots,count:n,radius,clear:!grid.space.at(m)})
  }
  return {courts,plots,members}
 }
