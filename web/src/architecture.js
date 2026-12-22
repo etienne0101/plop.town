@@ -49,6 +49,17 @@ export const hokkaidoRoof=lead=>hokkaidoRoofs[(Math.imul(lead+71,0x9e3779b1)>>>1
 // browns towards the eaves, a dark retaining board under the turf. More
 // common in the Faroes. Returns [eaves, ridge] or null, one per property.
 export const sodRoofs=[[0x4f6234,0x7a9446],[0x566a36,0x86a04c],[0x5a6233,0x8f9a4e],[0x4a5f38,0x6f8f4a],[0x61683a,0x9aa458]]
+// Gassho-zukuri farmhouses of Shirakawa-go and Gokayama, an artistic
+// interpretation: a very steep thatched gable, grey at the eaves and golden
+// near the ridge, no chimney. Common in the Hida mountains, rarer in other
+// Japanese mountain towns. Returns [eaves, ridge] or null, one per property.
+export const gasshoRoofs=[[0x66563c,0x9c8452],[0x6e5a3a,0xa88c56],[0x5c5140,0x8f7c58],[0x75613f,0xb0935c]]
+export function gasshoRoof(camp={},lead=0){
+ const [lon,lat]=camp.center??[],h=camp.field?.h?.[camp.site?.anchor??(N*N>>1)]??0
+ const share=String(camp.code??'').split('-')[0]!=='JP'?0:lat>35.6&&lat<36.8&&lon>136.3&&lon<137.6?.5:h>=350?.2:0
+ const r=(Math.imul(lead+191,0x9e3779b1)>>>16)/65536
+ return r<share?gasshoRoofs[Math.floor(r/share*gasshoRoofs.length)]:null
+}
 // Painted front doors on Irish homes and Georgian brick terraces, an
 // artistic interpretation of Dublin doors and Irish village cottages:
 // pillar box red, royal blue, bottle green, yellow, plum, teal, orange,
@@ -152,6 +163,8 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
   const paint=style.custom||id!=='home'?null:style.id==='red'?nordicPaint(lead):facadePaint(style.id,lead)??null
   const tin=id==='home'&&north?hokkaidoRoof(lead):null
   const sod=id==='home'&&!style.custom&&['red','fjord'].includes(style.id)?sodRoof(camp.code,lead):null
+  const gassho=id==='home'&&!style.custom&&style.id==='jp'?gasshoRoof(camp,lead):null
+  const thatch=sod??gassho
   const painted=id==='home'&&!style.custom?doorPaint(style.id,lead):null
   // Interpret the same kit as steeper cottages and lower shop roofs.
   const profileSeed=north?(Math.imul(lead^(lead>>>3),0x85ebca6b)>>>30):0
@@ -164,9 +177,9 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
   const kind=style.custom?style.kind:noble||prestige&&!gothic?'ashlar':works?'log':style.kind
   const baseTrim=style.custom?style.trim:works?0x58331f:style.trim
   const baseWall=fort?tone(style.wall,.78):castle||manor?style.wall:prestige&&!gothic?0xeed9b3:works?0xb68053:tone(style.wall,.925+.145*seed)
-  const tiles=sod?tone(sod[0],.95+.1*seed):style.custom?style.roof:paris||flemish?style.roof:breton?[0x374451,0x434a57,0x414d5d,0x363e4b][cottage]:paint?.[2]?tone(paint[2],.94+.12*seed):tin?tone(tin,.95+.1*seed):noble?style.roof:hall?tone(style.roof,.91+.18*seed):academic&&family?style.roof:({school:0x88503d,library:0x416463,iron:0x4f4140})[id]||tone(style.roof,.875+.21*seed)
-  const crest=sod?tone(sod[1],.95+.1*seed):null
-  const rise=sod?.29+.06*seed:style.custom?style.rise:north?(tin?[.32,.51,.41,.56][profileSeed]:hall?.29:academic?.38:.25):breton?[.535,.48,.494,.56][cottage]:style.rise*(noble?1.14:hall?1.05+lift*.28:academic?1.04:1)*(id==='home'||noble||hall?.87+.05*form:1),stone=0x998a7b,ivory=0xefdbb8
+  const tiles=thatch?tone(thatch[0],.95+.1*seed):style.custom?style.roof:paris||flemish?style.roof:breton?[0x374451,0x434a57,0x414d5d,0x363e4b][cottage]:paint?.[2]?tone(paint[2],.94+.12*seed):tin?tone(tin,.95+.1*seed):noble?style.roof:hall?tone(style.roof,.91+.18*seed):academic&&family?style.roof:({school:0x88503d,library:0x416463,iron:0x4f4140})[id]||tone(style.roof,.875+.21*seed)
+  const crest=thatch?tone(thatch[1],.95+.1*seed):null
+  const rise=sod?.29+.06*seed:gassho?.98+.14*seed:style.custom?style.rise:north?(tin?[.32,.51,.41,.56][profileSeed]:hall?.29:academic?.38:.25):breton?[.535,.48,.494,.56][cottage]:style.rise*(noble?1.14:hall?1.05+lift*.28:academic?1.04:1)*(id==='home'||noble||hall?.87+.05*form:1),stone=0x998a7b,ivory=0xefdbb8
   const courts=new Map()
   const decks=castle||fort?new Set():grid?terraces(cells,grid,group,courts):new Set(group.filter(i=>deck(cells,i)))
   if(venue||manor)for(const i of decks)if(!courts.has(i))decks.delete(i)
@@ -682,7 +695,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
     const pitch=rise*t[1][1]
     const cornice=(a,b,w,h,c,out=.517,roll=0)=>put(0,x+out*u+a*v,top+b,z+out*v-a*u,w,h,.047,c,Math.atan2(u,v),roll)
     for(const sign of [-1,1]){
-     cornice(sign*.25,pitch*.5,Math.hypot(.5,pitch)+.065,breton?.066:sod?.072:.044,breton?cottage===2?wall:granite:sod?crest:tiles,.518,-sign*Math.atan2(pitch,.5))
+     cornice(sign*.25,pitch*.5,Math.hypot(.5,pitch)+.065,breton?.066:sod?.072:gassho?.09:.044,breton?cottage===2?wall:granite:sod?crest:tiles,.518,-sign*Math.atan2(pitch,.5))
      if(kind==='frame')cornice(sign*.22,.01,.03,pitch*.51,trim)
     }
     if(style.id==='fjord'){
@@ -743,7 +756,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
     box(x,top+.15,z,.35,.645,.35,wall)
     for(const a of [-1,1])box(x,top+.56,z+a*.178,.134,.173,.026,0x302e26)
     put(1,x,top+.795,z,.47,.456,.47,tiles)
-   }else if(!['maghreb','savanna'].includes(style.id)&&style.chimney!==false&&!hall&&!breton&&(!north||tin&&profileSeed%2)&&(i===lead||id==='kiln'||id==='iron')){
+   }else if(!['maghreb','savanna'].includes(style.id)&&style.chimney!==false&&!hall&&!breton&&!gassho&&(!north||tin&&profileSeed%2)&&(i===lead||id==='kiln'||id==='iron')){
     const chimney=top+rise+(works?.51:.24)
     box(x-.24,top,z-.13,.122,chimney-top,.124,0x884e39)
     box(x-.24,chimney,z-.13,.155,.05,.157,stone)

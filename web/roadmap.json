@@ -119,10 +119,11 @@
     {
       "id": "gallery-umbrellas",
       "category": "life",
-      "status": "todo",
-      "priority": 3,
-      "text": "Walkers close their umbrellas under covered galleries.",
-      "fr": "Les passants ferment leur parapluie sous les galeries couvertes."
+      "status": "done",
+      "done": "2026-12-22",
+      "commit": "0e7ef48",
+      "text": "Walkers furl their umbrellas under porches and covered galleries.",
+      "fr": "Les passants referment leur parapluie sous les porches et les galeries couvertes."
     },
     {
       "id": "frozen-fountains",
@@ -158,13 +159,11 @@
       "fr": "Des fleurs sauvages et de jeunes bouleaux sur les toits en herbe nordiques."
     },
     {
-      "id": "gassho-farms",
+      "id": "snow-thatch",
       "category": "look",
-      "status": "todo",
-      "priority": 3,
-      "asked": "2026-12-19",
-      "text": "Steep thatched farmhouses in Japanese mountain villages.",
-      "fr": "Des fermes aux toits de chaume pentus dans les villages de montagne japonais."
+      "status": "later",
+      "text": "Deep snow resting on steep thatched roofs in Japanese mountain villages.",
+      "fr": "Une épaisse couche de neige sur les toits de chaume pentus des villages de montagne japonais."
     },
     {
       "id": "phone-check",
@@ -283,11 +282,28 @@
       "fr": "Des portes d’entrée aux couleurs vives pour les maisons irlandaises et géorgiennes."
     },
     {
+      "id": "gassho-farms",
+      "category": "look",
+      "status": "done",
+      "done": "2026-12-22",
+      "commit": "ceb6107",
+      "asked": "2026-12-19",
+      "text": "Steep thatched farmhouses in Japanese mountain villages.",
+      "fr": "Des fermes aux toits de chaume pentus dans les villages de montagne japonais."
+    },
+    {
       "id": "fanlights",
       "category": "look",
       "status": "later",
       "text": "Fanlights above Georgian front doors.",
       "fr": "Des impostes en éventail au-dessus des portes géorgiennes."
+    },
+    {
+      "id": "awning-shelter",
+      "category": "life",
+      "status": "later",
+      "text": "A few walkers pause under shop awnings in the rain.",
+      "fr": "Quelques passants s’arrêtent sous les auvents des boutiques quand il pleut."
     }
   ]
 }

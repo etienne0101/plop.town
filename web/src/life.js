@@ -67,7 +67,7 @@ function figures(scene){
  const finery=[0x1f2a44,0x4a1f2b,0x2c3b2e,0x5e4a86,0x7a2f3f,0xe8dcc4]
  // Rain colours: plain dark cloth with a few cheerful exceptions.
  const canopies=[0x1d1f24,0x233a5c,0x6e2232,0x2f5a3c,0x1d1f24,0xc9902f,0xb7412f,0x4b3f6b]
- let closeView=false,wet=false,standing=false
+ let closeView=false,wet=false,standing=false,dry=false
  function walker(id,phase,detail,sit,purpose,pushing=false,signal=0){
   const notable=!purpose&&id>=300000
   const dress=purpose==='furtive'?0x3e3847:purpose==='guard'?0x9c3036:purpose==='sailor'?0x214766:purpose==='artisan'?0xa96736:purpose==='promenade'?finery[id%finery.length]:null
@@ -77,7 +77,9 @@ function figures(scene){
   round(0,.157+bob,.006,.048,.054,.048,face)
   // Most walkers open an umbrella in the rain. Guards, sailors and
   // anyone pushing a load carry on bareheaded, as do a few hardy souls.
-  const umbrella=wet&&!sit&&!signal&&!pushing&&purpose!=='guard'&&purpose!=='sailor'&&id%5!==3
+  // Under a porch or a covered gallery the umbrella is furled in hand.
+  const keeps=wet&&!sit&&!signal&&!pushing&&purpose!=='guard'&&purpose!=='sailor'&&id%5!==3
+  const umbrella=keeps&&!dry,furled=keeps&&dry
   if(umbrella){
    const shade=canopies[id%canopies.length]
    box(.028,.172+bob,.04,.005,.13,.005,0x2a2522)
@@ -121,7 +123,7 @@ function figures(scene){
    box(0,.18+bob,.005,.04,.05,.04,0x17171b)
    box(0,.18+bob,.005,.066,.006,.066,0x17171b)
   }else if(notable){
-   if(!umbrella){
+   if(!keeps){
     box(.034,.13+bob,.01,.005,.11,.005,leather)
     round(.034,.235+bob,.01,.13,.024,.13,[0xf2e6c9,0xd98aa0,0x9cc3d5][id%3])
    }
@@ -166,6 +168,10 @@ function figures(scene){
    }
    box(sign*.033,.105+bob,-step*.011,.018,.053,.02,coat,step*.51)
    round(sign*.033,.079+bob,-step*.024+.006,.018,.021,.019,face)
+   if(furled&&sign===1){
+    box(.04,.046+bob,-step*.024+.006,.012,.058,.012,canopies[id%canopies.length])
+    box(.04,.081+bob,-step*.024+.006,.005,.012,.005,0x2a2522)
+   }
   }
  }
  // Frame tubes and limbs, oriented between two points in the rider plane.
@@ -287,7 +293,7 @@ function figures(scene){
    }
   },
   actor(p,h,trip,zoom){
-   x=p.x;y=h;z=p.z;yaw=p.yaw;u=Math.cos(yaw);v=Math.sin(yaw)
+   x=p.x;y=h;z=p.z;yaw=p.yaw;u=Math.cos(yaw);v=Math.sin(yaw);dry=!!p.covered
    size=1+(1-p.sit)*Math.max(0,Math.min(.36,.98/zoom-1))
    if(trip.cargo||trip.vehicle)size=vehicleScale(size,trip)
    closeView=!!trip.windowDetail
@@ -550,14 +556,29 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  }
  off.onclick=()=>{atlas.value='';atlas.onchange()}
  let rounds=[]
- let diners=[],onscreen=[],fast=false,springs=[],flowing=[],shelters=[],waiting=[]
+ let diners=[],onscreen=[],fast=false,springs=[],flowing=[],shelters=[],waiting=[],roofs=new Map()
  // Rain empties terraces and fills porches gradually, over a few seconds.
  let wetness=null,soaked=0
+ // Lots under a roof, binned like the steering grid so a walker finds the
+ // nearest one without scanning the town.
+ const bin=(x,z)=>Math.floor(x*1.6)+4096*Math.floor(z*1.6)
+ function roof(l){
+  const r=Math.min(...l.corners.map(c=>(c.x-l.x)**2+(c.z-l.z)**2))/2,d=Math.sqrt(r),spot={x:l.x,z:l.z,r}
+  for(let a=Math.floor((l.x-d)*1.6);a<=Math.floor((l.x+d)*1.6);a++)for(let b=Math.floor((l.z-d)*1.6);b<=Math.floor((l.z+d)*1.6);b++){
+   const k=a+4096*b
+   if(!roofs.has(k))roofs.set(k,[])
+   roofs.get(k).push(spot)
+  }
+ }
+ function covered(x,z){
+  for(const l of roofs.get(bin(x,z))??[])if((x-l.x)**2+(z-l.z)**2<l.r)return true
+  return false
+ }
  function replan(){
   climate.rebuild();sound?.rebuild()
   delayed.clear()
   rounds=patrols(camp.cells)
-  diners=[];springs=[];shelters=[]
+  diners=[];springs=[];shelters=[];roofs=new Map()
   const urban=neighbourhood?.()??urbanPlan(camp,grid,game.day)
   const oldPlan=plan
   plan=trafficPlan(camp,grid,game,gates,urban)
@@ -603,6 +624,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
     const [x,z]=grid.at(i,a,b),[tx,tz]=grid.at(i,ta,tb)
     shelters.push({x,z,y:sample(x,z)+.012,angle:Math.atan2(tx-x,tz-z),person:1000+i*2+k,seed:(i*7+k*5)%13/13})
    }
+   if(c.porch===0||c.porch===1||c.id==='pedestrian'&&c.profile===2)roof(l)
    if(c.porch===0||c.porch===1){
     // Against each pier of the passage, looking out of opposite mouths.
     for(const s of [-1,1])spot(offset(c.porch,s*.22,s*.2),offset(c.porch,s*.22,s*.9),s>0?1:0)
@@ -753,6 +775,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
      if(behind)delayed.add(trip)
      else delayed.delete(trip)
     }
+    p.covered=wetness>.1&&roofs.size&&covered(p.x,p.z)
     const detailed=renderFrame&&(p.x-camera.position.x)**2+(p.z-camera.position.z)**2<16
     people.actor(p,(p.deck??sample(p.x,p.z))+.012,detailed?{...trip,windowDetail:true}:trip,camera.zoom)
    }
