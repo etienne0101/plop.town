@@ -276,6 +276,7 @@ function assemble(camp,faces,hubs,twist,adapt){
   grid.reshape(camp.corners)
  }
  grid.base=lots.length
+ grid.wet=(x,z)=>field.water[raster(x,z)]
  grid.syncFree=(c,added)=>attachFree(grid,c,raster,added)
  if(camp.free)grid.syncFree(camp)
  return grid

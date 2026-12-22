@@ -921,7 +921,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    if(deck)bridgeSurface(deck,streets)
   }
   riverSpans(cells,sample,deck=>bridgeSurface(deck,streets))
-  roadSurface(grid,cells,sample,deckMat,streets,undefined,camp.squares)
+  const landings=new Map()
   names?.rebuild(camp,grid)
   const posts=new Set()
   // No benches or lamps left standing inside a square or a roundabout.
@@ -946,9 +946,18 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    active=i
    const {id,h}=cell
    if(cell.over){active=-1;bridgeSurface(cell.over,streets);active=i}
-   if(l.free&&canArch(cell)){
+   if(canArch(cell)){
     const apron=cell.apron??(l.bankEdge??=shore(camp,l.corners)??false)
-    if(apron){active=-1;drawApron(l,apron,grid,cells,sample,put);active=i}
+    if(apron){
+     active=-1
+     const pier=drawApron(l,apron,grid,camp,sample,put)
+     if(pier?.road?.cell.trestle){
+      const road=pier.road.l.i
+      if(!landings.has(road))landings.set(road,[])
+      landings.get(road).push(pier.b)
+     }
+     active=i
+    }
    }
    if(cell.detached&&l.free&&!l.neighbors.some(j=>cells[j]?.id===id)){
     const y=altitude(x+.57,z)
@@ -984,6 +993,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    }
   }
   active=-1
+  roadSurface(grid,cells,sample,deckMat,streets,undefined,camp.squares,{put,landings})
   for(const spot of shelters)shelter(spot)
   active=-1
   for(const route of patrols(cells))watchtower(put,place(route,0,sample),styles[camp.style]?.wall??0xb8aa96,styles[camp.style]?.roof??0x3c465b)
@@ -1835,7 +1845,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   if(activity?.metric&&hit&&!origin&&id!=='remove')status.textContent=activity.info(i)
   if(id!=='nav'||!hit)draw()
  }
- const inkView=hints(scene,sample)
+ const inkView=hints(scene,sample,camp)
  let streetChoice,recording
  let strokeState=null,pins=[],placing=false,panKey=false,inkFrame=0,autoFrame=0,keyboard=null
  const cancelInk=()=>{
@@ -1857,9 +1867,9 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   const d=draft(play.game,camp,grid,raw,t,sample,anchor)
   const error=d.error
   if(error)play?.resourceHint?.(error)
-  const message=d.hint?error:error?(error.startsWith('Il manque')?'Need more supplies':['Too steep','Too narrow','Bridges too close','On water'].includes(error)?error:error.startsWith('Gardes requis')?'Guards needed':d.obstacle??'No room here'):d.work?.kind?({stone:'Stone bridge',wood:'Wooden bridge',double:'Double bridge'})[d.work.kind]:d.under?'Tunnel?':d.reason
+  const message=d.offshore?'Build within 50 m of the shore':d.hint?error:error?(error.startsWith('Il manque')?'Need more supplies':['Too steep','Too narrow','Bridges too close','On water'].includes(error)?error:error.startsWith('Gardes requis')?'Guards needed':d.obstacle??'No room here'):d.work?.kind?({stone:'Stone bridge',wood:'Wooden bridge',double:'Double bridge'})[d.work.kind]:d.under?'Tunnel?':d.reason
   const idle=raw.length===1&&!strokeState&&!pins.length
-  status.textContent=idle&&error&&!d.hint?'':(message?label(message)+'  ':'')+(d.quote?t.price(d.quote):'')
+  status.textContent=idle&&error&&!d.hint&&!d.offshore?'':(message?label(message)+'  ':'')+(d.quote?t.price(d.quote):'')
   status.classList.toggle('invalid',!!error&&!d.hint)
   if(d.work?.patch&&!error){
    active=-1;target=ghost

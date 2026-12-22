@@ -1,15 +1,17 @@
+import {waterfront} from '../src/shoreBuilding.js'
+import {roadbed,timberSpan} from '../src/earthworks.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {shape,ids} from '../src/land.js'
+import {shape,ids,X} from '../src/land.js'
 import {initial} from '../src/game.js'
-import {townMesh} from '../src/mesh.js'
+import {townMesh,raster} from '../src/mesh.js'
 import {draft,commitFree} from '../src/drawing.js'
 import {borders} from '../src/plotFit.js'
 import {plotBorder} from '../src/plotBorder.js'
 import {reserve} from '../src/zones.js'
 import {readSave} from '../src/saves.js'
 import {edits} from '../src/history.js'
-import {distance,flatten,overlaps,validQuad} from '../src/stroke.js'
+import {distance,mix,flatten,overlaps,validQuad} from '../src/stroke.js'
 import {streetGraph} from '../src/traffic.js'
 import {square,furniture} from '../src/squares.js'
 import {crossings,textiles} from '../src/festoons.js'
@@ -20,6 +22,7 @@ const c={name:'Valmont',code:'FR',style:'loire',center:[2,47],site:shape(field,g
 game.camps=[c]
 const grid=townMesh(c)
 function reset(){
+ field.water.fill(0)
  c.cells={};c.stock.fill(2000);c.zones={};delete c.free;grid.syncFree(c)
 }
 const pt=(x,z)=>({x,z})
@@ -152,4 +155,94 @@ test('Both drag directions work across rotated bends, straight streets and wide 
    }
   }
  }
+})
+
+test('Paving spans skipped bays up to both kerbs, with a walkable link after a reload',()=>{
+ reset()
+ place(build('avenue',[pt(-8,-1.15),pt(8,-1.15)],{alt:true}))
+ const opposite=place(build('boulevard',[pt(-8,1.18),pt(8,1.58)],{alt:true}))
+ assert.equal(new Set(streetGraph(grid,c.cells).component.values()).size,2)
+ const [a,b]=[-2.35,-.28].map(x=>place(build('roman',[pt(x,-.22)],{place:true}))[0])
+ const check=(g,cells)=>{
+  const seams=g.lots[a].paving
+  assert.ok(seams.some(s=>s.i===b&&distance(s.strip[0],s.strip[1])>.85))
+  assert.ok(seams.some(s=>opposite.includes(s.i)))
+  assert.equal(new Set(streetGraph(g,cells).component.values()).size,1)
+ }
+ check(grid,c.cells)
+ const copy=roundTrip()
+ check(townMesh(copy),copy.cells)
+ const occupied=build('home',[pt(-1.5,-.12)],{alt:true})
+ place(occupied)
+ assert.ok(!grid.lots[a].paving.some(s=>s.i===b))
+})
+
+function ocean(){
+ reset()
+ for(const i of ids)field.water[i]=Number(X(i)<0)
+}
+const quay=i=>waterfront(c,grid.lots[i].corners,c.cells[i].apron,grid.space)
+
+test('Every exposed facade has a quay. A pontoon reaches dry land up to 50 metres offshore',()=>{
+ ocean()
+ const [i]=place(build('home',[pt(-4.5,0)],{alt:true}))
+ const {sides,pier}=quay(i)
+ assert.equal(sides.length,4)
+ assert.equal(field.water[raster(pier.b.x,pier.b.z)],0)
+ assert.ok(distance(pier.a,pier.b)>3)
+ const far=build('home',[pt(-4.51,2)])
+ assert.equal(far.offshore,true)
+ assert.equal(commitFree(c,far),false)
+ const saved=roundTrip(),g=townMesh(saved)
+ assert.deepEqual(waterfront(saved,g.lots[i].corners,saved.cells[i].apron,g.space),{sides,pier})
+})
+
+test('Party walls share the quay perimeter and an obstructed pier finds another landing',()=>{
+ ocean()
+ const row=place(build('home',[pt(-2.8,-1.5),pt(-2.8,1.5)],{alt:true}))
+ assert.deepEqual(row.map(i=>quay(i).sides.length),[3,2,3])
+ assert.ok(row.every(i=>quay(i).pier))
+ ocean()
+ place(build('home',[pt(-1.5,0)],{alt:true}))
+ const [outer]=place(build('home',[pt(-3.5,0)],{alt:true}))
+ const {pier}=quay(outer)
+ assert.ok(pier&&Math.abs(pier.b.z)>.5)
+ assert.equal(field.water[raster(pier.b.x,pier.b.z)],0)
+})
+
+test('All six free street tools carry traffic over the sea, with continuous decks and wooden rails',()=>{
+ for(const id of ['path','roman','pedestrian','avenue','cycleway','boulevard']){
+  ocean()
+  const d=build(id,[pt(2,1),pt(-6,1.5)])
+  const history=edits(c)
+  history.begin()
+  const road=place(d)
+  history.end()
+  const spans=road.filter(i=>c.cells[i].trestle)
+  assert.ok(spans.length>=5,id)
+  assert.ok(spans.every(i=>c.cells[i].id===id&&c.cells[i].graded&&Number.isFinite(c.cells[i].point.deck)))
+  assert.equal(new Set(streetGraph(grid,c.cells).component.values()).size,1)
+  let previous
+  for(const i of spans){
+   const l=grid.lots[i],[a,b,c,d]=l.corners
+   const deck=roadbed(l.corners,()=>0,grid.wet)
+   if(previous)assert.equal(previous[1],deck[0])
+   previous=deck
+   const parts=[]
+   timberSpan((u,v)=>mix(mix(a,d,v),mix(b,c,v),u),deck,grid,l,(...piece)=>parts.push(piece))
+   for(const colour of [0xa47244,0xd29c61])assert.ok(parts.filter(piece=>piece[7]===colour).length>=2)
+  }
+  assert.deepEqual(roundTrip().cells,c.cells)
+  assert.ok(history.move())
+  assert.deepEqual(c.cells,{})
+  assert.ok(history.move(true))
+  assert.ok(c.cells[spans[0]].trestle)
+ }
+})
+
+test('A stroke at sea can receive a pier before it reaches the beach',()=>{
+ ocean()
+ place(build('pedestrian',[pt(-1.6,-4),pt(-1.6,4)]))
+ const [i]=place(build('home',[pt(-3.8,0)],{alt:true}))
+ assert.ok(quay(i).pier.road.cell.trestle)
 })

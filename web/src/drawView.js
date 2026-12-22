@@ -1,6 +1,7 @@
+import {paving} from './squarePaving.js'
 import {plotBorder} from './plotBorder.js'
-import {roadbed,embankment} from './earthworks.js'
-import {apronFootprint} from './shoreBuilding.js'
+import {roadbed,embankment,timberSpan} from './earthworks.js'
+import {apronFootprint,waterfront} from './shoreBuilding.js'
 import * as T from 'three'
 import {box,mix,distance,move,heading,turn} from './stroke.js'
 import {kerbFillets,squareNodes,roundabout} from './streetNet.js'
@@ -11,7 +12,7 @@ import {monumentSize} from './zones.js'
 import {terrace} from './roadside.js'
 
 // Persistent buffers, independent of the town's architectural batches.
-export function hints(scene,sample){
+export function hints(scene,sample,camp){
  const layers=[],color=new T.Color()
  function layer(line,opacity){
   const geo=new T.BufferGeometry()
@@ -40,8 +41,8 @@ export function hints(scene,sample){
   const flat=d.projectPlan?.kind==='plaza'||isStreet(id)||terrace(id)||['garden','pasture','marina'].includes(id)
   // Streets preview as a ribbon with its two edges; houses as boxes.
   // Problems are a soft red fill, never a mesh of thin red lines.
-  function shape(q,tint,ghost=true,outline=true,levels=1,graded=false,building=false,wallHeight){
-   const grade=graded&&roadbed(q,sample)
+  function shape(q,tint,ghost=true,outline=true,levels=1,cell,building=false,wallHeight){
+   const grade=cell?.graded&&roadbed(q,sample,cell.trestle&&grid.wet)
    const ground=(p,k)=>grade?grade[k===1||k===2?1:0]:sample(p.x,p.z)
    color.setHex(tint)
    let y=-Infinity
@@ -102,7 +103,7 @@ export function hints(scene,sample){
   for(const q of d.cursor??[])shape(q,0xfff1c4,true,true)
   const cells=Object.values(d.patch??{})
   const plot=flat&&d.area&&!d.error&&!d.bad.length
-  d.good.forEach((q,k)=>shape(q,d.under?.has(q)?0x9b8f80:tint,true,!plot&&!d.error,cells[k]?.h,cells[k]?.graded))
+  d.good.forEach((q,k)=>shape(q,d.under?.has(q)?0x9b8f80:tint,true,!plot&&!d.error,cells[k]?.h,cells[k]))
   if(plot){
    const {width:w,depth:h}=d.area
    color.setHex(d.snap?0x88ffec:0xffefac)
@@ -125,7 +126,12 @@ export function hints(scene,sample){
     for(let k=0;k<24;k++){mark(move(m,k*Math.PI/12,r));mark(move(m,(k+1)*Math.PI/12,r))}
    }
   }
-  for(const [k,c] of cells.entries())if(c.apron&&d.good[k])shape(apronFootprint(d.good[k],c.apron),0xffd897,false,true)
+  if(d.place)for(const {strip} of paving(grid,d.good[0]))shape(strip,tint,false,false)
+  for(const [k,c] of cells.entries())if(c.apron&&d.good[k]){
+   const q=d.good[k],{sides,pier}=waterfront(camp,q,c.apron,grid.space)
+   for(const edge of sides)shape(apronFootprint(q,edge),0xffd897,false,true)
+   if(pier)shape(box(mix(pier.a,pier.b),heading(pier.a,pier.b),distance(pier.a,pier.b),.255),0xffd897,false,true)
+  }
   for(const q of d.context??[])shape(q,0xfff1c4,true,false)
   for(const q of d.bad)shape(q,0xff5a3c,true,false)
   for(const i of d.remove)shape(grid.lots[i].corners,0xeb966e,false,false)
@@ -240,7 +246,7 @@ function chainLength(grid,cells,roads){
  }
  return out
 }
-export function roadSurface(grid,cells,sample,material,parent,added,squares={}){
+export function roadSurface(grid,cells,sample,material,parent,added,squares={},timber){
  const vertices=[],colors=[],paves=[],color=new T.Color()
  let code=0
  // Without street coordinates a vertex carries its world position, so
@@ -319,6 +325,14 @@ export function roadSurface(grid,cells,sample,material,parent,added,squares={}){
    if(!tunnelled(l.neighbors[0]))portal(p2,p1,heading(mix(p0,p3),mix(p1,p2)))
    continue
   }
+  if(c.plaza){
+   color.setHex(carriage(c.id));code=paveCode[c.id]
+   const pave=([a,b,c,d])=>{tri(a,b,c,.039);tri(a,c,d,.039)}
+   pave(l.corners)
+   for(const p of l.paving??[])if(!p.plaza||i<p.i)pave(p.strip)
+   code=0
+   continue
+  }
   const [a,b,d,e]=l.corners
   const lift=.033+.003*(rank[c.id]??3)
   // Between its two cross sections a lot is drawn along a cubic curve
@@ -327,7 +341,7 @@ export function roadSurface(grid,cells,sample,material,parent,added,squares={}){
   const m0=mix(a,e),m1=mix(b,d),w0=distance(a,e)/2,w1=distance(b,d)/2,span=distance(m0,m1)
   const n0=heading(a,e),n1=heading(b,d)
   const t0=n0-Math.PI/2,t1=n1-Math.PI/2
-  const bent=!c.plaza&&Math.abs(turn(n1-n0))>.02
+  const bent=Math.abs(turn(n1-n0))>.02
   const at=(u,v)=>{
    if(!bent)return mix(mix(a,e,v),mix(b,d,v),u)
    const h00=2*u**3-3*u**2+1,h10=u**3-2*u**2+u,h01=-2*u**3+3*u**2,h11=u**3-u**2
@@ -337,9 +351,10 @@ export function roadSurface(grid,cells,sample,material,parent,added,squares={}){
    return {x:x+Math.cos(n)*o,z:z+Math.sin(n)*o}
   }
   const {s0,dir}=along.get(i)??{s0:0,dir:1}
-  const deck=c.graded&&roadbed(l.corners,sample)
+  const deck=c.graded&&roadbed(l.corners,sample,c.trestle&&grid.wet)
   const steps=Math.max(1,Math.ceil(span*(bent?6:3)))
-  if(deck&&!l.links?.length)embankment(at,deck,sample,wall3,steps)
+  if(c.trestle&&timber)timberSpan(at,deck,grid,l,timber.put,timber.landings.get(i))
+  if(deck&&!c.trestle&&!l.links?.length)embankment(at,deck,sample,wall3,steps)
   const strip=(from,to,y,tint,kind=0)=>{
    color.setHex(tint);code=kind
    const put=(u,v)=>emit(at(u,v),y,(v*2-1)*(w0+(w1-w0)*u)*dir,s0+dir*u*span,deck?deck[0]+u*(deck[1]-deck[0]):undefined)
@@ -349,8 +364,9 @@ export function roadSurface(grid,cells,sample,material,parent,added,squares={}){
    }
    code=0
   }
-  const w=kerbShare(c.id)
-  if(w)strip(0,1,.021,c.id==='path'?0xb29b73:0xd1c1a5,c.id==='path'?1:9)
+  const w=c.trestle?Math.max(.135,kerbShare(c.id)):kerbShare(c.id)
+  if(c.trestle)strip(0,1,.026,0xc09362,11)
+  else if(w)strip(0,1,.021,c.id==='path'?0xb29b73:0xd1c1a5,c.id==='path'?1:9)
   strip(w,1-w,lift,c.profile===3&&c.id==='pedestrian'?0xc3b59a:carriage(c.id),paveCode[c.id]??3)
   if(w>.1){
    // A thin kerb stone line on each side.
@@ -443,7 +459,7 @@ export function roadSurface(grid,cells,sample,material,parent,added,squares={}){
   // Turning circles at long dead ends.
   for(const i of roads){
    const c=cells[i],l=grid.lots[i]
-   if(l.links?.length||c.tunnel||c.plaza)continue
+   if(l.links?.length||c.tunnel||c.plaza||c.trestle)continue
    for(const side of [0,2]){
     if(l.neighbors[side]>=0)continue
     let run=0,j=i,from=-1

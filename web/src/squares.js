@@ -56,11 +56,14 @@ function outdoorTables(grid,cells,i){
    }
   })
  }
+ // Space the lights out on a continuous promenade and vary the canvas
+ // in groups so a long row still reads as several small terraces.
+ const rowMate=lot.neighbors.some(j=>cells[j]?.plaza)
  const seats=[{type:'bench',side:(side+2)%4,a:-.096,b:.325},
-  {type:'lamp',side:(side+2)%4,a:.309,b:.351},
-  {type:'flowers',side:(side+2)%4,a:.173,b:.325}]
+  {type:rowMate&&i%4===1?'tree':'flowers',side:(side+2)%4,a:.173,b:.325}]
+ if(!rowMate||i%2===0)seats.push({type:'lamp',side:(side+2)%4,a:.309,b:.351})
  const row=venue&&distance(q[(side+1)%4],q[(side+2)%4])>.82?[-.29,0,.29]:[0]
- for(const a of row)seats.push({type:'table',side,a,b:.237,color:shops[venue]?.color??0xc57841,dining:!!venue,venue})
+ for(const a of row)seats.push({type:'table',side,a,b:.237,color:shops[venue]?.color??[0xc57841,0x6c9687,0xe8bc71,0xb55c44][Math.floor(i/2)%4],dining:!!venue,venue})
  return seats
 }
 export function furniture(grid,cells,i){

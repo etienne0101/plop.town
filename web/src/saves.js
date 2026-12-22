@@ -1,3 +1,4 @@
+import {roads} from './streets.js'
 import {validFree} from './footprints.js'
 import {validDesigns} from './designs.js'
 import {ids} from './land.js'
@@ -46,6 +47,7 @@ export function readSave(text){
    if(cell.plaza!=null)requireValid(cell.plaza===true&&cell.id==='pedestrian'&&c.free?.lots[index])
    if(cell.apron)requireValid(Number.isInteger(cell.apron.k)&&cell.apron.k>=0&&cell.apron.k<4&&typeof cell.apron.deep==='boolean'&&
     (cell.apron.width===undefined||Number.isFinite(cell.apron.width)&&cell.apron.width>=.3&&cell.apron.width<=1.2))
+   if(cell.trestle!=null)requireValid(cell.trestle===true&&cell.graded&&roads.includes(cell.id)&&c.free?.lots[index])
    if(cell.graded)requireValid(cell.graded===true&&[cell.point?.x,cell.point?.z,cell.point?.deck].every(Number.isFinite))
    if(cell.beacon)requireValid(cell.id==='quay'&&[cell.beacon.x,cell.beacon.z,cell.beacon.deck].every(Number.isFinite))
   }

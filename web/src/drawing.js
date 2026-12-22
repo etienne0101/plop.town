@@ -4,7 +4,7 @@ import {wallPost,wallRun,sharedPost,clearEdge,kerbRun} from './edgeFit.js'
 import {isShop} from './commerce.js'
 import {roadbed,boreThrough} from './earthworks.js'
 import {previewIsland,squareNodes,ringAt,squareKey} from './roundabouts.js'
-import {shore,bridgeClear,seaward} from './shoreBuilding.js'
+import {shore,bridgeClear,seaward,nearestBank} from './shoreBuilding.js'
 import {raster} from './mesh.js'
 import {resolveIntent,lineError} from './intent.js'
 import {roadsideIntent,plaza} from './streetNet.js'
@@ -235,6 +235,8 @@ const setback=(game,c,id)=>isShop(id)?0:gardenStyle(c.code,c.center?.[1],game.de
 export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
  const space=grid.space??=spatial(grid,c.cells)
  const {id,isolated,alt,rough}=t,first=raw[0],last=raw.at(-1),road=roads.includes(id)
+ if(canArch({id})&&(raw.length===1||raw.length===2&&distance(first,last)<.14)&&c.field.water[raster(first.x,first.z)]&&!nearestBank(c,first))
+  return {error:'On water',offshore:true,path:raw,good:[],bad:[box(first,0,1,.88)],remove:new Set()}
  if(t.place&&road&&id!=='boulevard'){
   if(!space.rings||space.squares!==c.squares)squareNodes(grid,c.squares,crossings(grid,c.cells))
   return proposal(game,c,grid,[last],{id:'pedestrian'},sample,null,'place')
@@ -385,6 +387,8 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
  const bad=[],good=[],patch={},lots={}
  let remove=new Set()
  if(single&&['port','marina','quay','bridge'].includes(id))return {error:'No room here',path,good,bad,remove}
+ const water=(x,z)=>c.field.water[raster(x,z)]
+ const crossingSea=q=>roads.includes(id)&&mode!=='place'&&!t.bore&&[centre(q),...q,...q.map((p,k)=>mix(p,q[(k+1)%4]))].some(p=>water(p.x,p.z))
  if(!single&&!t.bore&&(road||id==='marina'||id==='port')){
   const work=works(c,grid,raw,id,t,sample,game)
   if(work){
@@ -418,13 +422,14 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
    // Preserve the player's chosen radius and all traffic islands.
    if(ring&&(ring.arms.length>4||c.squares?.[squareKey(ring.p)]!=null)&&(distance(ring.p,p)<ring.r+.11||q.some((a,k)=>distance(ring.p,project(ring.p,a,q[(k+1)%4]))<ring.r+.11)))return 'No room here'
   }
+  const sea=crossingSea(q)
   let apron
   let high=-Infinity,low=Infinity,wild=false
   for(const v of [p,...q]){
    const r=raster(v.x,v.z)
    if(Math.max(Math.abs(v.x),Math.abs(v.z))>72)return 'No room here'
-   if(c.field.water[r]){
-    if(!canArch({id})||!shapeOk||!(apron??=shore(c,q)))return 'On water'
+   if(c.field.water[r]&&!sea){
+    if(!canArch({id})||!(apron??=shore(c,q)))return 'On water'
    }
    if(reserved.has(r))return 'No room here'
    // Off the town's first land a street or a house may still spread
@@ -432,7 +437,10 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
    if(!under&&!road&&v===p&&!c.site.mask[r]&&!(r===lot?.r&&lot.basement))wild=true
    const y=sample(v.x,v.z);high=Math.max(high,y);low=Math.min(low,y)
   }
-  if(under);
+  if(sea){
+   const [a,b]=roadbed(q,sample,water)
+   if(Math.abs(a-b)>Math.max(.32,.52*distance(mix(q[0],q[3]),mix(q[1],q[2]))))return 'Too steep'
+  }else if(under);
   else if(road){
    // Streets are judged on their own climb: along the axis, steeper on
    // a tight bend as on a hairpin, and across it.
@@ -728,7 +736,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
  // two easy ends, otherwise up it in switchbacks.
  let under=null
  const surface=bad.length===0
- if(net&&!remove.size&&!net.closed&&(bad.length||t.bore||shapes.length>=3)&&errors.every(e=>!e||e==='Too steep')){
+ if(net&&!remove.size&&!net.closed&&!shapes.some(crossingSea)&&(bad.length||t.bore||shapes.length>=3)&&errors.every(e=>!e||e==='Too steep')){
   // The rejected route must not act as an obstacle for its replacement.
   const direct=good.splice(0)
   const way=hillside(errors)
@@ -771,9 +779,10 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   const cell=patch[i++]={id,h:1}
   const deep=under?.get(q)
   if(deep){cell.tunnel=true;cell.point=deep}
-  if(reason==='Switchbacks'||reason==='Embankment'||net&&!under&&!remove.size&&
+  if(crossingSea(q))cell.trestle=true
+  if(cell.trestle||reason==='Switchbacks'||reason==='Embankment'||net&&!under&&!remove.size&&
      (t.fillSlope||q.some((p,k)=>k<2&&Math.abs(sample(p.x,p.z)-sample(q[3-k].x,q[3-k].z))>.085))){
-   const [a,b]=roadbed(q,sample)
+   const [a,b]=roadbed(q,sample,cell.trestle&&water)
    cell.graded=true
    cell.point={...centre(q),deck:(a+b)/2+.043}
   }
@@ -794,6 +803,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
  }
  // A level run shares one stone edge across the water mask steps.
  const bays=Object.values(patch)
+ if(bays.some(cell=>cell.trestle))reason='Wooden bridge'
  for(let i=0;i<bays.length;){
   const a=bays[i].apron
   if(!a){i++;continue}
@@ -845,7 +855,7 @@ export function farmAccess(game,c,grid,i,sample,blocked){
   const edge=doors.sort((a,b)=>distance(a,p)-distance(b,p))[0]
   const start=move(edge,heading(lot,edge),.21)
   const d=draft(game,c,grid,[start,p],{id:'path',blocked},sample)
-  if(!d.free||d.error||d.work||d.square||d.tunnel||d.remove.size||d.bad.length||!d.good.length)continue
+  if(!d.free||d.error||d.work||d.square||d.tunnel||Object.values(d.patch).some(c=>c.trestle)||d.remove.size||d.bad.length||!d.good.length)continue
   if(distance(d.path[0],start)>.35||distance(d.path.at(-1),p)>.55)continue
   return {...d,access:true,alternative:true,rough:null}
  }

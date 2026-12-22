@@ -1,3 +1,4 @@
+import {paving} from './squarePaving.js'
 import {isStreet} from './streets.js'
 import {corners,move,distance,heading,mix,project,overlaps,box,validQuad} from './stroke.js'
 
@@ -143,10 +144,13 @@ export function attachFree(grid,c,raster,added){
    if(distance(p,project(p,a,b))<=roadWidth(id)/2+.27)l.neighbors[j]=i
   }
  }
+ const squares=new Set()
  for(const i of keys){
   const l=lots[i]
   const cell=c.cells[i],road=isStreet(cell.id),[a,b]=axisOf(l,cell)
+  if(cell.plaza)squares.add(l)
   grid.space.near(l,o=>{
+   if(added&&o.cell.plaza&&distance(o.l,l)<3.6)squares.add(o.l)
    if(o.l===l||distance(l,o.l)>2)return
    if(!o.road){
     if(added&&road&&o.l.free)doors(o.l,a,b,cell.id,i)
@@ -160,6 +164,7 @@ export function attachFree(grid,c,raster,added){
    }else doors(l,o.a,o.b,o.cell.id,o.l.i)
   })
  }
+ for(const l of squares)l.paving=paving(grid,l.corners)
  return keys
 }
 

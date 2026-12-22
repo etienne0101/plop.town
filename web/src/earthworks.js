@@ -1,11 +1,12 @@
-import {distance,heading,mix,move} from './stroke.js'
+import {distance,heading,mix,move,project} from './stroke.js'
 
 // A cross section touches the high bank and stays level out to the
 // retaining face. Both adjacent bays use the very same end points.
-export function roadbed(q,sample){
+export function roadbed(q,sample,wet){
  const high=(a,b)=>{
   const m=mix(a,b)
-  return Math.max(sample(a.x,a.z),sample(b.x,b.z),sample(m.x,m.z))
+  const y=Math.max(sample(a.x,a.z),sample(b.x,b.z),sample(m.x,m.z))
+  return y+(wet&&wet(m.x,m.z)?.235:0)
  }
  return [high(q[0],q[3]),high(q[1],q[2])]
 }
@@ -110,4 +111,45 @@ export function boreThrough(shapes,errors,sample,climb,manual=false){
  while(i+2<j&&gap(i+1)<.025&&(left<0||i<left))i++
  while(i+2<j&&gap(j-1)<.025&&j>right)j--
  return trySpan(i,j)??under
+}
+
+// Follow the same swept edges as the road. A lighter cap catches the
+// light over the two handrails. Leave open bays at street junctions.
+export function timberSpan(at,deck,grid,lot,put,landings){
+ const [y,end]=deck
+ const beam=(a,b,h,k,height,depth,color,main=false)=>{
+  const m=mix(a,b),w=distance(a,b)
+  put(0,m.x,(h+k)/2,m.z,Math.hypot(w,k-h)+.013,height,depth,color,-heading(a,b),Math.atan2(k-h,w),main)
+ }
+ const open=(a,b)=>landings?.some(p=>distance(p,project(p,a,b))<.154)
+ for(const u of [0,1]){
+  const m=at(u,.5)
+  if(lot.neighbors[u?0:2]>=0||lot.links?.length||!grid.wet(m.x,m.z))continue
+  const a=at(u,0),b=at(u,1),h=deck[u]
+  beam(a,b,h-.061,h-.061,.088,.064,0x805232,true)
+  if(open(a,b))continue
+  beam(a,b,h+.078,h+.078,.022,.023,0x95643e)
+  beam(a,b,h+.144,h+.144,.026,.044,0xd29c61,true)
+  put(0,m.x,h+.023,m.z,.04,.151,.04,0x75482f,-heading(a,b))
+ }
+ for(const side of [0,1]){
+  const point=u=>move(at(u,side),heading(at(u,side),at(u,1-side)),.028)
+  const a=point(0),b=point(1),span=distance(a,b)
+  const steps=Math.max(2,Math.ceil(span/.33))
+  const level=u=>y+(end-y)*u
+  const arch=u=>level(u)-.09-.15*(2*u-1)**2
+  for(let j=0;j<=steps;j++){
+   const u=j/steps,p=point(u),h=level(u)
+   if(j===0||j===steps)put(0,p.x,h-.64,p.z,.081,.67,.081,0x735039,-heading(a,b),0,true)
+   if(!j)continue
+   const v=(j-1)/steps,q=point(v),l=level(v)
+   beam(q,p,l-.055,h-.055,.08,.072,0x875939,true)
+   beam(q,p,arch(v),arch(u),.048,.057,0xa47244,true)
+   const other=grid.space.at(at((u+v)/2,side?1.04:-.04))
+   if(other?.road||open(q,p))continue
+   for(const [r,z] of j===1?[[q,l],[p,h]]:[[p,h]])put(0,r.x,z+.023,r.z,.04,.151,.04,0x75482f,-heading(a,b))
+   beam(q,p,l+.078,h+.078,.022,.023,0x95643e)
+   beam(q,p,l+.144,h+.144,.026,.044,0xd29c61,true)
+  }
+ }
 }
