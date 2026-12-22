@@ -35,7 +35,7 @@ for(const path of files){
    const d=draft(game,c,grid,raw,{id,isolated},x=>site==='hill'?x*.09:0)
    if(d.error){blocked.push({index,id,error:d.error});continue}
    if(d.bad.length)partial++
-   if(d.work)Object.assign(c.cells,d.work.patch)
+   if(d.work){Object.assign(c.cells,d.work.patch);if(d.work.lots)Object.assign((c.free??={v:1,lots:{}}).lots,d.work.lots)}
    else assert.ok(commitFree(c,d))
    grid.syncFree(c)
    assert.ok(validFree(c,grid.base))

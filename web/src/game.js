@@ -363,6 +363,7 @@ export function quoteLine(g,c,id,plan,commit=false){
  if(commit&&!error){
   cost.forEach((v,j)=>stock[j]-=v)
   Object.assign(c.cells,plan.patch)
+  if(plan.deck&&plan.lots)Object.assign((c.free??={v:1,lots:{}}).lots,plan.lots)
  }
  return {cost,error}
 }

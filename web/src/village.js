@@ -690,7 +690,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  const names=preview?null:streetLabels(root)
  // Gardens follow the houses after each change, and a small garden button
  // in each block lets the player choose lanes, touching gardens or a court.
- let yardTimer=0,yardMesh=null,yards={plots:[],courts:[],fronts:[]}
+ let yardTimer=0,yardMesh=null,yards={plots:[],courts:[],fronts:[],paving:[]}
  const courtLayer=document.createElement('div')
  courtLayer.className='court-choices'
  if(!preview)root.append(courtLayer)
@@ -736,7 +736,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   yardTimer=0;closeCourt()
   refreshCrossings()
   if(yardMesh){yardMesh.parent?.remove(yardMesh);yardMesh.geometry.dispose();yardMesh=null}
-  if(!grid.space||!camp.free){yards={plots:[],courts:[],fronts:[]};courtLayer.replaceChildren();draw();return}
+  if(!grid.space||!camp.free){yards={plots:[],courts:[],fronts:[],paving:[]};courtLayer.replaceChildren();draw();return}
   const design=play?.game?.designs?.find(d=>d.id===camp.style)
   yards=backyards(grid,camp.cells,gardenStyle(camp.code,camp.center?.[1],design),camp.yards??{})
   yardMesh=yardSurface(yards,sample,deckMat,objects)??null
@@ -765,7 +765,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   crossLayer.replaceChildren(...nodes.map(n=>{
    const b=document.createElement('button')
    b.type='button';b.className='crossing-handle'
-   b.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a9 9 0 0 1 15-4l2 3m0-6v6h-6M21 15a9 9 0 0 1-15 4l-2-3m0 6v-6h6"/></svg>'
+   b.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>'
    b.title=b.ariaLabel=label('Resize roundabout')
    b.onpointerdown=e=>{if(!e.button&&e.isPrimary)widen(e,n,b)}
    b.onclick=e=>{
@@ -935,7 +935,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     continue
    }
    if(id==='quay'){active=-1;drawDeck(cell,cells,sample,put,camp.center[1]);continue}
-   if(isStreet(id)){if(!cell.fly&&!cell.tunnel&&!cell.graded&&!(l.free&&opened.length&&inSquare(l)))landscaping(i,cell,cells);continue}
+   if(isStreet(id)){if(!cell.fly&&!cell.tunnel&&!cell.graded&&!l.links?.some(j=>cells[j]?.id==='bridge')&&!(l.free&&opened.length&&inSquare(l)))landscaping(i,cell,cells);continue}
    if(id==='wall'){wallSegments(l,cell,posts);continue}
    if(id==='garden'){
     // Kitchen plot level with the ground: box edging, earthed-up rows.
@@ -1484,7 +1484,8 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   const edges=grid.lots[i].edges
   const edge=grid.lots[i].free?null:edges.reduce((a,b)=>edgeDistance(a,x,z)<edgeDistance(b,x,z)?a:b)
   const level=Math.max(0,Math.floor((hit.point.y-floorBase(i))*2))
-  return {i,edge,x,z,level,y:hit.point.y}
+  const surveyLot=free&&terrainOnly?hit.object.userData.lots[Math.floor(hit.faceIndex/4)].i:i
+  return {i,ground:surveyLot,edge,x,z,level,y:hit.point.y}
  }
  const tip=new T.Mesh(shapes[2],guideMat)
  tip.visible=false;tip.renderOrder=10;scene.add(tip)
@@ -1818,7 +1819,8 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  function inkPoint(e){
   const h=pick(e,true)
   if(!h)return
-  return {x:h.x,z:h.z,i:h.i}
+  // A bridge can begin or finish on a previously drawn approach.
+  return {x:h.x,z:h.z,i:h.i,ground:h.ground}
  }
  function tracePreview(raw,t,anchor){
   if(ghosts.children.length)resetPlan()
@@ -1863,13 +1865,11 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   if(!p){s.outside=true;return}
   s.outside=false
   const t={...tool(),alt:e.altKey}
-  if(s.touch){
-   const box=canvas.getBoundingClientRect()
-   status.style.left=Math.max(106,Math.min(box.width-106,e.clientX-box.left))+'px'
-   status.style.top=(e.clientY-box.top<130?e.clientY-box.top+50:e.clientY-box.top-82)+'px'
-   status.style.bottom='auto'
-   t.magnet=Math.min(1.9,28*8/(canvas.clientHeight*camera.zoom))
-  }
+  const box=canvas.getBoundingClientRect(),y=e.clientY-box.top
+  status.style.left=Math.max(106,Math.min(box.width-106,e.clientX-box.left))+'px'
+  status.style.top=(y<130?y+46:y-(s.touch?82:58))+'px'
+  status.style.bottom='auto'
+  if(s.touch)t.magnet=Math.min(1.9,28*8/(canvas.clientHeight*camera.zoom))
   if(t.id!==s.id){refresh();return}
   if(t.points)s.raw=pins.concat([p])
   else if(Math.hypot(e.clientX-s.x,e.clientY-s.y)>(s.touch?8:4)||s.raw.length>1)addSample(s,p,e,Math.max(.04,12/canvas.clientHeight/camera.zoom))
@@ -1971,7 +1971,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    if(!d?.hint){status.classList.add('invalid');play?.blocked?.()}
    return
   }
-  if(!d.tunnel&&!accepted&&d.rough&&!d.remove.size&&!d.projectPlan){
+  if(!d.refit&&!d.tunnel&&!accepted&&d.rough&&!d.remove.size&&!d.projectPlan){
    const raw=draft(play.game,camp,grid,d.rough,{...t,rough:true},sample)
    if(raw.free&&!raw.tunnel&&!raw.error&&!raw.bad.length&&!raw.remove.size&&!raw.square&&
       (d.good.length!==raw.good.length||d.good.some((q,k)=>q.some((p,i)=>distance(p,raw.good[k][i])>.055))))d.intermediate=raw

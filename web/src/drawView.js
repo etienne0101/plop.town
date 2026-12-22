@@ -39,16 +39,16 @@ export function hints(scene,sample){
   const flat=d.projectPlan?.kind==='plaza'||isStreet(id)||terrace(id)||['garden','pasture','marina'].includes(id)
   // Streets preview as a ribbon with its two edges; houses as boxes.
   // Problems are a soft red fill, never a mesh of thin red lines.
-  function shape(q,tint,ghost=true,outline=true,levels=1,graded=false){
+  function shape(q,tint,ghost=true,outline=true,levels=1,graded=false,building=false){
    const grade=graded&&roadbed(q,sample)
    const ground=(p,k)=>grade?grade[k===1||k===2?1:0]:sample(p.x,p.z)
    color.setHex(tint)
    let y=-Infinity
    for(const p of q)y=Math.max(y,sample(p.x,p.z))
-   const h=flat||!ghost?0:monument||(id==='wall'?.5:.06+.5*levels)
+   const h=flat&&!building||!ghost?0:monument||(id==='wall'?.5:.06+.5*levels)
    if(outline)for(let i=0;i<4;i++){
     const p=q[i],b=q[(i+1)%4],a=ground(p,i)+.035,c=ground(b,(i+1)%4)+.035
-    if(flat&&(i===1||i===3))continue
+    if(flat&&!building&&(i===1||i===3))continue
     line(p,a);line(b,c)
     if(h){
      line(p,y+h);line(b,y+h);line(p,a);line(p,y+h)
@@ -78,6 +78,7 @@ export function hints(scene,sample){
     face(o,y(o));face(b,y(b));face(a,y(a));line(a,y(a));line(b,y(b))
    }
   }
+  for(const {q,h} of d.refit??[])shape(q,0xffedbb,true,true,h,false,true)
   for(const q of d.cursor??[])shape(q,0xfff1c4,true,true)
   const cells=Object.values(d.patch??{})
   d.good.forEach((q,k)=>shape(q,d.under?.has(q)?0x9b8f80:tint,true,!d.error,cells[k]?.h,cells[k]?.graded))
@@ -327,6 +328,36 @@ export function roadSurface(grid,cells,sample,material,parent,added,squares={}){
    const lift=.034+.003*(rank[k.id]??3)
    for(let n=1;n<k.arc.length;n++){tri(k.corner,k.arc[n-1],k.arc[n],lift);tri(k.corner,k.arc[n],k.arc[n-1],lift)}
   }
+  // Two strokes ending at the same point leave a triangular notch on
+  // the outside of a bend. Sweep the kerb between the two end sections.
+  for(const i of roads){
+   const l=grid.lots[i]
+   if(!l.links?.length||cells[i].graded||cells[i].tunnel)continue
+   const [a,b]=axis(l)
+   for(const j of l.links){
+    if(j>=i||j<grid.base||cells[j].graded||cells[j].tunnel)continue
+    const [c,d]=axis(grid.lots[j])
+    for(const [p,q] of [[a,b],[b,a]])for(const [u,v] of [[c,d],[d,c]]){
+     if(distance(p,u)>.015)continue
+     const t=heading(q,p),delta=turn(heading(u,v)-t)
+     if(Math.abs(delta)<.04||Math.abs(delta)>2.35)continue
+     const start=t-Math.sign(delta)*Math.PI/2
+     const w0=distance(l.corners[0],l.corners[3])/2,w1=distance(...grid.lots[j].corners.slice(1,3))/2
+     const id=w0>=w1?cells[i].id:cells[j].id
+     for(const inset of [false,true]){
+      const r0=w0*(inset?1-2*kerbShare(cells[i].id):1),r1=w1*(inset?1-2*kerbShare(cells[j].id):1)
+      color.setHex(inset?carriage(id):0xd1c1a5);code=inset?paveCode[id]??3:9
+      let prev=move(p,start,r0)
+      for(let k=1;k<=10;k++){
+       const next=move(p,start+delta*k/10,r0+(r1-r0)*k/10)
+       tri(p,delta>0?prev:next,delta>0?next:prev,inset?.034+.003*(rank[id]??3):.021)
+       prev=next
+      }
+     }
+     code=0
+    }
+   }
+  }
   // Squares and roundabouts at crossings.
   for(const node of squareNodes(grid,squares,crossings(grid,cells))){
    const r=node.r
@@ -389,6 +420,20 @@ export function roadSurface(grid,cells,sample,material,parent,added,squares={}){
     const m=mix(p0,p1),t=side===0?heading(...axis(l)):heading(axis(l)[1],axis(l)[0]),R=distance(p0,p1)/2*(turn?1.15:.8)
     const o=move(m,t,turn?R*.42:0)
     if(ringAt(grid.space,o,R+.17)||grid.space?.near(o,it=>!it.road&&distance(it.l,o)<R+.55))continue
+    if(c.graded){
+     // Keep a level turnaround on the same retaining wall as the last bay.
+     const level=roadbed(l.corners,sample)[side===0?1:0]
+     const w=distance(p0,p1)/2
+     const arc=(u,r)=>move(m,t+(u-.5)*Math.PI,r)
+     const edge=(u,v)=>v?m:arc(u,w)
+     embankment(edge,[level,level],sample,wall3,10,true)
+     for(const [r,tint,y,kind] of [[w,0xd1c1a5,.021,9],[w*(1-2*kerbShare(c.id)),carriage(c.id),.033+.003*(rank[c.id]??3),paveCode[c.id]??3]]){
+      color.setHex(tint);code=kind
+      for(let k=0;k<20;k++)for(const p of [m,arc((k+1)/20,r),arc(k/20,r)])emit(p,y,p.x,p.z,level)
+     }
+     code=0
+     continue
+    }
     for(const [rr,tint,y,kind] of [[R+.12,0xd1c1a5,.022,9],[R*(1-2*kerbShare(c.id))+.12,carriage(c.id),.033+.003*(rank[c.id]??3),paveCode[c.id]??3]]){
      color.setHex(tint);code=kind
      for(let k=0;k<24;k++){const a=move(o,k*Math.PI/12,rr),b=move(o,(k+1)*Math.PI/12,rr);tri(o,a,b,y);tri(o,b,a,y)}
@@ -454,6 +499,19 @@ export function yardSurface(yards,sample,material,parent){
   }
  }
  const hash=i=>((i*2654435761)>>>0)%97
+ // Limestone shop forecourts with staggered paving and a flush border.
+ for(const {quad:q,i} of yards.paving??[]){
+  const at=(u,v)=>mix(mix(q[0],q[1],u),mix(q[3],q[2],u),v)
+  color.setHex(0xa59882);quad(q,.014)
+  const n=Math.max(1,Math.round(distance(q[0],q[3])/.17))
+  for(let j=0;j<n;j++)for(let k=0;k<5;k++){
+   const a=Math.max(0,(k-j%2*.5)/4),b=Math.min(1,(k+1-j%2*.5)/4)
+   if(b<=a)continue
+   const v=(j+.02)/n,w=(j+.98)/n
+   color.setHex([0xd9c9af,0xe4d6c2,0xd4c5ae][hash(i+j*7+k)%3])
+   quad([at(a+.004,v),at(b-.004,v),at(b-.004,w),at(a+.004,w)],.018)
+  }
+ }
  for(const p of yards.plots){
   const shared=p.court==='shared'
   color.setHex(shared?0x96b26a:[0x8cb35f,0x95ba66,0x86ad5b][hash(p.i)%3])

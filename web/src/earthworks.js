@@ -12,10 +12,10 @@ export function roadbed(q,sample){
 
 // Build the downhill shoulder and timber safety rails in the same static
 // mesh as the road. Keep the outer kerb continuous around a hairpin.
-export function embankment(at,deck,sample,wall,steps){
+export function embankment(at,deck,sample,wall,steps,cap=false){
  const xyz=(p,h)=>[p.x,h,p.z]
  const height=u=>deck[0]+(deck[1]-deck[0])*u
- for(const side of [0,1]){
+ for(const side of cap?[0]:[0,1]){
   const edge=u=>{
    const p=at(u,side),opposite=at(u,1-side),y=height(u)+.021
    const n=heading(opposite,p),drop=y-sample(p.x,p.z)
@@ -43,7 +43,7 @@ export function embankment(at,deck,sample,wall,steps){
    // Stop the fence where the grade levels off or changes side.
    if((a.drop+b.drop)/2>.075&&distance(a.rail,b.rail)>.005){
     post(a)
-    if(k===steps-1&&b.drop<=.075)post(b)
+    if(k===steps-1||b.drop<=.075)post(b)
     for(const h of [.043,.091]){
      const end=(s,y,offset=0)=>xyz(move(s.rail,s.n,offset),s.y+y)
      wall([end(a,h),end(b,h),end(b,h+.021),end(a,h+.021)],0x8b5732)

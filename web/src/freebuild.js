@@ -116,6 +116,13 @@ export function porchDraft(game,camp,grid,id,path,fill=false,bases,height,sample
   result.levels.set(i,gap)
   result.label='Ouverture · '+c.gap+' niveau'+(c.gap>1?'x':'')
  }
+ // On a drawn street, a sweep along the facade selects the starting
+ // bay. Only a stroke through the depth of the row can continue the arch.
+ if(!fill&&source&&ids.length>1&&grid.lots[first].free){
+  const sides=grid.lots[first].neighbors
+  const road=sides.findIndex(j=>isStreet(cells[j]?.id))
+  if(road>=0&&sides.indexOf(ids[1])%2!==road%2)ids.length=1
+ }
  if(source&&ids.length>1&&ids.every(i=>canArch(cells[i]))&&!fill){
   for(const [k,i] of ids.entries()){
    const sides=grid.lots[i].neighbors

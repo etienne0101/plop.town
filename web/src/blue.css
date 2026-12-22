@@ -360,7 +360,10 @@ body.at-window #village canvas:active{cursor:grabbing}
 .court-menu button:is(:hover,:focus-visible,[aria-pressed=true]){color:white;background:#2149b3}
 #village :is(.court-choice,.crossing-handle){position:absolute;left:0;top:0;pointer-events:auto;display:grid;place-items:center;width:32px;height:32px;box-sizing:border-box;padding:0;border-radius:50%;border:1px solid #ffffffde;color:white;background:linear-gradient(145deg,#ffffff70,#ffffff0a 58%),#18455780;backdrop-filter:blur(5px);box-shadow:inset 0 1px 3px #fffc,0 2px 7px #172a414d;opacity:0;transition:opacity .13s;cursor:grab;touch-action:none}
 #village .court-choice{cursor:pointer;background-color:#345f35aa}
-#village .crossing-handle:active{cursor:grabbing}
+#village .crossing-handle{color:#fff;background:linear-gradient(145deg,#fff5,transparent 50%),#18364f59;border-color:#ffffff9c;backdrop-filter:blur(10px) saturate(155%);box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 3px #fff3,0 2px 8px #102a3938}
+#village .crossing-handle svg{filter:drop-shadow(0 1px 1px #16374f66)}
+#village .crossing-handle:active{cursor:grabbing;background-color:#14365888}
+#village .crossing-handle:focus-visible{outline:2px solid white;outline-offset:3px}
 #village :is(.crossing-handle,.court-choice):is(.near,:hover,:focus-visible,:active){opacity:1}
 #village :is(.crossing-handle,.court-choice)[hidden]{display:none}
 @media(hover:none),(pointer:coarse){#village :is(.court-choice,.crossing-handle){width:48px;height:48px;opacity:.75}.court-menu button{min-height:48px}}

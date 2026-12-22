@@ -1,3 +1,4 @@
+import {porchDraft} from '../src/freebuild.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -310,6 +311,13 @@ test('Bridge plans preserve cost and both approaches across undo and redo',()=>{
  history.begin()
  assert.equal(quoteLine(game,town,'roman',d.work,true).error,'')
  history.end()
+ assert.ok(validFree(town,mesh.base))
+ assert.ok(Object.keys(town.free.lots).length>4)
+ mesh.syncFree(town)
+ assert.equal(new Set(streetGraph(mesh,town.cells).component.values()).size,1)
+ assert.deepEqual(mesh.lots.slice(mesh.base).map(l=>flatten(l.corners)),d.good.map(flatten))
+ const saved=readSave(JSON.stringify({...game,camps:[town]},(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v))
+ assert.deepEqual(saved.camps[0].free,town.free)
  const after=structuredClone(town.cells)
  assert.ok(history.move())
  assert.deepEqual(town.cells,{})
@@ -394,4 +402,142 @@ test('R-19. A descent keeps its hairpins onto the valley floor on the North Fini
   count++
  }
  assert.equal(count,1395)
+})
+
+test('B-4. A slit between shops widens the original bay without charging for a miniature shop',()=>{
+ for(const gap of [.08,.23,.46]){
+  reset()
+  const i=grid.base
+  c.free={v:1,lots:{}}
+  for(const [k,x] of [[i,-.5-gap/2],[i+1,.5+gap/2]]){
+   c.cells[k]={id:'butcher',h:3,homes:1}
+   c.free.lots[k]=flatten(box(pt(x,0),0,1,.88))
+  }
+  grid.syncFree(c)
+  const stock=c.stock.slice(),before=structuredClone(c.free),history=edits(c)
+  const d=build('butcher',[pt(0,0)])
+  assert.equal(d.intent.kind,'widen')
+  assert.deepEqual(c.free,before)
+  history.begin()
+  place(d)
+  history.end()
+  assert.equal(Object.keys(c.cells).length,2)
+  assert.deepEqual(c.stock,stock)
+  assert.equal(buildings(c.cells,grid).length,1)
+  assert.deepEqual(c.cells[i],{id:'butcher',h:3,homes:1})
+  assert.ok(history.move())
+  assert.deepEqual(c.free,before)
+  assert.ok(history.move(true))
+  assert.deepEqual(c.free.lots[i],d.lots[i])
+ }
+})
+
+test('B-3 and B-4. Both gables reach an oblique kerb without crossing it',()=>{
+ for(const side of [-1,1]){
+  reset()
+  place(build('pedestrian',[pt(-7,0),pt(7,0)]))
+  place(build('pedestrian',[pt(3.25,-4),pt(1.9,3)]))
+  const row=build('home',[pt(-3,side*.9),pt(1.62,side*.9)])
+  const last=row.good.at(-1),edge=last.filter(p=>p.x>1.75)
+  assert.equal(edge.length,2)
+  for(const v of edge)assert.ok(Math.abs(v.x+v.z*1.35/7-(3.25-4*1.35/7-.29*Math.hypot(1,1.35/7)))<.001)
+  for(const l of grid.lots.slice(grid.base))assert.ok(!overlaps(last,l.corners))
+  place(row)
+ }
+})
+
+test('B-4 and P6. A later street reshapes the end in preview, commit, undo and redo',()=>{
+ reset()
+ place(build('home',[pt(-4,0),pt(0,0)]))
+ const before=structuredClone(c.free),history=edits(c)
+ const d=build('roman',[pt(.9,-4),pt(1.6,4)])
+ assert.equal(d.refit?.length,1)
+ const [{i,q}]=d.refit
+ assert.deepEqual(c.free,before)
+ history.begin()
+ assert.ok(commitFree(c,d))
+ history.end()
+ assert.deepEqual(c.free.lots[i],flatten(q))
+ assert.ok(d.good.every(r=>!overlaps(q,r)))
+ assert.ok(history.move())
+ assert.deepEqual(c.free,before)
+ assert.ok(history.move(true))
+ assert.deepEqual(c.free.lots[i],flatten(q))
+})
+
+test('R-19. Fill follows the stroke on either side of a 56 percent hillside and stops mid-slope',()=>{
+ for(const sign of [-1,1]){
+  reset()
+  const height=(x,z)=>sign*(.56*z+.144*x)
+  for(const [a,b] of [[pt(-6,-1),pt(1,.15)],[pt(1,.15),pt(6,.65)]]){
+   const d=draft(game,c,grid,[a,b],{id:'roman',fillSlope:true},height)
+   assert.equal(d.reason,'Embankment')
+   assert.ok(distance(d.path.at(-1),b)<.001)
+   assert.ok(Object.values(d.patch).every(cell=>Number.isFinite(cell.point.deck)))
+   place(d)
+  }
+  assert.equal(new Set(streetGraph(grid,c.cells).component.values()).size,1)
+ }
+})
+
+test('B-16. Sweeping along free roofs opens one passage perpendicular to the street',()=>{
+ reset()
+ place(build('roman',[pt(-6,0),pt(6,0)]))
+ const row=build('home',[pt(-4,.9),pt(4,.9)])
+ place(row)
+ const path=new Map(Object.keys(row.patch).slice(2,5).map(i=>[+i,{}]))
+ const draft=porchDraft(game,c,grid,'home',path)
+ assert.equal(draft.levels.size,1)
+ assert.equal(draft.next.cells[path.keys().next().value].porch,1)
+})
+
+test('R-16. A circular plaza follows the loop and a wall leaves its centre open',()=>{
+ reset()
+ const loop=Array.from({length:65},(_,k)=>pt(3*Math.cos(k*Math.PI/32),3*Math.sin(k*Math.PI/32)))
+ const plaza=build('monument',loop,{kind:'plaza'}),wall=build('wall',loop)
+ for(const d of [plaza,wall])assert.equal(d.error,'')
+ assert.ok(plaza.good.length>20&&plaza.good.flat().every(p=>Math.hypot(p.x,p.z)<3.1))
+ assert.ok(wall.good.length>12&&wall.good.flat().every(p=>Math.hypot(p.x,p.z)>2.7))
+})
+
+test('R-20. Diagonal approaches meet both ends of the deck at 17 bearings in both directions',()=>{
+ const terrain={...field,water:Uint8Array.from(ids,i=>Number(Math.abs(X(i))<=1))}
+ const town={...c,center:[1,48],meshSeed:undefined,meshAngle:undefined,hubs:undefined,field:terrain,free:undefined,cells:{}}
+ const mesh=townMesh(town)
+ const at=(x,z)=>({x,z,i:mesh.nearest(x,z)})
+ for(const id of ['roman','pedestrian','avenue','path','boulevard'])for(let n=-8;n<=8;n++)for(const sign of [1,-1]){
+  town.cells={};delete town.free;town.stock=Array(5).fill(1e4);mesh.syncFree(town)
+  const d=draft(game,town,mesh,[at(-7*sign,-n*sign),at(7*sign,n*sign)],{id})
+  assert.equal(d.error,'')
+  assert.ok(d.work.approaches>=8)
+  assert.equal(quoteLine(game,town,id,d.work,true).error,'')
+  mesh.syncFree(town)
+  assert.ok(validFree(town,mesh.base))
+  assert.equal(new Set(streetGraph(mesh,town.cells).component.values()).size,1)
+  const points=Object.values(d.work.patch).filter(o=>o.id==='bridge').map(o=>o.point)
+  const extent=k=>Math.max(...points.map(p=>p[k]))-Math.min(...points.map(p=>p[k]))
+  assert.ok(extent('z')<=extent('x')*Math.tan(Math.PI/9))
+  for(const [k,q] of d.good.entries())assert.ok(!d.good.slice(k+1).some(r=>overlaps(q,r)))
+ }
+})
+
+test('R-20. A manual span accepts a diagonal pedestrian street from either landing',()=>{
+ reset()
+ const water=field.water.slice()
+ try{
+  const hub=grid.lots[grid.hubs[0]],at=x=>grid.lotAt(hub.col+x,hub.row)
+  for(let j=-1;j<=1;j++)field.water[at(j).r]=1
+  const bridge=build('bridge',[at(-2),at(2)],{kind:'stone',alt:true})
+  assert.equal(quoteLine(game,c,'bridge',bridge.work,true).error,'')
+  grid.syncFree(c)
+  for(const sign of [1,-1]){
+   const a=at(sign*2),t=heading(at(-2*sign),a)+.63
+   const b=pt(a.x+4*Math.cos(t),a.z+4*Math.sin(t))
+   const street=build('pedestrian',sign>0?[a,b]:[b,a])
+   assert.equal(street.error,'')
+   assert.ok(distance(sign>0?street.path[0]:street.path.at(-1),a)<.001)
+   place(street)
+   assert.equal(new Set(streetGraph(grid,c.cells).component.values()).size,1)
+  }
+ }finally{field.water.set(water)}
 })

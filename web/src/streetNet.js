@@ -605,6 +605,25 @@ export function plan(space,grid,raw,id,{alt=false,rough=false,read}={}){
   // Where the stroke heads, about 6 m from its end.
   let toward=p
   for(let j=k;end?j>=0:j<pts.length;j+=end?-1:1){toward=pts[j];if(distance(p,toward)>.5)break}
+  // A manually placed span may have no approach yet. Continue its real
+  // centre line, ignoring the bearing of the underlying survey parcel.
+  const bank=space.near(p,o=>o.cell.id==='bridge'&&o.cell.point&&distance(p,o.cell.point)<.92&&
+   !space.near(o.cell.point,n=>n.road&&n.l.free&&distance(o.cell.point,project(o.cell.point,n.a,n.b))<.08))
+  if(bank){
+   const prev=space.near(bank.l,o=>o.cell.id==='bridge'&&o.cell.next===bank.l.i)
+   const next=bank.cell.next!=null&&space.near(bank.l,o=>o.l.i===bank.cell.next)
+   const m=bank.cell.point,inner=(prev||next)?.cell?.point
+   if(inner&&(!prev||!next)&&Math.cos(heading(m,toward)-heading(inner,m))>-.1){
+    const t=heading(inner,m),w=bank.cell.kind==='double'?.53:.48
+    const lead=move(m,t,Math.min(.85,distance(m,pts[end?0:pts.length-1])*.33))
+    if(end)control.splice(-1,1,lead,m)
+    else control.splice(0,1,m,lead)
+    pinned[end]=[move(m,t-right,w),move(m,t+right,w)]
+    if(end)pinned[end].reverse()
+    meets[end]={kind:'continue',lot:bank.l.i}
+    continue
+   }
+  }
   // A dead end less than a bay away carries on when the stroke leaves it
   // forward or sideways. Beyond one bay this is a separate road.
   const cont=freeEnd(space,grid,p,1)

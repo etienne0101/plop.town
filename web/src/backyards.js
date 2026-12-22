@@ -6,6 +6,7 @@
 // closed on every side start shared. Nothing here changes the lots: the
 // gardens are only drawn, so old towns gain them without a migration.
 import {closedRows} from './courtDrawing.js'
+import {isShop} from './commerce.js'
 import {canArch} from './game.js'
 import {distance,heading,mix,move,overlaps} from './stroke.js'
 
@@ -68,16 +69,20 @@ function inside(q,p){
 
 export function backyards(grid,cells,{back=.8,trees=true}={},choices={}){
  const space=grid.space
- if(!space)return {plots:[],courts:[],fronts:[]}
- const plots=[],fronts=[],closed=closedRows(grid,cells,choices)
+ if(!space)return {plots:[],courts:[],fronts:[],paving:[]}
+ const plots=[],fronts=[],paving=[],closed=closedRows(grid,cells,choices)
  for(const key in cells){
   const i=+key,l=grid.lots[i],c=cells[key]
   if(!l?.free||!housing(c))continue
-  const q=l.corners,k=frontEdge(q,space)
-  if(k<0)continue
+  const q=l.corners,shop=isShop(c.id)
+  let k=frontEdge(q,space)
+  if(k<0){
+   if(!shop)continue
+   k=2
+  }
   const front=[q[k],q[(k+1)%4]],dir=heading(l,mix(...front))
   const ahead=room(space,mix(...front),dir,i,.7)
-  if(ahead.d>.12&&ahead.d<.7&&!ahead.house)fronts.push({i,quad:[move(front[1],dir,ahead.d-.03),move(front[0],dir,ahead.d-.03),...front]})
+  if(ahead.d>.12&&ahead.d<.7&&!ahead.house)(shop?paving:fronts).push({i,quad:[move(front[1],dir,ahead.d-.03),move(front[0],dir,ahead.d-.03),...front]})
   if(closed.members.has(i))continue
   // A house with a street along one of its sides stands on a corner.
   const sides=[(k+1)%4,(k+3)%4].map(s=>{const m=mix(q[s],q[(s+1)%4]);return space.near(m,o=>o.road&&distance(m,o.l)<.75&&inside(o.q,move(m,heading(mix(q[k],q[(k+1)%4]),m),.12)))})
@@ -85,6 +90,14 @@ export function backyards(grid,cells,{back=.8,trees=true}={},choices={}){
   const b0=q[(k+3)%4],b1=q[(k+2)%4],f0=q[k],f1=q[(k+1)%4]
   const t0=heading(f0,b0),t1=heading(f1,b1),tm=heading(mix(f0,f1),mix(b0,b1))
   const reach=[room(space,b0,t0,i,back*2+lane),room(space,mix(b0,b1),tm,i,back*2+lane),room(space,b1,t1,i,back*2+lane)]
+  if(shop){
+   const depth=Math.min(.52,...reach.map(r=>r.d*.5-.025))
+   if(depth>.08){
+    const quad=[b0,b1,move(b1,t1,depth),move(b0,t0,depth)]
+    if(!space.near(mix(b0,b1),o=>o.l.i!==i&&overlaps(quad,o.q)))paving.push({i,quad})
+   }
+   continue
+  }
   const facing=reach.some(r=>r.house&&r.d<back*2+lane)
   // Facing another row: share the room, leaving the lane between. Depth
   // is measured at each back corner, which neighbours share, so the far
@@ -141,6 +154,7 @@ export function backyards(grid,cells,{back=.8,trees=true}={},choices={}){
   const s=Math.min(lane/2,.11)
   p.quad=[p.quad[0],p.quad[1],move(p.quad[2],heading(p.quad[1],p.quad[2]),s),move(p.quad[3],heading(p.quad[0],p.quad[3]),s)]
  }
- return {plots:[...plots,...closed.plots],courts:[...courts,...closed.courts],fronts,trees}
+ for(const plot of closed.plots)(isShop(cells[plot.i].id)?paving:plots).push(plot)
+ return {plots,paving,courts:[...courts,...closed.courts],fronts,trees}
 }
 export const courtKinds=['lane','joined','shared']

@@ -118,7 +118,7 @@ const finish={woodDeck:0,flowerDeck:0}
 const streetStyles={}
 let routeMode=''
 const placement=()=>storage.getItem('plop.placement.'+selected)??(detached(selected)?'alone':'row')
-let bore=false,elevated=false,porchMode=false,cameraOpen=false
+let fillSlope=false,bore=false,elevated=false,porchMode=false,cameraOpen=false
 let tab='buildings',variant='wild',bridgeKind='wood',freePier=false,linear=false,folded=false,picked=false
 const freeTool=()=>['quay','port'].includes(selected)?freePier:!!g.catalog[selected]&&!porchMode&&!elevated&&!routeMode
 const shortcuts=Object.keys(categories)
@@ -161,7 +161,7 @@ function toolbar(c){
  const porch=arches?btn('porch',icon('arch',16)+'Porche','mode','aria-pressed="'+!!porchMode+'"')+(porchMode?['Open arch','Fill arch'].map((v,k)=>btn('arch:'+k,icon(k?'fill':'arch',16)+label(v),'mode','aria-pressed="'+(porchMode===k+1)+'"')).join(''):''):''
  const variants=selected==='pasture'?herdNames:profiles[selected]
  const design=variants&&selected!=='cycleway'&&!(selected==='boulevard'&&streetStyles.boulevard===2)&&(!elevated||selected==='pedestrian'&&streetStyles.pedestrian===2)?'<select class="street-style" aria-label="'+(selected==='pasture'?'Troupeau':'Profil de rue')+'">'+variants.map((name,k)=>'<option value="'+k+'" '+(k===(streetStyles[selected]??0)?'selected':'')+'>'+name+'</option>').join('')+'</select>':terrace(selected)?finishes[selected].map((label,k)=>btn('finish:'+k,label,'mode','aria-pressed="'+(finish[selected]===k)+'"')).join(''):arches&&!porchMode?['row','alone'].map((v,k)=>btn('placement:'+v,label(k?'Detached':'In a row'),'mode','aria-pressed="'+(placement()===v)+'"')).join(''):''
- const bridgeMode=isStreet(selected)&&!crossing?btn('elevated',label('Bridge'),'mode','aria-pressed="'+elevated+'"')+btn('bore','Tunnel','mode','aria-pressed="'+bore+'"'):''
+ const bridgeMode=isStreet(selected)&&!crossing?btn('elevated',label('Bridge'),'mode','aria-pressed="'+elevated+'"')+btn('fillSlope',label('Embankment'),'mode','aria-pressed="'+fillSlope+'"')+btn('bore','Tunnel','mode','aria-pressed="'+bore+'"'):''
  const duty=['wall','fortress'].includes(selected)?garrison(c.cells):null
  const military=selected==='wall'?['Mur simple','Mur fortifié'].map((s,k)=>btn('walltype:'+k,s,'mode','aria-pressed="'+(!!k===fortified)+'"')).join(''):selected==='fortress'?modules.map((s,k)=>btn('module:'+k,s,'mode','aria-pressed="'+(fortPart===k)+'"')).join(''):''
  const hint=porchMode?porchMode===2?'Select an archway to fill one level.':'Select a building to open a passage.':
@@ -689,7 +689,7 @@ async function enter(c,source='open'){
   returnView=null
   if(history.state?.plopGlobe)history.back()
  }
- current=c;routeMode='';bore=elevated=porchMode=false;tab='buildings'
+ current=c;routeMode='';fillSlope=bore=elevated=porchMode=false;tab='buildings'
  firstHouse=!Object.keys(c.cells).length
  folded=!!reason(g,c,'home')
  selected=folded?'nav':'home'
@@ -704,7 +704,7 @@ async function enter(c,source='open'){
    commitFree(c,plan)
    firstHouse=false
    const action=plan.access?'path':selected
-   model.redraw(action,null,false,plan.square?undefined:plan)
+   model.redraw(action,null,false,plan.square||plan.refit?undefined:plan)
    if(isStreet(action))nameStreetsLater(c,grid,Object.keys(plan.patch).map(Number),plan.square)
    save()
    if(selected==='home'&&!Object.values(g.catalog).some(b=>b.requires==='home')){
@@ -780,7 +780,7 @@ async function enter(c,source='open'){
  }
  model=village($('#village'),c,(...args)=>{
   if(dialog.classList.contains('inspecting'))return false
-  if(!dragging)historyLog.begin(args[3]?.building&&!args[3].levels?args[0]:args[3]?.free&&!args[3].projectPlan&&!args[3].square?[...args[0],...args[3].remove]:selected==='home'&&!args[3]&&!args[4]&&Number.isInteger(args[0])?args[0]:undefined,args[3]?.intermediate,args[3]?.tunnel)
+  if(!dragging)historyLog.begin(args[3]?.building&&!args[3].levels?args[0]:args[3]?.free&&!args[3].projectPlan&&!args[3].square?[...args[0],...args[3].remove,...(args[3].refit??[]).map(o=>o.i)]:selected==='home'&&!args[3]&&!args[4]&&Number.isInteger(args[0])?args[0]:undefined,args[3]?.intermediate,args[3]?.tunnel)
   const result=modify(...args)
   const action=args[3]?.access?'path':selected
   if(result&&!args[4]&&action!=='remove'){
@@ -791,7 +791,7 @@ async function enter(c,source='open'){
   if(result!==null)metrics.build(args[4]?'remove':action,result,g.day,freeTool()?'free':'grid')
   if(!dragging)historyLog.end()
   return result
- },false,()=>dialog.classList.contains('inspecting')?{id:'nav'}:({id:selected,bore:bore&&isStreet(selected),fortified,fortPart,profile:streetStyles[selected]??0,routeMode,finish:finish[selected],sketch:!elevated&&!routeMode&&!porchMode&&!!g.catalog[selected],points:linear,isolated:canArch({id:selected})&&placement()==='alone',elevated:elevated&&isStreet(selected)&&!['bridge','quay'].includes(selected),fill:porchMode===2,porch:!!porchMode&&!folded&&!!g.catalog[selected]&&canArch({id:selected}),kind:selected==='bridge'?bridgeKind:variant,free:freeTool(),linear:touchUI.matches||linear||selected==='pedestrian'&&streetStyles.pedestrian===3||!!routeMode||selected==='cycleway',unit:g.catalog[selected]?.cost,price,quote:plan=>quoteLine(g,c,selected,plan)}),{
+ },false,()=>dialog.classList.contains('inspecting')?{id:'nav'}:({id:selected,fillSlope,bore:bore&&isStreet(selected),fortified,fortPart,profile:streetStyles[selected]??0,routeMode,finish:finish[selected],sketch:!elevated&&!routeMode&&!porchMode&&!!g.catalog[selected],points:linear,isolated:canArch({id:selected})&&placement()==='alone',elevated:elevated&&isStreet(selected)&&!['bridge','quay'].includes(selected),fill:porchMode===2,porch:!!porchMode&&!folded&&!!g.catalog[selected]&&canArch({id:selected}),kind:selected==='bridge'?bridgeKind:variant,free:freeTool(),linear:touchUI.matches||linear||selected==='pedestrian'&&streetStyles.pedestrian===3||!!routeMode||selected==='cycleway',unit:g.catalog[selected]?.cost,price,quote:plan=>quoteLine(g,c,selected,plan)}),{
   game:g,save,
   scenery:offline||c.generated?null:async()=>{
    const key=sessionStorage.getItem(keySlot),preset=import.meta.env.VITE_MAPTILER_STYLE
@@ -804,7 +804,7 @@ async function enter(c,source='open'){
    if(id==='nav')return navigate()
    if(id==='remove'){folded=false;selected=id;model.refresh();render();return}
    selected=id;tab=categoryOf(id)
-   folded=bore=elevated=porchMode=false;linear=false;routeMode=''
+   folded=fillSlope=bore=elevated=porchMode=false;linear=false;routeMode=''
    if(id!=='remove')lastTool[tab]=id
    model.refresh();render()
    dock.querySelector('.items .gold')?.scrollIntoView({block:'nearest',inline:'nearest'})
@@ -859,8 +859,9 @@ document.addEventListener('click',async e=>{
  case 'campPanel':return manage()
  case 'finish':finish[selected]=+id;model.refresh();render();break
  case 'placement':storage.setItem('plop.placement.'+selected,id);model.refresh();render();break
- case 'bore':routeMode='';elevated=false;bore=!bore;model.refresh();render();break
- case 'elevated':routeMode='';bore=false;elevated=!elevated;model.refresh();render();break
+ case 'fillSlope':routeMode='';bore=elevated=false;fillSlope=!fillSlope;model.refresh();render();break
+ case 'bore':routeMode='';fillSlope=elevated=false;bore=!bore;model.refresh();render();break
+ case 'elevated':routeMode='';fillSlope=bore=false;elevated=!elevated;model.refresh();render();break
  case 'camera':{
   cameraOpen=!cameraOpen
   const control=tools.querySelector('[data-act=camera]')
@@ -871,7 +872,7 @@ document.addEventListener('click',async e=>{
  case 'porch':porchMode=porchMode?false:1;model.refresh();render();break
  case 'arch':porchMode=+id+1;model.refresh();render();break
  case 'draw':if(['quay','port'].includes(selected))freePier=!freePier;model.refresh();render();break
- case 'trail':bore=false;routeMode=routeMode?'':'trail';model.refresh();render();break
+ case 'trail':fillSlope=bore=false;routeMode=routeMode?'':'trail';model.refresh();render();break
  case 'mode':linear=!linear;model.refresh();render();break
  case 'undo':case 'redo':undo(kind==='redo');break
  case 'nav':document.body.classList.remove('extras-open');navigate();break
@@ -967,7 +968,7 @@ document.addEventListener('click',async e=>{
  case 'farms':case 'services':case 'industry':case 'ways':case 'shops':case 'buildings':case 'garden':case 'monument':{
   document.body.classList.remove('extras-open')
   if(tab===kind&&!folded&&selected!=='remove'&&!(picked&&tab==='ways')){navigate();break}
-  routeMode='';bore=elevated=porchMode=false;folded=false;tab=kind;picked=false
+  routeMode='';fillSlope=bore=elevated=porchMode=false;folded=false;tab=kind;picked=false
   selectTab(current)
   render()
   const row=dock.querySelector('.items')
@@ -977,18 +978,18 @@ document.addEventListener('click',async e=>{
   dock.querySelector('.chosen')?.scrollIntoView({block:'nearest',inline:'nearest'})
   model.refresh();break}
  case 'variant':lastTool[tab]=variant=id;selected=toolId(id);porchMode=false;render();model.refresh();break
- case 'span':picked=true;bore=elevated=false;bridgeKind=id;selected=lastTool[tab]='bridge';folded=false;render();model.refresh();break
+ case 'span':picked=true;fillSlope=bore=elevated=false;bridgeKind=id;selected=lastTool[tab]='bridge';folded=false;render();model.refresh();break
  case 'module':fortPart=+id;render();model.refresh();break
  case 'walltype':fortified=!!+id;render();model.refresh();break
  case 'greenway':
   routeMode=''
-  streetStyles.boulevard=2;selected=lastTool.ways='boulevard';bore=elevated=false;folded=false;picked=true
+  streetStyles.boulevard=2;selected=lastTool.ways='boulevard';fillSlope=bore=elevated=false;folded=false;picked=true
   render();model.refresh();break
  case 'choose':
   routeMode=''
   if(id==='boulevard'&&streetStyles[id]===2)streetStyles[id]=0
   picked=isStreet(id)
-  bore=elevated=porchMode=false;folded=false;selected=id
+  fillSlope=bore=elevated=porchMode=false;folded=false;selected=id
   if(id!=='remove')lastTool[tab]=id
   render();model.refresh()
   if(id==='port'&&!freePier)say(model.coast())

@@ -43,3 +43,15 @@ test('Regional habits: front gardens in English speaking countries, small yards 
  for(const q of row.good)assert.ok(Math.min(q[0].z,q[1].z)>.46+.25)
  assert.ok(backyards(grid,c.cells,gardenStyle('GB-ENG',52)).fronts.length>=6)
 })
+
+test('Shops have paving on both sides of a setback and never a residential hedge',()=>{
+ for(const id of ['butcher','cafe','bakery','cheese']){
+  const {c,grid,build}=town('GB-ENG')
+  build('roman',line(pt(-6,0),pt(6,0)))
+  const row=build(id,line(pt(-3,1.2),pt(3,1.2)))
+  const yards=backyards(grid,c.cells,gardenStyle(c.code,52))
+  assert.equal(yards.plots.length+yards.fronts.length,0)
+  assert.equal(yards.paving.length,2*row.good.length)
+  for(const p of yards.paving)for(const l of grid.lots.slice(grid.base))assert.ok(!overlaps(p.quad,l.corners))
+ }
+})

@@ -1,5 +1,5 @@
 import {roadbed,boreThrough} from './earthworks.js'
-import {previewIsland,squareNodes,ringAt} from './roundabouts.js'
+import {previewIsland,squareNodes,ringAt,squareKey} from './roundabouts.js'
 import {shore,bridgeClear,seaward} from './shoreBuilding.js'
 import {raster} from './mesh.js'
 import {resolveIntent,lineError} from './intent.js'
@@ -10,8 +10,8 @@ import {quoteLine,canArch} from './game.js'
 import {crossing,chord} from './waterfront.js'
 import {pierPlan} from './marina.js'
 import {spatial,centre,extraLots,roadWidth,crossings} from './footprints.js'
-import {interpret,segments,distance,move,heading,project,mix,box,overlaps,flatten,validQuad,turn} from './stroke.js'
-import {attach} from './joinery.js'
+import {interpret,segments,distance,move,heading,project,mix,box,overlaps,flatten,corners,validQuad,turn} from './stroke.js'
+import {attach,fitEnd,fitExisting} from './joinery.js'
 import {plan as planStreet,lotsAlong,centreLine,readStroke,fillet,soften,halfWidth,minimumRadius,serpentine} from './streetNet.js'
 import {frontRow,streetBlock} from './frontage.js'
 import {gardenStyle} from './backyards.js'
@@ -61,16 +61,25 @@ function perpendicular(c,grid,from,to){
  const t=Math.atan2(z,x),angle=Math.cos(t-heading(from,to))
  if(angle>.94||angle<.2)return
  const centre=mix(from,to),reach=distance(from,to)/2+2
- const survey=p=>grid.lots[grid.nearest(p.x,p.z,l=>!l.free)]
- const run=chord(grid,survey(move(centre,t,-reach)),survey(move(centre,t,reach)))
+ // Walk from the two known banks, keeping the search local to the span.
+ const survey=(p,lot)=>{
+  for(let k=0;k<64;k++){
+   let best=lot
+   for(const i of lot.neighbors)if(i>=0&&distance(p,grid.lots[i])<distance(p,best))best=grid.lots[i]
+   if(best===lot)break
+   lot=best
+  }
+  return lot
+ }
+ const run=chord(grid,survey(move(centre,t,-reach),from),survey(move(centre,t,reach),to))
  const wet=s=>c.field.water[s.lot.r],i=run.findIndex(wet),j=run.findLastIndex(wet)
  if(i<=0||j>=run.length-1)return
  const a=run[i-1].lot,b=run[j+1].lot
- if(distance(a,b)>=distance(from,to)||Math.cos(t-heading(a,b))<.94)return
+ if(distance(a,b)>distance(from,to)+1||Math.cos(t-heading(a,b))<.94)return
  return [a,b]
 }
 function works(c,grid,path,id,t,sample,game){
- const a=path[0],b=path.at(-1),start=grid.lots[a.i],end=grid.lots[b.i]
+ const a=path[0],b=path.at(-1),start=grid.lots[a.ground??a.i],end=grid.lots[b.ground??b.i]
  if(!start||!end||start.free||end.free||start===end)return ['port','marina','quay','bridge'].includes(id)?{error:'No room here'}:undefined
  const wet=l=>c.field.water[l.r]
  if(id==='marina'||id==='port'||id==='quay'&&(wet(end)&&!wet(start)||t.free)){
@@ -109,13 +118,12 @@ function works(c,grid,path,id,t,sample,game){
  const first=steps.findIndex(s=>wet(s.lot)),last=steps.findLastIndex(s=>wet(s.lot))
  if(id!=='bridge'&&(first<1||last>=steps.length-1))return
  let from=id==='bridge'?start:steps[first-1].lot,to=id==='bridge'?end:steps[last+1].lot
- let approaches=steps
  if(!t.alt){
   const span=perpendicular(c,grid,from,to)
   if(span){
    const connectors=[...chord(grid,start,span[0]),...chord(grid,span[1],end)]
    if(connectors.every(({lot})=>lot.open&&!wet(lot)&&(!c.cells[lot.i]||isStreet(c.cells[lot.i].id)))){
-    from=span[0];to=span[1];approaches=connectors
+    from=span[0];to=span[1]
    }
   }
  }
@@ -129,18 +137,51 @@ function works(c,grid,path,id,t,sample,game){
    const i=run.findIndex(o=>wet(o.lot)),j=run.findLastIndex(o=>wet(o.lot))
    if(i<=0||j>=run.length-1)continue
    const next=crossing(c,grid,run[i-1].lot,run[j+1].lot,'bridge',game.rules.span,t.blocked,kind)
-   if(!next.error)return {...next,deck:true,alternative:true}
+   if(!next.error){
+    if(id==='bridge')return {...next,alternative:true}
+    const connected=approaches({...next,alternative:true},run[i-1].lot,run[j+1].lot)
+    if(!connected.error)return connected
+   }
   }
  }
  if(plan.error||id==='bridge')return plan
- plan.deck=true
- plan.approaches=0
- for(const {lot} of approaches){
-  if(plan.patch[lot.i]||isStreet(c.cells[lot.i]?.id))continue
-  if(!lot.open||c.cells[lot.i])return {error:'No room here'}
-  plan.patch[lot.i]={id,h:1,profile:t.profile};plan.approaches++
+ return approaches(plan,from,to)
+
+ // The deck retains its survey IDs for shipping and demolition. Only the
+ // two dry approaches use free coordinates, tangent to the deck at each end.
+ function approaches(plan,left,right){
+  plan.deck=true
+  plan.approaches=0
+  plan.lots={}
+  let i=grid.base
+  for(const [bank,other,tip] of [[left,right,a],[right,left,b]]){
+   const len=distance(bank,tip)
+   if(len<.18||bank.i===tip.i)continue
+   const t0=heading(other,bank)
+   const lead=move(bank,t0,Math.min(len*.4,1.25))
+   const curve=Array.from({length:17},(_,k)=>mix(mix(bank,lead,k/16),mix(lead,tip,k/16),k/16))
+   const w=plan.kind==='double'?.53:.48
+   const first=[normal(bank,t0,-w),normal(bank,t0,w)]
+   const valid=q=>validQuad(q,.03,.999)&&q.every((v,k)=>distance(v,q[(k+1)%4])<=3)
+   let run=lotsAlong(curve,id,{first})
+   if(!run.every(valid))run=lotsAlong([bank,tip],id,{first})
+   if(!run.every(valid))run=lotsAlong([bank,tip],id)
+   let length=0
+   for(const q of run){
+    const m=centre(q)
+    if(!valid(q)||q.some(v=>Math.max(Math.abs(v.x),Math.abs(v.z))>72)||
+       c.field.water[raster(m.x,m.z)]||grid.space.near(m,o=>overlaps(q,o.q)&&!plan.patch[o.l.i]&&!o.road))return {error:'No room here'}
+    if(grid.space.near(m,o=>o.road&&distance(m,project(m,o.a,o.b))<halfWidth(o.cell.id)))break
+    while(c.cells[i])i++
+    if(i>=grid.base+extraLots)return {error:'No room here'}
+    plan.lots[i]=flatten(q)
+    plan.patch[i++]={id,h:1,profile:t.profile}
+    length+=distance(mix(q[0],q[3]),mix(q[1],q[2]))
+   }
+   plan.approaches+=Math.ceil(length-.001)
+  }
+  return plan
  }
- return plan
 }
 // Map a row-major garden to four equal runs along the drawn boundary.
 // Blend opposite edges, subtracting the bilinear corner contribution.
@@ -231,6 +272,7 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
   }
   if(house&&!isolated&&!read?.closed){
    const nearby=p=>space.near(p,o=>o.l.free&&o.cell.id===id&&!o.cell.detached&&o.cell.zone==null)
+   if(raw.length===1&&nearby(first))offer('widen',2,()=>run('widen'))
    if(nearby(first))offer('extension',1.75,()=>run('extension',read))
    if(raw.length>1&&nearby(last))offer('join',1.68,()=>run('extension',read,raw.slice().reverse()))
   }
@@ -270,6 +312,14 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
    if(!k)break
   }
  }
+ if(road&&d.free&&!d.square&&!d.error&&!d.tunnel&&!d.remove.size&&d.good.length){
+  const changes=fitExisting(space,d.good,cell=>canArch(cell)&&!detached(cell.id))
+  const safe=changes.filter(({q})=>{
+   const heights=q.map(p=>sample(p.x,p.z))
+   return Math.max(...heights)-Math.min(...heights)<.24&&q.every(p=>!c.field.water[raster(p.x,p.z)])
+  })
+  if(safe.length)d.refit=safe
+ }
  d.intent.closed=!!read?.closed
  if(!d.error&&!d.work&&!d.projectPlan&&!d.square&&!d.snap&&!d.remove.size&&raw.length>2&&read&&
     (read.perfect||miss>.018)&&!d.alternative)d.rough=raw.map(({x,z,i})=>({x,z,i}))
@@ -305,9 +355,10 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   if(work){
    if(!work.patch)bad.push(box(mix(first,raw.at(-1)),heading(first,raw.at(-1)),distance(first,raw.at(-1)),.52))
    if(work.patch)for(const key in work.patch){
+    if(work.lots?.[key]){good.push(corners(work.lots[key]));continue}
     const q=grid.lots[key].corners
     if(space.near(grid.lots[key],o=>o.l.free&&!o.road&&overlaps(o.q,q)))work.error='No room here'
-    good.push(q)
+    if(!work.deck)good.push(q)
    }
    if(work.patch&&work.kind&&!bridgeClear(space,Object.values(work.patch).filter(v=>v.id==='bridge').map(v=>v.point)))work.error='Bridges too close'
    const quote=quoteLine(game,c,id,work)
@@ -328,7 +379,9 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   const p=centre(q)
   if(!road&&space.rings){
    const ring=ringAt(space,p,2)
-   if(ring&&(distance(ring.p,p)<ring.r+.11||q.some((a,k)=>distance(ring.p,project(ring.p,a,q[(k+1)%4]))<ring.r+.11)))return 'No room here'
+   // An automatic crossing apron can shrink to its new corner houses.
+   // Preserve the player's chosen radius and all traffic islands.
+   if(ring&&(ring.arms.length>4||c.squares?.[squareKey(ring.p)]!=null)&&(distance(ring.p,p)<ring.r+.11||q.some((a,k)=>distance(ring.p,project(ring.p,a,q[(k+1)%4]))<ring.r+.11)))return 'No room here'
   }
   let apron
   let high=-Infinity,low=Infinity,wild=false
@@ -375,11 +428,23 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
  const test=q=>site(q)
  function hillside(errors){
   const h=v=>sample(v.x,v.z)
-  if(!t.surface){
+  if(!t.surface&&!t.fillSlope){
    const under=boreThrough(shapes,errors,sample,climb,t.bore)
    if(under&&shapes.every(q=>!site(q,true,undefined,true)))return {quads:shapes,under,path,reason:'Tunnel through the hill'}
   }
   if(t.bore||!errors.some(Boolean))return
+  // Preserve the drawn axis when a short final leg cannot fit a turn.
+  // Limit the longitudinal grade separately from the retaining height.
+  const fill=()=>{
+   for(const q of shapes){
+    const a=mix(q[0],q[3]),b=mix(q[1],q[2])
+    const [lo,hi]=roadbed(q,sample)
+    if(Math.abs(hi-lo)>distance(a,b)*Math.max(climb,.42)+.0001||
+       Math.max(lo-h(q[0]),lo-h(q[3]),hi-h(q[1]),hi-h(q[2]))>.84)return
+   }
+   return {quads:shapes,path,reason:'Embankment'}
+  }
+  if(t.fillSlope)return fill()
   // Keep level approaches. Recomputing the whole stroke after reaching
   // the valley floor can move a successful hairpin across a shoreline.
   const start=errors.indexOf('Too steep'),end=errors.lastIndexOf('Too steep')
@@ -398,7 +463,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
     return {quads,path:points,reason:'Switchbacks'}
    }
   }
-  return climbBetween(path[0],path.at(-1),net.first,net.last,[])
+  return climbBetween(path[0],path.at(-1),net.first,net.last,[])??fill()
  }
  function climbBetween(a,b,first,last,kept){
   const h=v=>sample(v.x,v.z)
@@ -426,6 +491,31 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
    return {quads,path:way,reason:'Switchbacks'}
   }
  }
+ if(mode==='widen'){
+  // A slit too narrow for another facade belongs to the existing bay.
+  // Keep its ID, shop, floors and occupants, including across undo.
+  let change
+  space.near(first,o=>{
+   if(!o.l.free||o.cell.id!==id||o.cell.detached||o.cell.apron||o.cell.zone!=null)return
+   for(let k=0;k<4;k++){
+    const a=o.q[k],b=o.q[(k+1)%4]
+    if(distance(first,project(first,a,b))>=.48||a.faces.length>1||b.faces.length>1)continue
+    const i=o.l.i
+    remove.add(i)
+    const next=fitEnd(space,o.q,k,q=>!test(q)&&q.every((v,j)=>{
+     const w=q[(j+1)%4]
+     return (w.x-v.x)*(first.z-v.z)>=(w.z-v.z)*(first.x-v.x)-1e-6
+    }),.48)
+    if(next){
+     change={free:true,good:[next],bad,remove,patch:{[i]:o.cell},lots:{[i]:flatten(next)},path,
+      quote:{cost:[0,0,0,0,0]},error:'',reason:'Extends the building',snap:{join:'widen'}}
+     return true
+    }
+    remove.delete(i)
+   }
+  })
+  return change
+ }
  if(single&&['college','castle','manor','market','fortress'].includes(id)&&mode==='estate'){
   const side=near&&dot(near.p,first,ref+right)<0?-1:1
   const centre=near?normal(near.p,ref,side*(halfWidth(near.cell.id)+.65)):first
@@ -436,7 +526,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
    shapes.push(box(normal(move(centre,facing,i),facing,j),facing,1,1))
   }
  }else if(zone||id==='pasture'){
-  area=zonePlots(path,ref,id!=='monument');shapes=area.shapes
+  area=zonePlots(path,ref,id!=='monument'||t.kind==='plaza');shapes=area.shapes
  }else if(mode==='infill'){
   shapes=[lot.corners]
  }else if(road&&!wall){
@@ -497,6 +587,22 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
    shapes=segments(path,{road:road||wall,isolated:isolated&&!wall,depth,width})
   }
  }
+ if(!isolated&&!alt&&!t.rough&&!read?.closed&&!detached(id)&&canArch({id})&&mode!=='estate'&&mode!=='infill'&&shapes.length){
+  // Move only exposed gables. Never pull a shared corner off a party wall.
+  const ends=shapes.length===1?[0]:[0,shapes.length-1]
+  for(const i of ends)for(const k of [1,3]){
+   const q=shapes[i],g=row?.graze.get(q)
+   if(shapes.some(r=>r!==q&&r.some(p=>distance(p,q[k])<.001||distance(p,q[(k+1)%4])<.001)))continue
+   if(space.near(q[k],o=>!o.road&&o.q.some(p=>distance(p,q[k])<.001||distance(p,q[(k+1)%4])<.001)))continue
+   const next=fitEnd(space,q,k,r=>!site(r,true,g)&&!shapes.some(v=>q!==v&&overlaps(r,v)))
+   if(!next)continue
+   // The frontage search may already have extended the stroke. Measure
+   // the magnet once, from the original pointer, to avoid a double snap.
+   if(!single&&row&&[first,raw.at(-1)].every(p=>distance(p,project(p,next[k],next[(k+1)%4]))>=1))continue
+   shapes[i]=next
+   if(g)row.graze.set(next,g)
+  }
+ }
  const errors=[]
  for(const q of shapes){
   const error=test(q)
@@ -551,7 +657,8 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   const cell=patch[i++]={id,h:1}
   const deep=under?.get(q)
   if(deep){cell.tunnel=true;cell.point=deep}
-  if(reason==='Switchbacks'){
+  if(reason==='Switchbacks'||reason==='Embankment'||net&&!under&&!remove.size&&
+     (t.fillSlope||q.some((p,k)=>k<2&&Math.abs(sample(p.x,p.z)-sample(q[3-k].x,q[3-k].z))>.085))){
    const [a,b]=roadbed(q,sample)
    cell.graded=true
    cell.point={...centre(q),deck:(a+b)/2+.043}
@@ -635,6 +742,7 @@ export function commitFree(c,d){
  }
  const free=c.free??={v:1,lots:{}}
  for(const i of d.remove){delete c.cells[i];delete free.lots[i]}
+ for(const {i,q} of d.refit??[])free.lots[i]=flatten(q)
  Object.assign(free.lots,d.lots)
  if(!d.projectPlan){
   Object.assign(c.cells,d.patch)

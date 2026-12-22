@@ -6,7 +6,7 @@
 // house adds one bay. Further than about a bay away, the new building
 // stands apart. The wing is straight and square to the building, whatever
 // the ground grid around it.
-import {distance,heading,move,mix,turn,project} from './stroke.js'
+import {distance,heading,move,mix,turn,project,validQuad,overlaps} from './stroke.js'
 
 export const bay=.96
 export const deep=.88
@@ -239,4 +239,68 @@ export function attach(space,cells,raw,{ok,same,tap=false}){
  }
  const quads=lining(run.length?run:[side],ok)
  return quads.length?{quads,h:side.cell.h??1,kind:'double'}:undefined
+}
+
+// Continue the two side walls to a facing wall or kerb. Intersect them
+// separately so an oblique boundary produces a trapezoid, never a wedge.
+export function fitEnd(space,q,k,accept,limit=1){
+ const j=(k+1)%4,a=q[k],b=q[j],mid=mix(a,b)
+ const u=q[(k+3)%4],v=q[(j+1)%4]
+ let best,score=limit
+ space.near(mid,o=>{
+  if(o.cell.tunnel||o.cell.detached||o.cell.id==='pasture'||o.cell.id==='bridge'||distance(mid,o.l)>2.6)return
+  for(let s=0;s<4;s++){
+   const c=o.q[s],d=o.q[(s+1)%4]
+   if(Math.cos(heading(a,b)-heading(c,d))>-.72)continue
+   const dx=d.x-c.x,dz=d.z-c.z
+   const hit=(p,r)=>{
+    const x=p.x-r.x,z=p.z-r.z,det=x*dz-z*dx
+    if(Math.abs(det)<1e-5)return
+    const f=((c.x-p.x)*dz-(c.z-p.z)*dx)/det
+    const gap=f*Math.hypot(x,z)
+    if(gap<-.025||gap>=limit)return
+    return {x:p.x+f*x,z:p.z+f*z}
+   }
+   let A=hit(a,u),B=hit(b,v)
+   if(!A||!B)continue
+   const m=mix(A,B),gap=distance(m,mid)
+   if(gap<.004||gap>=score||distance(m,project(m,c,d))>.04)continue
+   if(!o.road){
+    if(distance(A,d)<.16&&distance(B,c)<.16){A=d;B=c}
+    else if(distance(A,project(A,c,d))>.05||distance(B,project(B,c,d))>.05)continue
+   }
+   const next=q.slice()
+   next[k]=A;next[j]=B
+   if(!validQuad(next,.34,.78)||distance(...next)<.48||distance(next[2],next[3])<.42||
+      Math.max(distance(u,A),distance(v,B))>2.15||!accept(next))continue
+   score=gap;best=next
+  }
+ })
+ return best
+}
+
+// When the street comes second, update only the exposed ends next to
+// its kerbs. Refuse a partial move of a shared wall or a detached house.
+export function fitExisting(space,road,allow){
+ const candidates=new Map(),changed=[]
+ for(const q of road){
+  const m=mix(q[0],q[2])
+  space.near(m,o=>{
+   if(!o.l.free||o.road||o.cell.detached||o.cell.apron||o.cell.zone!=null||
+      distance(m,o.l)>2.8||!allow(o.cell))return
+   if(!candidates.has(o))candidates.set(o,[])
+   candidates.get(o).push({q,l:m,road:true,cell:{}})
+  })
+ }
+ for(const [item,nearby] of candidates){
+  const {q,l}=item
+  const pavement={near:(_,visit)=>nearby.forEach(visit)}
+  for(const k of [1,3]){
+   if(q[k].faces.length!==1||q[(k+1)%4].faces.length!==1)continue
+   const next=fitEnd(pavement,q,k,r=>!space.near(l,o=>o!==item&&overlaps(r,o.q))&&
+    !nearby.some(o=>overlaps(r,o.q))&&!changed.some(o=>overlaps(r,o.q)))
+   if(next){changed.push({i:l.i,q:next,h:item.cell.h});break}
+  }
+ }
+ return changed
 }
