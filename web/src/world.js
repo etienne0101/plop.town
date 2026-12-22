@@ -64,11 +64,13 @@ export async function globe(onPick,onError,onCamp){
   const stacked=w<=760&&h>500
   const padding={left:stacked?0:Math.min(346,Math.round(w*.41)),top:70,right:stacked?0:48,bottom:stacked?Math.min(286,Math.round(h*.41)):32}
   const target=Math.min(h-padding.top-padding.bottom,w-padding.left-padding.right)*.46
+  // Background tabs can briefly shrink to 1 x 1. Wait for a usable viewport.
+  if(!(target>0))return
   map.setPadding(padding)
   if(map.getZoom()>2.1)return
   for(let j=0;j<3;j++){
    const r=orbital()
-   if(!r)break
+   if(!(r>0)||!Number.isFinite(r))break
    opening=Math.max(0,Math.min(2.05,map.getZoom()+Math.log2(target/r)*.8))
    map.setZoom(opening)
   }

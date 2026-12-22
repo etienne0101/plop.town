@@ -1350,7 +1350,8 @@ async function loadAtlas(){
    if(hint&&!w.overviewActive)hint.outerHTML='<div id="globe-hint" translate="no">'+globeHint()+'</div>'
   })
   atlasRequest=null
-  if(restoreGlobe&&lastView.globe?.center)w.map.jumpTo({center:lastView.globe.center,zoom:lastView.globe.zoom})
+  const {center,zoom}=lastView.globe??{}
+  if(restoreGlobe&&Array.isArray(center)&&center.length===2&&center.every(Number.isFinite)&&Math.abs(center[1])<=90&&Number.isFinite(zoom))w.map.jumpTo({center,zoom})
   restoreGlobe=false
   w.pins(g.camps,g.roads,g.shipping,g.trails)
   linkCamps()
