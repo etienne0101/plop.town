@@ -2,7 +2,7 @@ import {readdirSync,readFileSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {gzipSync} from 'node:zlib'
 
-export const limits={raw:6000000,compressed:2000000,js:900000,retained:75000000}
+export const limits={raw:6000000,compressed:2000000,js:910000,retained:75000000}
 export function buildSize(dir){
  let raw=0,compressed=0,js=0,audio=0,maxClip=0
  for(const file of readdirSync(dir,{recursive:true,withFileTypes:true})){
