@@ -359,7 +359,7 @@ export function quoteLine(g,c,id,plan,commit=false){
  const cost=unit.map((v,j)=>v*(plan.count||0)+(plan.approaches||0)*g.catalog[id].cost[j])
  const stock=c.stock??g.stock
  const k=cost.findIndex((n,j)=>n>stock[j])
- const error=plan.error||(id==='wall'&&garrison({...c.cells,...plan.patch}).error)||reason(g,c,id)||(k<0?'':'Il manque '+(cost[k]-stock[k])+' de '+keys[k].toLowerCase())
+ const error=plan.error||(id==='wall'&&Object.values(plan.patch??{}).some(cell=>cell.spans?.some(([p])=>p.fortified))&&garrison({...c.cells,...plan.patch}).error)||reason(g,c,id)||(k<0?'':'Il manque '+(cost[k]-stock[k])+' de '+keys[k].toLowerCase())
  if(commit&&!error){
   cost.forEach((v,j)=>stock[j]-=v)
   Object.assign(c.cells,plan.patch)

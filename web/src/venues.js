@@ -125,20 +125,10 @@ export function venueFront(id,detail,pane,accent,style,wall,door,head,upper,fron
   }
  }else if(id==='butcher'&&!upper){
   // Enamel fascia, chilled display cases and a cream cleaver on oxblood.
-  // The service elevation has a loading door and a high grille.
   const red=0x81242b,cream=0xffedce
   detail(0,.006,1,.092,.058,red,.524)
   detail(0,.361,1,.094,.074,red,.531)
   for(const s of [-1,1])detail(s*.471,.014,.056,.36,.063,red,.53)
-  if(!front&&!door){
-   band(0,.033,.37,.31,red,.56)
-   band(0,.042,.012,.295,brass,.576)
-   for(const s of [-1,1]){
-    band(s*.32,.202,.154,.097,glass,.551)
-    for(let j=0;j<3;j++)band(s*.32,.218+j*.028,.154,.009,cream,.57)
-   }
-   return
-  }
   for(const s of [-1,1]){
    const x=s*(door?.285:.217),w=door?.29:.38
    light(x,.107,w,.228,red)

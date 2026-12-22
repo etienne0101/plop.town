@@ -1,3 +1,4 @@
+import {isShop} from './commerce.js'
 import {commitFree,detached} from './drawing.js'
 import {realStreets,nameStreets} from './streetNames.js'
 import {calendar} from './solar.js'
@@ -53,6 +54,7 @@ const btn=(act,text,cl='',attrs='')=>'<button data-act="'+act+'" class="'+cl+'" 
 const restoreButton=()=>btn('restore',english?'Open a save':'Ouvrir une sauvegarde','full restore','type="button"')
 const trial=new URLSearchParams(location.search).has('essai')
 const storage=trial?sessionStorage:localStorage
+let forecourts=storage.getItem('plop.forecourts')==='1'
 const store='mapzero.solo.1'
 const savedGame=JSON.parse(storage.getItem(store)||'null',revive)
 const g=migrate(savedGame??initial())
@@ -191,7 +193,8 @@ function toolbar(c){
   if(id==='boulevard'&&g.catalog.cycleway.enabled)items+=btn('greenway','<i class="pave greenway"></i><strong>Boulevard cyclable</strong><small>2 cases · '+costMarkup(b)+'</small>',selected===id&&streetStyles[id]===2?'gold':'',why||reason(g,c,'cycleway')?'disabled':'')
   items+=btn('choose:'+id,sample+'<strong>'+esc(b.name)+'</strong>'+'<small>'+(why?'◇ '+esc(why):(width?width+' · ':'')+costMarkup(b))+'</small>',id===selected&&!(id==='boulevard'&&streetStyles[id]===2)?'gold':'',why?'disabled':id==='quarry'?'title="Carrière · R"':'')
  }
- const controls=toggle+bridgeMode+(bridgeMode&&elevated||routeMode?'':mode)+military+porch+design+shape+
+ const yards=isShop(selected)&&!porchMode?btn('forecourts',label('Shop forecourts'),'mode','aria-pressed="'+forecourts+'"'):''
+ const controls=yards+toggle+bridgeMode+(bridgeMode&&elevated||routeMode?'':mode)+military+porch+design+shape+
   (duty?'<small>'+icon('people',14)+duty.needed+' / '+duty.available+'</small>':'')
  // Choose Streets again to reopen the list. Keep the selected
  // profile and construction options accessible while drawing.
@@ -792,7 +795,7 @@ async function enter(c,source='open'){
   if(!dragging)historyLog.end()
   return result
  },false,()=>dialog.classList.contains('inspecting')?{id:'nav'}:({id:selected,fillSlope,bore:bore&&isStreet(selected),fortified,fortPart,profile:streetStyles[selected]??0,routeMode,finish:finish[selected],sketch:!elevated&&!routeMode&&!porchMode&&!!g.catalog[selected],points:linear,isolated:canArch({id:selected})&&placement()==='alone',elevated:elevated&&isStreet(selected)&&!['bridge','quay'].includes(selected),fill:porchMode===2,porch:!!porchMode&&!folded&&!!g.catalog[selected]&&canArch({id:selected}),kind:selected==='bridge'?bridgeKind:variant,free:freeTool(),linear:touchUI.matches||linear||selected==='pedestrian'&&streetStyles.pedestrian===3||!!routeMode||selected==='cycleway',unit:g.catalog[selected]?.cost,price,quote:plan=>quoteLine(g,c,selected,plan)}),{
-  game:g,save,
+  game:g,save,forecourts:()=>forecourts,
   scenery:offline||c.generated?null:async()=>{
    const key=sessionStorage.getItem(keySlot),preset=import.meta.env.VITE_MAPTILER_STYLE
    const style=world?.style??(key?personalStyle(key):preset?await json(preset):null)
@@ -858,6 +861,10 @@ document.addEventListener('click',async e=>{
  case 'extras':document.body.classList.toggle('extras-open');render();break
  case 'campPanel':return manage()
  case 'finish':finish[selected]=+id;model.refresh();render();break
+ case 'forecourts':
+  forecourts=!forecourts
+  storage.setItem('plop.forecourts',forecourts?'1':'0')
+  model.refresh();model.refreshYards();render();break
  case 'placement':storage.setItem('plop.placement.'+selected,id);model.refresh();render();break
  case 'fillSlope':routeMode='';bore=elevated=false;fillSlope=!fillSlope;model.refresh();render();break
  case 'bore':routeMode='';fillSlope=elevated=false;bore=!bore;model.refresh();render();break

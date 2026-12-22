@@ -1,3 +1,5 @@
+import {wallPost,wallRun,sharedPost,clearEdge} from './edgeFit.js'
+import {isShop} from './commerce.js'
 import {roadbed,boreThrough} from './earthworks.js'
 import {previewIsland,squareNodes,ringAt,squareKey} from './roundabouts.js'
 import {shore,bridgeClear,seaward} from './shoreBuilding.js'
@@ -227,7 +229,7 @@ function zonePlots(path,ref,flexible){
  for(let j=0;j<depth;j++)for(let i=0;i<width;i++)shapes.push(box(normal(move(origin,t,i),t,j),t,1,1))
  return {width,depth,shapes}
 }
-const setback=(game,c,id)=>gardenStyle(c.code,c.center?.[1],game.designs?.find(d=>d.id===c.style)??styles[c.style],id).front
+const setback=(game,c,id)=>isShop(id)?0:gardenStyle(c.code,c.center?.[1],game.designs?.find(d=>d.id===c.style)??styles[c.style],id).front
 export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
  const space=grid.space??=spatial(grid,c.cells)
  const {id,isolated,alt,rough}=t,first=raw[0],last=raw.at(-1),road=roads.includes(id)
@@ -248,7 +250,11 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
  if(road){
   const side=!t.bore&&roadsideIntent(space,raw,anchor?.intent)
   if(side?.p)offer('square',2,()=>plaza(space,side.p,side.offset,(x,z)=>c.field.water[raster(x,z)]))
-  if(side?.shift)offer('parallel',1.6,()=>{
+  // A second street along the backs of shops already has its own
+  // frontage. Don't shift it away to reserve two more rows of houses.
+  const frontage=side?.shift&&space.near(mix(first,last),o=>canArch(o.cell)&&
+   o.q.some(v=>distance(v,project(v,first,last))<halfWidth(id)+.18))
+  if(side?.shift&&!frontage)offer('parallel',1.6,()=>{
    const shifted=raw.map(p=>normal(p,side.axis,side.shift))
    const d=run('street',null,shifted)
    if(d.error)return
@@ -365,9 +371,9 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
    return {work,good,bad,remove,quote,path,alternative:work.alternative,error:quote.error}
   }
  }
- const depth=road||wall?roadWidth(id):detached(id)?1:.88
+ const depth=wall?(t.fortified?.3:.17):road?roadWidth(id):detached(id)?1:.88
  const width=detached(id)?1.15:1
- let reason='',alternative=false,net,row,joined=null,joint=null
+ let reason='',alternative=false,net,row,joined=null,joint=null,obstacle,posts
  // Terrain and neighbours, without the shape checks: also used to probe
  // thin strips while laying out a row.
  // The steepest a street may climb along its axis; across it, cuts and
@@ -413,6 +419,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
    if(remove.has(o.l.i)||joined?.has(o.l.i)||distance(o.l,p)>2.2||!overlaps(fit,o.q))return false
    // A field gives way to a house built on it.
    if(canArch({id})&&o.cell.id==='pasture'&&o.cell.zone==null)return false
+   if(wall&&o.cell.id==='wall'&&sharedPost(q,o))return false
    if(!road||!o.road)return true
    // Opposing spokes can share the centre even with slight pointer
    // jitter. Parallel segments on the same side still conflict.
@@ -420,7 +427,10 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
     Math.cos(heading(m.at,p)-heading(m.at,o.l))<-.8))return false
    return single||Math.abs(Math.cos(heading(q[0],q[1])-o.t))>.86
   })
-  if(conflict)return 'No room here'
+  if(conflict){
+   obstacle=conflict.road?'Street in way':conflict.cell.id==='wall'?'Wall in way':canArch(conflict.cell)?'Building in way':undefined
+   return 'No room here'
+  }
   if(road&&good.some(other=>Math.abs(other[0].x-p.x)<3&&Math.abs(other[0].z-p.z)<3&&
    Math.abs(Math.cos(heading(q[0],q[1])-heading(other[0],other[1])))>.85&&overlaps(q,other)))return 'No room here'
   if(!road&&(!area||area.organic)&&good.some(other=>Math.abs(other[0].x-p.x)<3&&Math.abs(other[0].z-p.z)<3&&overlaps(q,other)))return 'No room here'
@@ -529,7 +539,21 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   area=zonePlots(path,ref,id!=='monument'||t.kind==='plaza');shapes=area.shapes
  }else if(mode==='infill'){
   shapes=[lot.corners]
- }else if(road&&!wall){
+ }else if(wall){
+  const start=!alt&&wallPost(space,first)
+  const a=start||first,b=raw.at(-1)
+  const end=!alt&&wallPost(space,b,Math.min(.43,distance(a,b)*.48))
+  const closed=path.length>3&&distance(path[0],path.at(-1))<.01
+  if(single||!closed&&distance(a,end||b)<.13){
+   return {hint:true,error:'Drag from post',post:a,fortified:t.fortified,good,bad,remove,path:[a]}
+  }
+  posts=[start,end]
+  if(!closed){
+   path[0]=a
+   path[path.length-1]=end||b
+  }
+  shapes=wallRun(path,depth)
+ }else if(road){
   // Streets come from the network planner: smooth centre line, squared
   // junctions, retraces that replace what they follow.
   net=planStreet(space,grid,raw,id,{alt,rough:t.rough,read})
@@ -575,7 +599,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   if(single){
    let p=first
    if(farm){shapes=[box(p,ref,1.24,.78)];reason='Farmhouse'}
-   else shapes=wall||alt?[box(p,ref,width,depth)]:infill(space,p,ref,isolated,width,depth)
+   else shapes=alt?[box(p,ref,width,depth)]:infill(space,p,ref,isolated,width,depth)
   }else{
    if(!road&&!wall&&!alt&&!read&&!t.rough){
     // Curves stay curves; a square or a ring stays one.
@@ -610,6 +634,23 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   if(error){bad.push(q);reason=error}
   else good.push(q)
  }
+ // Never trust an offset until the terrain and all previous and new
+ // footprints have passed the same checks as the original proposal.
+ if(!alt&&!t.rough&&(wall||net)&&!remove.size&&bad.length&&!net?.closed&&
+    errors.every(e=>!e||e==='No room here')&&distance(path[0],path.at(-1))>.1){
+  const moved=clearEdge(space,shapes,errors,wall,posts??net.meets)
+  if(moved){
+   const old=good.splice(0)
+   for(const q of moved){
+    if(test(q))break
+    good.push(q)
+   }
+   if(good.length===moved.length){
+    shapes=moved;bad.length=0;errors.fill(undefined);reason='';snap={edge:true}
+    path=[mix(good[0][0],good[0][3]),...good.map(q=>mix(q[1],q[2]))]
+   }else{good.length=0;good.push(...old)}
+  }
+ }
  // A street the slope refuses: through the hill when it rises between
  // two easy ends, otherwise up it in switchbacks.
  let under=null
@@ -626,7 +667,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
  }
  // A street is built whole or not at all: no stray pieces.
  const context=[]
- if(road&&!wall&&bad.length&&good.length){reason||='No room here';context.push(...good);good.length=0}
+ if((road||wall)&&bad.length&&good.length){reason||='No room here';context.push(...good);good.length=0}
  if(joint&&good.length&&!bad.length)reason='Extends the building'
  if(canArch({id}))for(const q of good)space.near(centre(q),o=>{
   if(o.cell.id==='pasture'&&o.cell.zone==null&&overlaps(q,o.q))remove.add(o.l.i)
@@ -672,7 +713,10 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   if(t.profile)cell.profile=t.profile
   if(t.finish)cell.finish=t.finish
   if(id==='fortress')cell.parts=[t.fortPart??0]
-  if(wall)cell.spans=[[{...mix(q[0],q[3]),fortified:t.fortified,d:0,end:true},{...mix(q[1],q[2]),d:distance(q[0],q[1]),end:true}]]
+  if(wall){
+   const a=mix(q[0],q[3]),b=mix(q[1],q[2])
+   cell.spans=[[{...a,fortified:t.fortified,d:0,end:true},{...b,d:distance(a,b),end:true}]]
+  }
   if(id==='pedestrian'&&Math.abs(sample(q[0].x,q[0].z)-sample(q[1].x,q[1].z))>.16)cell.profile=3
  }
  // A level run shares one stone edge across the water mask steps.
@@ -700,7 +744,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   island=previewIsland(space,m.at,end?path.at(-2):path[1],id,c.squares,grid.wet,halfWidth(id))
   if(island){reason='Roundabout';break}
  }
- return {free:true,island,tunnel:under?{id,raw:raw.slice(),bore:!!t.bore,surface}:null,good,bad,context,remove,patch,lots,quote,error,projectPlan,reason,path,snap,alternative,rough,under:under&&new Set(under.keys())}
+ return {free:true,obstacle,fortified:wall&&t.fortified,island,tunnel:under?{id,raw:raw.slice(),bore:!!t.bore,surface}:null,good,bad,context,remove,patch,lots,quote,error,projectPlan,reason,path,snap,alternative,rough,under:under&&new Set(under.keys())}
 }
 function housePath(read){
  if(read.kind==='ring'||read.closed)return read.control.map(p=>({x:p.x,z:p.z}))

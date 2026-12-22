@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {backyards,gardenStyle} from '../src/backyards.js'
+import {styles} from '../src/styles.js'
+import {backyards,gardenStyle,forecourtMaterial} from '../src/backyards.js'
 import {draft,commitFree} from '../src/drawing.js'
 import {townMesh} from '../src/mesh.js'
 import {shape,ids} from '../src/land.js'
@@ -44,14 +45,22 @@ test('Regional habits: front gardens in English speaking countries, small yards 
  assert.ok(backyards(grid,c.cells,gardenStyle('GB-ENG',52)).fronts.length>=6)
 })
 
-test('Shops have paving on both sides of a setback and never a residential hedge',()=>{
+test('Shop forecourts are optional and yield to a flush street, including on a setback site',()=>{
  for(const id of ['butcher','cafe','bakery','cheese']){
   const {c,grid,build}=town('GB-ENG')
   build('roman',line(pt(-6,0),pt(6,0)))
   const row=build(id,line(pt(-3,1.2),pt(3,1.2)))
-  const yards=backyards(grid,c.cells,gardenStyle(c.code,52))
-  assert.equal(yards.plots.length+yards.fronts.length,0)
-  assert.equal(yards.paving.length,2*row.good.length)
-  for(const p of yards.paving)for(const l of grid.lots.slice(grid.base))assert.ok(!overlaps(p.quad,l.corners))
+  const style=gardenStyle(c.code,52)
+  const off=backyards(grid,c.cells,style),on=()=>backyards(grid,c.cells,style,{},true)
+  assert.equal(off.plots.length+off.fronts.length+off.paving.length,0)
+  assert.equal(on().paving.length,row.good.length)
+  for(const p of on().paving)for(const l of grid.lots.slice(grid.base))assert.ok(!overlaps(p.quad,l.corners))
+  const street=build('pedestrian',line(pt(5,1.45),pt(-5,1.45)))
+  assert.ok(street.good.every(q=>Math.abs(Math.min(...q.map(p=>p.z))-1.34)<.01))
+  assert.equal(on().paving.length,0)
  }
+})
+test('Timber palettes use boards and unknown regions keep the stone fallback',()=>{
+ for(const id of ['red','alpine','fjord'])assert.equal(forecourtMaterial(styles[id]),'wood')
+ for(const id of ['breton','loire','unknown'])assert.equal(forecourtMaterial(styles[id]),'stone')
 })

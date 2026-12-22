@@ -25,13 +25,13 @@ async function shot(name){
  if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+name+'.png'})
 }
 try{
- for(const name of (process.env.SCENES?.split(',')??['shops','bridge','fill','block','slope','estates','gardens','zones','arch','navigation','roof','slit','refit'])){
+ for(const name of (process.env.SCENES?.split(',')??['link','bend','wall','shops','timber','bridge','fill','block','slope','estates','gardens','zones','arch','navigation','roof','slit','refit'])){
   await page.goto(base+'/guide/')
   await page.evaluate(async name=>{
    const {ids,X,Y,shape}=await import('/src/land.js')
    const {initial}=await import('/src/game.js')
    const game=initial(),field={water:new Uint8Array(ids.length),h:new Float32Array(ids.length),cover:new Uint8Array(ids.length)}
-   const c={name:'Valmont',code:'FR',style:'loire',gridVersion:3,field,center:[1,48],site:shape(field,game.rules),cells:{},zones:{},stock:game.stock.slice(),pop:275,plans:[]}
+   const c={name:'Valmont',code:'FR',style:name==='timber'?'red':'loire',gridVersion:3,field,center:[1,48],site:shape(field,game.rules),cells:{},zones:{},stock:game.stock.slice(),pop:275,plans:[]}
    for(const i of ids){
     if(name==='bridge'&&Math.abs(X(i))<=1){field.water[i]=1;field.h[i]=-.6}
     if(name==='fill')field.h[i]=Math.max(-56,Math.min(56,7*Y(i)+1.8*X(i)))
@@ -163,6 +163,76 @@ try{
    console.log('Navigation',await paces.allTextContents())
    continue
   }
+  if(name==='link'){
+   await act('ways');await act('choose:pedestrian')
+   await draw([-6,0],[0,0])
+   await draw([1.4,-.3],[6,-.05])
+   await act('shops');await act('choose:butcher')
+   await draw([-4,-.8],[-.3,-.8])
+   await act('ways');await act('choose:pedestrian')
+   await view(0,0,.84,[.08,1,.45])
+   assert.equal((await state()).roads,2)
+   await shot('gap')
+   await draw([-.24,.06],[1.65,-.34])
+   console.log('Joined street',await state())
+   assert.equal((await state()).roads,1)
+   await page.keyboard.press('Escape')
+   await shot('link')
+   continue
+  }
+  if(name==='bend'){
+   const arc=async(r,a,b)=>{
+    const on=t=>point([r*Math.sin(t),r*Math.cos(t)-7])
+    await page.mouse.move(...await on(a))
+    await page.mouse.down()
+    for(let j=1;j<=35;j++)await page.mouse.move(...await on(a+(b-a)*j/35))
+    await page.mouse.up()
+   }
+   await act('ways');await act('choose:pedestrian')
+   await arc(7,-1,1)
+   await act('shops');await act('choose:butcher')
+   await arc(6.18,-.53,.53)
+   assert.ok((await state()).shops>=5)
+   await act('forecourts')
+   await page.keyboard.press('Escape')
+   await view(0,-1,.78,[.04,1,-.62])
+   await shot('bend-paving')
+   await act('ways');await act('choose:pedestrian')
+   const before=await state()
+   await arc(5.73,-.82,.82)
+   await page.waitForTimeout(500)
+   console.log('Curved street',before,await state())
+   assert.ok((await state()).lots>before.lots+6)
+   await page.keyboard.press('Escape')
+   await shot('bend')
+   await act('shops');await act('forecourts')
+   continue
+  }
+  if(name==='wall'){
+   await act('choose:wall')
+   await view(0,0,.86,[.18,1,.75])
+   await page.mouse.move(...await point([-2.5,0]))
+   await shot('post')
+   await page.mouse.click(...await point([-2.5,0]))
+   assert.equal((await state()).lots,0)
+   await page.mouse.down()
+   await page.mouse.move(...await point([1,0]),{steps:20})
+   await shot('stretch')
+   assert.equal((await state()).lots,0)
+   await page.mouse.up()
+   const built=await state()
+   console.log('Wall',built)
+   assert.ok(built.lots>=2)
+   await draw([.84,.08],[1,2.3])
+   const joined=await state()
+   assert.ok(joined.lots>built.lots)
+   await act('undo');assert.equal((await state()).lots,built.lots)
+   await act('redo');assert.equal((await state()).lots,joined.lots)
+   await page.keyboard.press('Escape')
+   await view(0,.6,1.06,[.4,.72,1])
+   await shot('wall')
+   continue
+  }
   if(name==='slit'){
    await view(0,0,1.38,[0,1,.2])
    const layout=()=>page.evaluate(()=>structuredClone(mapzeroTest.camp.free.lots))
@@ -243,6 +313,7 @@ try{
    console.log('Street after houses',after)
    continue
   }
+  const shopRow=name==='shops'||name==='timber'
   await act('ways')
   await act('choose:'+(name==='fill'?'roman':'pedestrian'))
   if(name==='bridge'){
@@ -268,7 +339,7 @@ try{
    assert.ok((await state()).graded>=10)
   }else{
    await draw([-7,0],[7,0])
-   if(name==='shops'){
+   if(shopRow){
     await act('shops')
     await act('choose:butcher')
     await draw([-3,-.8],[-.5,-.8])
@@ -277,7 +348,12 @@ try{
     await page.waitForTimeout(600)
     const built=await state()
     console.log(name,built)
-    assert.ok(built.shops&&built.paving&&!built.lawns)
+    assert.ok(built.shops&&!built.paving&&!built.lawns)
+    await act('forecourts')
+    assert.ok((await state()).paving)
+    assert.equal(await page.evaluate(()=>mapzeroTest.yards().material),name==='timber'?'wood':'stone')
+    await act('forecourts')
+    assert.equal((await state()).paving,0)
    }else{
     if(name==='block')await draw([3.25,-4],[1.9,3])
     await act('buildings')
@@ -288,7 +364,30 @@ try{
   }
   await page.keyboard.press('Escape')
   await page.mouse.move(10,10)
-  if(name==='shops'){
+  if(shopRow){
+   await view(0,-.7,1.18,[.14,.72,-1])
+   await shot(name+'-back')
+   await act('shops')
+   await act('forecourts')
+   await page.keyboard.press('Escape')
+   await shot(name+'-paving')
+   await act('ways');await act('choose:pedestrian')
+   await view(0,-1,.62)
+   const before=await state()
+   await draw([-5,-1.26],[5,-1.26])
+   await page.waitForTimeout(500)
+   console.log('Rear street',await state())
+   assert.ok((await state()).lots>=before.lots+8)
+   assert.equal((await state()).paving,0)
+   await page.keyboard.press('Escape')
+   await view(0,-.9,.88,[.1,.87,-1])
+   await shot(name+'-street')
+   await act('undo')
+   await page.waitForTimeout(450)
+   assert.equal((await state()).paving,before.paving)
+   await act('shops');await act('forecourts')
+   await page.keyboard.press('Escape')
+   if(name==='timber')continue
    await view(0,-.7,1.25,[.21,.49,1])
    await shot('storefront')
    await act('buildings')

@@ -57,6 +57,25 @@ try{
   assert.equal(homes,16)
   const act=async id=>page.locator('[data-act="'+id+'"]:visible').first().click({timeout:3000})
   await act('undo');assert.equal(await size(),0)
+  if(mobile){
+   await act('choose:wall')
+   await page.touchscreen.tap(...await point([-3,0]))
+   assert.equal(await size(),0)
+   await draw([[-3,0],[1,0]])
+   const first=await size()
+   assert.ok(first>=3)
+   await draw([[.89,-.1],[1,-3]])
+   assert.ok(await size()>first)
+   if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'wall-phone.png'})
+   await act('undo');assert.equal(await size(),first)
+   await act('undo');assert.equal(await size(),0)
+   await act('shops');await act('choose:butcher')
+   await act('forecourts')
+   assert.equal(await page.locator('[data-act=forecourts]').getAttribute('aria-pressed'),'true')
+   if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'shops-phone.png'})
+   await act('forecourts')
+   await act('buildings');await act('choose:home')
+  }
   if(!mobile){
    // Draw an avenue across the survey axes. Follow the inner kerb with a
    // bowed row. After undo, both the scene and inventory must be empty.

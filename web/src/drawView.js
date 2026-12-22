@@ -1,7 +1,7 @@
 import {roadbed,embankment} from './earthworks.js'
 import {apronFootprint} from './shoreBuilding.js'
 import * as T from 'three'
-import {mix,distance,move,heading,turn} from './stroke.js'
+import {box,mix,distance,move,heading,turn} from './stroke.js'
 import {kerbFillets,squareNodes,roundabout} from './streetNet.js'
 import {crossings} from './footprints.js'
 import {ringAt} from './roundabouts.js'
@@ -39,25 +39,44 @@ export function hints(scene,sample){
   const flat=d.projectPlan?.kind==='plaza'||isStreet(id)||terrace(id)||['garden','pasture','marina'].includes(id)
   // Streets preview as a ribbon with its two edges; houses as boxes.
   // Problems are a soft red fill, never a mesh of thin red lines.
-  function shape(q,tint,ghost=true,outline=true,levels=1,graded=false,building=false){
+  function shape(q,tint,ghost=true,outline=true,levels=1,graded=false,building=false,wallHeight){
    const grade=graded&&roadbed(q,sample)
    const ground=(p,k)=>grade?grade[k===1||k===2?1:0]:sample(p.x,p.z)
    color.setHex(tint)
    let y=-Infinity
    for(const p of q)y=Math.max(y,sample(p.x,p.z))
-   const h=flat&&!building||!ghost?0:monument||(id==='wall'?.5:.06+.5*levels)
+   const h=flat&&!building||!ghost?0:monument||(id==='wall'?(wallHeight??(d.fortified?.78:.346)):.06+.5*levels)
    if(outline)for(let i=0;i<4;i++){
     const p=q[i],b=q[(i+1)%4],a=ground(p,i)+.035,c=ground(b,(i+1)%4)+.035
-    if(flat&&!building&&(i===1||i===3))continue
+    if((flat&&!building||id==='wall'&&!wallHeight)&&(i===1||i===3))continue
     line(p,a);line(b,c)
     if(h){
-     line(p,y+h);line(b,y+h);line(p,a);line(p,y+h)
+     line(p,y+h);line(b,y+h)
+     if(id!=='wall'||wallHeight){line(p,a);line(p,y+h)}
      face(p,a);face(b,c);face(b,y+h);face(p,a);face(b,y+h);face(p,y+h)
     }
    }
    for(const i of [0,1,2,2,3,0])face(q[i],h?y+h:ground(q[i],i)+.04)
   }
   const tint=d.error&&!d.bad.length?0xff7a5c:d.alternative?0xffcf5a:0xfff1c4
+  if(id==='wall'){
+   const post=(p,t=0)=>{
+    const size=d.fortified?.34:.21
+    shape(box(p,t,size,size),0xffe9b0,true,true,1,false,false,d.fortified?.84:.46)
+    color.setHex(0xfff5d2)
+    const h=sample(p.x,p.z)+.046
+    for(let j=0;j<24;j++){
+     line(move(p,j*Math.PI/12,size*.96),h)
+     line(move(p,(j+1)*Math.PI/12,size*.96),h)
+    }
+   }
+   if(d.post)post(d.post)
+   else if(d.good.length){
+    const a=d.good[0],b=d.good.at(-1)
+    post(mix(a[0],a[3]),heading(a[0],a[1]))
+    post(mix(b[1],b[2]),heading(b[0],b[1]))
+   }
+  }
   if(d.island){
    const {p,r,island,lanes}=d.island
    const edge=(a,b)=>{line(a,sample(a.x,a.z)+.09);line(b,sample(b.x,b.z)+.09)}
@@ -157,6 +176,13 @@ vec3 paved(vec3 c,vec3 v){
  if(kind==4)return setts(p,vec2(11.,16.),c,.46);
  if(kind==6)return setts(p,vec2(4.,4.),c,.6);
  if(kind==8)return setts(p,vec2(9.,9.),c,.9);
+ if(kind==10)return setts(p,vec2(24.,32.),c,.92);
+ if(kind==11){
+  vec2 board=p*vec2(3.,32.);
+  float fade=1.-smoothstep(.3,.95,fwidth(board.y));
+  float grain=sin(board.y*29.+sin(board.x*2.5)+paveHash(floor(board))*5.);
+  return setts(p,vec2(3.,32.),c,1.1)*(1.+.035*grain*fade);
+ }
  if(kind==9)return setts(p,vec2(8.,8.),c,.8);
  return c;
 }
@@ -499,17 +525,17 @@ export function yardSurface(yards,sample,material,parent){
   }
  }
  const hash=i=>((i*2654435761)>>>0)%97
- // Limestone shop forecourts with staggered paving and a flush border.
- for(const {quad:q,i} of yards.paving??[]){
-  const at=(u,v)=>mix(mix(q[0],q[1],u),mix(q[3],q[2],u),v)
-  color.setHex(0xa59882);quad(q,.014)
-  const n=Math.max(1,Math.round(distance(q[0],q[3])/.17))
-  for(let j=0;j<n;j++)for(let k=0;k<5;k++){
-   const a=Math.max(0,(k-j%2*.5)/4),b=Math.min(1,(k+1-j%2*.5)/4)
-   if(b<=a)continue
-   const v=(j+.02)/n,w=(j+.98)/n
-   color.setHex([0xd9c9af,0xe4d6c2,0xd4c5ae][hash(i+j*7+k)%3])
-   quad([at(a+.004,v),at(b-.004,v),at(b-.004,w),at(a+.004,w)],.018)
+ // Use the street shader for small setts or planks without one mesh
+ // per stone. Project in facade coordinates so the pattern keeps its scale.
+ const paving=[]
+ for(const {quad:q} of yards.paving??[]){
+  const wood=yards.material==='wood',t=heading(q[0],q[1])
+  const x=Math.cos(t),z=Math.sin(t)
+  color.setHex(wood?0xb68a61:0xbab1a3)
+  for(const k of [0,2,1,0,3,2]){
+   const v=q[k]
+   emit(v.x,ground(v)+.014,v.z)
+   paving.push(v.x*x+v.z*z,v.z*x-v.x*z,wood?11:10)
   }
  }
  for(const p of yards.plots){
@@ -596,7 +622,12 @@ export function yardSurface(yards,sample,material,parent){
  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  geo.computeVertexNormals()
- const mesh=new T.Mesh(geo,material)
+ if(paving.length){
+  const attr=new Float32Array(vertices.length)
+  attr.set(paving)
+  geo.setAttribute('pave',new T.BufferAttribute(attr,3))
+ }
+ const mesh=new T.Mesh(geo,paving.length?streetMaterial(material):material)
  mesh.receiveShadow=true;mesh.castShadow=true
  parent.add(mesh)
  return mesh

@@ -1,3 +1,4 @@
+import {isShop} from './commerce.js'
 import {N,dirs} from './land.js'
 export const roads=['path','pedestrian','roman','avenue','boulevard','cycleway']
 export const bikeRoad=cell=>cell?.id==='cycleway'||cell?.id==='boulevard'&&cell.profile===2
@@ -27,6 +28,9 @@ export function strokeLots(a,b){
 // Shared by the façade and the trip planner. Prefer a regular street.
 export function streetDoor(grid,cells,i){
  const sides=grid.lots[i].neighbors
+ // In a free frontage the first edge is the display window. Keep it
+ // facing the original street when a service road arrives behind it.
+ if(grid.lots[i].free&&isShop(cells[i]?.id)&&isStreet(cells[sides[3]]?.id)&&cells[sides[3]].id!=='cycleway')return sides[3]
  let track
  for(const j of sides){
   const c=cells[j]

@@ -67,7 +67,13 @@ function inside(q,p){
  return true
 }
 
-export function backyards(grid,cells,{back=.8,trees=true}={},choices={}){
+// Interpret board and log architecture as timber decking. Stone is
+// the fallback for masonry and for styles with no material information.
+export function forecourtMaterial(style){
+ return ['board','log'].includes(style?.parts?.default?.kind??style?.kind)?'wood':'stone'
+}
+
+export function backyards(grid,cells,{back=.8,trees=true}={},choices={},forecourts=false){
  const space=grid.space
  if(!space)return {plots:[],courts:[],fronts:[],paving:[]}
  const plots=[],fronts=[],paving=[],closed=closedRows(grid,cells,choices)
@@ -75,14 +81,32 @@ export function backyards(grid,cells,{back=.8,trees=true}={},choices={}){
   const i=+key,l=grid.lots[i],c=cells[key]
   if(!l?.free||!housing(c))continue
   const q=l.corners,shop=isShop(c.id)
-  let k=frontEdge(q,space)
+  if(shop&&!forecourts)continue
+  let k=shop&&space.near(l,o=>o.road&&o.l.i===l.neighbors[3])?0:frontEdge(q,space)
   if(k<0){
    if(!shop)continue
    k=2
   }
   const front=[q[k],q[(k+1)%4]],dir=heading(l,mix(...front))
   const ahead=room(space,mix(...front),dir,i,.7)
-  if(ahead.d>.12&&ahead.d<.7&&!ahead.house)(shop?paving:fronts).push({i,quad:[move(front[1],dir,ahead.d-.03),move(front[0],dir,ahead.d-.03),...front]})
+  if(shop){
+   // A single decorative apron ends at the kerb or outside the service
+   // door. Never reserve land, even while this layer is visible.
+   const edge=(k+2)%4
+   if(!closed.members.has(i))for(const j of [k,edge]){
+    const a=q[j],b=q[(j+1)%4],m=mix(a,b)
+    const u=heading(q[(j+3)%4],a),v=heading(q[(j+2)%4],b)
+    const depth=j===k?Math.min(.36,ahead.d-.03):.32
+    if(depth<.06||j===k&&(ahead.house||ahead.d>.7))continue
+    for(let d=depth;d>.055;d-=.035){
+     const quad=[b,a,move(a,u,d),move(b,v,d)]
+     if(space.near(m,o=>o.l.i!==i&&overlaps(quad,o.q)))continue
+     paving.push({i,quad});break
+    }
+   }
+   continue
+  }
+  if(ahead.d>.12&&ahead.d<.7&&!ahead.house)fronts.push({i,quad:[move(front[1],dir,ahead.d-.03),move(front[0],dir,ahead.d-.03),...front]})
   if(closed.members.has(i))continue
   // A house with a street along one of its sides stands on a corner.
   const sides=[(k+1)%4,(k+3)%4].map(s=>{const m=mix(q[s],q[(s+1)%4]);return space.near(m,o=>o.road&&distance(m,o.l)<.75&&inside(o.q,move(m,heading(mix(q[k],q[(k+1)%4]),m),.12)))})
@@ -90,14 +114,6 @@ export function backyards(grid,cells,{back=.8,trees=true}={},choices={}){
   const b0=q[(k+3)%4],b1=q[(k+2)%4],f0=q[k],f1=q[(k+1)%4]
   const t0=heading(f0,b0),t1=heading(f1,b1),tm=heading(mix(f0,f1),mix(b0,b1))
   const reach=[room(space,b0,t0,i,back*2+lane),room(space,mix(b0,b1),tm,i,back*2+lane),room(space,b1,t1,i,back*2+lane)]
-  if(shop){
-   const depth=Math.min(.52,...reach.map(r=>r.d*.5-.025))
-   if(depth>.08){
-    const quad=[b0,b1,move(b1,t1,depth),move(b0,t0,depth)]
-    if(!space.near(mix(b0,b1),o=>o.l.i!==i&&overlaps(quad,o.q)))paving.push({i,quad})
-   }
-   continue
-  }
   const facing=reach.some(r=>r.house&&r.d<back*2+lane)
   // Facing another row: share the room, leaving the lane between. Depth
   // is measured at each back corner, which neighbours share, so the far
@@ -154,7 +170,10 @@ export function backyards(grid,cells,{back=.8,trees=true}={},choices={}){
   const s=Math.min(lane/2,.11)
   p.quad=[p.quad[0],p.quad[1],move(p.quad[2],heading(p.quad[1],p.quad[2]),s),move(p.quad[3],heading(p.quad[0],p.quad[3]),s)]
  }
- for(const plot of closed.plots)(isShop(cells[plot.i].id)?paving:plots).push(plot)
+ for(const plot of closed.plots){
+  if(!isShop(cells[plot.i].id))plots.push(plot)
+  else if(forecourts)paving.push(plot)
+ }
  return {plots,paving,courts:[...courts,...closed.courts],fronts,trees}
 }
 export const courtKinds=['lane','joined','shared']

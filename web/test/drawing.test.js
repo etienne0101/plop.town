@@ -541,3 +541,77 @@ test('R-20. A manual span accepts a diagonal pedestrian street from either landi
   }
  }finally{field.water.set(water)}
 })
+
+test('A post stretches into a wall and a second gesture can continue it around a corner',()=>{
+ reset()
+ const post=build('wall',[pt(-4,0)])
+ assert.ok(post.hint&&post.post)
+ assert.ok(!commitFree(c,post))
+ assert.equal(Object.keys(c.cells).length,0)
+ const short=build('wall',[pt(-4,0),pt(-3.68,0)])
+ assert.ok(Math.abs(short.patch[grid.base].spans[0][1].x+3.68)<.001)
+ const first=build('wall',[pt(-4,0),pt(0,0)])
+ place(first)
+ for(const end of [pt(3,0),pt(0,3),pt(.5,-3)]){
+  const next=build('wall',[pt(-.2,.08),end])
+  assert.equal(next.error,'')
+  assert.ok(distance(next.path[0],pt(0,0))<.001)
+  assert.equal(next.bad.length,0)
+ }
+ const back=build('wall',[pt(.05,0),pt(-3.9,0)])
+ assert.ok(back.error)
+ assert.equal(back.good.length,0)
+ place(build('wall',[pt(-.2,.08),pt(0,3)]))
+})
+
+test('Walls keep corners, follow the kerb and never leave stray pieces through a house',()=>{
+ reset()
+ const angle=build('wall',[pt(0,0),pt(2,0),pt(2,4)])
+ assert.ok(Object.values(angle.patch).some(c=>distance(c.spans[0][1],pt(2,0))<.001))
+ place(build('pedestrian',[pt(-6,0),pt(6,0)]))
+ const wall=build('wall',[pt(-4,.32),pt(4,.32)])
+ assert.equal(wall.error,'')
+ for(const q of wall.good)assert.ok(Math.abs(q[0].z-.29)<.001)
+ reset()
+ place(build('home',[pt(-2,0),pt(2,0)]))
+ const across=build('wall',[pt(0,-4),pt(0,4)])
+ assert.equal(across.obstacle,'Building in way')
+ assert.ok(across.error&&!across.good.length&&!commitFree(c,across))
+})
+
+test('A short stroke joins two facing kerbs beside shops at 450 pointer positions and directions',()=>{
+ const line=(a,b,u,v)=>Array.from({length:20},(_,j)=>pt(a+(u-a)*j/19,b+(v-b)*j/19))
+ for(const z of [-.3,0,.3])for(const gap of [1.1,1.4,1.7,2,2.3]){
+  reset()
+  place(build('pedestrian',line(-6,0,0,0)))
+  place(build('pedestrian',line(gap,z,6,z+.25)))
+  const shops=build('butcher',line(-4,-.8,-.3,-.8))
+  place(shops)
+  for(const x of [-.55,-.3,0,.25,.48])for(const dz of [-.16,0,.16])for(const reverse of [true,false]){
+   const pts=line(x,dz,gap-x,z+dz),d=build('pedestrian',reverse?pts.reverse():pts)
+   assert.ok(!d.error&&!d.square&&!d.remove.size&&d.good.length)
+   for(const q of d.good)for(const r of shops.good)assert.ok(!overlaps(q,r))
+  }
+  place(build('pedestrian',line(-.24,.06,gap+.25,z-.04)))
+  assert.equal(new Set(streetGraph(grid,c.cells).component.values()).size,1)
+ }
+})
+
+test('Both sides of a curved shopping street accept a second street or wall right behind the shops',()=>{
+ const arc=(r,a,b)=>Array.from({length:27},(_,k)=>{
+  const t=a+(b-a)*k/26
+  return pt(r*Math.sin(t),r*Math.cos(t)-7)
+ })
+ for(const side of [-1,1]){
+  reset()
+  place(build('pedestrian',arc(7,-1.12,1.12)))
+  const shops=build('butcher',arc(7+side*.82,-.55,.55))
+  place(shops)
+  for(const id of ['pedestrian','roman','wall'])for(const gap of [1.17,1.27,1.35,1.48,1.62,1.72]){
+   const d=build(id,arc(7+side*gap,-.8,.8))
+   assert.equal(d.error,'')
+   assert.ok(d.good.length>5&&!d.bad.length)
+   for(const q of d.good)for(const r of shops.good)assert.ok(!overlaps(q,r))
+  }
+ }
+})

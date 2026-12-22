@@ -61,7 +61,7 @@ export function appendRoad(s,p,epsilon,time){
  }
  append(raw,p,epsilon)
 }
-function simplify(points,tolerance){
+export function simplify(points,tolerance){
  const out=[points[0]]
  function run(i,j){
   let max=tolerance,index

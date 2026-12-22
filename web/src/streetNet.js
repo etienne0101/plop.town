@@ -578,7 +578,19 @@ function junctionAt(space,grid,p){
 // the network.
 export function plan(space,grid,raw,id,{alt=false,rough=false,read}={}){
  const pts=raw.map(p=>({x:p.x,z:p.z}))
- const short=length(pts)<shortest
+ const travel=length(pts),short=travel<shortest
+ // Join nearby, facing dead ends at the actual kerbs. A chord through
+ // the two centres alone can put a corner inside a shop on the bend.
+ if(!alt&&travel>=.1&&travel<4.6&&travel<=distance(pts[0],pts.at(-1))*1.1){
+  const a=freeEnd(space,grid,pts[0],1),b=freeEnd(space,grid,pts.at(-1),1)
+  if(a&&b&&a.item.l!==b.item.l&&a.item.cell.id===id&&b.item.cell.id===id){
+   const gap=distance(a.m,b.m),t=heading(a.m,b.m)
+   if(gap>.12&&gap<3.2&&Math.cos(t-a.t)>.75&&Math.cos(t-b.t)<-.75){
+    return {points:[a.m,b.m],first:orient(a.edge,a.m,t),last:orient(b.edge,b.m,t),
+     meets:[a,b].map(v=>({kind:'continue',lot:v.item.l.i})),remove:new Set()}
+   }
+  }
+ }
  if(short){
   const a=freeEnd(space,grid,pts[0],1),b=freeEnd(space,grid,pts.at(-1),1)
   if(!a||!b||a.item.l===b.item.l||distance(a.m,b.m)<.15)return {tap:true}
@@ -919,6 +931,10 @@ export function kerbFillets(grid,cells,roads,kerbShare=()=>.17){
 // a square. Sample along the whole stroke, including between sparse taps.
 export function roadsideIntent(space,raw,previous){
  const tap=length(raw)<.17
+ if(tap&&raw.length>1&&length(raw)>=.1){
+  const a=freeEnd(space,null,raw[0],1),b=freeEnd(space,null,raw.at(-1),1)
+  if(a&&b&&a.item.l!==b.item.l)return
+ }
  const existing=ringAt(space,raw[0])
  if(existing)return tap?{p:existing.p}:undefined
  const a=nearestStreet(space,raw[0],tap?1:3,o=>!['bridge','quay'].includes(o.cell.id))

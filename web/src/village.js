@@ -3,7 +3,7 @@ import {draft,farmAccess} from './drawing.js'
 import {append,appendRoad,distance} from './stroke.js'
 import {demonstrate,hints,roadSurface,yardSurface} from './drawView.js'
 import {reshapeCourt} from './courtDrawing.js'
-import {backyards,gardenStyle,courtKinds} from './backyards.js'
+import {forecourtMaterial,backyards,gardenStyle,courtKinds} from './backyards.js'
 import {label} from './labels.js'
 import {icon} from './hud.js'
 import {lookout,opening} from './lookout.js'
@@ -560,12 +560,16 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     }
     continue
    }
-   beam(-.2,.66,.17,0x9d8b74);beam(.46,.064,.2,0xdbc9a7)
+   const stone=styles[camp.style]?.wall??0xb9a484
+   beam(-.14,.443,.146,stone);beam(.303,.043,.174,0xdac9ad)
    const pier=v=>{
     const k=Math.round(v.x*8)+2048*Math.round(v.z*8)
     if(posts.has(k))return
     posts.add(k)
-    put(6,v.x,sample(v.x,v.z)-.12,v.z,.207,.68,.207,0xb9a484)
+    const y=sample(v.x,v.z)
+    put(0,v.x,y-.074,v.z,.205,.457,.205,stone,angle)
+    put(0,v.x,y+.383,v.z,.238,.046,.238,0xeadbbd,angle)
+    put(8,v.x,y+.429,v.z,.264,.038,.264,0x9a8973,angle)
    }
    if(p.d==null){pier(p);pier(q);continue}
    // Corners always, then a pier every 1.4 parcels along the stroke.
@@ -733,12 +737,13 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   courtMenu.firstChild.focus()
  }
  function refreshYards(){
-  yardTimer=0;closeCourt()
+  clearTimeout(yardTimer);yardTimer=0;closeCourt()
   refreshCrossings()
   if(yardMesh){yardMesh.parent?.remove(yardMesh);yardMesh.geometry.dispose();yardMesh=null}
   if(!grid.space||!camp.free){yards={plots:[],courts:[],fronts:[],paving:[]};courtLayer.replaceChildren();draw();return}
   const design=play?.game?.designs?.find(d=>d.id===camp.style)
-  yards=backyards(grid,camp.cells,gardenStyle(camp.code,camp.center?.[1],design),camp.yards??{})
+  yards=backyards(grid,camp.cells,gardenStyle(camp.code,camp.center?.[1],design),camp.yards??{},play?.forecourts?.())
+  yards.material=forecourtMaterial(design??styles[camp.style])
   yardMesh=yardSurface(yards,sample,deckMat,objects)??null
   courtLayer.replaceChildren(...yards.courts.map(c=>{
    const b=document.createElement('button')
@@ -1829,8 +1834,9 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   const d=draft(play.game,camp,grid,raw,t,sample,anchor)
   const error=d.error
   if(error)play?.resourceHint?.(error)
-  const message=d.hint?error:error?(error.startsWith('Il manque')?'Need more supplies':['Too steep','Bridges too close','On water'].includes(error)?error:'No room here'):d.work?.kind?({stone:'Stone bridge',wood:'Wooden bridge',double:'Double bridge'})[d.work.kind]:d.under?'Tunnel?':d.reason
-  status.textContent=(message?label(message)+'  ':'')+(d.quote?t.price(d.quote):'')
+  const message=d.hint?error:error?(error.startsWith('Il manque')?'Need more supplies':['Too steep','Too narrow','Bridges too close','On water'].includes(error)?error:error.startsWith('Gardes requis')?'Guards needed':d.obstacle??'No room here'):d.work?.kind?({stone:'Stone bridge',wood:'Wooden bridge',double:'Double bridge'})[d.work.kind]:d.under?'Tunnel?':d.reason
+  const idle=raw.length===1&&!strokeState&&!pins.length
+  status.textContent=idle&&error&&!d.hint?'':(message?label(message)+'  ':'')+(d.quote?t.price(d.quote):'')
   status.classList.toggle('invalid',!!error&&!d.hint)
   if(d.work?.patch&&!error){
    active=-1;target=ghost
@@ -2467,7 +2473,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   camera.zoom=T.MathUtils.clamp(v.zoom||1,controls.minZoom,controls.maxZoom)
   camera.updateProjectionMatrix();controls.update();draw()
  }
- return {activity,redraw,mergeHomes,names(){names?.rebuild(camp,grid);draw()},focus,grid,coast,shoreFocus,cameraStep,view:()=>windowView?.view()||view(),setView,syncSun:()=>climate?.sync(),restoreTunnel,choicePending:()=>!!streetChoice,planning:()=>!!streetChoice||!!courtMenu||!!origin||!!sketch||!!strokeState||placing,district(){
+ return {activity,redraw,refreshYards,mergeHomes,names(){names?.rebuild(camp,grid);draw()},focus,grid,coast,shoreFocus,cameraStep,view:()=>windowView?.view()||view(),setView,syncSun:()=>climate?.sync(),restoreTunnel,choicePending:()=>!!streetChoice,planning:()=>!!streetChoice||!!courtMenu||!!origin||!!sketch||!!strokeState||placing,district(){
   focus(false,(districtIndex+1)%grid.hubs.length)
   return (districtIndex+1)+' / '+grid.hubs.length
  },refresh,dispose(){
