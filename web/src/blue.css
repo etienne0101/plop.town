@@ -271,9 +271,9 @@ body:not(.inside) aside button.confirm-sharing{font-size:12px;color:var(--blue);
  .inside #dock .hint small{font-size:11px;white-space:nowrap}
  .inside:has(.estimate:not(:empty)) #dock .tool-tip{display:none}
 }
-.bridge-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.bridge-labels span{position:absolute;left:0;top:0;font:700 12px/18px var(--mono);text-align:center;color:white;background:#2049a1;border:2px solid white;min-width:14px;padding:0 3px;border-radius:6px;box-shadow:0 1px 4px #111d3980}
-.bridge-labels span:after{content:"";position:absolute;bottom:-6px;left:50%;margin-left:-4px;border-top:4px solid white;border-inline:4px solid transparent}
+.street-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.court-choices,.crossing-handles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.street-labels span{position:absolute;left:0;top:0;font:600 11px/1 var(--serif,Georgia,serif);letter-spacing:.02em;color:#fff;white-space:nowrap;text-shadow:0 0 3px #2b2219,0 0 2px #2b2219,0 1px 1px #2b2219;opacity:.92}
 body:not(.inside) aside .camp-list{border:0;background:transparent;padding:0;margin-bottom:12px}
 body:not(.inside) aside .camp-list summary{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border:2px solid var(--blue);color:var(--blue);border-radius:7px;font-weight:650;font-size:14px}
 .camp-list summary::-webkit-details-marker{display:none}
@@ -350,3 +350,28 @@ body.at-window #village canvas:active{cursor:grabbing}
 #editor .route-actions{display:flex;align-items:center;gap:4px 24px;flex-wrap:wrap}
 #editor .route-actions :is(#link,#unlink){display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:4px 0;border:0;box-shadow:none;background:none;color:#194eb8;font:600 13px/1.4 system-ui;text-decoration:underline;text-underline-offset:3px}
 #editor .route-actions button>*{pointer-events:none}
+
+/* A chosen street keeps the tray small, out of the way of the map. */
+.inside #dock .tray.picked :is(.tray-title,.palette,.tool-tip){display:none}
+.inside #dock .tray.picked .hint{border:0;padding:0}
+@media(min-width:901px){.inside #dock .tray.picked{align-self:flex-end;max-width:165px}}
+.court-menu{position:absolute;display:grid;gap:3px;z-index:6;padding:5px;border-radius:14px;background:white;box-shadow:0 5px 26px #18282944}
+.court-menu button{border:0;border-radius:9px;background:white;color:#162e4a;min-height:36px;padding:6px 14px}
+.court-menu button:is(:hover,:focus-visible,[aria-pressed=true]){color:white;background:#2149b3}
+#village :is(.court-choice,.crossing-handle){position:absolute;left:0;top:0;pointer-events:auto;display:grid;place-items:center;width:32px;height:32px;box-sizing:border-box;padding:0;border-radius:50%;border:1px solid #ffffffde;color:white;background:linear-gradient(145deg,#ffffff70,#ffffff0a 58%),#18455780;backdrop-filter:blur(5px);box-shadow:inset 0 1px 3px #fffc,0 2px 7px #172a414d;opacity:0;transition:opacity .13s;cursor:grab;touch-action:none}
+#village .court-choice{cursor:pointer;background-color:#345f35aa}
+#village .crossing-handle{color:#fff;background:linear-gradient(145deg,#fff5,transparent 50%),#18364f59;border-color:#ffffff9c;backdrop-filter:blur(10px) saturate(155%);box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 3px #fff3,0 2px 8px #102a3938}
+#village .crossing-handle svg{filter:drop-shadow(0 1px 1px #16374f66)}
+#village .crossing-handle:active{cursor:grabbing;background-color:#14365888}
+#village .crossing-handle:focus-visible{outline:2px solid white;outline-offset:3px}
+#village :is(.crossing-handle,.court-choice):is(.near,:hover,:focus-visible,:active){opacity:1}
+#village :is(.crossing-handle,.court-choice)[hidden]{display:none}
+@media(hover:none),(pointer:coarse){#village :is(.court-choice,.crossing-handle){width:48px;height:48px;opacity:.75}.court-menu button{min-height:48px}}
+@media(prefers-reduced-motion:reduce){#village :is(.court-choice,.crossing-handle){transition:none}}
+
+.tunnel-choice{max-width:calc(100% - 12px);flex-wrap:wrap;justify-content:center;position:absolute;z-index:8;display:flex;gap:6px;top:20%;left:50%;transform:translateX(-50%);padding:5px;border-radius:20px;background:#183738eb;box-shadow:0 4px 18px #0003}
+.tunnel-choice button{min-height:46px;padding:0 16px;background:transparent;color:white;border:none;border-radius:16px;white-space:nowrap}
+.tunnel-choice button:first-child{background:#ffe6ad;color:#183738;font-weight:bold}
+
+.dust-cloud{position:fixed;pointer-events:none;width:22px;height:22px;border-radius:50%;color:#f4e5cb;background:currentColor;box-shadow:13px 4px 3px -3px,-13px 3px 2px -2px,3px -9px 3px -2px;animation:scatter-dust .36s ease-out both}
+@keyframes scatter-dust{from{opacity:.86;transform:translate(-50%,-45%) scale(.35)}to{opacity:0;transform:translate(-50%,-115%) scale(1.45)}}

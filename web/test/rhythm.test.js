@@ -3,11 +3,12 @@ import assert from 'node:assert/strict'
 import {activitySample,hoursPerSecond,localTime} from '../src/rhythm.js'
 import {places} from '../src/places.js'
 
-test('clock paces increase in order and real time advances one second per second',()=>{
- const speeds=[0,1,2,3].map(pace=>hoursPerSecond(pace,180))
+test('Clock paces increase in order, slow shows one minute a second and real time one second a second',()=>{
+ const speeds=[0,1,2].map(pace=>hoursPerSecond(pace,180))
  assert.deepEqual(speeds,[...speeds].sort((a,b)=>a-b))
+ assert.equal(hoursPerSecond(0,180)*60,1)
  assert.equal(hoursPerSecond(4,180)*3600,1)
- assert.equal(hoursPerSecond(undefined,180),16/180)
+ assert.equal(hoursPerSecond(undefined,180),hoursPerSecond(0,180))
 })
 test('preset cities have distinct coordinates and time zones follow daylight saving',()=>{
  assert.equal(new Set(places.map(([,x,y])=>x+','+y)).size,10)

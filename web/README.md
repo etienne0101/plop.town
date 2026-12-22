@@ -1,10 +1,10 @@
 # Plop Town Web
 
-[Play online](https://plop.town/) · [Run locally](../README.md) · [Rendering](LANDSCAPES.md) · [Benchmarks](PERFORMANCES.md)
+[Play online](https://plop.town/) · [Run locally](../README.md) · [Rendering](LANDSCAPES.md) · [Drawing and streets](FREE-BUILD.md) · [Benchmarks](PERFORMANCES.md)
 
 ## Start and resume
 
-A new game opens on the coast of North Finistère in **Bretagne Nord**. Choose **Explore the globe** on day one or use the globe icon beside the town name at any time. Open **My towns** to return to an existing town. To found another, select a region and then a site. Green marks building land in the proposed town. Blue marks plots where buildings require a raised foundation. Red marks unsuitable relief or occupied land. If a proposal fails, yellow shows gentle ground worth checking. **Try the marked spot** runs a fresh survey. The nearest local label in the surveyed tiles suggests an editable town name. Choose **Create town** to confirm a valid proposal once you have enough residents. The house tool is ready to use. New towns start with 768 wood and 432 stone by default. A shortage highlights **Next day**, which collects daily production. Scroll or pinch for a closer view. **Reset view** restores the whole globe. **Next day** advances all towns together. You can build for as long as you like between days. The clock runs through a full day in 4½ minutes while you play. Only **Next day** advances the calendar and production.
+A new game opens on the coast of North Finistère in **Bretagne Nord**. Choose **Explore the globe** on day one or use the globe icon beside the town name at any time. Open **My towns** to return to an existing town. To found another, select a region and then a site. Green marks building land in the proposed town. Blue marks plots where buildings require a raised foundation. Red marks unsuitable relief or occupied land. If a proposal fails, yellow shows gentle ground worth checking. **Try the marked spot** runs a fresh survey. The nearest local label in the surveyed tiles suggests an editable town name. Choose **Create town** to confirm a valid proposal once you have enough residents. The house tool is ready to use. New towns start with 1,200 wood, 800 stone, 300 bricks and no iron or gold by default. A shortage highlights **Next day**, which collects daily production. Scroll or pinch for a closer view. **Reset view** restores the whole globe. **Next day** advances all towns together. You can build for as long as you like between days. Slow, the default, runs one game minute each second, or 24 minutes per full day. Normal, Fast and Real time are also available. Only **Next day** advances the calendar and production.
 
 The first day starts at 07:30 local solar time on 21 June, or 21 December for a first town in the southern hemisphere. All towns share a calendar. The sun, daylight hours and shadows depend on latitude and season using the [NOAA solar equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF). **Weather** shows sunrise and sunset for a clear horizon. Hills can hide the sun earlier. Choose **View horizon** to face the sun. Pause the clock and traffic with **P**, or switch off **Day and night cycle** in **Settings** to control the light manually.
 
@@ -23,17 +23,17 @@ If MapTiler rejects a key, reaches a quota or cannot load the initial style, gen
 | Gesture | Result |
 |---|---|
 | Left-click or drag | Build, add a compatible floor or draw |
-| Short right-click | Remove one level or cancel a line |
-| G or Alt/Option + click | Erase without refunding building materials |
+| Right-drag | Cancel the stroke and rotate |
+| G, then click or sweep | Erase without refunding building materials |
 | Ctrl/Cmd + Z, Ctrl/Cmd + Shift + Z | Undo or redo the last gesture including cost |
 | Arrow keys, A/D, +/− | Move, rotate and zoom |
 | 1 to 5 | Buildings, streets, shops, gardens and monuments |
 | 6 to 8 | Agriculture, services and production |
-| X, C, Q, T | Toggle street drawing, recenter, next district, town |
+| X, C, Q, T | Toggle point-to-point drawing, recenter, next district, town |
 | P, F | Pause movement or display traffic |
 | Escape | Cancel selection, close an overlay or exit the workshop |
 
-Drag to pan and right-drag to rotate. Hold Shift to pan during drawing. On touchscreens use one finger to move in exploration mode and two to zoom and rotate. Open the overflow menu for tools. Undo retains up to 60 gestures in the current day. Changing towns, advancing time, validating logistics, editing rules or reloading clears that history.
+Drag to pan in exploration mode. Hold Space or Shift to pan during drawing. Two fingers cancel a stroke. On touchscreens use one finger to move in exploration mode and two to zoom and rotate. Open the overflow menu for tools. Undo retains up to 60 gestures in the current day. Changing towns, advancing time, validating logistics, editing rules or reloading clears that history.
 
 ## Custom architecture
 
@@ -57,7 +57,7 @@ The workshop is a separate model. Select a plan and style, add or remove floors,
 
 Use **Gardens** for decks and natural spaces. **Agriculture** groups kitchen gardens, pastures and vines. Grapes count toward the food harvest. The existing climate map and treeline give a broad planting range. Parish churches and abbeys use a country-level architectural default. Unmapped sites and the settings override keep these choices open. The roof forms and market stalls are original interpretations of the existing regional palettes, with no new external assets.
 
-Point-to-point streets can run diagonally. Use X for brush strokes and **Draw** for freehand construction. Select **Night** in Weather to follow evening visitors. A question mark above a guarded business explains how to shelter its entrance. The lane needs four consecutive street tiles with buildings on both sides and the business closing the end.
+Click for one footprint or drag a row, road or wall. Return to the start to form a courtyard. Trace back to shorten a stroke before release. Red marks blocked sections and gold shows an alternative. Hold Alt/Option to bypass alignment. Choose terraced or detached buildings per type. Redraw a section of a free street between two points on it to change its course. Use X for point-to-point input, then click the last point again or press Enter to finish. In this mode arrows move the cursor, Insert adds a point and Backspace removes one. Escape cancels. Select **Night** in Weather to follow evening visitors. A question mark above a guarded business explains how to shelter its entrance. The lane needs four consecutive street tiles with buildings on both sides and the business closing the end.
 
 Matching plots share foundations and roofs. Try a 3 × 3 terrace and raise the perimeter to make a patio. A tall central column can become a turret. Use porch mode to draw through buildings. The default slope limit is 30%. A dry interior ledge next to building land can also support a building if the local height difference allows a basement. Downhill walls expose lower windows and entrances. This exception does not open the plot to roads or gardens. Manors and castles become available at 500 local inhabitants. Universities develop galleries and a central dome.
 
@@ -65,7 +65,7 @@ Matching plots share foundations and roofs. Try a 3 × 3 terrace and raise the p
 
 ## Streets, trade and neighbourhoods
 
-Choose a street profile and select an existing segment to restyle it. Cycle paths use one plot and cycle boulevards use two. Covered pedestrian galleries can cross bridges. Stairways follow suitable dry slopes. A direct point-to-point road crossing can form a bridge when its ramps fit. A smaller street can pass through a ridge under a larger one if there is sufficient cover. End a stroke on the other street to create a junction. The bridge tool shows numbered crossings, with T for tunnels. The manual bridge tool is still available. Gardens and monuments reserve their footprint and use staged resources.
+Choose a street type and drag to build. Open Streets again to change type. A tap on a street opens a square. Five or more approaches form a roundabout. Hover over the centre and drag the glass handle to adjust its radius. Cycle paths use one plot and cycle boulevards use two. Covered pedestrian galleries can cross bridges. Stairways follow suitable dry slopes. A direct point-to-point road crossing can form a bridge when its ramps fit. A smaller street can pass through a ridge under a larger one if there is sufficient cover. End a stroke on the other street to create a junction. The game offers a tunnel when the slope and cover allow it. Crossings stay unnumbered. The manual bridge tool is still available. Gardens and monuments reserve their footprint and use staged resources.
 
 Open the town name to review construction, architecture and territory. The territory overlay shows the current boundary. Additional land follows the selected direction where terrain and neighbouring towns allow it. Deleting a town also affects its links. Export first.
 

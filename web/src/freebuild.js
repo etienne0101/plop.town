@@ -37,7 +37,11 @@ export function guidedLot(grid,cells,hit,previous){
 }
 
 export function buildingDraft(game,camp,grid,id,path,finish=0,part=0){
- const cells={...camp.cells},stock=[...(camp.stock??game.stock)],next={...camp,cells,stock}
+ // Existing roofs only need local copies. Read neighbours through the
+ // original table, and keep enumeration for prerequisite checks.
+ const local=path.size&&camp.cells[path.keys().next().value]&&!game.catalog[id].requires&&id!=='fortress'
+ const cells=local?Object.create(camp.cells):{...camp.cells}
+ const stock=[...(camp.stock??game.stock)],next={...camp,cells,stock}
  for(const i of path.keys()){
   if(cells[i])cells[i]={...cells[i]}
   const error=build(game,next,i,id,false,grid,null,part)
@@ -111,6 +115,13 @@ export function porchDraft(game,camp,grid,id,path,fill=false,bases,height,sample
   c.gap=gap+1
   result.levels.set(i,gap)
   result.label='Ouverture · '+c.gap+' niveau'+(c.gap>1?'x':'')
+ }
+ // On a drawn street, a sweep along the facade selects the starting
+ // bay. Only a stroke through the depth of the row can continue the arch.
+ if(!fill&&source&&ids.length>1&&grid.lots[first].free){
+  const sides=grid.lots[first].neighbors
+  const road=sides.findIndex(j=>isStreet(cells[j]?.id))
+  if(road>=0&&sides.indexOf(ids[1])%2!==road%2)ids.length=1
  }
  if(source&&ids.length>1&&ids.every(i=>canArch(cells[i]))&&!fill){
   for(const [k,i] of ids.entries()){

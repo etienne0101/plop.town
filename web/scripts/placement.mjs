@@ -57,6 +57,7 @@ try{
   await page.waitForTimeout(22)
   await page.mouse.up()
   await page.waitForTimeout(135)
+  assert.equal(await capacity(),initial+4*(spots.indexOf(p)+1),'one house per click at '+p)
  }
  await page.waitForTimeout(650)
  const results=await page.evaluate(()=>window.metrics)

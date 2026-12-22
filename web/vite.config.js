@@ -27,7 +27,19 @@ const compactLabels={
  }
 }
 
+// Bundle daily simulation as a second entry in the same module graph.
+// This lets the worker reuse road geometry and traffic code already sent
+// to the page. Development keeps Vite's native module worker URL.
+const sharedSimulation={
+ name:'shared-simulation',enforce:'pre',apply:'build',
+ transform(code,id){
+  if(!id.endsWith('/src/dayRecorder.js'))return
+  const ref=this.emitFile({type:'chunk',id:id.replace('dayRecorder.js','dayActivity.worker.js')})
+  return {code:code.replace("new URL('./dayActivity.worker.js',import.meta.url)",'import.meta.ROLLUP_FILE_URL_'+ref),map:null}
+ }
+}
+
 export default defineConfig({
- build:{copyPublicDir:false},
- plugins:[compactLabels,soundBank(),publicStories(),{name:'public-pages',configureServer:publicPages,configurePreviewServer:publicPages}]
+ build:{copyPublicDir:false,minify:'terser',terserOptions:{compress:{passes:2}}},
+ plugins:[sharedSimulation,compactLabels,soundBank(),publicStories(),{name:'public-pages',configureServer:publicPages,configurePreviewServer:publicPages}]
 })

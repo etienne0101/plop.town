@@ -357,6 +357,38 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
       bay(.405,.279,.068,.26,ivory,.67)
       if(j===h-1)bay(.473,.269,.035,.248,0x495362,.67)
      }
+     // Only the public elevation gets awnings and display counters.
+     // On the back use the region's wall and trim, with one service door.
+     if(shop&&!j&&!hall&&!lower&&porch==null&&d!==doorSide&&
+        (!streetFacing||d===-streetSide)&&
+        d!==(streetSide??doors.get(entrance)??N)&&!['parish','abbey','playhouse','brewery','cellar','distillery'].includes(id)){
+      const service=i===entrance&&d===-(doorSide??N)
+      detail(0,0,1,.06,.064,stone,.507)
+      detail(0,.443+lift,1,.037,.09,edgeColor,.513)
+      for(const sign of [-1,1]){
+       const u=sign*(service?.316:.231)
+       detail(u,.137,.222,.211,.042,edgeColor,.513)
+       pane(u,.153,.186,.176,trim,.541)
+       detail(u,.15,.015,.185,.018,trim,.552)
+       detail(u,.248,.188,.014,.018,trim,.552)
+       detail(u,.128,.247,.025,.087,edgeColor,.537)
+       if(!service&&(i%2||size===2))for(const s of [-1,1]){
+        detail(u+s*.139,.144,.072,.185,.036,trim,.54)
+        detail(u+s*.139,.181,.077,.014,.02,edgeColor,.568)
+       }
+      }
+      if(service){
+       detail(0,.02,.232,.318,.044,edgeColor,.518)
+       detail(0,.022,.192,.289,.021,trim,.548)
+       detail(0,.191,.136,.091,.017,0x40545b,.567)
+       detail(.062,.141,.023,.018,.024,0xdba960,.571)
+       detail(0,.011,.269,.034,.14,stone,.559)
+       detail(0,.352,.29,.031,.127,tiles,.554)
+       detail(.152,.254,.034,.061,.048,0xf4ce89,.537)
+       detail(.152,.315,.048,.014,.056,trim,.537)
+      }
+      continue
+     }
      if(venue&&!hall&&porch==null&&(!j||j<h-(cells[i].homes??0))){
       venueFront(id,detail,pane,shop.color,style,wall,!j&&!lower&&i===entrance&&d===doorSide,j?.5:.5+lift,j>0,streetFacing||d===(doors.get(entrance)??N))
       continue

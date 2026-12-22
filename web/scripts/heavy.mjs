@@ -12,7 +12,7 @@ for(const [W,n] of sizes){
  page.on('pageerror',e=>console.error('pageerror',e))
  page.on('console',m=>{if(m.type()==='error')console.error(m.text())})
  await page.route('**/bench.html*',r=>r.fulfill({contentType:'text/html',body:'<body style="margin:0"><div id="root" style="height:100vh"></div></body>'}))
- await page.goto('http://127.0.0.1:5180/bench.html')
+ await page.goto('http://127.0.0.1:'+(process.env.PORT||5180)+'/bench.html')
  const result=await page.evaluate(async ([W,n,sync])=>{
   const [{village},{townFixture}]=await Promise.all([import('/src/village.js'),import('/scripts/townFixture.mjs')])
   const {game,c,lot,cells}=townFixture(W,n)

@@ -1,3 +1,5 @@
+import {roads} from './streets.js'
+import {validFree} from './footprints.js'
 import {validDesigns} from './designs.js'
 import {ids} from './land.js'
 import {townMesh} from './mesh.js'
@@ -31,9 +33,23 @@ export function readSave(text){
   requireValid(c.stock==null||vector(c.stock,5))
   for(const a of [c.field?.h,c.field?.water,c.field?.cover,c.site.mask,c.field?.ground??c.field.cover])requireValid(vector(a,ids.length))
   requireValid(c.site.mask.some(Boolean))
-  const limit=c.gridVersion>=2?townMesh(structuredClone(c),c.gridVersion===2).lots.length:ids.length
+  const limit=c.gridVersion>=2?townMesh({...structuredClone(c),free:undefined},c.gridVersion===2).lots.length:ids.length
+  requireValid(validFree(c,limit))
+  if(c.squares!==undefined)requireValid(record(c.squares)&&Object.entries(c.squares).every(([key,r])=>
+   /^-?\d{1,3},-?\d{1,3}$/.test(key)&&Number.isFinite(r)&&r>=0&&r<=2.6))
+  if(c.streetNames!==undefined)requireValid(Array.isArray(c.streetNames)&&c.streetNames.every(names=>
+   Array.isArray(names)&&names.length>=1&&names.length<=2&&names.every(n=>typeof n==='string'&&n.length<=40)))
+  if(c.squareNames!==undefined)requireValid(record(c.squareNames)&&Object.entries(c.squareNames).every(([key,sn])=>
+   /^-?\d{1,3},-?\d{1,3}$/.test(key)&&Number.isInteger(sn)&&!!c.streetNames?.[sn]))
+  if(c.yards!==undefined)requireValid(record(c.yards)&&Object.values(c.yards).every(v=>['lane','shared','joined'].includes(v)))
   for(const [index,cell] of Object.entries(c.cells)){
-   requireValid(/^\d+$/.test(index)&&Number(index)<limit&&typeof cell?.id==='string')
+   requireValid(/^\d+$/.test(index)&&typeof cell?.id==='string')
+   if(cell.plaza!=null)requireValid(cell.plaza===true&&cell.id==='pedestrian'&&c.free?.lots[index])
+   if(cell.apron)requireValid(Number.isInteger(cell.apron.k)&&cell.apron.k>=0&&cell.apron.k<4&&typeof cell.apron.deep==='boolean'&&
+    (cell.apron.width===undefined||Number.isFinite(cell.apron.width)&&cell.apron.width>=.3&&cell.apron.width<=1.2))
+   if(cell.trestle!=null)requireValid(cell.trestle===true&&cell.graded&&roads.includes(cell.id)&&c.free?.lots[index])
+   if(cell.graded)requireValid(cell.graded===true&&[cell.point?.x,cell.point?.z,cell.point?.deck].every(Number.isFinite))
+   if(cell.beacon)requireValid(cell.id==='quay'&&[cell.beacon.x,cell.beacon.z,cell.beacon.deck].every(Number.isFinite))
   }
  }
  if(game.routeStats!=null){
@@ -57,6 +73,9 @@ export function readSave(text){
   requireValid(/^[a-zA-Z0-9_-]+$/.test(id)&&typeof item?.name==='string'&&vector(item.cost,5))
  }
  requireValid(!validate(restored))
- for(const c of restored.camps)requireValid(vector(production(restored,c),5))
+ for(const c of restored.camps){
+  for(const key in c.free?.lots)requireValid(Object.hasOwn(restored.catalog,c.cells[key].id))
+  requireValid(vector(production(restored,c),5))
+ }
  return restored
 }

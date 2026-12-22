@@ -1,3 +1,4 @@
+import {contact} from './plotFit.js'
 import {X,Y} from './land.js'
 import {isStreet} from './streets.js'
 
@@ -116,6 +117,7 @@ export function drawPasture(farm,grid,sample,put,set,triangle,region){
   for(let k=0;k<4;k++){
    const j=l.neighbors[k],outside=!members.has(j)
    triangle(i,l,l.corners[(k+1)%4],l.corners[k],shed.has(i)?earth:grass)
+   if(outside&&l.free&&contact(grid.space,l.corners[(k+1)%4],l.corners[(k+2)%4]))continue
    if(shed.has(i)&&(members.has(j)||facesFront(k,l)))continue
    if(!outside&&(j<i||shed.has(i)||shed.has(j)||size<12))continue
    const m=grid.lots[j]

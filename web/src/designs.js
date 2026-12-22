@@ -10,7 +10,7 @@ export const choices={
  roofType:['gable','hip','mansard','flat'],
  towerType:['spire','lantern','square']
 }
-export const ranges={rise:[.15,.65],width:[.13,.32],height:[.17,.32],thickness:[.015,.06],doorWidth:[.18,.43]}
+export const ranges={frontGarden:[0,.45],backGarden:[0,1.4],rise:[.15,.65],width:[.13,.32],height:[.17,.32],thickness:[.015,.06],doorWidth:[.18,.43]}
 export const colors=['wall','roof','trim','frames','door','lintelColor']
 export const designDefaults={kind:'lime',wall:0xf3e4cb,roof:0x3c5978,trim:0xa55c42,frames:0x385164,door:0x814833,lintelColor:0xe8ceaa,
  roofType:'gable',dormers:false,doubleDormers:false,towerType:'spire',rise:.42,windows:'classic',width:.20,height:.25,thickness:.035,doorType:'panel',doorWidth:.28,lintel:'stone',shutters:false,chimney:true}
@@ -77,7 +77,7 @@ function validPart(p,partial=false){
  // The first library format predates dormers and bell tower options.
  if(!partial&&!Object.keys(designDefaults).every(k=>['dormers','doubleDormers','towerType'].includes(k)||Object.hasOwn(p,k)))return false
  return Object.entries(p).every(([k,v])=>{
-  if(!Object.hasOwn(designDefaults,k))return false
+  if(!Object.hasOwn(designDefaults,k)&&!['frontGarden','backGarden','gardenTrees'].includes(k))return false
   if(colors.includes(k))return Number.isInteger(v)&&v>=0&&v<=0xffffff
   if(choices[k])return choices[k].includes(v)
   if(ranges[k])return Number.isFinite(v)&&v>=ranges[k][0]&&v<=ranges[k][1]

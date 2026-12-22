@@ -11,9 +11,10 @@ const groups=[
  ['Facade',['kind','wall','trim','shutters']],
  ['Roof',['roofType','roof','rise','dormers','chimney']],
  ['Windows',['windows','frames','width','height','lintel','lintelColor','thickness']],
- ['Entrance',['doorType','door','doorWidth']]
+ ['Entrance',['doorType','door','doorWidth']],
+ ['Gardens',['frontGarden','backGarden','gardenTrees']]
 ]
-const names={towerType:'Bell towers',dormers:'Dormers',doubleDormers:'Double dormers',kind:'Material',wall:'Wall colour',trim:'Woodwork',shutters:'Shutters',roofType:'Roof shape',roof:'Roof colour',rise:'Pitch',chimney:'Chimney',
+const names={frontGarden:'Front garden',backGarden:'Back garden',gardenTrees:'Garden trees',towerType:'Bell towers',dormers:'Dormers',doubleDormers:'Double dormers',kind:'Material',wall:'Wall colour',trim:'Woodwork',shutters:'Shutters',roofType:'Roof shape',roof:'Roof colour',rise:'Pitch',chimney:'Chimney',
  windows:'Window type',frames:'Window frames',width:'Window width',height:'Window height',lintel:'Lintel',lintelColor:'Stone trim',thickness:'Trim thickness',doorType:'Door type',door:'Door colour',doorWidth:'Door width'}
 const titles={square:'Square towers',spire:'Spires',lantern:'Lanterns',mansard:'Mansard',flat:'Flat',lime:'Render',stone:'Stone',brick:'Brick',board:'Clapboard',log:'Logs',frame:'Half-timbering',classic:'Divided lights',clear:'Single pane',sliding:'Sliding',tall:'Tall',wide:'Picture window',panel:'Panelled',double:'Double',glass:'Glazed',arched:'Arched',plain:'None',timber:'Timber',pediment:'Pediment',gable:'Gable',hip:'Hip'}
 const buildings=['home','manor','castle','fortress','college','school','library','saw','paper','kiln','iron',...Object.keys(shops)]
@@ -111,7 +112,7 @@ export function styleEditor(root,camp,view,palette,plan,reset,ctx,floorState){
   $('[data-scope]').value=subject
   for(const b of panel.querySelectorAll('[data-tier]'))b.setAttribute('aria-pressed',String(tier===+b.dataset.tier))
   if(monument)root.querySelector('.floor-controls').hidden=true
-  $('.design-fields').innerHTML=list.map(k=>field(k,part[k])).join('')
+  $('.design-fields').innerHTML=list.map(k=>field(k,part[k]??({frontGarden:0,backGarden:.6,gardenTrees:true})[k])).join('')
   for(const b of panel.querySelectorAll('[data-section]')){
    b.hidden=monument&&+b.dataset.section>1
    b.setAttribute('aria-pressed',String(+b.dataset.section===section))

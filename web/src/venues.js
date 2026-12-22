@@ -123,6 +123,32 @@ export function venueFront(id,detail,pane,accent,style,wall,door,head,upper,fron
    band(0,.339,.036,.106,accent,.739)
    band(0,.374,.106,.036,accent,.739)
   }
+ }else if(id==='butcher'&&!upper){
+  // Enamel fascia, chilled display cases and a cream cleaver on oxblood.
+  const red=0x81242b,cream=0xffedce
+  detail(0,.006,1,.092,.058,red,.524)
+  detail(0,.361,1,.094,.074,red,.531)
+  for(const s of [-1,1])detail(s*.471,.014,.056,.36,.063,red,.53)
+  for(const s of [-1,1]){
+   const x=s*(door?.285:.217),w=door?.29:.38
+   light(x,.107,w,.228,red)
+   detail(x,.083,w+.04,.043,.137,cream,.59)
+   for(let k=-1;k<=1;k++){
+    const u=x+k*w*.31
+    detail(u,.126,w*.282,k?.043:.059,.08,k?0xc55b51:0x9b3437,.594)
+    band(u,.145,w*.18,.01,cream,.64)
+   }
+   for(const k of [-1,1]){
+    band(x+k*.065,.261,.009,.077,brass,.56)
+    detail(x+k*.065,.215,.057,.074,.052,0x9e3932,.579,k*.13)
+   }
+  }
+  if(door){
+   portal(.17,.308,red)
+   detail(0,.337,.34,.132,.04,red,.592)
+   band(-.039,.36,.147,.072,cream,.625)
+   band(.092,.408,.115,.024,brass,.625)
+  }
  }else if(trades.includes(id)){
   if(upper||!front&&!door){
    for(const s of [-1,1]){
@@ -131,7 +157,7 @@ export function venueFront(id,detail,pane,accent,style,wall,door,head,upper,fron
    }
    return
   }
-  const goods={pastry:[0xe7aa8e,0xffeee0],butcher:[0x9d423c,0xdb8571],cheese:[0xedd183,0xffefbb]}[id]
+  const goods={pastry:[0xe7aa8e,0xffeee0],cheese:[0xedd183,0xffefbb]}[id]
   for(const s of [-1,1]){
    const a=s*(door?.293:.231),w=door?.272:.357
    light(a,.109,w,.208,accent)
@@ -146,9 +172,6 @@ export function venueFront(id,detail,pane,accent,style,wall,door,head,upper,fron
    band(0,.335,.253,.074,accent,.75)
    if(id==='cheese'){
     for(let n=0;n<2;n++)band(0,.346+n*.025,.13-n*.04,.023,brass,.768)
-   }else if(id==='butcher'){
-    detail(-.021,.37,.148,.041,.021,stone,.771,.26)
-    band(.075,.38,.061,.019,brass,.769)
    }else{
     band(0,.348,.132,.037,stone,.767)
     for(const n of [-1,0,1])band(n*.042,.381,.03,.017,goods[0],.769)

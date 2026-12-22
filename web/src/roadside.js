@@ -112,7 +112,7 @@ export function terraceFloor(grid,group,ground){
  }
 }
 
-export function furnishTerrace(group,place){
+export function furnishTerrace(group,place,contact){
  const {parts,id,finish,seed,x,z}=group
  const turn=seed%2*Math.PI/2
  const part=(k,a,h,b,w,t,d,c)=>place(k,x+a*Math.cos(turn)+b*Math.sin(turn),h,z+b*Math.cos(turn)-a*Math.sin(turn),w,t,d,c,turn)
@@ -146,9 +146,11 @@ export function furnishTerrace(group,place){
  // Plant the perimeter of the whole plot. Shared edges stay open.
  for(const p of parts)for(const [[a,b],[u,v]] of p.border){
   const d=Math.hypot(u-a,v-b),n=Math.round(d/.15)
+  const hedge=contact?.({x:a,z:b},{x:u,z:v})
   for(let k=0;k<n;k++){
    const seed=p.i*61+k+a*37+b*13,t=(k+.5)/n
-   const inset=.105+.09*random(seed)
+   if(hedge&&Math.abs(t-.5)*d<.24)continue
+   const inset=(hedge?.236:.105)+.09*random(seed)
    const xx=a+(u-a)*t-(v-b)*inset/d,zz=b+(v-b)*t+(u-a)*inset/d
    const h=.078+random(seed+19)*(finish===1?.21:.115)
    const stone=finish===2&&random(seed+43)<.4
