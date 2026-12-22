@@ -1,6 +1,6 @@
 // Free walls start at a post, including when resuming a previous stroke.
 // The bisector at a corner is one shared section of both runs.
-import {distance,heading,move,mix,turn,overlaps,simplify} from './stroke.js'
+import {distance,heading,move,mix,turn,overlaps,simplify,project} from './stroke.js'
 const right=Math.PI/2
 
 export function wallPost(space,p,r=.43){
@@ -15,9 +15,9 @@ export function wallPost(space,p,r=.43){
  return best
 }
 
-export function wallRun(path,width){
+export function wallRun(path,width,tolerance=.035){
  const closed=distance(path[0],path.at(-1))<.01
- const pts=simplify(path,.035),last=pts.length-1
+ const pts=simplify(path,tolerance),last=pts.length-1
  const sections=[]
  for(let k=0;k<=last;k++){
   const p=pts[k],a=pts[k-1]??(closed?pts[last-1]:null),b=pts[k+1]??(closed?pts[1]:null)
@@ -94,4 +94,43 @@ export function clearEdge(space,quads,errors,wall,fixed){
   return [move(a,t,d),move(b,t,d)]
  })
  return quads.map((q,k)=>[edges[k][0],edges[k+1][0],edges[k+1][1],edges[k][1]])
+}
+
+// Walk a single side of the street between the two pointer positions.
+// A short chord can span a bend. Never jump across a junction or
+// continue beyond the last kerb to complete a longer stroke.
+export function kerbRun(space,a,b,width){
+ const len=distance(a,b),t=heading(a,b)
+ if(len<.65)return
+ const n=Math.ceil(len/.24),points=[]
+ let last,side
+ for(let k=0;k<=n;k++){
+  const p=mix(a,b,k/n)
+  let best=k&&k<n?.86:.43,hit
+  space.near(p,o=>{
+   if(!o.road||!o.l.free||o.cell.tunnel||Math.abs(Math.cos(o.t-t))<.69)return
+   const reverse=Math.cos(o.t-t)<0
+   for(const s of side?[side]:[-1,1]){
+    const j=(reverse?-s:s)<0?0:2
+    let u=o.q[j],v=o.q[j+1]
+    const normal=heading(u,v)-right
+    if(Math.cos(heading(u,v)-t)<0)[u,v]=[v,u]
+    const q=project(p,u,v),d=distance(p,q)
+    if(d>=best||!k&&Math.cos(heading(q,p)-normal)<-.01&&d>.02)continue
+    hit={u,v,q,s,normal};best=d
+   }
+  })
+  if(!hit)return
+  side=hit.s
+  const r=width/2+.018
+  if(!last)points.push(move(hit.q,hit.normal,r))
+  else if(last.u!==hit.u){
+   if(distance(last.v,hit.u)>.002)return
+   const h=turn(hit.normal-last.normal)/2
+   points.push(move(hit.u,last.normal+h,r/Math.cos(h)))
+  }
+  if(k===n)points.push(move(hit.q,hit.normal,r))
+  last=hit
+ }
+ return simplify(points,.006)
 }

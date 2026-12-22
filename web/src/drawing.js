@@ -1,4 +1,6 @@
-import {wallPost,wallRun,sharedPost,clearEdge} from './edgeFit.js'
+import {fitPlot} from './plotFit.js'
+import {terrace} from './roadside.js'
+import {wallPost,wallRun,sharedPost,clearEdge,kerbRun} from './edgeFit.js'
 import {isShop} from './commerce.js'
 import {roadbed,boreThrough} from './earthworks.js'
 import {previewIsland,squareNodes,ringAt,squareKey} from './roundabouts.js'
@@ -233,6 +235,10 @@ const setback=(game,c,id)=>isShop(id)?0:gardenStyle(c.code,c.center?.[1],game.de
 export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
  const space=grid.space??=spatial(grid,c.cells)
  const {id,isolated,alt,rough}=t,first=raw[0],last=raw.at(-1),road=roads.includes(id)
+ if(t.place&&road&&id!=='boulevard'){
+  if(!space.rings||space.squares!==c.squares)squareNodes(grid,c.squares,crossings(grid,c.cells))
+  return proposal(game,c,grid,[last],{id:'pedestrian'},sample,null,'place')
+ }
  const run=(mode,read,points=raw)=>proposal(game,c,grid,points,t,sample,anchor,mode,read)
  if(alt||rough||['bridge','quay','port','marina'].includes(id))return run()
  const near=closest(space,first,Math.max(t.magnet??0,anchor?.side?1.62:1.35))
@@ -333,6 +339,29 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
  return d
 }
 
+// A tap chooses the side of the nearest street. Use its exact kerb as
+// the inner edge, so repeated taps form a connected pedestrian apron.
+function squareBay(space,p,site){
+ let best=1.24,edge
+ space.near(p,o=>{
+  if(!roads.includes(o.cell.id)||o.cell.tunnel||o.cell.fly||o.cell.graded)return
+  for(const k of [0,2]){
+   const a=o.q[k],b=o.q[k+1],q=project(p,a,b),d=distance(q,p)
+   if(d>=best||(b.x-a.x)*(p.z-a.z)-(b.z-a.z)*(p.x-a.x)>.001)continue
+   best=d;edge={a,b,c:o.q[(k+2)%4],e:o.q[(k+3)%4],lot:o.l}
+  }
+ })
+ if(!edge)return
+ const {a,b,c,e,lot}=edge
+ let error,q
+ for(const depth of [1,.85,.7,.55]){
+  q=[b,a,move(a,heading(e,a),depth),move(b,heading(c,b),depth)]
+  error=site(q)
+  if(!error)return {q,lot}
+ }
+ return {q,error}
+}
+
 function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
  const {id,isolated,alt}=t,road=isStreet(id),wall=id==='wall',zone=isZone(id),first=raw[0]
  const space=grid.space??=spatial(grid,c.cells)
@@ -381,7 +410,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
  const climb=id==='pedestrian'?(t.profile===3?.55:.3):({path:.3,cycleway:.16,boulevard:.18}[id]??.24)
  const site=(q,shapeOk=true,g=row?.graze?.get(q),under=false)=>{
   if(shapeOk&&canArch({id})&&distance(q[0],q[1])<.48-1e-6)return 'Too narrow'
-  if(shapeOk&&(!validQuad(q,(road||wall)?.03:.2,(road||wall)?.999:(area?.organic||row?.quads?.includes(q)?.9999:.708))||q.some((p,k)=>distance(p,q[(k+1)%4])>3)))return 'Too narrow'
+  if(shapeOk&&(!validQuad(q,(road||wall)?.03:.2,(road||wall)?.999:(area?.organic||area?.fitted||row?.quads?.includes(q)?.9999:.708))||q.some((p,k)=>distance(p,q[(k+1)%4])>3)))return 'Too narrow'
   const p=centre(q)
   if(!road&&space.rings){
    const ring=ringAt(space,p,2)
@@ -526,6 +555,22 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   })
   return change
  }
+ if(mode==='place'){
+  const bay=squareBay(space,first,q=>{
+   const ring=ringAt(space,centre(q),1.4)
+   if(ring&&q.some((p,k)=>distance(project(ring.p,p,q[(k+1)%4]),ring.p)<ring.r+.11))return 'No room here'
+   return test(q)
+  })
+  if(!bay||bay.error)return {error:bay?.error??'Tap beside a street',hint:!bay,path,good,bad:bay?[bay.q]:[],remove}
+  let i=grid.base
+  while(c.cells[i])i++
+  if(i>=grid.base+extraLots)return {error:'No room here',path,good,bad:[bay.q],remove}
+  patch[i]={id,h:1,plaza:true}
+  if(!bay.lot.free)patch[i].join=bay.lot.i
+  lots[i]=flatten(bay.q)
+  const quote=quoteLine(game,c,id,{count:1,patch})
+  return {free:true,place:true,area:{width:1,depth:1},path,good:[bay.q],bad,remove,patch,lots,quote,error:quote.error,reason:'Small square'}
+ }
  if(single&&['college','castle','manor','market','fortress'].includes(id)&&mode==='estate'){
   const side=near&&dot(near.p,first,ref+right)<0?-1:1
   const centre=near?normal(near.p,ref,side*(halfWidth(near.cell.id)+.65)):first
@@ -535,8 +580,29 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
    if(!i&&!j&&id!=='market')continue
    shapes.push(box(normal(move(centre,facing,i),facing,j),facing,1,1))
   }
- }else if(zone||id==='pasture'){
-  area=zonePlots(path,ref,id!=='monument'||t.kind==='plaza');shapes=area.shapes
+ }else if(zone||id==='pasture'||terrace(id)&&(!read||read.closed||read.kind==='line')){
+  const flexible=id!=='monument'||t.kind==='plaza'
+  area=zonePlots(path,ref,flexible)
+  shapes=area.shapes
+  if(flexible&&!area.organic&&!alt&&!t.rough){
+   const fitted=fitPlot(space,area)
+   if(fitted)area.fitted=true
+   if(fitted&&fitted.every(q=>!test(q))){
+    shapes=fitted;snap={edge:true}
+   }else if(!near&&!read?.closed){
+    // A diagonal drag may start well out in the grass. Try the kerb
+    // at the other end before refusing the whole reservation.
+    const edge=closest(space,raw.at(-1),1.65)
+    if(edge&&shapes.some(q=>test(q))){
+     const other=zonePlots([raw.at(-1),first],edge.t,true)
+     const candidate=fitPlot(space,other)
+     area.fitted=true
+     if(candidate&&candidate.every(q=>!test(q))){
+      area=other;area.fitted=true;shapes=candidate;snap={edge:true}
+     }
+    }
+   }
+  }
  }else if(mode==='infill'){
   shapes=[lot.corners]
  }else if(wall){
@@ -553,6 +619,13 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
    path[path.length-1]=end||b
   }
   shapes=wallRun(path,depth)
+  if(!alt&&!t.rough&&!start&&!end&&path.length===2){
+   const kerb=kerbRun(space,a,b,depth)
+   if(kerb&&kerb.length>2){
+    const run=wallRun(kerb,depth,.006)
+    if(run.length&&run.every(q=>!test(q))){shapes=run;path=kerb;snap={edge:true}}
+   }
+  }
  }else if(road){
   // Streets come from the network planner: smooth centre line, squared
   // junctions, retraces that replace what they follow.
@@ -744,7 +817,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   island=previewIsland(space,m.at,end?path.at(-2):path[1],id,c.squares,grid.wet,halfWidth(id))
   if(island){reason='Roundabout';break}
  }
- return {free:true,obstacle,fortified:wall&&t.fortified,island,tunnel:under?{id,raw:raw.slice(),bore:!!t.bore,surface}:null,good,bad,context,remove,patch,lots,quote,error,projectPlan,reason,path,snap,alternative,rough,under:under&&new Set(under.keys())}
+ return {free:true,area:area&&{width:area.width,depth:area.depth},obstacle,fortified:wall&&t.fortified,island,tunnel:under?{id,raw:raw.slice(),bore:!!t.bore,surface}:null,good,bad,context,remove,patch,lots,quote,error,projectPlan,reason,path,snap,alternative,rough,under:under&&new Set(under.keys())}
 }
 function housePath(read){
  if(read.kind==='ring'||read.closed)return read.control.map(p=>({x:p.x,z:p.z}))

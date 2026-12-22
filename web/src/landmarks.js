@@ -397,6 +397,7 @@ export function landscapes(camp,grid,height,put,setLot,terrain){
     const beyond=Math.abs(along?a:b)>.5*sz
     const paved=!corner&&(central||!beyond&&radial<(kind==='plaza'?.35:.405))
     const y=level
+    terrain?.levels?.set(i,y)
     setLot(i)
     const place=(shape,u,v,z,dx,h,dz,color,turn=0)=>put(shape,X(i)+u*Math.cos(r)+z*Math.sin(r),y+v,Y(i)+z*Math.cos(r)-u*Math.sin(r),dx,h,dz,color,r+turn)
     const box=(...args)=>place(0,...args)

@@ -1,3 +1,4 @@
+import {mix,distance,project} from './stroke.js'
 import {shops} from './commerce.js'
 import {isStreet} from './streets.js'
 
@@ -5,6 +6,7 @@ import {isStreet} from './streets.js'
 // This also handles L-shaped squares without filling ordinary crossroads.
 export function square(grid,cells,i){
  const id=cells[i]?.id
+ if(cells[i]?.plaza)return true
  return ['roman','avenue','pedestrian'].includes(id)&&grid.lots[i].corners.some(v=>
   v.faces.length===4&&v.faces.every(j=>cells[j]?.id===id))
 }
@@ -35,7 +37,34 @@ export function fountain(grid,cells,i){
   return {x:v.x-l.x,z:v.z-l.z}
  }
 }
+// Free facades can touch a pavement without sharing its two corners.
+// Use the same table and chair coordinates for drawing and seated guests.
+function outdoorTables(grid,cells,i){
+ const lot=grid.lots[i],q=lot.corners
+ let venue,side=1,best=.56
+ for(const k of [1,0,2]){
+  if(isStreet(cells[lot.neighbors[k]]?.id))continue
+  const p=mix(q[(k+1)%4],q[(k+2)%4])
+  grid.space?.near(p,o=>{
+   if(!shops[o.cell.id]?.terrace||o.cell.porch!=null)return
+   for(let j=0;j<4;j++){
+    const v=project(p,o.q[j],o.q[(j+1)%4]),d=distance(p,v)
+    if(d>=best||(v.x-p.x)*(p.x-lot.x)+(v.z-p.z)*(p.z-lot.z)<-.001)continue
+    const m=mix(p,v)
+    if(d>.06&&grid.space.at(m))continue
+    side=k;venue=o.cell.id;best=d
+   }
+  })
+ }
+ const seats=[{type:'bench',side:(side+2)%4,a:-.096,b:.325},
+  {type:'lamp',side:(side+2)%4,a:.309,b:.351},
+  {type:'flowers',side:(side+2)%4,a:.173,b:.325}]
+ const row=venue&&distance(q[(side+1)%4],q[(side+2)%4])>.82?[-.29,0,.29]:[0]
+ for(const a of row)seats.push({type:'table',side,a,b:.237,color:shops[venue]?.color??0xc57841,dining:!!venue,venue})
+ return seats
+}
 export function furniture(grid,cells,i){
+ if(cells[i].plaza)return outdoorTables(grid,cells,i)
  const {neighbors}=grid.lots[i],id=cells[i].id
  const plaza=square(grid,cells,i),items=[]
  // Keep both diagonals clear. A lantern can stand on an unused corner.
@@ -70,7 +99,7 @@ export function furniture(grid,cells,i){
    // and the corners of the square clear for through traffic.
    const crowded=sides.some(k=>k!==side&&shops[cells[neighbors[k]]?.id]?.terrace)
    const row=plaza?(crowded?[-.146,.146]:[-.286,0,.286]):[-.21,.21]
-   for(const a of row)items.push({type:'table',side,a,b:plaza&&!crowded?.237:.292,color:shop.color,dining:plaza})
+   for(const a of row)items.push({type:'table',side,a,b:plaza&&!crowded?.237:.292,color:shop.color,dining:plaza,venue:neighbor.id})
   }else if(!shop)vacant.push(side)
  }
  // Interior promenades can be bordered entirely by other paving.

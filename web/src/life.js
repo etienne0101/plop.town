@@ -578,14 +578,14 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   for(const key in camp.cells){
    const i=+key
    if(camp.cells[i].id==='pedestrian'&&camp.cells[i].profile>=2)continue
-   if(!plan.roads.has(i)||!grid.lots[i].neighbors.some(j=>shops[camp.cells[j]?.id]?.terrace))continue
+   if(!plan.roads.has(i)||!camp.cells[i].plaza&&!grid.lots[i].neighbors.some(j=>shops[camp.cells[j]?.id]?.terrace))continue
    const area=urban.areas.get(i)
    const demand=(plan.flow.get(i)?.foot??0)+Math.min(4,camp.pop/9)+(camp.balance?.tourists??0)
-   for(const {type,a,b,side} of furniture(grid,camp.cells,i))if(type==='table'&&shops[camp.cells[grid.lots[i].neighbors[side]]?.id]?.terrace){
+   for(const {type,a,b,side,venue} of furniture(grid,camp.cells,i))if(type==='table'&&venue){
     const [tx,tz]=grid.at(i,...offset(side,a,b))
     for(const s of [-1,1]){
      const [x,z]=grid.at(i,...offset(side,a+s*.092,b))
-     diners.push({x,z,venue:camp.cells[grid.lots[i].neighbors[side]].id,score:area?.score??30,event:area?.event,demand,y:sample(x,z),angle:Math.atan2(tx-x,tz-z),seed:i+diners.length})
+     diners.push({x,z,venue,score:area?.score??30,event:area?.event,demand,y:sample(x,z)+(camp.cells[i].plaza?.042:0),angle:Math.atan2(tx-x,tz-z),seed:i+diners.length})
     }
    }
   }

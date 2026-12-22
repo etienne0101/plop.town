@@ -166,7 +166,8 @@ function toolbar(c){
  const bridgeMode=isStreet(selected)&&!crossing?btn('elevated',label('Bridge'),'mode','aria-pressed="'+elevated+'"')+btn('fillSlope',label('Embankment'),'mode','aria-pressed="'+fillSlope+'"')+btn('bore','Tunnel','mode','aria-pressed="'+bore+'"'):''
  const duty=['wall','fortress'].includes(selected)?garrison(c.cells):null
  const military=selected==='wall'?['Mur simple','Mur fortifié'].map((s,k)=>btn('walltype:'+k,s,'mode','aria-pressed="'+(!!k===fortified)+'"')).join(''):selected==='fortress'?modules.map((s,k)=>btn('module:'+k,s,'mode','aria-pressed="'+(fortPart===k)+'"')).join(''):''
- const hint=porchMode?porchMode===2?'Select an archway to fill one level.':'Select a building to open a passage.':
+ const place=isStreet(selected)&&!crossing&&selected!=='boulevard'?btn('place',english?'Square':'Place','mode','aria-pressed="'+(routeMode==='place')+'"'):''
+ const hint=routeMode==='place'?'Tap beside a street':porchMode?porchMode===2?'Select an archway to fill one level.':'Select a building to open a passage.':
   ''
  const toggle=['quay','port'].includes(selected)?btn('draw',icon('free',15)+'Jetée libre','mode','aria-pressed="'+freeTool()+'"'):''
  const mode=!porchMode&&g.catalog[selected]?btn('mode',icon(linear?'route':'free',15)+(linear?'Point à point':'Au pinceau'),'mode','title="Changer de tracé · X" aria-pressed="'+linear+'"'):''
@@ -194,7 +195,7 @@ function toolbar(c){
   items+=btn('choose:'+id,sample+'<strong>'+esc(b.name)+'</strong>'+'<small>'+(why?'◇ '+esc(why):(width?width+' · ':'')+costMarkup(b))+'</small>',id===selected&&!(id==='boulevard'&&streetStyles[id]===2)?'gold':'',why?'disabled':id==='quarry'?'title="Carrière · R"':'')
  }
  const yards=isShop(selected)&&!porchMode?btn('forecourts',label('Shop forecourts'),'mode','aria-pressed="'+forecourts+'"'):''
- const controls=yards+toggle+bridgeMode+(bridgeMode&&elevated||routeMode?'':mode)+military+porch+design+shape+
+ const controls=yards+toggle+place+bridgeMode+(bridgeMode&&elevated||routeMode?'':mode)+military+porch+(routeMode==='place'?'':design+shape)+
   (duty?'<small>'+icon('people',14)+duty.needed+' / '+duty.available+'</small>':'')
  // Choose Streets again to reopen the list. Keep the selected
  // profile and construction options accessible while drawing.
@@ -706,7 +707,7 @@ async function enter(c,source='open'){
    }
    commitFree(c,plan)
    firstHouse=false
-   const action=plan.access?'path':selected
+   const action=plan.place?'pedestrian':plan.access?'path':selected
    model.redraw(action,null,false,plan.square||plan.refit?undefined:plan)
    if(isStreet(action))nameStreetsLater(c,grid,Object.keys(plan.patch).map(Number),plan.square)
    save()
@@ -794,7 +795,7 @@ async function enter(c,source='open'){
   if(result!==null)metrics.build(args[4]?'remove':action,result,g.day,freeTool()?'free':'grid')
   if(!dragging)historyLog.end()
   return result
- },false,()=>dialog.classList.contains('inspecting')?{id:'nav'}:({id:selected,fillSlope,bore:bore&&isStreet(selected),fortified,fortPart,profile:streetStyles[selected]??0,routeMode,finish:finish[selected],sketch:!elevated&&!routeMode&&!porchMode&&!!g.catalog[selected],points:linear,isolated:canArch({id:selected})&&placement()==='alone',elevated:elevated&&isStreet(selected)&&!['bridge','quay'].includes(selected),fill:porchMode===2,porch:!!porchMode&&!folded&&!!g.catalog[selected]&&canArch({id:selected}),kind:selected==='bridge'?bridgeKind:variant,free:freeTool(),linear:touchUI.matches||linear||selected==='pedestrian'&&streetStyles.pedestrian===3||!!routeMode||selected==='cycleway',unit:g.catalog[selected]?.cost,price,quote:plan=>quoteLine(g,c,selected,plan)}),{
+ },false,()=>dialog.classList.contains('inspecting')?{id:'nav'}:({id:selected,fillSlope,bore:bore&&isStreet(selected),fortified,fortPart,profile:streetStyles[selected]??0,routeMode,finish:finish[selected],place:routeMode==='place',sketch:!elevated&&routeMode!=='trail'&&!porchMode&&!!g.catalog[selected],points:linear&&routeMode!=='place',isolated:canArch({id:selected})&&placement()==='alone',elevated:elevated&&isStreet(selected)&&!['bridge','quay'].includes(selected),fill:porchMode===2,porch:!!porchMode&&!folded&&!!g.catalog[selected]&&canArch({id:selected}),kind:selected==='bridge'?bridgeKind:variant,free:freeTool(),linear:touchUI.matches||linear||selected==='pedestrian'&&streetStyles.pedestrian===3||!!routeMode||selected==='cycleway',unit:g.catalog[selected]?.cost,price,quote:plan=>quoteLine(g,c,selected,plan)}),{
   game:g,save,forecourts:()=>forecourts,
   scenery:offline||c.generated?null:async()=>{
    const key=sessionStorage.getItem(keySlot),preset=import.meta.env.VITE_MAPTILER_STYLE
@@ -879,6 +880,7 @@ document.addEventListener('click',async e=>{
  case 'porch':porchMode=porchMode?false:1;model.refresh();render();break
  case 'arch':porchMode=+id+1;model.refresh();render();break
  case 'draw':if(['quay','port'].includes(selected))freePier=!freePier;model.refresh();render();break
+ case 'place':fillSlope=bore=elevated=false;routeMode=routeMode==='place'?'':'place';model.refresh();render();break
  case 'trail':fillSlope=bore=false;routeMode=routeMode?'':'trail';model.refresh();render();break
  case 'mode':linear=!linear;model.refresh();render();break
  case 'undo':case 'redo':undo(kind==='redo');break
@@ -985,7 +987,7 @@ document.addEventListener('click',async e=>{
   dock.querySelector('.chosen')?.scrollIntoView({block:'nearest',inline:'nearest'})
   model.refresh();break}
  case 'variant':lastTool[tab]=variant=id;selected=toolId(id);porchMode=false;render();model.refresh();break
- case 'span':picked=true;fillSlope=bore=elevated=false;bridgeKind=id;selected=lastTool[tab]='bridge';folded=false;render();model.refresh();break
+ case 'span':routeMode='';picked=true;fillSlope=bore=elevated=false;bridgeKind=id;selected=lastTool[tab]='bridge';folded=false;render();model.refresh();break
  case 'module':fortPart=+id;render();model.refresh();break
  case 'walltype':fortified=!!+id;render();model.refresh();break
  case 'greenway':

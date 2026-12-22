@@ -43,6 +43,7 @@ export function readSave(text){
   if(c.yards!==undefined)requireValid(record(c.yards)&&Object.values(c.yards).every(v=>['lane','shared','joined'].includes(v)))
   for(const [index,cell] of Object.entries(c.cells)){
    requireValid(/^\d+$/.test(index)&&typeof cell?.id==='string')
+   if(cell.plaza!=null)requireValid(cell.plaza===true&&cell.id==='pedestrian'&&c.free?.lots[index])
    if(cell.apron)requireValid(Number.isInteger(cell.apron.k)&&cell.apron.k>=0&&cell.apron.k<4&&typeof cell.apron.deep==='boolean'&&
     (cell.apron.width===undefined||Number.isFinite(cell.apron.width)&&cell.apron.width>=.3&&cell.apron.width<=1.2))
    if(cell.graded)requireValid(cell.graded===true&&[cell.point?.x,cell.point?.z,cell.point?.deck].every(Number.isFinite))

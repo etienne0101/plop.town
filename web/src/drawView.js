@@ -1,3 +1,4 @@
+import {plotBorder} from './plotBorder.js'
 import {roadbed,embankment} from './earthworks.js'
 import {apronFootprint} from './shoreBuilding.js'
 import * as T from 'three'
@@ -100,7 +101,17 @@ export function hints(scene,sample){
   for(const {q,h} of d.refit??[])shape(q,0xffedbb,true,true,h,false,true)
   for(const q of d.cursor??[])shape(q,0xfff1c4,true,true)
   const cells=Object.values(d.patch??{})
-  d.good.forEach((q,k)=>shape(q,d.under?.has(q)?0x9b8f80:tint,true,!d.error,cells[k]?.h,cells[k]?.graded))
+  const plot=flat&&d.area&&!d.error&&!d.bad.length
+  d.good.forEach((q,k)=>shape(q,d.under?.has(q)?0x9b8f80:tint,true,!plot&&!d.error,cells[k]?.h,cells[k]?.graded))
+  if(plot){
+   const {width:w,depth:h}=d.area
+   color.setHex(d.snap?0x88ffec:0xffefac)
+   d.good.forEach((q,k)=>{
+    for(const [j,outer] of [k<w,k%w===w-1,k>=w*(h-1),k%w===0].entries()){
+     if(outer)for(const p of [q[j],q[(j+1)%4]])line(p,sample(p.x,p.z)+.055)
+    }
+   })
+  }
   if(d.under){
    const bays=[...d.under],entry=bays[0],exit=bays.at(-1)
    color.setHex(0xffe29d)
@@ -127,7 +138,7 @@ export function hints(scene,sample){
     const q=[move(a,t,-o),move(b,t,-o),move(b,t,o),move(a,t,o)]
     for(const k of [0,1,2,2,3,0])face(q[k],sample(q[k].x,q[k].z)+.04)
    }
-  }else if(!flat||!isStreet(id)){
+  }else if(!plot&&(!flat||!isStreet(id))){
    color.setHex(d.snap?0x88ffec:0xffefac)
    for(let i=1;i<d.path.length;i++)for(const p of [d.path[i-1],d.path[i]])line(p,sample(p.x,p.z)+.058)
   }
@@ -316,7 +327,7 @@ export function roadSurface(grid,cells,sample,material,parent,added,squares={}){
   const m0=mix(a,e),m1=mix(b,d),w0=distance(a,e)/2,w1=distance(b,d)/2,span=distance(m0,m1)
   const n0=heading(a,e),n1=heading(b,d)
   const t0=n0-Math.PI/2,t1=n1-Math.PI/2
-  const bent=Math.abs(turn(n1-n0))>.02
+  const bent=!c.plaza&&Math.abs(turn(n1-n0))>.02
   const at=(u,v)=>{
    if(!bent)return mix(mix(a,e,v),mix(b,d,v),u)
    const h00=2*u**3-3*u**2+1,h10=u**3-2*u**2+u,h01=-2*u**3+3*u**2,h11=u**3-u**2
@@ -432,7 +443,7 @@ export function roadSurface(grid,cells,sample,material,parent,added,squares={}){
   // Turning circles at long dead ends.
   for(const i of roads){
    const c=cells[i],l=grid.lots[i]
-   if(l.links?.length||c.tunnel)continue
+   if(l.links?.length||c.tunnel||c.plaza)continue
    for(const side of [0,2]){
     if(l.neighbors[side]>=0)continue
     let run=0,j=i,from=-1
@@ -617,6 +628,7 @@ export function yardSurface(yards,sample,material,parent){
    for(let k=1;k<4;k++)patch(.62,.95,.52+k*.1125-.006,.52+k*.1125+.006,.032)
   }
  }
+ for(const edge of yards.borders??[])plotBorder(edge,sample,color,emit)
  if(!vertices.length)return
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))

@@ -1,3 +1,4 @@
+import {borders,contact} from './plotFit.js'
 import {drawApron,shore} from './shoreBuilding.js'
 import {draft,farmAccess} from './drawing.js'
 import {append,appendRoad,distance} from './stroke.js'
@@ -325,7 +326,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    }
   }
   if(external){if(cell.id==='boulevard'&&i%6===0)lamp(0,.36);return}
-  if(profiles[cell.id])streetscape(i,grid,cells,urban,
+  if(!cell.plaza&&profiles[cell.id])streetscape(i,grid,cells,urban,
    (k,a,h,b,w,t,d,color,r,roll)=>put(k,x+a,h,z+b,w,t,d,color,r,roll),
    (a,b)=>altitude(x+a,z+b),(a,b,s)=>vertical?tree(b,a,s):tree(a,b,s),lamp)
   if(target===real){
@@ -336,7 +337,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   furnish(grid,cells,i,(shape,dx,h,dz,w,t,d,c,angle)=>{
     const u=x+dx,v=z+dz
     if(c===0xffdd85&&target===real)paint.lamp(i,dx,dz)
-    put(shape,u,altitude(u,v)+h,v,w,t,d,c,angle)
+    put(shape,u,altitude(u,v)+h+(cell.plaza?.042:0),v,w,t,d,c,angle)
   },avenue&&((dx,dz)=>{
     const u=x+dx,v=z+dz
     drawTree((k,a,b,c,w,t,d,color,angle,roll,detail)=>detail!=='far'&&put(k,a,b,c,w,t,d,color,angle,roll),avenue,u,altitude(u,v),v,.55*species[avenue].h[0],rand(i))
@@ -628,11 +629,22 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  // parcel simply clears it, as the camp is recomputed from the town.
  let shelters=[],courts=[]
  const clothMat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+ // Switch at dusk using the weather uniform. No new lights, geometry
+ // rebuilds or extra frame callbacks when the player changes the hour.
+ clothMat.onBeforeCompile=shader=>{
+  shader.uniforms.dusk=climate?.dark??{value:0}
+  shader.vertexShader='attribute float decoration; varying float hanging;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   hanging=decoration;`)
+  shader.fragmentShader='uniform float dusk; varying float hanging;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   if(hanging>.5 && ((hanging>1.5)!=(dusk>.5)))discard;
+   if(hanging>1.5)totalEmissiveRadiance+=diffuseColor.rgb*1.85;`)
+ }
  let cloth
  function fabrics(cells){
   if(cloth){objects.remove(cloth);cloth.geometry.dispose();cloth=null}
-  const vertices=[],colors=[],tone=new T.Color()
-  const shaded=textiles(grid,cells,height,courts.filter(p=>!p.corner),(a,b,c,color)=>{
+  const vertices=[],colors=[],modes=[],tone=new T.Color()
+  const shaded=textiles(grid,cells,height,courts.filter(p=>!p.corner),(a,b,c,color,mode=0)=>{
+   modes.push(mode,mode,mode)
    tone.setHex(color)
    for(const p of [a,b,c]){vertices.push(...p);colors.push(tone.r,tone.g,tone.b)}
   })
@@ -641,6 +653,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
   geo.computeVertexNormals()
+  geo.setAttribute('decoration',new T.Uint8BufferAttribute(modes,1))
   cloth=new T.Mesh(geo,clothMat)
   cloth.castShadow=cloth.receiveShadow=true
   cloth.userData.detail='fabric'
@@ -743,6 +756,15 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   if(!grid.space||!camp.free){yards={plots:[],courts:[],fronts:[],paving:[]};courtLayer.replaceChildren();draw();return}
   const design=play?.game?.designs?.find(d=>d.id===camp.style)
   yards=backyards(grid,camp.cells,gardenStyle(camp.code,camp.center?.[1],design),camp.yards??{},play?.forecourts?.())
+  // Use the same deferred batch for the hedge and its gate. A new
+  // neighbour or an undo updates the entrance without changing the save.
+  const surfaces=new Set(),levels=new Map()
+  for(const key in camp.free.lots){
+   const cell=cells[key]
+   if(cell?.id==='garden'||cell?.id==='pasture'||terrace(cell?.id)||camp.zones?.[cell?.zone]?.kind==='plaza')surfaces.add(+key)
+  }
+  for(const {levels:platform} of plots.values())if(platform)for(const [i,h] of platform)levels.set(i,h)
+  yards.borders=borders(grid,surfaces,levels)
   yards.material=forecourtMaterial(design??styles[camp.style])
   yardMesh=yardSurface(yards,sample,deckMat,objects)??null
   courtLayer.replaceChildren(...yards.courts.map(c=>{
@@ -997,7 +1019,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    })
    furnishTerrace(group,(shape,x,h,z,w,t,d,c,angle)=>{
     put(shape,x,sample(x,z)+.043+h,z,w,t,d,c,angle)
-   })
+   },(a,b)=>contact(grid.space,a,b))
   }
   if(decks.length){
    const geo=new T.BufferGeometry()
@@ -1204,7 +1226,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
      if(change==='home'){placeHomes(proposal);return}
      // Submit the carriageway on release. Batch the more expensive
      // junctions, street furniture and route updates with the next merge.
-     if(isStreet(change)&&!proposal.remove.size){
+     if(isStreet(change)&&!proposal.place&&!proposal.remove.size){
       const group=new T.Group()
       roadSurface(grid,cells,sample,deckMat,group,changed)
       extensions.push(group);objects.add(group)
@@ -1300,13 +1322,14 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    const group=cached?.group??new T.Group()
    if(cached)recycle(group)
    else objects.add(group)
-   landscapes({...camp,zones:[zone]},grid,height,put,i=>active=i,{sample,scape,code:camp.code,tree:(shape,x,y,z,w,h,d,color,angle,roll,detail)=>real.add(shape,x,y,z,w,h,d,color,angle,roll,-1,detail),add(geo){
+   const levels=zone.kind==='plaza'?new Map():null
+   landscapes({...camp,zones:[zone]},grid,height,put,i=>active=i,{sample,levels,scape,code:camp.code,tree:(shape,x,y,z,w,h,d,color,angle,roll,detail)=>real.add(shape,x,y,z,w,h,d,color,angle,roll,-1,detail),add(geo){
     const surface=new T.Mesh(geo,lawn)
     surface.receiveShadow=true;group.add(surface)
    }})
    real.flush(group)
    if(zone.id==='monument')for(const mesh of group.children)mesh.material=warp.masonry
-   plots.set(zone,{group,done:zone.done})
+   plots.set(zone,{group,levels,done:zone.done})
   }
   renderer.shadowMap.needsUpdate=true
   draw()
@@ -2008,7 +2031,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   canvas.setPointerCapture(e.pointerId)
   cancelAnimationFrame(hoverFrame);hoverFrame=0;hoverEvent=null
   resetPlan();start=null
-  const hit=buildingTool(t)?pick(e):null
+  const hit=canArch({id:t.id})&&buildingTool(t)?pick(e):null
   const i=hit?.i
   if(canArch(cells[i]))Object.assign(p,{x:hit.x,z:hit.z,i})
   const existing=i!=null&&canArch(cells[i])?i:null
@@ -2035,7 +2058,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    refresh()
    if(s.upper)onBuild(lots,grid,null,{building:true,...s.upper})
    else play.blocked?.()
-  }else if(s.raw.length===1&&profiles[t.id]&&cells[s.raw[0].i]?.id===t.id&&(cells[s.raw[0].i].profile??0)!==t.profile){
+  }else if(!t.place&&s.raw.length===1&&profiles[t.id]&&cells[s.raw[0].i]?.id===t.id&&(cells[s.raw[0].i].profile??0)!==t.profile){
    refresh();onBuild(s.raw[0].i,grid,null,{restyle:true})
   }else if(s.raw.length===1&&['bridge','quay','port','marina'].includes(t.id)){
    const p=s.raw[0];refresh();click(p)
@@ -2254,11 +2277,11 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    const p=inkPoint(e)
    if(!p){inkView.hide();draw();return}
    if(pins.length){tracePreview([...pins,p],t);return}
-   if(profiles[t.id]&&cells[p.i]?.id===t.id&&(cells[p.i].profile??0)!==t.profile){
+   if(!t.place&&profiles[t.id]&&cells[p.i]?.id===t.id&&(cells[p.i].profile??0)!==t.profile){
     inkView.hide();highlight(p);return
    }
    if(!['quay','port','marina','bridge'].includes(t.id)){
-    const hit=buildingTool(t)&&pick(e)
+    const hit=canArch({id:t.id})&&buildingTool(t)&&pick(e)
     if(hit&&canArch(cells[hit.i])){
      inkView.hide();showBuilding(new Map([[hit.i,hit]]),t);return
     }
@@ -2364,7 +2387,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     if((e.key==='Enter'||e.key==='Insert')&&t.points){pins.push(p);placing=true;tracePreview(pins,t)}
     else if(e.key==='Enter'){
      const hit=pick(keyboard)
-     if(buildingTool(t)&&cells[hit?.i]&&!isStreet(cells[hit.i].id)){refresh();onBuild(hit.i,grid)}
+     if(canArch({id:t.id})&&buildingTool(t)&&cells[hit?.i]&&!isStreet(cells[hit.i].id)){refresh();onBuild(hit.i,grid)}
      else if(['port','marina','quay','bridge'].includes(t.id))click(p)
      else confirmInk(tracePreview([p],t))
     }
