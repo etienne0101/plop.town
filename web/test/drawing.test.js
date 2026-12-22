@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {interpret,segments,distance,heading,turn,append,validQuad,box,flatten,overlaps} from '../src/stroke.js'
 import {draft,commitFree} from '../src/drawing.js'
-import {townMesh} from '../src/mesh.js'
-import {shape,ids,X,Y} from '../src/land.js'
+import {townMesh,sample as elevate,raster} from '../src/mesh.js'
+import {shape,ids,X,Y,average} from '../src/land.js'
 import {initial,capacity,quoteLine} from '../src/game.js'
 import {edits} from '../src/history.js'
 import {readSave} from '../src/saves.js'
@@ -364,4 +364,34 @@ test('Four rough strokes around a court close into one building',()=>{
   for(const [ax,az,bx,bz] of sides)place(build('home',line(pt(ax,az),pt(bx,bz))))
   assert.equal(buildings(c.cells,grid).length,1)
  }
+})
+
+test('R-19. A descent keeps its hairpins onto the valley floor on the North Finistère survey',()=>{
+ const data=readFileSync(new URL('../src/brittany.bin',import.meta.url))
+ const game=initial()
+ const town={...brittany(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength)),cells:{},stock:game.stock.slice()}
+ const mesh=townMesh(town),{field,site:{mask,anchor}}=town
+ const heights=field.h.map((h,i)=>((mask[i]?average(field.h,i)*.68+h*.32:h)-field.h[anchor])/12.5)
+ const sample=(x,z)=>elevate(heights,x,z)
+ const road=raw=>draft(game,town,mesh,raw,{id:'roman'},sample)
+ let first
+ for(let length=7;length<=20;length++){
+  const d=road(Array.from({length:length+1},(_,j)=>pt(28+j,-48)))
+  assert.equal(d.error,'')
+  assert.equal(d.reason,'Switchbacks')
+  const turn=d.good.slice(0,20)
+  first??=turn
+  assert.deepEqual(turn,first)
+  assert.equal(d.path.at(-1).x,28+length)
+ }
+ // Two perpendicular 200 m strokes at each sample, skipping water.
+ let count=0
+ for(let x=-50;x<49;x+=3)for(let z=-48;z<49;z+=3)for(const dx of [0,1]){
+  const raw=Array.from({length:17},(_,j)=>pt(x+j*dx,z+j*(1-dx)))
+  if(raw.some(p=>field.water[raster(p.x,p.z)]))continue
+  const d=road(raw)
+  assert.ok(!d.error&&!d.bad.length&&d.good.length>0,JSON.stringify({x,z,dx,error:d.error}))
+  count++
+ }
+ assert.equal(count,1395)
 })

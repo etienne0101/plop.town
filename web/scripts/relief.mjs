@@ -14,12 +14,21 @@ const shot=async name=>{
 }
 page.setDefaultTimeout(8500)
 try{
- for(const mode of ['slope','ridge','mild','bridge','mountain','shortage']){
+ for(const mode of ['brittany','slope','ridge','mild','bridge','mountain','shortage']){
   await page.goto(base+'/guide/')
   const spots=await page.evaluate(async mode=>{
    const {ids,X,Y,shape}=await import('/src/land.js')
    const {initial}=await import('/src/game.js')
    const {townMesh}=await import('/src/mesh.js')
+   if(mode==='brittany'){
+    const {brittany}=await import('/src/brittany.js')
+    const site=brittany(await (await fetch('/src/brittany.bin')).arrayBuffer())
+    const game=initial()
+    game.camps.push({...site,stock:game.stock.slice(),pop:130,books:0,plans:[],name:'Finistère',cells:{}})
+    sessionStorage.setItem('mapzero.solo.1',JSON.stringify(game,(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v))
+    sessionStorage.setItem('mapzero.view.1','{"camp":0}')
+    return []
+   }
    const h=Float32Array.from(ids,i=>{
     const x=X(i),z=Y(i)
     if(mode==='mild')return 90+Math.max(0,3.4-.92*Math.abs(x))
@@ -44,7 +53,8 @@ try{
   await page.goto(base+'/?local&essai&lang=fr')
   await page.waitForFunction(()=>window.mapzeroTest)
   await page.evaluate(([mode,spots])=>{
-   if(mode==='mountain')mapzeroTest.look(0,-10,.25,[.27,.78,1])
+   if(mode==='brittany')mapzeroTest.look(36,-48,.38,[0,1,.015])
+   else if(mode==='mountain')mapzeroTest.look(0,-10,.25,[.27,.78,1])
    else if(mode==='shortage')mapzeroTest.look(...spots[1],.66,[.6,1,1])
    else mapzeroTest.look(0,0,.51,[0,1,.05])
   },[mode,spots])
@@ -59,11 +69,31 @@ try{
    assert.equal(await page.locator('#tools.shortage').count(),0)
   }else{
    await page.click('[data-act=ways]')
-   await page.click(mode==='slope'?'[data-act="choose:roman"]':'[data-act="choose:path"]')
+   await page.click(mode==='slope'||mode==='brittany'?'[data-act="choose:roman"]':'[data-act="choose:path"]')
    assert.equal(await page.locator('#dock .items:visible').count(),0)
    const xy=(x,z=0)=>page.evaluate(v=>mapzeroTest.screen(...v),[x,z])
    const bore=page.locator('[data-act=bore]')
    assert.ok(await bore.isVisible())
+   if(mode==='brittany'){
+    await page.mouse.move(...await xy(28,-48))
+    await page.mouse.down()
+    for(const x of [34,37,39,41,43,44]){
+     await page.mouse.move(...await xy(x,-48),{steps:6})
+     await page.waitForTimeout(140)
+     const message=await page.locator('.estimate').textContent()
+     console.log('Finistère',x,message)
+     assert.match(message,/Lacets/)
+    }
+    await page.mouse.up()
+    assert.ok(await page.evaluate(()=>Object.values(mapzeroTest.camp.cells).some(c=>c.graded)))
+    await page.keyboard.press('Escape')
+    await page.click('.weather summary')
+    await page.locator('.hours button').nth(2).click()
+    if(await page.locator('.hours').isVisible())await page.click('.weather summary')
+    await page.evaluate(()=>mapzeroTest.look(34,-48,.57,[.78,.96,.8]))
+    await shot('brittany')
+    continue
+   }
    if(mode==='mild')await bore.click()
    const [a,b]=mode==='slope'?[await xy(7),await xy(0)]:[await xy(-6),await xy(6)]
    const draw=async()=>{

@@ -380,8 +380,29 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
    if(under&&shapes.every(q=>!site(q,true,undefined,true)))return {quads:shapes,under,path,reason:'Tunnel through the hill'}
   }
   if(t.bore||!errors.some(Boolean))return
-  // Switchbacks climb across the fall line between the two ends.
-  const a=path[0],b=path.at(-1),rmin=Math.max(minimumRadius(id)*.9,halfWidth(id)+.08)
+  // Keep level approaches. Recomputing the whole stroke after reaching
+  // the valley floor can move a successful hairpin across a shoreline.
+  const start=errors.indexOf('Too steep'),end=errors.lastIndexOf('Too steep')
+  const n=shapes.length
+  for(const margin of [1,3]){
+   const i=Math.max(0,start-margin),j=Math.min(n-1,end+margin)
+   if(!i&&j===n-1)break
+   const first=[shapes[i][0],shapes[i][3]],last=[shapes[j][1],shapes[j][2]]
+   const a=mix(...first),b=mix(...last)
+   if(distance(a,b)<2.2)continue
+   const before=shapes.slice(0,i),after=shapes.slice(j+1)
+   const route=climbBetween(a,b,i?first:net.first,j<n-1?last:net.last,[...before,...after])
+   if(route){
+    const quads=[...before,...route.quads,...after]
+    const points=[...before.map(q=>mix(q[0],q[3])),...route.path,...after.map(q=>mix(q[1],q[2]))]
+    return {quads,path:points,reason:'Switchbacks'}
+   }
+  }
+  return climbBetween(path[0],path.at(-1),net.first,net.last,[])
+ }
+ function climbBetween(a,b,first,last,kept){
+  const h=v=>sample(v.x,v.z)
+  const rmin=Math.max(minimumRadius(id)*.9,halfWidth(id)+.08)
   let gx=0,gz=0
   for(let k=0;k<=6;k++){const p=mix(a,b,k/6);gx+=h(move(p,0,.5))-h(move(p,0,-.5));gz+=h(move(p,Math.PI/2,.5))-h(move(p,Math.PI/2,-.5))}
   let fall=Math.atan2(gz,gx)
@@ -399,8 +420,10 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   for(let m=1;m<=8&&rise/(2*(m+1))>=rmin;m++)for(const extra of [1,1.8,2.8,4])for(const side of [1,-1]){
    const way=serpentine(a,b,m,rise/(2*(m+1))+extra,side,fall)
    if(!way||!gentle(way))continue
-   const quads=lotsAlong(way,id,{first:net.first,last:net.last})
-   if(quads.length&&quads.every(q=>!test(q))){return {quads,path:way,reason:'Switchbacks'}}
+   const quads=lotsAlong(way,id,{first,last})
+   if(!quads.length||quads.some(test))continue
+   if(kept.length&&quads.some(q=>kept.some(other=>Math.abs(q[0].x-other[0].x)<3&&Math.abs(q[0].z-other[0].z)<3&&overlaps(q,other))))continue
+   return {quads,path:way,reason:'Switchbacks'}
   }
  }
  if(single&&['college','castle','manor','market','fortress'].includes(id)&&mode==='estate'){
@@ -502,10 +525,15 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
  if(canArch({id}))for(const q of good)space.near(centre(q),o=>{
   if(o.cell.id==='pasture'&&o.cell.zone==null&&overlaps(q,o.q))remove.add(o.l.i)
  })
- if(road&&!remove.size&&!good.length&&reason==='Too steep'&&shapes.length){
+ if(road&&!remove.size&&!good.length&&reason==='Too steep'&&shapes.length&&!net?.meets.some(Boolean)){
   search:for(const shift of [.45,-.45,.9,-.9,1.35,-1.35]){
    const option=shapes.map(q=>q.map(p=>normal(p,heading(path[0],path.at(-1)),shift)))
-   if(option.every(q=>!test(q))){context.length=0;good.push(...option);alternative=true;break search}
+   if(option.every(q=>!test(q))){
+    context.length=0;bad.length=0;good.push(...option);alternative=true;reason='Nearby route'
+    const t=heading(path[0],path.at(-1))
+    path=path.map(p=>normal(p,t,shift))
+    break search
+   }
   }
  }
  if(!good.length&&single&&mode==='free'&&!zone&&!road&&!wall&&!space.at(first)){
