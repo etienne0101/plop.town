@@ -1,20 +1,18 @@
 // Opt-in integration check. Uses the same MapTiler requests as the globe.
 // Run with the local Vite server on port 5180 and PLAYWRIGHT_MODULE set.
 import assert from 'node:assert/strict'
-import {loadEnv} from 'vite'
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright')
-const styleUrl=loadEnv('development',process.cwd()).VITE_MAPTILER_STYLE
-assert.ok(styleUrl,'Set VITE_MAPTILER_STYLE in the local environment')
 const browser=await chromium.launch()
 try{
  const page=await browser.newPage()
  await page.route('**/water-test.html',r=>r.fulfill({contentType:'text/html',body:'<title>Waterways</title>'}))
  await page.goto('http://127.0.0.1:5180/water-test.html')
- const rows=await page.evaluate(async url=>{
-  const {json}=await import('/src/tiles.js')
+ const rows=await page.evaluate(async ()=>{
+  const {configuredStyle}=await import('/src/atlasKey.js')
   const {waterSurvey,solveChannel,waterRoute}=await import('/src/navigation.js')
   const {RIVER}=await import('/src/channel.js')
-  const style=await json(url),rows=[]
+  const style=configuredStyle(),rows=[]
+  if(!style)throw Error('Set VITE_MAPTILER_STYLE in the local environment')
   async function check(name,input,expected){
    const {mask,w,meters}=input
    let path
@@ -87,7 +85,7 @@ try{
    rows.push({name:from===cassis?'Cassis to Brittany':'Brittany to Cassis',ok,km:km.toFixed(2),points:path.length})
   }
   return rows
- },styleUrl)
+ })
  console.table(rows)
  assert.ok(rows.every(r=>r.ok),'Review unexpected routes and current map coverage')
 }finally{await browser.close()}

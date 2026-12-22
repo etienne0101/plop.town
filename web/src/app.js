@@ -9,7 +9,7 @@ import {published,loadStyles,keepStyle,regionalChoices} from './regionStyles.js'
 import {applies,designFor,installDesigns,validDesigns} from './designs.js'
 import {cityName,label} from './labels.js'
 import {readSave,revive} from './saves.js'
-import {keySlot,personalStyle} from './atlasKey.js'
+import {keySlot,configuredStyle} from './atlasKey.js'
 import {insights,consentControl,syncControls} from './insights.js'
 import {terrainPicker} from './localLand.js'
 import {modules,garrison} from './defence.js'
@@ -30,7 +30,7 @@ const compactUI=matchMedia('(max-width: 850px), (max-height: 580px)')
 import {places} from './places.js'
 import {berth,portLevel} from './ports.js'
 import {brittany} from './brittany.js'
-import {survey,json} from './tiles'
+import {survey} from './tiles'
 import {region,options,styles} from './styles.js'
 import {logistics} from './logistics.js'
 import {management} from './management.js'
@@ -857,8 +857,7 @@ async function enter(c,source='open'){
  },false,()=>dialog.classList.contains('inspecting')?{id:'nav'}:({id:selected,fillSlope,bore:bore&&isStreet(selected),fortified,fortPart,profile:streetStyles[selected]??0,routeMode,finish:finish[selected],place:routeMode==='place',sketch:!elevated&&routeMode!=='trail'&&!porchMode&&!!g.catalog[selected],points:linear&&routeMode!=='place',isolated:canArch({id:selected})&&placement()==='alone',elevated:elevated&&isStreet(selected)&&!['bridge','quay'].includes(selected),fill:porchMode===2,porch:!!porchMode&&!folded&&!!g.catalog[selected]&&canArch({id:selected}),kind:selected==='bridge'?bridgeKind:variant,free:freeTool(),linear:touchUI.matches||linear||selected==='pedestrian'&&streetStyles.pedestrian===3||!!routeMode||selected==='cycleway',unit:g.catalog[selected]?.cost,price,quote:plan=>quoteLine(g,c,selected,plan)}),{
   game:g,save,forecourts:()=>forecourts,
   scenery:offline||c.generated?null:async()=>{
-   const key=sessionStorage.getItem(keySlot),preset=import.meta.env.VITE_MAPTILER_STYLE
-   const style=world?.style??(key?personalStyle(key):preset?await json(preset):null)
+   const style=world?.style??configuredStyle()
    if(style&&current===c)return survey(c.center,style,true)
   },
   resourceHint,
@@ -1142,9 +1141,8 @@ function nameStreetsLater(c,grid,lots,square){
  // A late tile must never rename an unrelated street that reused a slot.
  const pending=lots.map(i=>[i,c.cells[i]])
  if(!realNames.has(c)){
-  const key=sessionStorage.getItem(keySlot),preset=import.meta.env.VITE_MAPTILER_STYLE
   realNames.set(c,(async()=>{
-   const style=world?.style??(key?personalStyle(key):preset?await json(preset):null)
+   const style=world?.style??configuredStyle()
    return style?realStreets(c.center,style,language):null
   })().catch(()=>null))
  }

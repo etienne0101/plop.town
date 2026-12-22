@@ -4,7 +4,7 @@ import {label as t} from './labels.js'
 import {places} from './places.js'
 import {flat,maxAreas,maxPoints,polygon} from './designs.js'
 import {ring} from './styles.js'
-import {keySlot,personalStyle} from './atlasKey.js'
+import {configuredStyle} from './atlasKey.js'
 import {json} from './tiles.js'
 
 const collection=features=>({type:'FeatureCollection',features})
@@ -146,8 +146,7 @@ export function styleMap(root,areas,center,offline,commit){
    if(closed)return
    map.getSource('regions').setData(regionData(rows))
    if(offline)return
-   const key=sessionStorage.getItem(keySlot),url=import.meta.env.VITE_MAPTILER_STYLE
-   const style=key?personalStyle(key):url?await json(url):null
+   const style=configuredStyle()
    const source=style?.sources.maptiler_planet_v4
    if(!source||closed)return
    map.addSource('atlas',source)

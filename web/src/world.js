@@ -1,30 +1,20 @@
 import {cityName,label,language} from './labels.js'
-import {keySlot,personalStyle} from './atlasKey.js'
+import {configuredStyle} from './atlasKey.js'
 import {sailboats} from './sailboats.js'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import {outline,project,X,Y,N} from './land'
 import {json} from './tiles'
 export async function globe(onPick,onError,onCamp){
- const key=sessionStorage.getItem(keySlot)
- const preset=import.meta.env.VITE_MAPTILER_STYLE
- if(!key&&!preset)throw Error('No atlas configured')
- const style=key?personalStyle(key):await json(preset)
- if(key)await Promise.all(Object.values(style.sources).map(source=>json(source.url)))
- const keep=['Background','Glacier','Scrub','Wood','Forest','Grass','Sand','Hillshade','Contour','Contour index','Waterway','Waterway intermittent','Water','Water intermittent','Reef']
- style.layers=style.layers.filter(l=>keep.includes(l.id))
+ const style=configuredStyle()
+ if(!style)throw Error('No atlas configured')
+ await Promise.all(Object.values(style.sources).map(source=>json(source.url)))
  for(const l of style.layers){
   if(l.id==='Background')l.paint['background-color']='#e2dfc6'
   if(l.id==='Water')l.paint['fill-color']=['interpolate',['linear'],['zoom'],1,'#679ede',7,'#73ade2',13,'#88c6eb']
   if(l.id==='Hillshade')Object.assign(l.paint,{'hillshade-shadow-color':'#243934','hillshade-highlight-color':'#fff3d5','hillshade-exaggeration':.56})
   if(['Forest','Wood'].includes(l.id))l.paint['fill-color']='#91a467'
  }
- delete style.sprite
- delete style.glyphs
- delete style.terrain
- delete style.sources.maptiler_attribution
- delete style.sources.landform
- delete style.sources['ocean-rgb']
  style.projection={type:'globe'}
  style.sky={'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,5,0],'sky-color':'#f8f0dd','horizon-color':'#fff3ce','fog-color':'#d3dfd4','horizon-fog-blend':.35,'fog-ground-blend':.18}
  style.sources.elevation={...style.sources.terrain_rgb}

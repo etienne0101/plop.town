@@ -1,6 +1,5 @@
 import {icon} from './hud.js'
-import {keySlot,personalStyle} from './atlasKey.js'
-import {json} from './tiles.js'
+import {configuredStyle} from './atlasKey.js'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import {ring} from './styles.js'
@@ -52,8 +51,7 @@ export function paintMap(host,center,initial,apply){
     new maplibregl.Marker({element}).setLngLat([x,y]).addTo(map)
    }
    new maplibregl.Marker({scale:.65}).setLngLat(center).addTo(map)
-   const key=sessionStorage.getItem(keySlot),url=import.meta.env.VITE_MAPTILER_STYLE
-   const style=key?personalStyle(key):url?await json(url):null
+   const style=configuredStyle()
    const source=style?.sources.maptiler_planet_v4
    if(!source||closed)return
    map.addSource('atlas',source)
