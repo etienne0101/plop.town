@@ -304,6 +304,50 @@
       "status": "later",
       "text": "A few walkers pause under shop awnings in the rain.",
       "fr": "Quelques passants s’arrêtent sous les auvents des boutiques quand il pleut."
+    },
+    {
+      "id": "drawn-menus",
+      "category": "play",
+      "status": "done",
+      "done": "2026-12-22",
+      "commit": "dd89610",
+      "asked": "2026-12-22",
+      "by": "player",
+      "text": "Construction menus with drawings in the style of your town, folding onto the tool you choose.",
+      "fr": "Des menus de construction dessinés dans le style de ta ville, qui se replient sur l’outil choisi."
+    },
+    {
+      "id": "large-town-building",
+      "category": "play",
+      "status": "done",
+      "done": "2026-12-22",
+      "commit": "dd89610",
+      "asked": "2026-12-22",
+      "by": "player",
+      "text": "Smooth building in large towns.",
+      "fr": "Construire sans à-coups dans les grandes villes."
+    },
+    {
+      "id": "growing-castles",
+      "category": "play",
+      "status": "done",
+      "done": "2026-12-22",
+      "commit": "dd89610",
+      "asked": "2026-12-22",
+      "by": "player",
+      "text": "Castles and fortresses that grow when you build against them.",
+      "fr": "Des châteaux et des forteresses qui s’agrandissent quand on construit contre eux."
+    },
+    {
+      "id": "regional-herds",
+      "category": "life",
+      "status": "done",
+      "done": "2026-12-22",
+      "commit": "dd89610",
+      "asked": "2026-12-22",
+      "by": "player",
+      "text": "Herds that follow the land: sheep on slopes, cattle on plains, goats where it is dry.",
+      "fr": "Des troupeaux selon le terrain : moutons sur les pentes, vaches en plaine, chèvres dans les régions arides."
     }
   ]
 }

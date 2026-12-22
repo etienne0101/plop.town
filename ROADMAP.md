@@ -49,6 +49,10 @@ _Optional online features for saving and sharing towns._
 |---|---|---|---|
 | 2026-12-22 | Town life | Walkers furl their umbrellas under porches and covered galleries. | 0e7ef48 |
 | 2026-12-22 | Architecture and look | Steep thatched farmhouses in Japanese mountain villages. | ceb6107 |
+| 2026-12-22 | Play and interface | Construction menus with drawings in the style of your town, folding onto the tool you choose. *Requested by a player.* | dd89610 |
+| 2026-12-22 | Play and interface | Smooth building in large towns. *Requested by a player.* | dd89610 |
+| 2026-12-22 | Play and interface | Castles and fortresses that grow when you build against them. *Requested by a player.* | dd89610 |
+| 2026-12-22 | Town life | Herds that follow the land: sheep on slopes, cattle on plains, goats where it is dry. *Requested by a player.* | dd89610 |
 | 2026-12-21 | Town life | Walkers shelter under arcades and porches when it rains. | 5d762c9 |
 | 2026-12-21 | Town life | Outdoor tables empty out when it rains. | 5d762c9 |
 | 2026-12-21 | Architecture and look | Grass roofs on some houses in Norway and the Faroe Islands. | 55146d8 |
