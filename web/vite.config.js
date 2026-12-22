@@ -1,5 +1,7 @@
 import {publicStories} from './scripts/pages.mjs'
 import {soundBank} from './scripts/bank.mjs'
+import {withoutUnused} from './scripts/shaders.mjs'
+import {readdirSync,readFileSync} from 'node:fs'
 import {defineConfig} from 'vite'
 
 // Serve public directory indexes before the development server falls
@@ -41,10 +43,11 @@ const sharedSimulation={
 
 // Shader source is text to the minifier. Drop its comments and indentation
 // from the build, keeping every line break for the preprocessor.
+const gameSource=()=>readdirSync(new URL('src/',import.meta.url)).filter(f=>f.endsWith('.js')).map(f=>readFileSync(new URL('src/'+f,import.meta.url),'utf8')).join('\n')
 const compactShaders={
  name:'compact-shaders',enforce:'pre',apply:'build',
  transform(code,id){
-  if(/\/three\/build\/three\.[a-z.]*js$/.test(id))return {code:code.replace(/\\n(?:\\t| )*\/\/(?:[^\\"`]|\\t)*(?=\\n)/g,'').replace(/\\n(?:\\t)+/g,'\\n'),map:null}
+  if(/\/three\/build\/three\.[a-z.]*js$/.test(id))return {code:withoutUnused(code,gameSource()).replace(/\\n(?:\\t| )*\/\/(?:[^\\"`]|\\t)*(?=\\n)/g,'').replace(/\\n(?:\\t)+/g,'\\n'),map:null}
   if(!/\/src\/[^/]+\.js$/.test(id))return
   const out=code.replace(/`[^`]*`/g,text=>/\b(vec[234]|float|sampler2D)\b/.test(text)&&!/<\w+[ >]/.test(text.replace(/#include *<\w+>/g,'').replace(/<\w+ [\d(]/g,''))?
    text.replace(/^[ \t]*\/\/.*\n/gm,'').replace(/[ \t]+\/\/ [^\n`]*$/gm,'').replace(/\n[ \t]+/g,'\n').replace(/\n{2,}/g,'\n'):text)
