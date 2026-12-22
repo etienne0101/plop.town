@@ -5,6 +5,8 @@
 // retraces a street replaces that part of it. The lots handed to the
 // game are cut from the centre line and share their cross sections, so a
 // curve never shows a kink. One unit is 12.5 m.
+import {squareKey,squareRoom,ringAt,roomBetween} from './roundabouts.js'
+export {squareKey,squareRoom,squareRadius,roundabout,squareNodes} from './roundabouts.js'
 import {quadrangle} from './intent.js'
 import {isStreet as isStreetId} from './streets.js'
 import {distance,heading,move,mix,turn,project} from './stroke.js'
@@ -554,6 +556,8 @@ export function freeEnd(space,grid,p,max=.55){
 // that point. Squaring every arrival against the nearest arm would turn
 // a fifth approach back onto one of the first four streets.
 function junctionAt(space,grid,p){
+ const ring=ringAt(space,p)
+ if(ring&&ring.r>=1)return ring.p
  let hit,best=1
  space.near(p,o=>{
   if(!o.road||o.cell.tunnel||!o.l.free||distance(o.l,p)>2.5)return
@@ -605,7 +609,10 @@ export function plan(space,grid,raw,id,{alt=false,rough=false,read}={}){
   // forward or sideways. Beyond one bay this is a separate road.
   const cont=freeEnd(space,grid,p,1)
   const axis=heading(p,pts[end?0:pts.length-1])
-  const hub=junctionAt(space,grid,p)??(cont&&cont.d<.38&&Math.cos(axis-cont.t)>-.82?cont.m:null)
+  // A graded dead end has a real level cross section. Join it exactly,
+  // even if the pointer landed on the curved outer kerb of the last bay.
+  const carry=cont?.item.cell.graded&&Math.cos(axis-cont.t)>-.35
+  const hub=carry?null:junctionAt(space,grid,p)??(cont&&cont.d<.38&&Math.cos(axis-cont.t)>-.82?cont.m:null)
   if(hub){
    const order=end?control.slice().reverse():control
    while(order.length>2&&distance(order[1],hub)<1)order.splice(1,1)
@@ -614,7 +621,7 @@ export function plan(space,grid,raw,id,{alt=false,rough=false,read}={}){
    meets[end]={kind:'hub',at:hub}
    continue
   }
-  if(cont&&Math.cos(heading(cont.m,toward)-cont.t)>-.35){
+  if(carry||cont&&Math.cos(heading(cont.m,toward)-cont.t)>-.35){
    // Carry on from a free end: same section, same direction.
    // Room to turn when the stroke leaves the end sideways.
    // A short link between two ends leaves room for both leads.
@@ -889,13 +896,12 @@ export function kerbFillets(grid,cells,roads,kerbShare=()=>.17){
  return out
 }
 
-import {squareKey,squareRoom} from './roundabouts.js'
-export {squareKey,squareRoom,squareRadius,roundabout} from './roundabouts.js'
-
 // Distinguish repainting the centre line from drawing a second edge of
 // a square. Sample along the whole stroke, including between sparse taps.
 export function roadsideIntent(space,raw,previous){
  const tap=length(raw)<.17
+ const existing=ringAt(space,raw[0])
+ if(existing)return tap?{p:existing.p}:undefined
  const a=nearestStreet(space,raw[0],tap?1:3,o=>!['bridge','quay'].includes(o.cell.id))
  if(!a)return
  if(tap)return {p:a.p}
@@ -917,23 +923,10 @@ export function roadsideIntent(space,raw,previous){
 }
 
 export function plaza(space,p,offset=0,wet){
- const key=squareKey(p),[x,z]=key.split(',').map(v=>+v/10)
- const r=Math.min(Math.max(.82,offset+.08),squareRoom(space,{x,z},2.6,wet)-.1)
+ const existing=ringAt(space,p)
+ const key=squareKey(existing?.p??p),[x,z]=key.split(',').map(v=>+v/10)
+ const r=existing?Math.min(existing.limit,Math.max(.82,existing.r+.2)):
+  roomBetween(space,{x,z},Math.min(Math.max(.82,offset+.08),squareRoom(space,{x,z},2.6,wet)-.11))
  if(r<.3)return
  return {free:true,reason:'Small square',square:{key,x,z,r},patch:{},lots:{},good:[],bad:[],remove:new Set(),path:[p],error:''}
-}
-
-// Carry manually opened squares on straight streets through the same
-// renderer, furniture clearance and radius controls as junctions.
-export function squareNodes(grid,squares,nodes){
- const keys=new Set(nodes.map(n=>squareKey(n.p)))
- for(const key in squares){
-  if(keys.has(key)||!squares[key])continue
-  const [x,z]=key.split(',').map(v=>+v/10)
-  if(grid.space&&nearestStreet(grid.space,{x,z},.12))nodes.push({p:{x,z},arms:[]})
- }
- for(const n of nodes)if(n.arms.length>4||squares?.[squareKey(n.p)]){
-  n.limit=Math.max(0,squareRoom(grid.space,n.p,2.6,grid.wet)-.1)
- }
- return nodes
 }

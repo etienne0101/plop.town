@@ -1,3 +1,5 @@
+import {roadbed,boreThrough} from './earthworks.js'
+import {previewIsland,squareNodes,ringAt} from './roundabouts.js'
 import {shore,bridgeClear,seaward} from './shoreBuilding.js'
 import {raster} from './mesh.js'
 import {resolveIntent,lineError} from './intent.js'
@@ -7,7 +9,7 @@ import {isZone} from './zones.js'
 import {quoteLine,canArch} from './game.js'
 import {crossing,chord} from './waterfront.js'
 import {pierPlan} from './marina.js'
-import {spatial,centre,extraLots,roadWidth} from './footprints.js'
+import {spatial,centre,extraLots,roadWidth,crossings} from './footprints.js'
 import {interpret,segments,distance,move,heading,project,mix,box,overlaps,flatten,validQuad,turn} from './stroke.js'
 import {attach} from './joinery.js'
 import {plan as planStreet,lotsAlong,centreLine,readStroke,fillet,soften,halfWidth,minimumRadius,serpentine} from './streetNet.js'
@@ -192,14 +194,18 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
  if(alt||rough||['bridge','quay','port','marina'].includes(id))return run()
  const near=closest(space,first,Math.max(t.magnet??0,anchor?.side?1.62:1.35))
  const lot=grid.lots[first.i]
- const ref=near?.t??closest(space,first,1.6,false)?.t??(lot?heading(...lot.corners):0)
+ // An otherwise open stroke keeps its own heading. Only a real
+ // neighbour or the local bank can influence a row, never a hidden grid.
+ const bank=!near&&!road&&raw.length>1&&canArch({id})?seaward(c,first):null
+ const ref=near?.t??closest(space,first,1.6,false)?.t??(bank==null?undefined:bank+right)
  const read=raw.length>1&&readStroke(raw,{radius:road?minimumRadius(id):.5,ref:road?undefined:ref,previous:anchor?.intent,prefer:t.prefer})
  const miss=raw.length>2&&!read?.closed?lineError(raw):Infinity
  const options=[]
  const offer=(kind,regularity,plan,miss=0)=>options.push({kind,regularity,plan,miss})
  const base=read?.kind??(raw.length===1?'tap':'stroke')
+ if(!space.rings||space.squares!==c.squares)squareNodes(grid,c.squares,crossings(grid,c.cells))
  if(road){
-  const side=roadsideIntent(space,raw,anchor?.intent)
+  const side=!t.bore&&roadsideIntent(space,raw,anchor?.intent)
   if(side?.p)offer('square',2,()=>plaza(space,side.p,side.offset,(x,z)=>c.field.water[raster(x,z)]))
   if(side?.shift)offer('parallel',1.6,()=>{
    const shifted=raw.map(p=>normal(p,side.axis,side.shift))
@@ -242,7 +248,28 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
   }
   if(house&&miss<.17)offer('line',.95,()=>run('free',{kind:'line',control:[first,last],perfect:true}),miss)
  }
- const d=resolveIntent(options,anchor)
+ let d=resolveIntent(options,anchor)
+ // A tight final hook can fold the inner kerb. Refit just the last
+ // few metres to the current pointer, keeping all earlier bends intact.
+ if(road&&d.error==='Too narrow'&&!read?.closed&&raw.length>2&&!d.work){
+  let k=raw.length-1,travel=0
+  for(const reach of [1.15,2.3,3.8]){
+   while(k>0&&travel<reach){
+    travel+=distance(raw[k],raw[k-1])
+    k--
+   }
+   if(!k&&distance(first,last)<1)break
+   const changed=[...raw.slice(0,k+1),last]
+   if(distance(raw[k],last)<.05)changed.splice(-2,1)
+   if(changed.length<2)continue
+   const next=run('street',null,changed)
+   if(!next.error&&next.good.length&&!next.bad.length&&!next.remove.size&&!next.work){
+    d={...next,intent:{kind:'tip',score:0,miss:0}}
+    break
+   }
+   if(!k)break
+  }
+ }
  d.intent.closed=!!read?.closed
  if(!d.error&&!d.work&&!d.projectPlan&&!d.square&&!d.snap&&!d.remove.size&&raw.length>2&&read&&
     (read.perfect||miss>.018)&&!d.alternative)d.rough=raw.map(({x,z,i})=>({x,z,i}))
@@ -258,7 +285,14 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
  const near=!alt&&closest(space,first,Math.max(t.magnet??0,anchor?.side?1.62:1.35))
  const neighbour=!near&&!alt&&closest(space,first,1.6,false)
  const lot=grid.lots[first.i]
- const ref=near?.t??neighbour?.t??(lot?heading(...lot.corners):0)
+ const farm=single&&isolated&&id==='home'&&!near&&!alt
+ let ref=near?.t??neighbour?.t??(lot?heading(...lot.corners):0)
+ if(farm){
+  const {x,z}=first
+  const dx=sample(x+.5,z)-sample(x-.5,z),dz=sample(x,z+.5)-sample(x,z-.5)
+  if(Math.hypot(dx,dz)>.015)ref=Math.atan2(dz,dx)+right
+  else if(!neighbour)ref=closest(space,first,4)?.t??0
+ }
  // Buildings drawn away from a street: the stroke is read as a clean
  // line, square, rectangle, ring or curve; undo gives the rough one.
 
@@ -266,7 +300,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
  const bad=[],good=[],patch={},lots={}
  let remove=new Set()
  if(single&&['port','marina','quay','bridge'].includes(id))return {error:'No room here',path,good,bad,remove}
- if(!single&&(road||id==='marina'||id==='port')){
+ if(!single&&!t.bore&&(road||id==='marina'||id==='port')){
   const work=works(c,grid,raw,id,t,sample,game)
   if(work){
    if(!work.patch)bad.push(box(mix(first,raw.at(-1)),heading(first,raw.at(-1)),distance(first,raw.at(-1)),.52))
@@ -292,6 +326,10 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   if(shapeOk&&canArch({id})&&distance(q[0],q[1])<.48-1e-6)return 'Too narrow'
   if(shapeOk&&(!validQuad(q,(road||wall)?.03:.2,(road||wall)?.999:(area?.organic||row?.quads?.includes(q)?.9999:.708))||q.some((p,k)=>distance(p,q[(k+1)%4])>3)))return 'Too narrow'
   const p=centre(q)
+  if(!road&&space.rings){
+   const ring=ringAt(space,p,2)
+   if(ring&&(distance(ring.p,p)<ring.r+.11||q.some((a,k)=>distance(ring.p,project(ring.p,a,q[(k+1)%4]))<ring.r+.11)))return 'No room here'
+  }
   let apron
   let high=-Infinity,low=Infinity,wild=false
   for(const v of [p,...q]){
@@ -336,32 +374,19 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
  }
  const test=q=>site(q)
  function hillside(errors){
-  const n=shapes.length,i0=errors.indexOf('Too steep'),i1=errors.lastIndexOf('Too steep')
-  const h=v=>sample(v.x,v.z),ends=q=>[mix(q[0],q[3]),mix(q[1],q[2])]
-  if(i0>0&&i1<n-1){
-   let len=0
-   const at=[]
-   for(let k=i0;k<=i1;k++){const [m0,m1]=ends(shapes[k]),d=distance(m0,m1);at.push(len+d/2);len+=d}
-   const ya=h(ends(shapes[i0])[0]),yb=h(ends(shapes[i1])[1]),deck=s=>ya+(yb-ya)*s/len
-   let cover=0,ok=len>=1.2&&Math.abs(yb-ya)<=len*climb
-   for(let k=i0;ok&&k<=i1;k++){
-    const c=h(centre(shapes[k]))-deck(at[k-i0])
-    cover=Math.max(cover,c)
-    if(c<-.05||site(shapes[k],true,undefined,true))ok=false
-   }
-   if(ok&&cover>=.45){
-    const under=new Map()
-    for(let k=i0;k<=i1;k++){const o=centre(shapes[k]);under.set(shapes[k],{x:o.x,z:o.z,deck:deck(at[k-i0])})}
-    return {quads:shapes,under,path,reason:'Tunnel through the hill'}
-   }
+  const h=v=>sample(v.x,v.z)
+  if(!t.surface){
+   const under=boreThrough(shapes,errors,sample,climb,t.bore)
+   if(under&&shapes.every(q=>!site(q,true,undefined,true)))return {quads:shapes,under,path,reason:'Tunnel through the hill'}
   }
+  if(t.bore||!errors.some(Boolean))return
   // Switchbacks climb across the fall line between the two ends.
   const a=path[0],b=path.at(-1),rmin=Math.max(minimumRadius(id)*.9,halfWidth(id)+.08)
   let gx=0,gz=0
   for(let k=0;k<=6;k++){const p=mix(a,b,k/6);gx+=h(move(p,0,.5))-h(move(p,0,-.5));gz+=h(move(p,Math.PI/2,.5))-h(move(p,Math.PI/2,-.5))}
   let fall=Math.atan2(gz,gx)
   if((b.x-a.x)*Math.cos(fall)+(b.z-a.z)*Math.sin(fall)<0)fall+=Math.PI
-  const rise=(b.x-a.x)*Math.cos(fall)+(b.z-a.z)*Math.sin(fall),square=Math.abs(turn(fall-heading(a,b)))<.2
+  const rise=(b.x-a.x)*Math.cos(fall)+(b.z-a.z)*Math.sin(fall)
 
   // Too steep even across the slope: no leg would hold.
   if(Math.hypot(gx,gz)/7*2*halfWidth(id)>.4)return
@@ -374,7 +399,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   for(let m=1;m<=8&&rise/(2*(m+1))>=rmin;m++)for(const extra of [1,1.8,2.8,4])for(const side of [1,-1]){
    const way=serpentine(a,b,m,rise/(2*(m+1))+extra,side,fall)
    if(!way||!gentle(way))continue
-   const quads=lotsAlong(way,id,square?{first:net.first,last:net.last}:{})
+   const quads=lotsAlong(way,id,{first:net.first,last:net.last})
    if(quads.length&&quads.every(q=>!test(q))){return {quads,path:way,reason:'Switchbacks'}}
   }
  }
@@ -436,7 +461,8 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
  if(!shapes){
   if(single){
    let p=first
-   shapes=wall||alt?[box(p,ref,width,depth)]:infill(space,p,ref,isolated,width,depth)
+   if(farm){shapes=[box(p,ref,1.24,.78)];reason='Farmhouse'}
+   else shapes=wall||alt?[box(p,ref,width,depth)]:infill(space,p,ref,isolated,width,depth)
   }else{
    if(!road&&!wall&&!alt&&!read&&!t.rough){
     // Curves stay curves; a square or a ring stays one.
@@ -458,9 +484,16 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
  // A street the slope refuses: through the hill when it rises between
  // two easy ends, otherwise up it in switchbacks.
  let under=null
- if(net&&!remove.size&&!net.closed&&bad.length&&errors.every(e=>!e||e==='Too steep')){
+ const surface=bad.length===0
+ if(net&&!remove.size&&!net.closed&&(bad.length||t.bore||shapes.length>=3)&&errors.every(e=>!e||e==='Too steep')){
+  // The rejected route must not act as an obstacle for its replacement.
+  const direct=good.splice(0)
   const way=hillside(errors)
-  if(way){good.length=bad.length=0;good.push(...way.quads);path=way.path;under=way.under;reason=way.reason;alternative=true}
+  if(way){bad.length=0;good.push(...way.quads);path=way.path;under=way.under;reason=way.reason;alternative=true}
+  else good.push(...direct)
+ }
+ if(t.bore&&net&&!under&&errors.every(e=>!e||e==='Too steep')){
+  return {error:'Cross a ridge',hint:true,path,context:shapes,good:[],bad:[],remove:new Set()}
  }
  // A street is built whole or not at all: no stray pieces.
  const context=[]
@@ -490,6 +523,11 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   const cell=patch[i++]={id,h:1}
   const deep=under?.get(q)
   if(deep){cell.tunnel=true;cell.point=deep}
+  if(reason==='Switchbacks'){
+   const [a,b]=roadbed(q,sample)
+   cell.graded=true
+   cell.point={...centre(q),deck:(a+b)/2+.043}
+  }
   if(canArch(cell)){
    const apron=shore(c,q)
    if(apron)cell.apron=apron
@@ -508,7 +546,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   const a=bays[i].apron
   if(!a){i++;continue}
   let j=i+1,w=a.width
-  while(j<bays.length&&bays[j].apron?.k===a.k&&Math.abs(bays[j].apron.width-a.width)<=.31&&
+  while(j<bays.length&&bays[j].apron?.k===a.k&&Math.abs(bays[j].apron.width-a.width)<=.6&&
    distance(good[j-1][1],good[j][0])<.01&&Math.cos(heading(...good[i])-heading(...good[j]))>.997){
    w=Math.max(w,bays[j].apron.width);j++
   }
@@ -522,12 +560,43 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
  const error=!good.length||(zone||mode==='estate')&&bad.length?reason||'Too narrow':zone&&quote.error.startsWith('Il manque')?'':quote.error
  // A tidied shape remembers the stroke, so undo can give back the rough one.
  const rough=!t.rough&&(net?.perfect||(!row&&read?.perfect))?raw.map(p=>({x:p.x,z:p.z,i:p.i})):undefined
- return {free:true,tunnel:under?{id,raw}:null,good,bad,context,remove,patch,lots,quote,error,projectPlan,reason,path,snap,alternative,rough,under:under&&new Set(under.keys())}
+ let island
+ if(!error&&net)for(const [end,m] of net.meets.entries())if(m?.kind==='hub'){
+  island=previewIsland(space,m.at,end?path.at(-2):path[1],id,c.squares,grid.wet,halfWidth(id))
+  if(island){reason='Roundabout';break}
+ }
+ return {free:true,island,tunnel:under?{id,raw:raw.slice(),bore:!!t.bore,surface}:null,good,bad,context,remove,patch,lots,quote,error,projectPlan,reason,path,snap,alternative,rough,under:under&&new Set(under.keys())}
 }
 function housePath(read){
  if(read.kind==='ring'||read.closed)return read.control.map(p=>({x:p.x,z:p.z}))
  if(read.control.length===2||read.kind==='lines')return read.control.map(p=>({x:p.x,z:p.z}))
  return fillet(soften(read.control),{radius:.5})
+}
+
+// Run only after placing a detached home. Probe a bounded area of
+// the street index. Never suggest a replacement, crossing or tunnel.
+export function farmAccess(game,c,grid,i,sample,blocked){
+ const lot=grid.lots[i]
+ if(!lot?.free||c.cells[i]?.id!=='home'||!c.cells[i].detached||c.cells[i].apron)return
+ const roads=new Map()
+ for(let x=-8;x<=8;x+=4)for(let z=-8;z<=8;z+=4){
+  grid.space.near({x:lot.x+x,z:lot.z+z},o=>{
+   if(!o.road||o.cell.tunnel||o.cell.fly||o.cell.piers||o.cell.id==='bridge'||roads.has(o.l.i))return
+   const p=project(lot,o.a,o.b),d=distance(lot,p)
+   if(d<=12)roads.set(o.l.i,{p,d})
+  })
+ }
+ const targets=[...roads.values()].sort((a,b)=>a.d-b.d)
+ if(!targets.length||targets[0].d<1.65)return
+ const doors=lot.corners.map((a,k)=>mix(a,lot.corners[(k+1)%4]))
+ for(const {p} of targets.slice(0,5)){
+  const edge=doors.sort((a,b)=>distance(a,p)-distance(b,p))[0]
+  const start=move(edge,heading(lot,edge),.21)
+  const d=draft(game,c,grid,[start,p],{id:'path',blocked},sample)
+  if(!d.free||d.error||d.work||d.square||d.tunnel||d.remove.size||d.bad.length||!d.good.length)continue
+  if(distance(d.path[0],start)>.35||distance(d.path.at(-1),p)>.55)continue
+  return {...d,access:true,alternative:true,rough:null}
+ }
 }
 
 export function commitFree(c,d){

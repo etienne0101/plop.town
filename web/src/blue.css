@@ -366,7 +366,7 @@ body.at-window #village canvas:active{cursor:grabbing}
 @media(hover:none),(pointer:coarse){#village :is(.court-choice,.crossing-handle){width:48px;height:48px;opacity:.75}.court-menu button{min-height:48px}}
 @media(prefers-reduced-motion:reduce){#village :is(.court-choice,.crossing-handle){transition:none}}
 
-.tunnel-choice{position:absolute;z-index:8;display:flex;gap:6px;top:20%;left:50%;transform:translateX(-50%);padding:5px;border-radius:20px;background:#183738eb;box-shadow:0 4px 18px #0003}
+.tunnel-choice{max-width:calc(100% - 12px);flex-wrap:wrap;justify-content:center;position:absolute;z-index:8;display:flex;gap:6px;top:20%;left:50%;transform:translateX(-50%);padding:5px;border-radius:20px;background:#183738eb;box-shadow:0 4px 18px #0003}
 .tunnel-choice button{min-height:46px;padding:0 16px;background:transparent;color:white;border:none;border-radius:16px;white-space:nowrap}
 .tunnel-choice button:first-child{background:#ffe6ad;color:#183738;font-weight:bold}
 

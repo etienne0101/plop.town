@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {draft,commitFree} from '../src/drawing.js'
+import {draft,commitFree,farmAccess} from '../src/drawing.js'
 import {initial} from '../src/game.js'
 import {townMesh} from '../src/mesh.js'
 import {shape,ids,X} from '../src/land.js'
@@ -9,7 +9,7 @@ import {edits} from '../src/history.js'
 import {buildings} from '../src/roof.js'
 import {backyards} from '../src/backyards.js'
 import {reshapeCourt} from '../src/courtDrawing.js'
-import {trafficIslands,circulate} from '../src/roundabouts.js'
+import {trafficIslands,circulate,ringAt} from '../src/roundabouts.js'
 import {streetGraph} from '../src/traffic.js'
 import {squareNodes,squareRadius,squareKey,roundabout} from '../src/streetNet.js'
 import {readSave} from '../src/saves.js'
@@ -248,6 +248,11 @@ test('R-15. Five, six and eight approaches share one island, including radial cy
    const d=plan(id,direction===1?trace:trace.reverse())
    if(d.error||d.remove.size||d.square){errors.push([count,kind,direction,k,d.error||'replaced']);break}
    place(d)
+   if(k>=4){
+    const node=crossings(grid,c.cells)[0]
+    assert.ok(d.island&&distance(d.island.p,node.p)<.01)
+    assert.ok(Math.abs(d.island.r-squareRadius(node))<.001)
+   }
   }
   const nodes=crossings(grid,c.cells)
   if(nodes.length!==1||nodes[0].arms.length!==count||squareRadius(nodes[0])<1){
@@ -282,4 +287,67 @@ test('R-15. Four diameters form eight exits and the island radius survives undo 
  assert.equal(ring().lanes,1)
  history.move(true)
  assert.equal(ring().lanes,2)
+})
+
+test('B-21. Detached farms follow the contour and offer a separately priced dry path',()=>{
+ reset()
+ const slope=(x,z)=>.13*x+.08*z
+ place(plan('roman',[p(-6,0),p(6,0)]))
+ const home=plan('home',[p(0,6)],{isolated:true},slope)
+ assert.equal(home.reason,'Farmhouse')
+ const [a,b]=home.good[0]
+ assert.ok(Math.abs(slope(a.x,a.z)-slope(b.x,b.z))<1e-6)
+ place(home)
+ const i=Object.keys(home.patch)[0],stock=c.stock.slice()
+ const path=farmAccess(game,c,grid,i,slope)
+ assert.ok(path?.access&&path.alternative&&path.good.length>=4)
+ assert.deepEqual(c.stock,stock)
+ for(const q of path.good)assert.ok(!overlaps(q,home.good[0]))
+ field.water.fill(1)
+ assert.equal(farmAccess(game,c,grid,i,slope),undefined)
+ field.water.fill(0)
+ place(path)
+ assert.ok(Object.values(c.cells).some(c=>c.id==='path'))
+ assert.equal(farmAccess(game,c,grid,i,slope),undefined)
+})
+
+test('R-15. New tracks join the outside kerb of a resized island from either direction',()=>{
+ reset()
+ const radial=(k,r)=>p(Math.cos(k*Math.PI/5)*r,Math.sin(k*Math.PI/5)*r)
+ for(let k=0;k<10;k+=2)place(plan('cycleway',line(radial(k,7),p(0,0))))
+ c.squares={'0,0':2.45}
+ for(let k=1;k<10;k+=2){
+  const points=line(radial(k,7),radial(k,2.52))
+  const arm=plan('cycleway',k%4===1?points:points.reverse())
+  assert.ok(!arm.square&&!arm.error&&arm.island?.r===2.45)
+  place(arm)
+ }
+ const nodes=squareNodes(grid,c.squares,crossings(grid,c.cells))
+ assert.equal(nodes.length,1)
+ assert.equal(nodes[0].arms.length,10)
+ assert.equal(ringAt(grid.space,p(2.48,0)).r,2.45)
+ assert.equal(plan('cycleway',[p(2.3,0)]).square.key,'0,0')
+})
+test('R-15. Three overlapping saved roundabouts share the same clearance for traffic and dragging',()=>{
+ reset()
+ place(plan('cycleway',line(p(-9,0),p(9,0))))
+ const original={'-29,0':2.05,'0,0':2.49,'31,0':1.65}
+ for(const saved of [original,Object.fromEntries(Object.entries(original).reverse())]){
+  c.squares={...saved}
+  const nodes=squareNodes(grid,c.squares,crossings(grid,c.cells))
+  assert.equal(nodes.length,1)
+  assert.equal(nodes[0].r,2.49)
+  assert.deepEqual(original,c.squares)
+  const tracks=trafficIslands(grid,c.cells,c.squares)
+  assert.equal(new Set(tracks.values()).size,1)
+ }
+ for(let step=0;step<=45;step++){
+  const key=(10+step)+',0'
+  c.squares={'0,0':1.37,[key]:2.3}
+  const nodes=squareNodes(grid,c.squares,crossings(grid,c.cells))
+  if(nodes.length===2)for(const [a,b] of [nodes,nodes.slice().reverse()]){
+   assert.ok(a.limit+b.r+.25<distance(a.p,b.p))
+   assert.ok(a.r<=a.limit+.0001)
+  }
+ }
 })

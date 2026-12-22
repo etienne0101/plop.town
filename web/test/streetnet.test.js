@@ -5,9 +5,10 @@ import {draft,commitFree} from '../src/drawing.js'
 import {townMesh} from '../src/mesh.js'
 import {shape,ids} from '../src/land.js'
 import {initial} from '../src/game.js'
+import {roadbed,embankment} from '../src/earthworks.js'
 import {edits} from '../src/history.js'
 import {crossings} from '../src/footprints.js'
-import {distance,heading,turn} from '../src/stroke.js'
+import {appendRoad,distance,heading,turn,overlaps} from '../src/stroke.js'
 
 const pt=(x,z)=>({x,z})
 const line=(a,b,n=20)=>Array.from({length:n+1},(_,i)=>pt(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))
@@ -144,6 +145,17 @@ test('A street too steep for the slope is offered as switchbacks that climb gent
  assert.equal(d.alternative,true)
  assert.equal(d.bad.length,0)
  assert.ok(d.good.length>20)
+ assert.ok(Object.values(d.patch).every(c=>c.graded&&Number.isFinite(c.point.deck)))
+ for(let k=1;k<d.good.length;k++)assert.equal(roadbed(d.good[k-1],slope)[1],roadbed(d.good[k],slope)[0])
+ // On a contour, every post and both rails must be on the downhill side.
+ for(const sign of [-1,1]){
+  const shapes=[],at=(u,v)=>pt(v-.5,u),height=(x,z)=>sign*.32*x
+  const deck=roadbed([at(0,0),at(1,0),at(1,1),at(0,1)],height)
+  assert.deepEqual(deck,[.16,.16])
+  embankment(at,deck,height,ps=>shapes.push(ps),4)
+  assert.ok(shapes.length>16)
+  assert.ok(shapes.flat().every(([x,y,z])=>sign*x<0&&[x,y,z].every(Number.isFinite)))
+ }
  // Long legs follow the contour; the path still ends where the stroke did.
  assert.ok(distance(d.path[0],pt(-4,0))<.05&&distance(d.path.at(-1),pt(4,0))<.05)
  assert.ok(sharpest(d.path)<1/.55)
@@ -223,5 +235,66 @@ test('A street that stops a little short of another, or of a dead end, still joi
   build('avenue',line(pt(-6,0),pt(6,0)))
   build(id,line(pt(-4,1.3),pt(4,1.4)))
   assert.equal(pieces(c,grid),2)
+ }
+})
+
+test('R-19. Continue downhill from a curved graded end without a duplicate junction or seam',()=>{
+ const {game,c,grid}=town(),sample=(x,z)=>x*.32+.036*Math.sin(z*1.7+x)
+ const plan=(a,b)=>draft(game,c,grid,line(a,b,33),{id:'roman'},sample)
+ const first=plan(pt(8,0),pt(0,0))
+ assert.equal(first.reason,'Switchbacks')
+ commitFree(c,first);grid.syncFree(c,first.lots)
+ for(const offset of [0,.15,.42,-.32])for(const z of [0,1,2,3,-3]){
+  const next=plan(pt(offset,.16),pt(-7,z))
+  assert.equal(next.error,'')
+  assert.equal(next.reason,'Switchbacks')
+  const q=next.good[0],last=first.good.at(-1)
+  assert.ok(distance(q[0],last[1])<.001&&distance(q[3],last[2])<.001)
+  for(const a of first.good)for(const b of next.good)assert.ok(!overlaps(a,b))
+ }
+})
+test('I-7. A paused pointer or a fast reversal edits the tip while retaining the first turn',()=>{
+ for(const n of [2,12,60]){
+  const raw=[pt(0,0)],s={raw}
+  let time=0
+  for(const p of [...line(pt(0,0),pt(0,4),n),...line(pt(0,4),pt(7,4),n)])appendRoad(s,p,.04,time+=15)
+  time+=300
+  for(const p of [pt(7.03,3.89),pt(6.74,4.1),pt(6.49,4.24),pt(5,4.09),pt(4.75,4.13)]){
+   appendRoad(s,p,.04,time+=15)
+   assert.ok(Math.max(...raw.map(q=>q.x))<=p.x+.05)
+   assert.equal(raw.at(-1),p)
+   assert.ok(raw.some(q=>distance(q,pt(0,4))<.1))
+  }
+ }
+})
+test('R-19. A ridge can begin at a portal. A mild ridge allows a surface road and a plain slope stays above ground',()=>{
+ const {game,c,grid}=town()
+ const points=line(pt(-4,0),pt(4,0))
+ const go=(sample,opts={})=>draft(game,c,grid,points,{id:'path',...opts},sample)
+ const peak=go(x=>1.9-.47*Math.abs(x))
+ assert.ok(peak.tunnel&&!peak.error)
+ const mild=x=>.25-.06*Math.abs(x)
+ assert.ok(!go(mild).tunnel)
+ assert.ok(go(mild,{bore:true}).tunnel.surface)
+ assert.ok(!go(mild,{surface:true}).tunnel)
+ for(const sample of [()=>0,x=>.2*x,x=>-.16*x,x=>.1*Math.abs(x)]){
+  const d=go(sample,{bore:true})
+  assert.ok(d.hint&&d.error&&!d.tunnel)
+ }
+})
+
+test('I-7. Aiming the tip after a pause stays buildable at 37 bearings on every street width',()=>{
+ const {game,c,grid}=town()
+ for(const id of ['roman','avenue','path','cycleway','boulevard','pedestrian']){
+  for(let j=0;j<=36;j++){
+   const angle=j*Math.PI/36,s={raw:line(pt(0,0),pt(6,0),32),lastMove:0}
+   for(let k=1;k<=12;k++){
+    const tip=pt(6+.15*k*Math.cos(angle),.15*k*Math.sin(angle))
+    appendRoad(s,tip,.04,k*20+250)
+    const d=draft(game,c,grid,s.raw,{id})
+    assert.equal(d.error,'',id+' angle '+j+' step '+k)
+    assert.ok(d.good.length&&!d.bad.length)
+   }
+  }
  }
 })

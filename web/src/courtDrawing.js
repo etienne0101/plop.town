@@ -50,7 +50,19 @@ export function closedRows(grid,cells,choices){
    plots.push({i,quad,court:kind,t:heading(o,m),depth:distance(o,m)*(1-ratio)})
   }
   for(const l of lots)members.add(l.i)
-  courts.push({...m,key,kind,round,lots,count:n,radius,clear:!grid.space.at(m)})
+  const entries=[]
+  const t=heading(m,mix(sides[0].u,sides[0].v))
+  for(let j=0;j<4;j++){
+   const target=t+j*Math.PI/2
+   let end,score=Infinity
+   for(const side of sides){
+    const p=mix(side.u,side.v)
+    const error=Math.abs(turn(heading(m,p)-target))
+    if(error<score){score=error;end=p}
+   }
+   if(score<.7)entries.push(end)
+  }
+  courts.push({...m,key,kind,round,lots,count:n,radius,entries,clear:!grid.space.at(m)})
  }
  return {courts,plots,members}
 }

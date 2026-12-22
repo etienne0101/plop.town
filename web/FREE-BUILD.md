@@ -1,30 +1,70 @@
 # Drawing in Plop Town
 
-A stroke lives in terrain coordinates (one unit is 12.5 m). Filter pointer jitter in screen space, reduce the stroke, fit near-straight runs and round arcs, and recognize a near rectangle before subdividing. Close within 6 m or 8% of length. Square lengths and headings within 12% and 12 degrees. Alt bypasses inference. Frontage and detached placement are explicit. Reject invalid footprints before charging.
+## Try it
+
+Start a trial with `/?essai&lang=en` or `/?essai&lang=fr`. The town uses session storage. Drag with one finger or the left button. Release to build. A second finger cancels construction and lets you pan, turn and zoom. Explore, the middle button or Space plus drag moves the map. Alt bypasses most fitting.
+
+- Draw a bowed square or four separate sides with House. Hover inside the court to reveal its garden button. Choose individual gardens or a shared forecourt. Switch the shape between square and round if there is room. Touch screens show the button without hover.
+- Start on a roof. Stay on roofs to raise the selected bays or leave the building to draw a wing. Detached placement is explicit. A tap in an empty original parcel in a dense old town can recover that parcel.
+- Select a street type. Tap near a street to open a square. An empty tap does nothing. Retrace to replace a run. A second parallel stroke less than one unit away opens a square, except when it follows the centre line closely enough to replace it. A slightly wider gap suggests an offset.
+- Bring five or more streets, cycleways or boulevards to a common centre. Hover there with Streets or Explore and drag the glass handle. Read the diameter and lane count while dragging. A radius of 1.6 terrain units (20 m) gives two lanes. Smaller circles have one. Buildings and the water mask limit the outer kerb. The island and traffic paths share the same dimensions.
+- Draw houses along the shore or a short distance into shallow water. Stone paving follows the outside edge, with timber steps and a small landing on wide water. An unsupported building far offshore is refused. Try a street across a river and a quay from land out to sea.
+- On a steep slope, draw across the fall line or let the gold route form hairpins. Resume at the rounded end to continue downhill. The cut has a level cross section, stone retaining faces and timber rails on the exposed side. Pause and move the end back to shorten the last leg.
+- Draw over a ridge. Choose Tunnel after release to accept the underground section between the marked portals. Choose Over the hill where both are possible. Cancel leaves the terrain untouched. For a shallow ridge, select Tunnel beside Bridge before drawing. An open slope needs a surface route.
+- Tap in Detached mode away from a street to align a farmhouse with the contour. A gold access path can reach a nearby street. It is separately priced and can be declined.
+- Undo returns to a distinct, safe raw stroke when available and then removes it. Costs follow the active version. A rejected or identical raw version never becomes a phantom history step. A tunnel requires a separate tap. Undo restores its unbuilt preview while the same tool is active.
+
+## Input and geometry
+
+One terrain unit is 12.5 m. The resolver compares feasible interpretations using distance, regularity, continuity with the last preview, obstruction and cost. A higher score can skip less likely work only if the discarded candidate cannot win. Open and closed strokes are sampled independently of event rate. Closure uses the larger of one unit and 8% of length, with extra tolerance once closed. For a bowed court, compare the four turns with a fitted circle. For an enclosed street block, sample all four kerbs before shifting the walls. A preview uses the same planned corners as placement. Red marks the blocked section. A whole street must fit before any lot is committed.
 
 Store only committed corners in optional camp.free = {v: 1, lots: {index: [x0,z0,...,x3,z3]}}. The corresponding cells hold the existing inventory, type, profile and level state. Allocate stable indices after the last survey parcel, reuse holes and keep the survey and ground triangles intact. The adapter supplies shared edges, neighbours, entrances, road connections and the existing bilinear transform to architecture, traffic and the day worker. No migration of occupied parcels. The same planned corners feed preview and commit. History includes the corner records. Validate bounds and convexity on import.
 
 Keep specialist water, project and bridge rules and costs. Treat tight turns, mixed old and new connections, accidental overlap, gaps after erasing, worker cache invalidation, pointer cancellation and very large strokes as high-risk cases. Bound drawing and GPU storage. Compare legacy fixtures, actual strokes and repeated days separately. Browser heap limits do not emulate unified memory or a slower GPU.
+
+## Junction clearance
+
+A new arm can start or end on the outer kerb of an island. A tap there adjusts the existing square. The common layout in `roundabouts.js` reserves the outside kerbs before it gives each handle its maximum radius. If an old save specifies conflicting radii, resolve the busiest junctions first, then the largest remaining square. Reduce or hide a conflicting circle without deleting its stored radius. Rendering, traffic, furniture and the handles use this layout. A smaller radius can make room for a neighbouring circle again.
+
+## Touch design notes
+
+We use a 28 CSS pixel capture target for the touch magnet subject to the terrain cap, 48 pixel controls on the map for coarse pointers, and a 44 pixel minimum in the tested mobile dock. These are game choices. The [W3C minimum target size guidance](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) describes the minimum and spacing exceptions.
+
+[Pointer cancellation](https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html) informed release to commit, a cancelled resize restoring the original radius and the second finger discarding a stroke. [Dragging movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) informed point placement and tap to grow a square. The radius handle also accepts keyboard activation. Verify physical touch precision, assistive technology and trackpad detection separately.
+
+## Street names
+
+Use the nearby map vector tiles once available. Prefer a match along the full stroke to an unrelated nearby label. Otherwise choose an unused local name. Adjacent blocks can continue the same name for about four blocks. Rings and manually opened squares prefer the nearest available real square. The save retains names and their local script. Turning off local script selects an alternative if provided. Missing tiles never prevent building.
+
+**Noms de rues.** Le jeu compare le tracé complet aux rues du fond de carte. Sans correspondance, il choisit le nom disponible le plus proche. Une rue peut garder son nom sur environ quatre îlots. Les boucles et les places reprennent de préférence le nom d’une place réelle voisine. La sauvegarde conserve les noms et l’écriture locale. Le réglage de langue permet de privilégier une autre écriture si elle existe. Sans données, on peut toujours construire.
 
 ## Reproducing the checks
 
 Run the checks in [the contribution guide](../CONTRIBUTING.md) from this directory. Run Vite on port 5180 and serve the local build with `npx vite preview --port 5198`. With Playwright installed, run the following commands separately.
 
 ```sh
-node --test test/drawing.test.js
+node --test test/drawing.test.js test/intent.test.js test/streetnet.test.js
 node scripts/freeDrawing.mjs
+node scripts/junctions.mjs
+node scripts/relief.mjs
 node scripts/placement.mjs
 BUILD_PORT=5198 node scripts/drawingPerf.mjs
 CPU_RATE=1.5 BUILD_PORT=5198 node scripts/drawingPerf.mjs
 node scripts/townDay.mjs
 ```
 
-Set PLAYWRIGHT_MODULE to the file path of an external installation if needed. SHOTS is an optional filename prefix for desktop and phone screenshots from freeDrawing. Both new browser scripts use isolated trial storage, block external requests and cap V8 old space at 512 MiB. CPU_RATE slows the main page during the calendar portion only.
+Set PLAYWRIGHT_MODULE to the file path of an external installation if needed. SHOTS is an optional filename prefix for desktop and phone screenshots from freeDrawing. The browser scenarios use isolated trial storage and block external requests. The drawing and timing harnesses cap V8 old space at 512 MiB. CPU_RATE slows the main page during the calendar portion only.
 
 Measure three different costs separately. The 300 m timings include stroke interpretation, conflict checks, pricing and writing the preview buffers. They exclude picking, DOM updates and rendering. Placement measures pointer release through scene submission. Calendar timings cover the synchronous click handler. Check the histories of both towns and require replies from the worker, including on the built site. None measures physical display latency.
+
+## Replaying gestures
+
+The automated cases in `test/intent.test.js` cover 525 dead-end approaches, 63 gesture and terrain combinations, 42 radial junctions and four diameters through one centre. The street suite checks 2,664 end adjustments, 20 downhill extensions and the positions of timber rails in both slope directions. The browser suite reopens a town with three conflicting roundabout sizes, draws and shortens a downhill continuation and accepts or declines tunnels. The traces are synthetic. Keep the refusal rate for human drawings separate.
+
+For an opt-in sample, use a fresh trial and call `mapzeroTest.recordStrokes('trackpad')` in its developer console. Use `'mouse'` or `'touch'` for those devices. Draw a short sequence of houses, shops or streets around the starting point without undo. Save the result of `JSON.stringify(mapzeroTest.takeStrokes())` locally. The hook collects up to 120 completed drags in memory and returns relative terrain points and tools. It never uploads a sample. Replay with `node scripts/replayStrokes.mjs file.json` to see partial placements and refusals on three terrains. The test does not reproduce the original town, navigation, roof picks or undo. Use `TRACES=/tmp/test- node scripts/freeDrawing.mjs` to exercise capture with synthetic browser events.
 
 ## Boundaries
 
 Free coordinates are optional in version 3 towns. Geometry uses convex bays. An edge shared with another bay can give a stepped foundation or a continuous roof. A new road can open a door on an earlier free bay. Garden paths use a rectangular parameter space warped around a loop. Monument foundations keep an oriented rectangular footprint.
 
-Use the spatial index for additions. Rebuild it after a replacement or removal. Keep no more than 512 raw stroke samples and 16,384 free lots per town. Coalesce extra drawing groups after placement and flush them before recording the day. The final scene pass can still involve the whole town. The preview uses approximate roof heights. Specialist water structures keep survey coordinates. Redrawing a road replaces only a contiguous run of free segments of the same type.
+Use the spatial index for additions. Rebuild it after a replacement or removal. Keep no more than 512 raw stroke samples and 16,384 free lots per town. Coalesce extra drawing groups after placement and flush them before recording the day. The final scene pass can still involve the whole town. The preview uses approximate roof heights. Specialist water structures keep survey coordinates. A retrace can change the type of a contiguous run of free segments. Arbitrary cuts through occupied survey parcels, complex pointed blocks, steep banks and intersecting compounds still need visual review. Manual radius changes and the automatic waterfront use terrain samples, so a real coastline can differ from the synthetic fixture. No human gesture corpus, physical phone, Safari or lower-memory device was available for these checks.

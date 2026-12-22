@@ -62,7 +62,7 @@ export function drawApron(l,edge,grid,cells,sample,put){
  const at=v=>move(p,n,v)
  // Extending the terrace can put another house on the old edge.
  // Cover only the new outside wall. Keep the original lot for undo.
- if(grid.space.near(at(d/2),o=>o.l.i!==l.i&&distance(o.l,at(d/2))<.43))return
+ if(grid.space.at(at(.08))||grid.space.at(at(d/2)))return
  const piece=(u,v,h,width,height,depth,color,main=false)=>{
   const q=move(at(v),t,u)
   put(0,q.x,y+h,q.z,width,height,depth,color,-t,0,main)

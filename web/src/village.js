@@ -1,6 +1,6 @@
 import {drawApron,shore} from './shoreBuilding.js'
-import {draft} from './drawing.js'
-import {append,distance} from './stroke.js'
+import {draft,farmAccess} from './drawing.js'
+import {append,appendRoad,distance} from './stroke.js'
 import {demonstrate,hints,roadSurface,yardSurface} from './drawView.js'
 import {reshapeCourt} from './courtDrawing.js'
 import {backyards,gardenStyle,courtKinds} from './backyards.js'
@@ -19,7 +19,7 @@ import {neighbourhoodGuide} from './advice.js'
 import {profiles,urbanPlan,dailyEvent,streetscape,fair} from './urban.js'
 import {shoreRock,slopeRock,granite} from './coast.js'
 import {streetLabels} from './streetNames.js'
-import {squareKey,squareRadius,squareRoom,squareNodes,roundabout} from './streetNet.js'
+import {squareKey,squareRadius,squareNodes,roundabout} from './streetNet.js'
 import {crossings,spatial} from './footprints.js'
 import {automaticCrossing,boulevardCrossing,overpass,drawOverpass} from './overpass.js'
 import {textiles} from './festoons.js'
@@ -767,11 +767,11 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    b.type='button';b.className='crossing-handle'
    b.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a9 9 0 0 1 15-4l2 3m0-6v6h-6M21 15a9 9 0 0 1-15 4l-2-3m0 6v-6h6"/></svg>'
    b.title=b.ariaLabel=label('Resize roundabout')
-   b.onpointerdown=e=>{if(!e.button)widen(e,n,b)}
+   b.onpointerdown=e=>{if(!e.button&&e.isPrimary)widen(e,n,b)}
    b.onclick=e=>{
     if(e.detail)return
     const r=squareRadius(n,camp.squares)
-    changeRadius(n,Math.min(n.limit??squareRoom(grid.space,n.p)-.1,r>=2.4?1:r+.25))
+    changeRadius(n,Math.min(n.limit,r>=n.limit-.01?Math.min(1,n.limit):r+.25))
    }
    return b
   }))
@@ -790,7 +790,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  function widen(e,n,b){
   e.preventDefault();e.stopPropagation()
   b.setPointerCapture(e.pointerId)
-  const max=Math.max(0,squareRoom(grid.space,n.p,2.6,(x,z)=>camp.field.water[raster(x,z)])-.1)
+  const max=n.limit
   const min=n.arms.length>4?Math.min(1,max):0
   let r=squareRadius(n,camp.squares)
   squareRing??=new T.Mesh(new T.RingGeometry(.94,1,48).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xfff1c4,transparent:true,opacity:.85,depthTest:false}))
@@ -799,9 +799,11 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   const show=()=>{
    squareRing.position.set(n.p.x,sample(n.p.x,n.p.z)+.08,n.p.z);squareRing.scale.setScalar(Math.max(.05,r))
    const ring=roundabout(r,n.arms)
+   if(ring)inkView.show({island:{...ring,p:n.p},good:[],bad:[],path:[],remove:[]},'roman',grid)
+   else inkView.hide()
    const caption=ring?label(ring.lanes===1?'1 lane':'2 lanes'):label('Small square')
    status.textContent=r<.3?label('Plain crossing'):caption+' · Ø '+Math.round(r*25)+' m'
-   status.classList.toggle('invalid',r>=max-.01&&max<2.6);draw()
+   status.classList.remove('invalid');draw()
   }
   show()
   b.onpointermove=m=>{
@@ -812,7 +814,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   }
   b.onpointerup=b.onpointercancel=event=>{
    b.onpointermove=b.onpointerup=b.onpointercancel=null
-   objects.remove(squareRing)
+   objects.remove(squareRing);inkView.hide()
    status.textContent='';status.classList.remove('invalid')
    if(event.type==='pointercancel'){draw();return}
    if(Math.hypot(event.clientX-e.clientX,event.clientY-e.clientY)<5)r=Math.min(max,r<.3?.82:r+.2)
@@ -893,8 +895,8 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   names?.rebuild(camp,grid)
   const posts=new Set()
   // No benches or lamps left standing inside a square or a roundabout.
-  const opened=grid.space?squareNodes(grid,camp.squares,crossings(grid,cells)).map(n=>({p:n.p,arms:n.arms,r:squareRadius(n,camp.squares)})).filter(n=>n.r>=.3):[]
-  for(const {p,r,arms} of opened)if(arms.length>4||r>=1){
+  const opened=grid.space?squareNodes(grid,camp.squares,crossings(grid,cells)).filter(n=>n.r>=.3):[]
+  for(const {p,r,arms} of opened)if(roundabout(r,arms)){
    const y=sample(p.x,p.z)+.08
    const island=roundabout(r,arms)?.island??0
    if(island>.79)for(let k=0;k<8;k++){
@@ -930,7 +932,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     continue
    }
    if(id==='quay'){active=-1;drawDeck(cell,cells,sample,put,camp.center[1]);continue}
-   if(isStreet(id)){if(!cell.fly&&!cell.tunnel&&!(l.free&&opened.length&&inSquare(l)))landscaping(i,cell,cells);continue}
+   if(isStreet(id)){if(!cell.fly&&!cell.tunnel&&!cell.graded&&!(l.free&&opened.length&&inSquare(l)))landscaping(i,cell,cells);continue}
    if(id==='wall'){wallSegments(l,cell,posts);continue}
    if(id==='garden'){
     // Kitchen plot level with the ground: box edging, earthed-up rows.
@@ -1393,7 +1395,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    if(!far)lightWindow()
    names?.layout(camera,sample,!far&&camera.zoom>.9&&!windowView?.active)
    if(!preview)layoutCourts(camera.zoom>.22&&!windowView?.active&&!strokeState&&tool().id!=='remove')
-   if(!preview)layoutCrossings(camera.zoom>.22&&!windowView?.active&&!strokeState&&(tool().id==='nav'||isStreet(tool().id)))
+   if(!preview)layoutCrossings(camera.zoom>.22&&!windowView?.active&&!strokeState&&tool().id!=='remove')
    advice?.layout()
    if(activity)activity.show(true,light)
    else renderer.render(scene,camera)
@@ -1794,10 +1796,10 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   if(id!=='nav'||!hit)draw()
  }
  const inkView=hints(scene,sample)
- let tunnelChoice,recording
+ let streetChoice,recording
  let strokeState=null,pins=[],placing=false,panKey=false,inkFrame=0,autoFrame=0,keyboard=null
  const cancelInk=()=>{
-  tunnelChoice?.remove();tunnelChoice=null
+  streetChoice?.remove();streetChoice=null
   status.style.cssText=''
   cancelAnimationFrame(inkFrame);cancelAnimationFrame(autoFrame)
   inkFrame=autoFrame=0;strokeState=null;pins=[];placing=false;inkView.hide()
@@ -1839,6 +1841,10 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   }
   return true
  }
+ function addSample(s,p,e,epsilon){
+  if(isStreet(s.id)&&!['quay','bridge'].includes(s.id)&&!e.altKey)appendRoad(s,p,epsilon,e.timeStamp)
+  else append(s.raw,p,epsilon)
+ }
  function sketchMove(e,finish=false){
   const s=strokeState
   if(!s)return
@@ -1855,7 +1861,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   }
   if(t.id!==s.id){refresh();return}
   if(t.points)s.raw=pins.concat([p])
-  else if(Math.hypot(e.clientX-s.x,e.clientY-s.y)>(s.touch?8:4)||s.raw.length>1)append(s.raw,p,Math.max(.04,12/canvas.clientHeight/camera.zoom))
+  else if(Math.hypot(e.clientX-s.x,e.clientY-s.y)>(s.touch?8:4)||s.raw.length>1)addSample(s,p,e,Math.max(.04,12/canvas.clientHeight/camera.zoom))
   if(s.existing!=null&&!t.points&&buildingTool(t)){
    // Starting on a house raises every house the stroke crosses. Leaving
    // the houses for open ground draws a wing of the first one instead.
@@ -1875,7 +1881,20 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   if(s.raw.length===1&&['bridge','quay','port','marina'].includes(t.id)){highlight(p);return}
   if(!s.plan||s.last!==s.raw.at(-1)||t.alt!==s.alt){
    s.alt=t.alt;s.last=s.raw.at(-1)
-   s.plan=tracePreview(s.raw,t,s.snap)
+   const plan=tracePreview(s.raw,t,s.snap)
+   if(!t.points&&isStreet(t.id)&&!t.alt&&!t.bore&&plan.error&&s.valid&&s.raw.length>1&&
+      ['Too narrow','Too steep','No room here','Slide to draw'].includes(plan.error)&&distance(p,s.valid.end)<.48){
+    // The last safe preview remains the exact plan applied on release.
+    // Never extend this tolerance cumulatively into a blocked area.
+    s.plan=s.valid.plan
+    status.textContent=s.valid.caption;status.classList.remove('invalid')
+    inkView.show(s.plan,t.id,grid);draw()
+   }else{
+    s.plan=plan
+    if(!plan.error&&plan.free&&!plan.square&&isStreet(t.id)&&!t.alt)
+     s.valid={end:p,plan,caption:status.textContent}
+    else if(!plan.error||s.valid&&distance(p,s.valid.end)>=.48)s.valid=null
+   }
    if(s.plan.snap&&!s.snapped&&s.raw.length>1&&!finish){
     s.snapped=true
     activity?.plop?.('path')
@@ -1886,28 +1905,48 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  }
  // A tunnel is optional. Keep its unbuilt path visible until the
  // player accepts it, cancels, navigates or starts a different stroke.
- function offerTunnel(d){
-  tunnelChoice?.remove()
-  const choice=tunnelChoice=document.createElement('div')
+ function offerStreet(title,accept,surface){
+  streetChoice?.remove()
+  const choice=streetChoice=document.createElement('div')
   choice.className='tunnel-choice'
   const option=(title,fn)=>{
    const b=document.createElement('button')
    b.type='button';b.textContent=label(title);b.onclick=fn;choice.append(b)
   }
-  option('Tunnel?',()=>{
-   const t=tool()
-   if(t.id!==d.tunnel.id){refresh();return}
-   // Recheck cost and clearance after any intervening changes.
-   const next=tracePreview(d.tunnel.raw,t)
-   if(next.tunnel&&!next.error)confirmInk(next,true)
-   else refresh()
-  })
+  option(title,accept)
+  if(surface)option('Over the hill',surface)
   option('Cancel',refresh)
   root.append(choice)
  }
- function restoreTunnel({id,raw}){
+ function offerTunnel(d){
+  offerStreet('Tunnel?',()=>{
+   const t=tool()
+   if(t.id!==d.tunnel.id){refresh();return}
+   // Recheck cost and clearance after any intervening changes.
+   const next=tracePreview(d.tunnel.raw,{...t,bore:d.tunnel.bore})
+   if(next.tunnel&&!next.error)confirmInk(next,true)
+   else refresh()
+  },d.tunnel.surface?()=>{
+   const next=tracePreview(d.tunnel.raw,{...tool(),bore:false,surface:true})
+   if(!next.error&&!next.tunnel)confirmInk(next,true)
+   else refresh()
+  }:null)
+ }
+ function offerAccess(i){
+  const plan=()=>farmAccess(play.game,camp,grid,i,sample,excluded??=neighbours(camp,play.game.camps).blocked)
+  const d=plan()
+  if(!d)return
+  status.textContent=tool().price(d.quote)
+  inkView.show(d,'path',grid);draw()
+  offerStreet('Add path?',()=>{
+   const next=plan()
+   refresh()
+   if(next)onBuild(Object.keys(next.patch).map(Number),grid,null,next)
+  })
+ }
+ function restoreTunnel({id,raw,bore}){
   if(tool().id!==id)return
-  const d=tracePreview(raw,tool())
+  const d=tracePreview(raw,{...tool(),bore})
   if(!d.error&&d.tunnel)offerTunnel(d)
   else refresh()
  }
@@ -1921,12 +1960,13 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    if(!d?.hint){status.classList.add('invalid');play?.blocked?.()}
    return
   }
-  if(!d.tunnel&&d.rough&&!d.remove.size&&!d.projectPlan){
+  if(!d.tunnel&&!accepted&&d.rough&&!d.remove.size&&!d.projectPlan){
    const raw=draft(play.game,camp,grid,d.rough,{...t,rough:true},sample)
-   if(raw.free&&!raw.error&&!raw.bad.length&&!raw.remove.size&&!raw.square&&
+   if(raw.free&&!raw.tunnel&&!raw.error&&!raw.bad.length&&!raw.remove.size&&!raw.square&&
       (d.good.length!==raw.good.length||d.good.some((q,k)=>q.some((p,i)=>distance(p,raw.good[k][i])>.055))))d.intermediate=raw
   }
-  onBuild(Object.keys(d.patch??{}).map(Number),grid,null,d.work??d)
+  const ids=Object.keys(d.patch??{}).map(Number)
+  if(onBuild(ids,grid,null,d.work??d)&&t.id==='home'&&t.isolated&&ids.length===1)offerAccess(ids[0])
  }
  function scrollInk(){
   autoFrame=0
@@ -2054,8 +2094,8 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  for(const event of ['touchstart','touchend','touchcancel'])canvas.addEventListener(event,()=>{twist=null},{passive:true})
  canvas.addEventListener('pointerdown',e=>{
   closeCourt()
-  const cancelling=!!(strokeState||tunnelChoice||placing||origin||sketch||painting)
-  if(tunnelChoice)refresh()
+  const cancelling=!!(strokeState||streetChoice||placing||origin||sketch||painting)
+  if(streetChoice)refresh()
   if(e.pointerType==='touch'&&!e.isPrimary){
    // A second finger must never finish a building on another plot.
    start=null
@@ -2191,7 +2231,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  // frame. Strokes stay exact.
  let hoverEvent=null,hoverFrame=0
  function hover(e){
-  if(tunnelChoice)return
+  if(streetChoice)return
   const t=tool()
   if(t.sketch&&!preview&&!origin&&!panKey&&e.pointerType!=='touch'){
    const p=inkPoint(e)
@@ -2215,12 +2255,12 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   }
   highlight(hit)
  }
- canvas.onpointerleave=()=>{if(strokeState||tunnelChoice)return;inkView.hide();cancelAnimationFrame(hoverFrame);hoverFrame=0;hoverEvent=null;highlight(null)}
+ canvas.onpointerleave=()=>{if(strokeState||streetChoice)return;inkView.hide();cancelAnimationFrame(hoverFrame);hoverFrame=0;hoverEvent=null;highlight(null)}
  canvas.onpointermove=e=>{
   if(strokeState?.pointer===e.pointerId){
    if(inkFrame&&strokeState.event){
     const p=inkPoint(strokeState.event)
-    if(p&&!tool().points)append(strokeState.raw,p,.04)
+    if(p&&!tool().points)addSample(strokeState,p,strokeState.event,.04)
    }
    strokeState.event=e
    if(!inkFrame)inkFrame=requestAnimationFrame(()=>{
@@ -2365,7 +2405,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  // Two fingers on a trackpad move the map, as in map and design tools.
  // A pinch (reported with ctrlKey) and a mouse wheel still zoom.
  canvas.addEventListener('wheel',e=>{
-  if(strokeState||placing||tunnelChoice)refresh()
+  if(strokeState||placing||streetChoice)refresh()
   if(e.ctrlKey||preview)return
   const pad=e.deltaMode===0&&(e.deltaX!==0||e.wheelDeltaY&&e.wheelDeltaY%120!==0)
   if(!pad)return
@@ -2389,7 +2429,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    controls.target.set(l.x,height[l.i],l.z)
    camera.position.add(controls.target);controls.update();draw()
   }
-  return 'Choisis le départ et l’arrivée près de l’eau.'
+  return label('Trace the shore')
  }
  function coast(){
   const i=portOf(camp)
@@ -2416,7 +2456,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   camera.zoom=T.MathUtils.clamp(v.zoom||1,controls.minZoom,controls.maxZoom)
   camera.updateProjectionMatrix();controls.update();draw()
  }
- return {activity,redraw,mergeHomes,names(){names?.rebuild(camp,grid);draw()},focus,grid,coast,shoreFocus,cameraStep,view:()=>windowView?.view()||view(),setView,syncSun:()=>climate?.sync(),restoreTunnel,tunnelPending:()=>!!tunnelChoice,planning:()=>!!tunnelChoice||!!courtMenu||!!origin||!!sketch||!!strokeState||placing,district(){
+ return {activity,redraw,mergeHomes,names(){names?.rebuild(camp,grid);draw()},focus,grid,coast,shoreFocus,cameraStep,view:()=>windowView?.view()||view(),setView,syncSun:()=>climate?.sync(),restoreTunnel,choicePending:()=>!!streetChoice,planning:()=>!!streetChoice||!!courtMenu||!!origin||!!sketch||!!strokeState||placing,district(){
   focus(false,(districtIndex+1)%grid.hubs.length)
   return (districtIndex+1)+' / '+grid.hubs.length
  },refresh,dispose(){

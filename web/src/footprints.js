@@ -69,6 +69,7 @@ export function spatial(grid,cells){
 export function attachFree(grid,c,raster,added){
  const {lots,base}=grid
  grid.intersections=null
+ if(grid.space)grid.space.rings=null
  grid.wet=(x,z)=>c.field.water[raster(x,z)]
  // New strokes only touch their own bins and the doors along their
  // edges. Undo, demolition and corrections can split an existing run.

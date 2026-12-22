@@ -12,7 +12,7 @@ export function squareRadius(node,squares={}){
   const width=Math.max(...node.arms.map(a=>a.width))
   return Math.min(node.limit??2.6,Math.max(1.12,.24+width/Math.sin(Math.PI/node.arms.length)))
  }
- return node.arms.length===4&&node.arms.every(a=>!a.path)?.6:0
+ return node.arms.length===4&&node.arms.every(a=>!a.path)?Math.min(node.limit??.6,.6):0
 }
 // Terrain units are 12.5 m. Leave a planted island and two kerbs even
 // when the carriageway has room for two circulating lanes.
@@ -38,22 +38,102 @@ export function squareRoom(space,p,limit=2.6,wet){
  return Math.max(0,room)
 }
 
+// Each outer kerb projects .11 beyond the running surface. Keep a
+// strip between neighbouring kerbs, including when reopening old saves.
+const separation=.26
+const bucket=p=>Math.floor(p.x/6)+64*Math.floor(p.z/6)
+function nearby(index,p,visit){
+ if(!index)return
+ const k=bucket(p)
+ for(let j=k-64;j<=k+64;j+=64)for(let i=j-1;i<=j+1;i++){
+  const list=index.get(i)
+  if(list)for(const n of list)visit(n,distance(n.p,p))
+ }
+}
+export function ringAt(space,p,margin=.2){
+ let hit,best=margin
+ nearby(space?.rings,p,(n,d)=>{
+  if(d-n.r<best){hit=n;best=d-n.r}
+ })
+ return hit
+}
+export function roomBetween(space,p,limit=2.5){
+ nearby(space?.rings,p,(n,d)=>{
+  if(d>.001)limit=Math.min(limit,d-n.r-separation)
+ })
+ return Math.max(0,limit)
+}
+
+// The same layout governs drawing, traffic, picking and dragging.
+// Resolve old conflicts deterministically without mutating saved radii
+// or the graph. Reserve the busiest junctions before small paved squares.
+export function squareNodes(grid,squares,nodes){
+ const space=grid.space
+ const keys=new Set(nodes.map(n=>squareKey(n.p)))
+ const all=nodes.map(({p,arms})=>({p,arms}))
+ for(const key in squares){
+  if(keys.has(key)||!squares[key])continue
+  const [x,z]=key.split(',').map(v=>+v/10),p={x,z},arms=[]
+  space?.near(p,o=>{
+   if(!o.road||o.cell.tunnel||distance(p,project(p,o.a,o.b))>.12)return
+   for(const end of [o.a,o.b]){
+    const t=heading(p,end)
+    if(distance(p,end)<.1||arms.some(a=>Math.cos(t-a.t)>.96))continue
+    arms.push({t,id:o.cell.id,width:distance(o.q[0],o.q[3])/2})
+   }
+  })
+  if(arms.length)all.push({p,arms})
+ }
+ const rings=new Map()
+ if(space){space.rings=rings;space.squares=squares}
+ const ranked=all.map(n=>({n,r:squareRadius(n,squares)})).sort((a,b)=>
+  (b.n.arms.length>4)-(a.n.arms.length>4)||b.r-a.r||b.n.arms.length-a.n.arms.length||
+  a.n.p.x-b.n.p.x||a.n.p.z-b.n.p.z)
+ for(const {n,r} of ranked){
+  const room=Math.max(0,squareRoom(space,n.p,2.6,grid.wet)-.11)
+  n.limit=roomBetween(space,n.p,room)
+  n.r=Math.min(r,n.limit)
+  if(n.r<.3||r>=1&&n.r<(n.arms.length>4?.58:1)){
+   n.r=0
+   if(r)n.hidden=true
+   continue
+  }
+  const key=bucket(n.p)
+  if(!rings.has(key))rings.set(key,[])
+  rings.get(key).push(n)
+ }
+ // A previously accepted ring cannot grow into a later neighbour.
+ for(const n of all)n.limit=roomBetween(space,n.p,n.limit)
+ return all.filter(n=>!n.hidden&&n.limit>=.3)
+}
+
+// Read the local approaches before committing a new arm, including a
+// crossing in the middle of a segment or at a shared section.
+export function previewIsland(space,p,toward,id,squares,wet,width){
+ const arms=[{t:heading(p,toward),width,id}]
+ space.near(p,o=>{
+  if(!o.road||o.cell.tunnel||distance(p,project(p,o.a,o.b))>.04)return
+  for(const q of [o.a,o.b]){
+   if(distance(p,q)<.02)continue
+   const t=heading(p,q)
+   if(!arms.some(a=>Math.cos(t-a.t)>.96))arms.push({t,width:distance(o.q[0],o.q[3])/2,id:o.cell.id})
+  }
+ })
+ if(arms.length<5)return
+ const limit=roomBetween(space,p,squareRoom(space,p,2.6,wet)-.11)
+ const ring=roundabout(squareRadius({p,arms,limit},squares),arms)
+ if(ring)return {...ring,p}
+}
+
 // Index just the road plots that can take a traveller across an island.
 // Preserve the graph and its flow counts. Bend physical paths before
 // measuring duration, so bicycles and carts keep their approach speed.
 export function trafficIslands(grid,cells,squares){
  if(!grid.space||grid.base==null)return
- const nodes=crossings(grid,cells)
- const keys=new Set(nodes.map(n=>squareKey(n.p)))
- for(const key in squares)if(squares[key]>=1&&!keys.has(key)){
-  const [x,z]=key.split(',').map(v=>+v/10)
-  nodes.push({p:{x,z},arms:[]})
- }
+ const nodes=squareNodes(grid,squares,crossings(grid,cells))
  const index=new Map()
  for(const node of nodes){
-  const radius=squareRadius(node,squares)
-  if(radius<1&&node.arms.length<=4)continue
-  const r=Math.min(radius,squareRoom(grid.space,node.p,2.6,grid.wet)-.1)
+  const r=node.r
   const ring=roundabout(r,node.arms)
   if(!ring)continue
   ring.p=node.p

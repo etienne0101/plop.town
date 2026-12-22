@@ -24,6 +24,43 @@ export function append(trace,p,epsilon=.035){
  if(n<512)trace.push(p)
  else trace[n-1]=p
 }
+// A pause lets the player aim the last point again. A short reversal
+// edits the same tail, including when there were few pointer events.
+// Keep the prefix unchanged and sample a deliberate new leg normally.
+export function appendRoad(s,p,epsilon,time){
+ const raw=s.raw,end=raw.at(-1)
+ if(distance(end,p)<epsilon)return
+ const paused=time-s.lastMove>=180
+ s.lastMove=time
+ if(raw.length>1&&!s.tip){
+  let j=raw.length-2
+  while(j>0&&distance(raw[j],end)<.42)j--
+  const back=Math.cos(heading(raw[j],end)-heading(end,p))<-.42
+  if(paused||back)s.tip={base:raw.slice(),end}
+ }
+ if(s.tip){
+  const {base,end}=s.tip
+  let best=.42,at=-1,receding=0,travel=0
+  for(let j=base.length-2;j>=0;j--){
+   const a=base[j],b=base[j+1],q=project(p,a,b),d=distance(q,p)
+   if(d<best){best=d;at=j;receding=travel+distance(q,b)}
+   travel+=distance(a,b)
+   if(travel>distance(end,p)*1.6+1)break
+  }
+  const retreat=receding>.05&&at>=0
+  if(distance(end,p)<.78||retreat){
+   let k=retreat?at:base.length-2
+   while(k>0&&distance(base[k],p)<.65)k--
+   raw.length=0
+   for(let i=0;i<=k;i++)raw.push(base[i])
+   if(distance(raw.at(-1),p)>epsilon)raw.push(p)
+   if(retreat&&receding>.85)s.tip=null
+   return
+  }
+  s.tip=null
+ }
+ append(raw,p,epsilon)
+}
 function simplify(points,tolerance){
  const out=[points[0]]
  function run(i,j){

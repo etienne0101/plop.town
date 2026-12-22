@@ -122,9 +122,12 @@ try{
   const garden=page.locator('.court-choice:visible').first()
   const gardens=async name=>{
    if(!mobile){
+    await page.waitForFunction(()=>document.querySelector('.court-choice')?.mapX>0)
     await garden.hover()
-    await page.waitForTimeout(180)
-    assert.equal(await garden.evaluate(b=>getComputedStyle(b).opacity),'1')
+    await page.waitForFunction(()=>{
+     const b=document.querySelector('.court-choice')
+     return b&&getComputedStyle(b).opacity==='1'
+    },null,{timeout:3500})
    }
    await garden.click({timeout:3000})
    await page.getByRole('button',{name,exact:true}).click({timeout:2500})
@@ -133,7 +136,7 @@ try{
   await page.waitForFunction(()=>mapzeroTest.yards().courts[0]?.kind==='shared')
   if(process.env.SHOTS&&!mobile){
    await page.evaluate(()=>mapzeroTest.look(-1.3,0,1.03,[.2,1,.38]))
-   await page.mouse.move(1050,230)
+   await page.mouse.move(70,460)
    await page.waitForTimeout(550)
    await page.screenshot({path:process.env.SHOTS+'square-shared.png'})
   }
@@ -148,7 +151,7 @@ try{
     if(await page.locator('.hours').isVisible())await page.click('.weather summary')
    }
    await page.evaluate(m=>mapzeroTest.look(m?0:-1.15,0,m?.43:.99,[.32,.98,1]),mobile)
-   if(!mobile)await page.mouse.move(1030,110)
+   if(!mobile)await page.mouse.move(70,460)
    await page.waitForTimeout(650)
    await page.screenshot({path:process.env.SHOTS+(mobile?'round-phone':'round')+'.png'})
   }
@@ -231,7 +234,7 @@ try{
    return times
   })
   console.log('12 day handlers (ms)',timing.map(Math.round))
-  await page.waitForTimeout(1200)
+  await page.waitForFunction(()=>JSON.parse(sessionStorage.getItem('mapzero.solo.1')).day===17,null,{timeout:15000})
   assert.equal(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('mapzero.solo.1')).day),17)
   const n=await size()
   await page.reload();await page.waitForFunction(()=>window.mapzeroTest)
