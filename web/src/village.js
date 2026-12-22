@@ -826,7 +826,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  // has no hover, so the larger touch targets stay visible.
  let hot
  function reveal(e){
-  if(e.pointerType==='touch'||e.buttons||strokeState)return
+  if(e.pointerType==='touch'||e.buttons||strokeState||!nodes.length&&!yards.courts.length)return
   const r=root.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top
   let next,best=1
   for(const layer of [crossLayer,courtLayer])if(!layer.hidden){
@@ -846,29 +846,32 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   b.mapX=(1+v.x)*w/2;b.mapY=(1-v.y)*h/2;b.reach=reach
   b.style.transform=`translate(${b.mapX.toFixed(1)}px,${b.mapY.toFixed(1)}px) translate(-50%,-50%)`
  }
- function layoutCrossings(show){
-  crossLayer.hidden=!show||!nodes.length
-  if(crossLayer.hidden)return
-  const w=root.clientWidth,h=root.clientHeight,v=new T.Vector3()
+ const mapHandle=new T.Vector3()
+ function layoutCrossings(show,w,h){
+  const hide=!show||!nodes.length
+  if(crossLayer.hidden!==hide)crossLayer.hidden=hide
+  if(hide)return
+  const v=mapHandle
   nodes.forEach((n,k)=>{
    const b=crossLayer.children[k]
    if(!b)return
    v.set(n.p.x,sample(n.p.x,n.p.z)+.06,n.p.z).project(camera)
    const off=Math.abs(v.x)>1||Math.abs(v.y)>1
-   b.hidden=off
+   if(b.hidden!==off)b.hidden=off
    if(!off)handlePosition(b,v,w,h,Math.max(39,Math.min(118,squareRadius(n,camp.squares)*camera.zoom*h/8)))
   })
  }
- function layoutCourts(show){
-  courtLayer.hidden=!show||!yards.courts.length
-  if(courtLayer.hidden)return
-  const w=root.clientWidth,h=root.clientHeight,v=new T.Vector3()
+ function layoutCourts(show,w,h){
+  const hide=!show||!yards.courts.length
+  if(courtLayer.hidden!==hide)courtLayer.hidden=hide
+  if(hide)return
+  const v=mapHandle
   yards.courts.forEach((c,k)=>{
    const b=courtLayer.children[k]
    if(!b)return
    v.set(c.x,sample(c.x,c.z)+.1,c.z).project(camera)
    const off=Math.abs(v.x)>1||Math.abs(v.y)>1
-   b.hidden=off
+   if(b.hidden!==off)b.hidden=off
    if(!off)handlePosition(b,v,w,h,Math.max(38,Math.min(190,(c.radius??1)*camera.zoom*h/8)))
   })
  }
@@ -1331,7 +1334,9 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   if(now-lastFrame<120)pace=pace*.75+(now-lastFrame)*.25
   lastFrame=now
   if(!moving){moving=true;root.classList.add('travelling')}
-  if(pace>22&&!light){
+  // Start the existing motion-only detail reduction before repeated
+  // misses of the 20 ms frame target. Static views keep full resolution.
+  if(pace>19.5&&!light){
    light=true;renderer.setPixelRatio(rough)
    renderer.shadowMap.needsUpdate=true
   }
@@ -1394,8 +1399,14 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    sun.castShadow=!far
    if(!far)lightWindow()
    names?.layout(camera,sample,!far&&camera.zoom>.9&&!windowView?.active)
-   if(!preview)layoutCourts(camera.zoom>.22&&!windowView?.active&&!strokeState&&tool().id!=='remove')
-   if(!preview)layoutCrossings(camera.zoom>.22&&!windowView?.active&&!strokeState&&tool().id!=='remove')
+   // Read layout once before moving either layer. Most frames have
+   // no handles and need no DOM measurement or tool settings lookup.
+   if(!preview&&(nodes.length||yards.courts.length)){
+    const show=camera.zoom>.22&&!windowView?.active&&!strokeState&&tool().id!=='remove'
+    const w=show?root.clientWidth:0,h=show?root.clientHeight:0
+    layoutCourts(show,w,h)
+    layoutCrossings(show,w,h)
+   }
    advice?.layout()
    if(activity)activity.show(true,light)
    else renderer.render(scene,camera)
