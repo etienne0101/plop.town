@@ -902,27 +902,26 @@ export function kerbFillets(grid,cells,roads,kerbShare=()=>.17,clear=()=>true){
     for(const ui of [ti,ti+Math.PI])for(const uj of [tj,tj+Math.PI]){
      const angle=Math.acos(Math.max(-1,Math.min(1,Math.cos(ui-uj))))
      if(angle<.35||angle>2.75)continue
+     // The corner sits on the pavement side of both kerbs, the opposite
+     // side inside both carriageways. Most candidates stop here.
+     const bis=Math.atan2(Math.sin(ui)+Math.sin(uj),Math.cos(ui)+Math.cos(uj))
+     const across=(p,o,t,h)=>Math.abs((p.x-o.x)*Math.sin(t)-(p.z-o.z)*Math.cos(t))<h-1e-3
+     const inner=move(C,bis,.04),probe=move(C,bis+Math.PI,.04)
+     if(across(inner,a,ti,hi)||across(inner,c,tj,hj))continue
+     if(!across(probe,a,ti,hi+.02)||!across(probe,c,tj,hj+.02))continue
+     const at=Math.round(C.x*50)+':'+Math.round(C.z*50)
+     if(corners.has(at))continue
      // Take the roundest corner that the façades around leave free.
      const bank=Math.min(distance(grid.lots[i].corners[0],grid.lots[i].corners[3])/2-hi,distance(grid.lots[j].corners[0],grid.lots[j].corners[3])/2-hj)
-     const bisector=Math.atan2(Math.sin(ui)+Math.sin(uj),Math.cos(ui)+Math.cos(uj))
-     const kerbArc=(r,q)=>Array.from({length:q+1},(_,k)=>{const O=move(C,bisector,r/Math.sin(angle/2)),a=heading(O,move(C,ui,r/Math.tan(angle/2))),b=heading(O,move(C,uj,r/Math.tan(angle/2)));return move(O,a+turn(b-a)*k/q,Math.max(.03,r-bank))})
+     const kerbArc=(r,q)=>Array.from({length:q+1},(_,k)=>{const O=move(C,bis,r/Math.sin(angle/2)),a=heading(O,move(C,ui,r/Math.tan(angle/2))),b=heading(O,move(C,uj,r/Math.tan(angle/2)));return move(O,a+turn(b-a)*k/q,Math.max(.03,r-bank))})
      const r=[.5,.36,.22].map(v=>Math.min(v,.5*Math.tan(angle/2))).find((v,k)=>k===2||clear(kerbArc(v,4))),reach=r/Math.tan(angle/2)
      // The two kerbs must run on, away from the corner, along their own
      // streets, and the corner itself must stay outside both carriageways.
      const P=move(C,ui,reach+.03),Q=move(C,uj,reach+.03)
      if(!near(P,i)||!near(Q,j))continue
-     const bis=Math.atan2(Math.sin(ui)+Math.sin(uj),Math.cos(ui)+Math.cos(uj))
-     // The corner sits on the pavement side of both kerbs, the opposite
-     // side inside both carriageways.
-     const across=(p,o,t,h)=>Math.abs((p.x-o.x)*Math.sin(t)-(p.z-o.z)*Math.cos(t))<h-1e-3
-     const inner=move(C,bis,.04),probe=move(C,bis+Math.PI,.04)
-     if(across(inner,a,ti,hi)||across(inner,c,tj,hj))continue
-     if(!across(probe,a,ti,hi+.02)||!across(probe,c,tj,hj+.02))continue
      const U=move(C,ui,reach),V=move(C,uj,reach),O=move(C,bis,r/Math.sin(angle/2))
      const from=heading(O,U),sweep=turn(heading(O,V)-from),arc=[]
      for(let k=0;k<=6;k++)arc.push(move(O,from+sweep*k/6,r))
-     const at=Math.round(C.x*50)+':'+Math.round(C.z*50)
-     if(corners.has(at))continue
      corners.add(at);out.push({corner:C,arc,id,kerb:bank>.05&&clear(kerbArc(r,4))?kerbArc(r,6):null})
     }
    }

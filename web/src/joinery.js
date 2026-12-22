@@ -56,9 +56,9 @@ function housesAt(space,p,same){
 // Bays out from an edge, each sharing the far side of the previous one.
 // Their ridge runs out along the wing. A bay that ends on another
 // building's corners takes those very corners, so the two join.
-function wing(edge,length,ok,snap,meet=()=>null){
+function wing(edge,length,ok,snap,meet=()=>null,unit=bay){
  const {a,b,n}=edge
- const k=Math.max(1,Math.round(length/bay)),step=length/k
+ const k=Math.max(1,Math.round(length/unit)),step=length/k
  const station=s=>{
   if(!s)return [a,b]
   const m=move(mix(a,b),n,s),w=distance(a,b)/2
@@ -113,7 +113,7 @@ function wing(edge,length,ok,snap,meet=()=>null){
  return quads
 }
 // Bays alongside a run of outer walls, sharing their corners.
-function lining(edges,ok){
+function lining(edges,ok,depth=deep){
  const out=new Map()
  for(const e of edges)for(const v of [e.a,e.b]){
   const key=v.id??(v.x+','+v.z)
@@ -125,7 +125,7 @@ function lining(edges,ok){
  // their mean normal, far enough to keep the depth on both.
  const far=v=>{
   const o=out.get(v.id??(v.x+','+v.z)),len=Math.hypot(o.x,o.z)
-  return move(v,Math.atan2(o.z,o.x),deep/Math.max(.75,len/o.count))
+  return move(v,Math.atan2(o.z,o.x),depth/Math.max(.75,len/o.count))
  }
  const quads=[]
  for(const e of edges){
@@ -136,7 +136,18 @@ function lining(edges,ok){
 }
 
 // raw: the stroke. Returns {quads,h,kind} or nothing.
-export function attach(space,cells,raw,{ok,same,tap=false}){
+// modular: a castle or a manor. Its parts are whole square bays, it can be
+// reached from further away, and a new part takes the usual height of the
+// parts around instead of repeating a raised keep.
+export function attach(space,cells,raw,{ok,same,tap=false,modular=false}){
+ const unit=modular?1:bay,depth=modular?1:deep
+ const whole=n=>modular?Math.max(1,Math.round(n)):n
+ const level=cell=>{
+  if(!modular)return cell.h??1
+  const count=new Map()
+  space.near(raw[0],o=>{if(o.l.free&&same(o.cell)&&distance(o.l,raw[0])<5)count.set(o.cell.h??1,(count.get(o.cell.h??1)??0)+1)})
+  return [...count].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0]?.[0]??cell.h??1
+ }
  const first=raw[0],end=raw.at(-1)
  // An outer wall of the same building facing the end of a wing.
  const meet=(p,q,n)=>{
@@ -173,12 +184,14 @@ export function attach(space,cells,raw,{ok,same,tap=false}){
  if(tap){
   if(housesAt(space,first,same))return
   // The nearest outer wall within a bay: one more bay against it.
-  const best=walls(space,cells,first,1,same).filter(e=>e.d<1&&Math.cos(e.n-heading(project(first,e.a,e.b),first))>.3).sort((x,y)=>x.d-y.d)[0]
+  const grasp=modular?2.4:1
+  const best=walls(space,cells,first,grasp,same).filter(e=>e.d<grasp&&Math.cos(e.n-heading(project(first,e.a,e.b),first))>.3).sort((x,y)=>x.d-y.d)[0]
   if(!best)return
   // Beside a long side: the bay doubles the depth. At an end: the row
   // carries on by one bay.
-  const quads=best.w>.92?lining([best],ok):wing(best,bay,ok,snap,meet)
-  return quads.length?{quads,h:best.cell.h??1,kind:'bay'}:undefined
+  // A castle reaches out to the pointer with as many bays as it takes.
+  const quads=modular?wing(best,ahead(best,whole(best.d+.5)),ok,snap,meet,1):best.w>.92?lining([best],ok):wing(best,bay,ok,snap,meet)
+  return quads.length?{quads,h:level(best.cell),kind:'bay'}:undefined
  }
  // From inside a house, the stroke counts from where it leaves it.
  const from=housesAt(space,first,same)
@@ -188,7 +201,7 @@ export function attach(space,cells,raw,{ok,same,tap=false}){
  if(!from&&distance(exit,end)<.15)return
  const v=heading(from&&distance(first,end)>1?first:exit,end)
  // Less than about a bay from a wall counts as drawn from it.
- const reach=1
+ const reach=modular?1.6:1
  const near=walls(space,cells,exit,reach,same).filter(e=>e.d<reach)
  if(!near.length)return
  // Away from a wall: a wing, or the row carried on.
@@ -200,8 +213,8 @@ export function attach(space,cells,raw,{ok,same,tap=false}){
   if(Math.abs(turn(v-away.n))>.15&&Math.abs(turn(v-away.n))<.78&&
      Math.abs(turn(heading(q[0],q[3])-heading(q[1],q[2])))>.04)away.n=v
   const length=Math.max(0,(end.x-away.a.x)*Math.cos(away.n)+(end.z-away.a.z)*Math.sin(away.n))
-  const quads=wing(away,ahead(away,Math.max(length,away.w>.92?deep:bay)),ok,snap,meet)
-  return quads.length?{quads,h:away.cell.h??1,kind:'wing'}:undefined
+  const quads=wing(away,ahead(away,whole(Math.max(length,away.w>.92?depth:unit))),ok,snap,meet,unit)
+  return quads.length?{quads,h:level(away.cell),kind:'wing'}:undefined
  }
  // Along a side: every outer wall on that side the stroke passes.
  const side=near.filter(e=>Math.abs(Math.cos(v-e.t))>.8).sort((a,b)=>a.d-b.d)[0]
@@ -225,20 +238,20 @@ export function attach(space,cells,raw,{ok,same,tap=false}){
  const sign=Math.sign(Math.cos(v-side.t))
  const past=sign*((end.x-side.a.x)*Math.cos(side.t)+(end.z-side.a.z)*Math.sin(side.t))-(sign>0?side.w:0)
  if(run.length<=1&&side.w<1.2&&past>.6){
-  const corner=wing(side,deep,ok,snap)
+  const corner=wing(side,depth,ok,snap,undefined,unit)
   const q=corner[0]
   if(q&&corner.length===1&&distance(q[0],q[1])>.6){
    const a=sign>0?side.b:side.a
-   const b=q.find(p=>p!==side.a&&p!==side.b&&distance(p,move(a,side.n,deep))<1e-6)
+   const b=q.find(p=>p!==side.a&&p!==side.b&&distance(p,move(a,side.n,depth))<1e-6)
    if(b){
     const edge={a,b,n:side.t+(sign>0?0:Math.PI)}
-    const turn=wing(edge,ahead(edge,Math.max(past,deep)),ok,snap,meet)
-    return {quads:[q,...turn],h:side.cell.h??1,kind:'corner'}
+    const turn=wing(edge,ahead(edge,whole(Math.max(past,depth))),ok,snap,meet,unit)
+    return {quads:[q,...turn],h:level(side.cell),kind:'corner'}
    }
   }
  }
- const quads=lining(run.length?run:[side],ok)
- return quads.length?{quads,h:side.cell.h??1,kind:'double'}:undefined
+ const quads=lining(run.length?run:[side],ok,depth)
+ return quads.length?{quads,h:level(side.cell),kind:'double'}:undefined
 }
 
 // Continue the two side walls to a facing wall or kerb. Intersect them

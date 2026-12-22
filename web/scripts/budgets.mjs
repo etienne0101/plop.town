@@ -17,7 +17,7 @@ function check(label, value, limit) {
 // Account for every local asset. Bound optional audio by the largest request.
 const dir = process.argv[2] ?? 'dist'
 const {raw,compressed,js,audio,maxClip}=buildSize(dir)
-check('Largest optional sound clip (bytes)',maxClip,131072)
+check('Largest optional sound clip (bytes)',maxClip,limits.clip)
 console.log('Optional recordings (bytes)',audio,'Complete game including sound bank (bytes)',raw+audio)
 check('Raw build (bytes)',raw,limits.raw)
 check('Build gzip (bytes)',compressed,limits.compressed)
@@ -49,7 +49,7 @@ const samples = [...Object.keys(styles), 'workshop', 'mansard'].map(style => {
   if (!parts) throw new Error(`Empty district for ${style}`)
   return { style, parts, vertices }
 })
-for (const [metric, limit] of Object.entries({ parts: 58000, vertices: 8200 })) {
+for (const [metric, limit] of Object.entries({ parts: limits.parts, vertices: limits.vertices })) {
   const worst = samples.reduce((a, b) => a[metric] >= b[metric] ? a : b)
   check(`${metric} max (${worst.style})`, worst[metric], limit)
 }

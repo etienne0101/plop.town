@@ -24,7 +24,9 @@ A player should be able to spend ten minutes arranging a square, watch the rain,
 
 ## Protect responsiveness
 
-- Measure before and after using [the contribution guide](CONTRIBUTING.md). Explain and fix reproducible regressions or request an explicit maintainer decision. Never raise a budget just to pass a PR.
+- What counts is what the player feels: no lag while building, moving or turning the view, including in a town of more than 1,000 plots. Aim for no script task over 50 ms after a stroke and a steady 60 fps while turning. Test with `scripts/building.mjs`, not only on an empty map.
+- The size of the game is not a goal. The ceilings in `scripts/size.mjs` are wide safety nets against accidents, such as a raw photo in the build. Add the art, regions and animation a feature deserves. Raise a ceiling when a feature needs it and say so in the PR. Never drop detail, shorten readable code or refuse an idea to save kilobytes.
+- Measure before and after using [the contribution guide](CONTRIBUTING.md). Explain and fix reproducible slowdowns or request an explicit maintainer decision.
 - Bound visible animated objects. Reduce distant detail gradually, batch draws and share geometry and materials. Avoid per-frame allocations, synchronous GPU reads and whole-town work for a local edit.
 - Pause invisible work. Release GPU resources, listeners and loops on scene changes. Scale back decorative effects first. Preserve simulation, controls and readability.
 - Keep globe and town imports lazy. Assess the cost of dependencies and external services. Avoid per-frame network requests. Never commit keys, environment files, exported games or local builds.

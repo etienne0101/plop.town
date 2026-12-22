@@ -6,7 +6,7 @@ import {paces} from './rhythm.js'
 import {broadcast} from './visits.js'
 import {daysPending,flushDays,recordDay} from './dayRecorder.js'
 import {published,loadStyles,keepStyle,regionalChoices} from './regionStyles.js'
-import {applies,installDesigns,validDesigns} from './designs.js'
+import {applies,designFor,installDesigns,validDesigns} from './designs.js'
 import {cityName,label} from './labels.js'
 import {readSave,revive} from './saves.js'
 import {keySlot,personalStyle} from './atlasKey.js'
@@ -14,7 +14,8 @@ import {insights,consentControl,syncControls} from './insights.js'
 import {terrainPicker} from './localLand.js'
 import {modules,garrison} from './defence.js'
 let fortified=false,fortPart=0
-import {herdNames} from './pastures.js'
+import {herdNames,herdFor} from './pastures.js'
+import {preview,lookOf} from './previews.js'
 import {profiles,restyle} from './urban.js'
 import {language,localize,translate} from './i18n.js'
 import {icon,toolButton,resource} from './hud.js'
@@ -35,7 +36,7 @@ import {logistics} from './logistics.js'
 import {management} from './management.js'
 import {naturalPath,navigateWater} from './navigation.js'
 import {bridgeTypes} from './waterfront.js'
-import {landscape} from './biomes.js'
+import {landscape,climate} from './biomes.js'
 import {project,room,roomless,suitability,shape,overlaps,extendToward,enlarge} from './land'
 import {initial,migrate,canArch,keys,capacity,production,build,reason,advance,population,bounds,applyRules,quoteLine,removeCamp} from './game'
 const $=q=>document.querySelector(q)
@@ -136,6 +137,12 @@ function undo(redo=false){
  }
  else say(redo?'Rien à rétablir':'Aucune modification à annuler aujourd’hui')
 }
+function revealTool(){
+ const row=dock.querySelector('.items')
+ if(!row)return
+ row.scrollLeft=row.scrollTop=0
+ row.querySelector('.gold')?.scrollIntoView({block:'nearest',inline:'nearest'})
+}
 function selectTab(c){
  const choices=toolsFor(tab,c,g.catalog)
  const old=lastTool[tab]
@@ -156,56 +163,108 @@ function projects(c){
   return '<div><b>'+zoneName(z)+'</b> '+z.done+' / '+z.days+' j</div><progress max="'+z.days+'" value="'+z.done+'"></progress>'+(need.length?'<small class="error">Manque '+need.join(', ')+'</small>':'')
  }).join('')+'</section>'
 }
-function toolbar(c){
- const category=Object.entries(categories).map(([id,label],j)=>btn(id,icon(id)+'<span>'+label+'</span><kbd>'+(j+1)+'</kbd>',!folded&&tab===id&&selected!=='remove'?'chosen':'','aria-expanded="'+(!folded&&tab===id&&selected!=='remove')+'" title="'+label+' · '+(j+1)+'" aria-label="'+label+'"')).join('')
- const crossing=selected==='bridge'||selected==='quay'
- const arches=g.catalog[selected]&&canArch({id:selected})
- const porch=arches?btn('porch',icon('arch',16)+'Porche','mode','aria-pressed="'+!!porchMode+'"')+(porchMode?['Open arch','Fill arch'].map((v,k)=>btn('arch:'+k,icon(k?'fill':'arch',16)+label(v),'mode','aria-pressed="'+(porchMode===k+1)+'"')).join(''):''):''
+// The drawing settings of the current tool, shared by its card and tiles.
+function picture(c,look){
+ const profile=streetStyles[selected]??0,street={street:selected,profile}
+ if(porchMode)return preview('passage',look,{k:porchMode})
+ if(routeMode)return preview(routeMode,look,routeMode==='place'?street:{})
+ if(isStreet(selected)&&selected!=='bridge'&&selected!=='quay')for(const [on,id] of [[elevated,'elevated'],[fillSlope,'fillSlope'],[bore,'bore']])if(on)return preview(id,look,street)
+ if(isZone(selected))return preview(variant,look)
+ if(isShop(selected)&&forecourts)return preview('forecourts',look,{shop:selected})
+ return preview(selected,look,selected==='bridge'?{k:bridgeKind}:selected==='wall'?{k:+fortified}:selected==='pasture'?{herd:herd(c,profile)}:
+  ['quay','port'].includes(selected)?{k:+freePier}:terrace(selected)?{profile:finish[selected]}:profiles[selected]?{profile}:{})
+}
+const herd=(c,k)=>herdFor(k,climate(...c.center),0)
+const styleLook=c=>lookOf(designFor(c)??styles[c.style]??styles[local(c)[0]]??styles.local,c.center)
+// Every option shows what it changes, in the colours of the town.
+function toolOptions(c,look){
+ const crossing=selected==='bridge'||selected==='quay',profile=streetStyles[selected]??0,street={street:selected,profile}
+ const tile=(act,name,image,on)=>btn(act,image+'<span>'+name+'</span>','mode tile','aria-pressed="'+!!on+'"')
+ const group=(name,list,tiles=list.filter(Boolean))=>tiles.length?'<div class="options" role="group" aria-label="'+name+'"><small>'+name+'</small><div>'+tiles.join('')+'</div></div>':''
+ const built=!!g.catalog[selected],arches=built&&canArch({id:selected}),square=routeMode==='place'
  const variants=selected==='pasture'?herdNames:profiles[selected]
- const design=variants&&selected!=='cycleway'&&!(selected==='boulevard'&&streetStyles.boulevard===2)&&(!elevated||selected==='pedestrian'&&streetStyles.pedestrian===2)?'<select class="street-style" aria-label="'+(selected==='pasture'?'Troupeau':'Profil de rue')+'">'+variants.map((name,k)=>'<option value="'+k+'" '+(k===(streetStyles[selected]??0)?'selected':'')+'>'+name+'</option>').join('')+'</select>':terrace(selected)?finishes[selected].map((label,k)=>btn('finish:'+k,label,'mode','aria-pressed="'+(finish[selected]===k)+'"')).join(''):arches&&!porchMode?['row','alone'].map((v,k)=>btn('placement:'+v,label(k?'Detached':'In a row'),'mode','aria-pressed="'+(placement()===v)+'"')).join(''):''
- const bridgeMode=isStreet(selected)&&!crossing?btn('elevated',label('Bridge'),'mode','aria-pressed="'+elevated+'"')+btn('fillSlope',label('Embankment'),'mode','aria-pressed="'+fillSlope+'"')+btn('bore','Tunnel','mode','aria-pressed="'+bore+'"'):''
+ const styled=!square&&variants&&selected!=='cycleway'&&!(selected==='boulevard'&&profile===2)&&(!elevated||selected==='pedestrian'&&profile===2)
+ const looks=styled?variants.map((name,k)=>tile('profile:'+k,name,selected==='pasture'?preview('pasture',look,{herd:herd(c,k)}):preview(selected,look,{profile:k}),k===profile)):
+  terrace(selected)?finishes[selected].map((name,k)=>tile('finish:'+k,name,preview(selected,look,{profile:k}),finish[selected]===k)):[]
+ const military=selected==='wall'?['Mur simple','Mur fortifié'].map((name,k)=>tile('walltype:'+k,name,preview('wall',look,{k}),!!k===fortified)):
+  selected==='fortress'?modules.map((name,k)=>tile('module:'+k,name,preview('module',look,{k}),fortPart===k)):[]
+ const shape=[
+  isShop(selected)&&!porchMode&&tile('forecourts',label('Shop forecourts'),preview('forecourts',look,{shop:selected}),forecourts),
+  ['quay','port'].includes(selected)&&tile('draw','Jetée libre',preview(selected,look,{k:1}),freePier),
+  isStreet(selected)&&!crossing&&selected!=='boulevard'&&tile('place',english?'Square':'Place',preview('place',look,street),square),
+  ...isStreet(selected)&&!crossing?[tile('elevated',label('Bridge'),preview('elevated',look,street),elevated),
+   tile('fillSlope',label('Raised road'),preview('fillSlope',look,street),fillSlope),tile('bore','Tunnel',preview('bore',look,street),bore)]:[],
+  !touchUI.matches&&selected==='path'&&!elevated&&c.footprints?.length&&tile('trail','Aménager le chemin',preview('trail',look),routeMode==='trail'),
+  arches&&tile('porch','Porche',preview('passage',look,{k:1}),porchMode),
+  ...arches&&porchMode?['Open arch','Fill arch'].map((v,k)=>tile('arch:'+k,label(v),preview('passage',look,{k:k+1}),porchMode===k+1)):[]
+ ]
+ const layout=arches&&!porchMode&&!detached(selected)?['row','alone'].map((v,k)=>tile('placement:'+v,label(k?'Detached':'In a row'),preview('placement',look,{k}),placement()===v)):[]
+ const drawing=built&&!porchMode&&!elevated&&!routeMode?['Au pinceau','Point à point'].map((v,k)=>tile('mode:'+k,v,preview('mode',look,{k}),!!k===linear)):[]
+ return group(label(selected==='pasture'?'Herd':'Look'),looks)+group('Type',military)+group(label('Layout'),layout)+group(label('Options'),shape)+group(label('Drawing'),drawing)
+}
+// What one plot needs, with the shortfall spelled out.
+function needs(c,cost){
+ const stock=c.stock??g.stock,short=cost.map((v,j)=>v>stock[j]?(v-stock[j])+' '+labels[j].toLowerCase():'').filter(Boolean)
+ return '<div class="needs"><small>'+label('Materials per plot')+'</small><div>'+
+  (cost.map((v,j)=>v?'<span class="cost'+(v>stock[j]?' short':'')+'" title="'+labels[j]+'">'+resource(j)+'<b>'+v+'</b><span class="sr">'+labels[j]+'</span></span>':'').join('')||'<b>Gratuit</b>')+'</div>'+
+  (short.length?'<em>Il manque '+short.join(', ')+'</em>':'')+'</div>'
+}
+function toolCard(c,look){
+ const b=g.catalog[selected],greenway=selected==='boulevard'&&streetStyles.boulevard===2
+ const name=isZone(selected)?gardens[variant]??monuments[variant]:selected==='bridge'?bridgeTypes[bridgeKind].name:greenway?'Boulevard cyclable':b.name
+ const width=selected==='wall'?'1 bord':selected==='bridge'?'≤ '+g.rules.span+' m':isStreet(selected)?widthLabel(selected):''
  const duty=['wall','fortress'].includes(selected)?garrison(c.cells):null
- const military=selected==='wall'?['Mur simple','Mur fortifié'].map((s,k)=>btn('walltype:'+k,s,'mode','aria-pressed="'+(!!k===fortified)+'"')).join(''):selected==='fortress'?modules.map((s,k)=>btn('module:'+k,s,'mode','aria-pressed="'+(fortPart===k)+'"')).join(''):''
- const place=isStreet(selected)&&!crossing&&selected!=='boulevard'?btn('place',english?'Square':'Place','mode','aria-pressed="'+(routeMode==='place')+'"'):''
- const hint=routeMode==='place'?'Tap beside a street':porchMode?porchMode===2?'Select an archway to fill one level.':'Select a building to open a passage.':
-  ''
- const toggle=['quay','port'].includes(selected)?btn('draw',icon('free',15)+'Jetée libre','mode','aria-pressed="'+freeTool()+'"'):''
- const mode=!porchMode&&g.catalog[selected]?btn('mode',icon(linear?'route':'free',15)+(linear?'Point à point':'Au pinceau'),'mode','title="Changer de tracé · X" aria-pressed="'+linear+'"'):''
- const shape=!touchUI.matches&&selected==='path'&&!elevated&&c.footprints?.length?btn('trail','Aménager le chemin','mode','aria-pressed="'+!!routeMode+'"'):''
- const action=toolButton('nav','Explorer · Échap','nav',folded?'chosen':'')+toolButton('undo','Annuler · ⌘ Z')+toolButton('redo','Rétablir · ⌘ Y')
+ return '<div class="pick"><div class="pick-title">'+btn('list',icon('prev',16)+'<span>'+categories[tab]+'</span>','change','aria-label="'+label('All tools')+' · '+categories[tab]+'" title="'+label('All tools')+'"')+toolButton('nav',label('Close tools'),'close')+'</div>'+
+  '<div class="pick-item">'+picture(c,look)+'<div><strong>'+esc(name)+'</strong>'+(width?'<small>'+width+'</small>':'')+
+  (duty?'<small>'+icon('people',14)+duty.needed+' / '+duty.available+'</small>':'')+'</div></div>'+needs(c,selected==='bridge'?bridgeTypes[bridgeKind].cost:b.cost)+'</div>'
+}
+function toolList(c,look){
+ const local=tab==='monument'?matching(c):[],keys=toolsFor(tab,c,g.catalog)
+ const item=(act,name,image,why,on,note='',cl='',attrs='')=>btn(act,image+'<span><strong>'+esc(name)+'</strong>'+(why?'<small>◇ '+esc(why)+'</small>':note?'<small>'+note+'</small>':'')+'</span>',on?'gold':cl,why?'disabled':attrs)
  let items=''
- const choices=tab==='monument'?matching(c):[]
- const keys=toolsFor(tab,c,g.catalog)
- for(const key of new Set([...choices.filter(k=>keys.includes(k)),...keys])){
-  const id=toolId(key),b=g.catalog[id],why=reason(g,c,id)
-  if(isZone(id)){
-   const local=choices.includes(key)
-   const note=esc(why)||((local?'★ ':'')+costMarkup(b)+' / case')
-   items+=btn('variant:'+key,esc(gardens[key]??monuments[key])+'<small>'+note+'</small>',selected===id&&variant===key?'gold':local?'match':'',why?'disabled':'')
-   continue
+ for(const key of new Set([...local.filter(k=>keys.includes(k)),...keys])){
+  const id=toolId(key),why=reason(g,c,id),near=local.includes(key)
+  if(isZone(id))items+=item('variant:'+key,gardens[key]??monuments[key],preview(key,look),why,selected===id&&variant===key,near?'★ '+label('Local style'):'',near?'match':'')
+  else if(id==='bridge')for(const [k,t] of Object.entries(bridgeTypes))items+=item('span:'+k,t.name,preview('bridge',look,{k}),why,selected==='bridge'&&bridgeKind===k)
+  else{
+   const green=id==='boulevard'&&streetStyles[id]===2
+   if(id==='boulevard'&&g.catalog.cycleway.enabled)items+=item('greenway','Boulevard cyclable',preview(id,look,{profile:2}),why||reason(g,c,'cycleway'),selected===id&&green)
+   items+=item('choose:'+id,g.catalog[id].name,preview(id,look,id==='pasture'?{herd:herd(c,0)}:{}),why,id===selected&&!green,'','',id==='quarry'?'title="Carrière · R"':'')
   }
-  const sample=isStreet(id)?'<i class="pave '+id+'"></i>':''
-  const width=id==='wall'?'1 bord':isStreet(id)?widthLabel(id):''
-  if(id==='bridge'){
-   // One button per bridge type, each with its own price per parcel.
-   for(const [k,t] of Object.entries(bridgeTypes))items+=btn('span:'+k,'<strong>'+esc(t.name)+'</strong><small>'+(why?'◇ '+esc(why):'≤ '+g.rules.span+' m · '+price({cost:t.cost}))+'</small>',selected==='bridge'&&bridgeKind===k?'gold':'',why?'disabled':'')
-   continue
-  }
-  if(id==='boulevard'&&g.catalog.cycleway.enabled)items+=btn('greenway','<i class="pave greenway"></i><strong>Boulevard cyclable</strong><small>2 cases · '+costMarkup(b)+'</small>',selected===id&&streetStyles[id]===2?'gold':'',why||reason(g,c,'cycleway')?'disabled':'')
-  items+=btn('choose:'+id,sample+'<strong>'+esc(b.name)+'</strong>'+'<small>'+(why?'◇ '+esc(why):(width?width+' · ':'')+costMarkup(b))+'</small>',id===selected&&!(id==='boulevard'&&streetStyles[id]===2)?'gold':'',why?'disabled':id==='quarry'?'title="Carrière · R"':'')
  }
- const yards=isShop(selected)&&!porchMode?btn('forecourts',label('Shop forecourts'),'mode','aria-pressed="'+forecourts+'"'):''
- const controls=yards+toggle+place+bridgeMode+(bridgeMode&&elevated||routeMode?'':mode)+military+porch+(routeMode==='place'?'':design+shape)+
-  (duty?'<small>'+icon('people',14)+duty.needed+' / '+duty.available+'</small>':'')
- // Choose Streets again to reopen the list. Keep the selected
- // profile and construction options accessible while drawing.
- const palette=folded||selected==='remove'?'':`<div class="tray${picked&&tab==='ways'?' picked':''}">
-  <div class="tray-title">${icon(tab,20)}<b>${categories[tab]}</b>${toolButton('nav',label('Close tools'),'prev')}</div>
-  <div class="palette">${toolButton('prev','Outils précédents')}<div class="items">${items}</div>${toolButton('more','Outils suivants')}</div>
-  <div class="hint">${controls}</div>
-  ${hint?'<div class="tool-tip" role="status">'+icon('idea',16)+label(hint)+'</div>':''}
- </div>`
- return palette+'<div class="belt"><div class="edit">'+action+'</div><div class="switch">'+category+'</div>'+toolButton('choose:remove','Gomme · G','remove',selected==='remove'?'chosen':'')+'</div>'+(c.generated?'':'<small class="credit">© MapTiler · © OpenStreetMap contributors</small>')
+ return '<div class="tray-title">'+icon(tab,20)+'<b>'+categories[tab]+'</b>'+toolButton('nav',label('Close tools'),'close')+'</div>'+
+  '<div class="palette">'+toolButton('prev','Outils précédents')+'<div class="items">'+items+'</div>'+toolButton('more','Outils suivants')+'</div>'
+}
+// Leave an unchanged dock alone, and hand keyboard focus to the control that
+// replaces the one just used.
+let dockDrawn='',picturedTool=''
+function drawDock(html){
+ if(html===dockDrawn)return
+ const last=dock.contains(document.activeElement)&&document.activeElement.matches(':focus-visible')?document.activeElement.dataset.act:''
+ const row=dock.querySelector('.hint'),left=row?.scrollLeft,top=row?.scrollTop
+ const same=row&&html.includes('class="tray picked"')&&picturedTool===selected+variant+bridgeKind
+ picturedTool=selected+variant+bridgeKind
+ dock.innerHTML=dockDrawn=html
+ // Keep the option just chosen under the finger.
+ if(same)dock.querySelector('.hint')?.scrollTo({left,top,behavior:'instant'})
+ if(!last)return
+ const next=dock.querySelector('[data-act="'+last+'"]')??dock.querySelector('.change')??dock.querySelector('.items .gold')??dock.querySelector('.chosen')
+ next?.focus({preventScroll:true})
+}
+function toolbar(c){
+ const open=!folded&&selected!=='remove'
+ const category=Object.entries(categories).map(([id,label],j)=>btn(id,icon(id)+'<span>'+label+'</span><kbd>'+(j+1)+'</kbd>',open&&tab===id?'chosen':'','aria-expanded="'+(open&&tab===id)+'" title="'+label+' · '+(j+1)+'" aria-label="'+label+'"')).join('')
+ const hint=routeMode==='place'?'Tap beside a street':porchMode?porchMode===2?'Select an archway to fill one level.':'Select a building to open a passage.':''
+ const action=toolButton('nav','Explorer · Échap','nav',folded?'chosen':'')+toolButton('undo','Annuler · ⌘ Z')+toolButton('redo','Rétablir · ⌘ Y')
+ let tray=''
+ if(open){
+  // Choosing a tool folds the list onto it. The heading, or the category
+  // again, brings the list back.
+  const look=styleLook(c),card=picked&&!!g.catalog[selected]
+  tray='<div class="tray'+(card?' picked':'')+'">'+(card?toolCard(c,look)+'<div class="hint">'+toolOptions(c,look)+'</div>':toolList(c,look))+
+   (hint?'<div class="tool-tip" role="status">'+icon('idea',16)+label(hint)+'</div>':'')+'</div>'
+ }
+ return tray+'<div class="belt"><div class="edit">'+action+'</div><div class="switch">'+category+'</div>'+toolButton('choose:remove','Gomme · G','remove',selected==='remove'?'chosen':'')+'</div>'+(c.generated?'':'<small class="credit">© MapTiler · © OpenStreetMap contributors</small>')
 }
 const surveying='Lecture des altitudes et des rives…'
 function terrainKey(valid){
@@ -539,7 +598,7 @@ function render(){
   if(g.day===1&&firstHouse&&!offline){
    tools.querySelector('.sun').insertAdjacentHTML('beforeend','<div class="day-help">'+btn('back',icon('back',16)+label('Explore the globe'),'explore-globe')+'</div>')
   }
-  dock.innerHTML=toolbar(c)
+  drawDock(toolbar(c))
   document.body.classList.toggle('explore',folded)
   const row=dock.querySelector('.items')
   if(row){
@@ -550,7 +609,7 @@ function render(){
   return
  }
  document.body.classList.remove('explore','extras-open','atlas-open')
- dock.innerHTML=''
+ dock.innerHTML=dockDrawn=''
  tools.innerHTML=btn('atlasMenu','☰','atlas-menu','aria-label="Afficher les outils" aria-expanded="false"')+btn('studio',label('Workshop'))+
   (!offline&&!proposal&&!busy?btn('cancel',icon('back',20)+'<span>'+(english?'Reset view':'Recentrer')+'</span>','reset-view'):'')
  const camps=g.camps.map((c,i)=>'<div class="camprow">'+btn('camp:'+i,esc(cityName(c))+'<span>'+c.pop+' hab.  ↗</span>','camp')+btn('drop:'+i,icon('remove',17),'drop','title="Supprimer '+esc(cityName(c))+'" aria-label="Supprimer '+esc(cityName(c))+'"')+'</div>').join('')
@@ -609,9 +668,6 @@ function render(){
  const home=!busy&&!proposal&&globeMode!=='manual'
  layer.innerHTML=block+(proposal?.site?limit:'')+(home?footer:'')
  if(home)consentControl(layer,metrics,language)
-}
-function costMarkup(b){
- return b.cost.map((v,j)=>v?'<span class="cost" title="'+labels[j]+'">'+resource(j)+v+'</span>':'').join('')||'Gratuit'
 }
 function price(b){return b.cost.map((v,j)=>v?glyphs[j]+v:'').filter(Boolean).join('  ')||'Gratuit'}
 async function pick(center,style){
@@ -792,6 +848,8 @@ async function enter(c,source='open'){
    const sound=model.activity.plop,id=action
    sound?.(id,args[3]?.free?0:undefined)
    if(args[3]?.free&&sound)for(let n=1;n<Math.min(8,args[3].good.length);n++)setTimeout(()=>sound(id,n),80*n)
+   // Building from the list folds it onto the tool in use.
+   if(!picked&&!dragging&&g.catalog[selected]){picked=true;render()}
   }
   if(result!==null)metrics.build(args[4]?'remove':action,result,g.day,freeTool()?'free':'grid')
   if(!dragging)historyLog.end()
@@ -809,10 +867,9 @@ async function enter(c,source='open'){
    if(id==='nav')return navigate()
    if(id==='remove'){folded=false;selected=id;model.refresh();render();return}
    selected=id;tab=categoryOf(id)
-   folded=fillSlope=bore=elevated=porchMode=false;linear=false;routeMode=''
+   folded=fillSlope=bore=elevated=porchMode=false;linear=false;routeMode='';picked=true
    if(id!=='remove')lastTool[tab]=id
    model.refresh();render()
-   dock.querySelector('.items .gold')?.scrollIntoView({block:'nearest',inline:'nearest'})
   },
   begin(){historyLog.begin();dragging=true},
   end(){historyLog.end();dragging=false;save();render()}
@@ -883,7 +940,7 @@ document.addEventListener('click',async e=>{
  case 'draw':if(['quay','port'].includes(selected))freePier=!freePier;model.refresh();render();break
  case 'place':fillSlope=bore=elevated=false;routeMode=routeMode==='place'?'':'place';model.refresh();render();break
  case 'trail':fillSlope=bore=false;routeMode=routeMode?'':'trail';model.refresh();render();break
- case 'mode':linear=!linear;model.refresh();render();break
+ case 'mode':linear=id?id==='1':!linear;model.refresh();render();break
  case 'undo':case 'redo':undo(kind==='redo');break
  case 'nav':document.body.classList.remove('extras-open');navigate();break
  case 'plus':case 'minus':case 'left':case 'right':model.cameraStep(kind);break
@@ -977,17 +1034,19 @@ document.addEventListener('click',async e=>{
   break
  case 'farms':case 'services':case 'industry':case 'ways':case 'shops':case 'buildings':case 'garden':case 'monument':{
   document.body.classList.remove('extras-open')
-  if(tab===kind&&!folded&&selected!=='remove'&&!(picked&&tab==='ways')){navigate();break}
+  if(tab===kind&&!folded&&selected!=='remove'&&!picked){navigate();break}
   routeMode='';fillSlope=bore=elevated=porchMode=false;folded=false;tab=kind;picked=false
   selectTab(current)
   render()
-  const row=dock.querySelector('.items')
-  if(!row){model.refresh();break}
-  row.scrollLeft=row.scrollTop=0
-  row.querySelector('.gold')?.scrollIntoView({block:'nearest',inline:'nearest'})
+  revealTool()
   dock.querySelector('.chosen')?.scrollIntoView({block:'nearest',inline:'nearest'})
   model.refresh();break}
- case 'variant':lastTool[tab]=variant=id;selected=toolId(id);porchMode=false;render();model.refresh();break
+ case 'list':picked=false;routeMode='';fillSlope=bore=elevated=porchMode=false;render();revealTool();model.refresh();break
+ case 'profile':
+  streetStyles[selected]=+id
+  if(selected==='pedestrian'&&+id===3)routeMode=''
+  model.refresh();render();break
+ case 'variant':picked=true;lastTool[tab]=variant=id;selected=toolId(id);porchMode=false;render();model.refresh();break
  case 'span':routeMode='';picked=true;fillSlope=bore=elevated=false;bridgeKind=id;selected=lastTool[tab]='bridge';folded=false;render();model.refresh();break
  case 'module':fortPart=+id;render();model.refresh();break
  case 'walltype':fortified=!!+id;render();model.refresh();break
@@ -998,7 +1057,7 @@ document.addEventListener('click',async e=>{
  case 'choose':
   routeMode=''
   if(id==='boulevard'&&streetStyles[id]===2)streetStyles[id]=0
-  picked=isStreet(id)
+  picked=id!=='remove'
   fillSlope=bore=elevated=porchMode=false;folded=false;selected=id
   if(id!=='remove')lastTool[tab]=id
   render();model.refresh()
@@ -1024,15 +1083,15 @@ document.addEventListener('keydown',e=>{
    e.preventDefault()
    const why=reason(g,current,'quarry')
    if(why)return say('Carrière · '+why)
-   tab='industry';folded=false;render()
+   tab='industry';folded=picked=false;render()
    const quarry=dock.querySelector('[data-act="choose:quarry"]')
    if(!quarry)return
    quarry.click()
-   dock.querySelector('.items .gold').scrollIntoView({block:'nearest',inline:'nearest'})
    return
   }
-  const action=shortcuts[Number(k)-1]||({c:'focus',t:'overview',q:'district',a:'left',d:'right','+':'plus','=':'plus','-':'minus',g:'choose:remove',x:'mode'})[k]
+  const action=shortcuts[Number(k)-1]||({c:'focus',t:'overview',q:'district',a:'left',d:'right','+':'plus','=':'plus','-':'minus',g:'choose:remove'})[k]
   if(action&&!e.repeat){e.preventDefault();document.querySelector('[data-act="'+action+'"]')?.click()}
+  if(k==='x'&&!e.repeat&&!folded&&!porchMode&&g.catalog[selected]){e.preventDefault();linear=!linear;model.refresh();render()}
   if(k==='f'||k==='p')if(!e.repeat)document.querySelector('#village '+(k==='f'?'.density':'.run'))?.click()
  }
  if((e.metaKey||e.ctrlKey)&&['z','y'].includes(k)){
@@ -1044,12 +1103,11 @@ function input(name,v,min=0,max=9999,step=1){
  return '<input name="'+name+'" type="number" required value="'+v+'" min="'+min+'" max="'+max+'" step="'+step+'">'
 }
 function check(name,v){return '<input name="'+name+'" type="checkbox" '+(v?'checked':'')+'>'}
-dock.addEventListener('change',e=>{
- if(!e.target.matches('.street-style'))return
- streetStyles[selected]=+e.target.value
- if(selected==='pedestrian'&&streetStyles.pedestrian===3)routeMode=''
- model.refresh();render()
-})
+// A stroke in progress fades the tray, to show the ground behind it.
+addEventListener('pointerdown',e=>{
+ if(current&&!folded&&e.button===0&&e.target.matches?.('#village canvas'))document.body.classList.add('drawing')
+},true)
+for(const type of ['pointerup','pointercancel','blur'])addEventListener(type,()=>document.body.classList.remove('drawing'),true)
 dock.addEventListener('wheel',e=>{
  const row=dock.querySelector('.items')
  if(compactUI.matches&&row&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){row.scrollLeft+=e.deltaY;e.preventDefault()}
@@ -1108,7 +1166,7 @@ function manage(section='general'){
   languageChanged(next){
    if(!saveNow())return false
    remember()
-   sessionStorage.setItem('plop.resume',JSON.stringify({globeMode,placeIndex,selected,tab,folded,variant,weather:$('#village .weather select')?.value,paused:model?.activity?.paused(),center:proposal?.center,name:$('#name')?.value,scroll:$('#desk-panel').scrollTop}))
+   sessionStorage.setItem('plop.resume',JSON.stringify({globeMode,placeIndex,selected,tab,folded,picked,variant,weather:$('#village .weather select')?.value,paused:model?.activity?.paused(),center:proposal?.center,name:$('#name')?.value,scroll:$('#desk-panel').scrollTop}))
    localStorage.setItem('mapzero.language',next)
    if(next==='en'&&location.pathname==='/fr/jouer/')history.replaceState(history.state,'','/'+location.search+location.hash)
    reloading=true;location.reload()
@@ -1347,7 +1405,7 @@ async function resume(){
   await enter(g.camps[lastView.camp],'restore')
   if(current&&lastView.camera)model.setView(lastView.camera)
   if(current&&context){
-   ;({selected,tab,folded,variant}=context)
+   ;({selected,tab,folded,picked=false,variant}=context)
    const weather=$('#village .weather select')
    if(weather&&context.weather){
     weather.value=context.weather

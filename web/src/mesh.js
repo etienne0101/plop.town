@@ -1,3 +1,4 @@
+import {nearestLots} from './nearestLot.js'
 import {attachFree} from './footprints.js'
 import {contourGrid} from './contours.js'
 // Finite implementation of the construction described in the Sylves tutorial.
@@ -242,15 +243,7 @@ function assemble(camp,faces,hubs,twist,adapt){
    }
   }
  }
- const nearest=(x,z,accept=()=>true)=>{
-  let min=Infinity,id=-1
-  for(const l of lots){
-   if(l.empty)continue
-   const d=(x-l.x)**2+(z-l.z)**2
-   if(d<min&&accept(l)){min=d;id=l.i}
-  }
-  return id
- }
+ const index=nearestLots(lots),nearest=index.find
  const grid={lots,edges,lotAt:(col,row)=>rows[row]?.[col],hubs:hubs.map(i=>nearest(X(i),Y(i),l=>l.open)),nearest,at:(i,x=0,z=0)=>bilinear(lots[i].corners,x,z)}
  if(twist>.2){
   const byId=[]
@@ -271,13 +264,15 @@ function assemble(camp,faces,hubs,twist,adapt){
    }
    applied={...offsets}
    for(const i of dirty)[lots[i].x,lots[i].z]=mean(lots[i].corners)
+   if(dirty.size)index.moved()
    return dirty
   }
   grid.reshape(camp.corners)
  }
  grid.base=lots.length
+ index.settle()
  grid.wet=(x,z)=>field.water[raster(x,z)]
- grid.syncFree=(c,added)=>attachFree(grid,c,raster,added)
+ grid.syncFree=(c,added)=>{const keys=attachFree(grid,c,raster,added);index.synced();return keys}
  if(camp.free)grid.syncFree(camp)
  return grid
 }

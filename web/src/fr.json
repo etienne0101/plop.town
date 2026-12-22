@@ -36,6 +36,7 @@
  "No room here": "Pas de place",
  "Slide to draw": "Glisse pour tracer",
  "Embankment": "Remblai",
+ "Raised road": "Remblai",
  "Switchbacks": "Lacets",
  "Nearby route": "Tracé voisin",
  "Trace the shore": "Trace la rive",
@@ -448,5 +449,13 @@
  "Close map": "Fermer la carte",
  "Indicators": "Indicateurs",
  "Low": "Faible",
- "High": "Fort"
+ "High": "Fort",
+ "All tools": "Tous les outils",
+ "Materials per plot": "Ressources par case",
+ "Look": "Aspect",
+ "Options": "Aménagement",
+ "Layout": "Disposition",
+ "Drawing": "Tracé",
+ "Herd": "Troupeau",
+ "Local style": "Style local"
 }

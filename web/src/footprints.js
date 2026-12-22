@@ -6,6 +6,9 @@ export const extraLots=16384
 export const roadWidth=id=>({path:.46,pedestrian:.58,cycleway:.52,boulevard:1.48,wall:.13}[id]??.92)
 // Ground a building may span on one floor, in metres.
 const storey=3
+// Castles and other compounds stand on high footings: a knoll must not
+// cut one building into two.
+const footing=8,compounds=new Set(['castle','manor','fortress','parish','abbey','college'])
 const pointKey=p=>Math.round(p.x*10000)+','+Math.round(p.z*10000)
 export const centre=q=>mix(mix(q[0],q[2]),mix(q[1],q[3]))
 export function axisOf(l,cell){
@@ -95,10 +98,11 @@ export function attachFree(grid,c,raster,added){
   return f
  }
  function level(a,b){
+  const limit=c.cells[a]?.id===c.cells[b]?.id&&compounds.has(c.cells[a]?.id)?footing:storey
   let x=floor(a),y=floor(b)
   if(x===y)return true
   const low=Math.min(x.low,y.low),high=Math.max(x.high,y.high)
-  if(high-low>=storey)return false
+  if(high-low>=limit)return false
   if(x.size<y.size)[x,y]=[y,x]
   y.parent=x;x.size+=y.size;x.low=low;x.high=high
   return true
@@ -121,8 +125,8 @@ export function attachFree(grid,c,raster,added){
     e.b=i;e.t=s
     // A building stays one piece, with one floor and one roof, while the
     // ground under it falls by less than a storey; past that it steps to
-    // a new floor with a closed end wall.
-    if(isStreet(c.cells[i].id)||c.cells[i].zone!=null||level(e.a,i)){
+    // a new floor with a closed end wall. A field simply follows the slope.
+    if(isStreet(c.cells[i].id)||c.cells[i].id==='pasture'||c.cells[e.a]?.id==='pasture'||c.cells[i].zone!=null||level(e.a,i)){
      lots[e.a].neighbors[e.s]=i;l.neighbors[s]=e.a
     }
    }else{

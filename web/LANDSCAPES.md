@@ -50,7 +50,11 @@ Ports and marinas use the same twelve tower profiles by coastline. Each main por
 
 The same regional outlines and workshop colours inform harbour buildings, universities, schools and libraries. Original GPL-3.0-only designs interpret the terraced courtyard galleries of northern Morocco, the tiled campaniles of the Mediterranean coast and steep timber gables in western Norway. The reference scenes use Tangier, Marseille, Bergen and Brest on the same synthetic waterfront. The generic port and classical college are the fallback. Player-selected palettes still apply to existing towns.
 
-The same snow uniform covers garden beds and pasture ground while leaving garden water visible. The six herd choices affect the animals only. Local herds are seeded by parcel and biome. New vineyards use a broad climate, altitude and latitude filter which excludes Norway. Existing estates keep their harvest.
+The same snow uniform covers garden beds and pasture ground while leaving garden water visible. The six herd choices affect the animals only. A local herd follows the land: goats in deserts and dry scrub, white sheep on slopes, steppe and tundra, cattle on temperate plains. The ground, the shelter and the fences follow too. A meadow keeps its hedges and ditches, a hillside has one light fence around large enclosures, a dry farm has low lines of loose stones. This is an artistic reading of common grazing systems, not a survey.
+
+`src/herds.js` moves the animals. Each flock strolls over its own group of plots, there and back, and every animal keeps its place in it. The position depends only on a clock, so nothing is stored in a save. At most 140 animals in view are drawn, in two instanced batches. They stand still with reduced motion or when the town is paused, and lie down at night.
+
+ New vineyards use a broad climate, altitude and latitude filter which excludes Norway. Existing estates keep their harvest.
 
 The Pacific coast from northern California to British Columbia has its own rainforest of Douglas fir, spruce, fir and maple. Its cedar lodges are an interpretation of West Coast timber houses, with exposed trusses, large panes and fieldstone chimneys. Four gable designs alternate. Attic lights elsewhere are round, arched, paned or louvred.
 

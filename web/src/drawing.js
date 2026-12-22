@@ -24,6 +24,10 @@ import {styles} from './styles.js'
 
 const right=Math.PI/2
 export const detached=id=>['castle','manor','fortress','parish','abbey','college'].includes(id)
+const compound=id=>['college','castle','manor','market','fortress'].includes(id)
+// A castle and a fortress can lean on each other. Both keep their own roof.
+const stronghold=id=>id==='castle'||id==='fortress'
+const kin=(id,cell)=>!!cell&&cell.zone==null&&(cell.id===id||stronghold(id)&&stronghold(cell.id))&&(!cell.detached||detached(id))
 const normal=(p,t,o)=>move(p,t+right,o)
 const dot=(a,b,t)=>(b.x-a.x)*Math.cos(t)+(b.z-a.z)*Math.sin(t)
 function closest(space,p,max,road=true){
@@ -234,7 +238,10 @@ function zonePlots(path,ref,flexible){
 }
 export const setback=(game,c,id)=>isShop(id)?0:gardenStyle(c.code,c.center?.[1],game.designs?.find(d=>d.id===c.style)??styles[c.style],id).front
 const inside=(q,p)=>q.every((a,k)=>{const b=q[(k+1)%4];return (b.x-a.x)*(p.z-a.z)-(b.z-a.z)*(p.x-a.x)>=0})
+// A castle, a manor or a college is one large building that grows wing by
+// wing. The spacing option only concerns rows of separate houses.
 export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
+ if(t.isolated&&detached(t.id))t={...t,isolated:false}
  const d=sketch(game,c,grid,raw,t,sample,anchor)
  if(!d.error||!d.obstacle||t.quads||t.rough||raw.length<2)return d
  // What stands in the way can make room, once the player agrees.
@@ -288,7 +295,7 @@ function sketch(game,c,grid,raw,t,sample,anchor){
   if(miss<.25)offer('chord',.55,()=>run('street',null,[first,last]),miss)
  }else{
   const house=canArch({id})
-  if(raw.length===1&&['college','castle','manor','market','fortress'].includes(id))offer('estate',1.85,()=>run('estate'))
+  if(raw.length===1&&compound(id))offer('estate',1.85,()=>run('estate'))
   // Clicking an empty original parcel in an old neighbourhood restores
   // that exact boundary. A drag or an off-centre tap stays free.
   if(house&&!isolated&&raw.length===1&&lot?.open&&!lot.free&&!c.cells[lot.i]&&distance(first,lot)<.24&&
@@ -310,9 +317,9 @@ function sketch(game,c,grid,raw,t,sample,anchor){
    })
   }
   if(house&&!isolated&&!read?.closed){
-   const nearby=p=>space.near(p,o=>o.l.free&&o.cell.id===id&&!o.cell.detached&&o.cell.zone==null)
+   const nearby=p=>space.near(p,o=>o.l.free&&kin(id,o.cell))
    if(raw.length===1&&nearby(first))offer('widen',2,()=>run('widen'))
-   if(nearby(first))offer('extension',1.75,()=>run('extension',read))
+   if(nearby(first))offer('extension',raw.length===1&&compound(id)?2.05:1.75,()=>run('extension',read))
    if(raw.length>1&&nearby(last))offer('join',1.68,()=>run('extension',read,raw.slice().reverse()))
   }
   if(house&&near&&!read?.closed){
@@ -605,7 +612,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   const quote=quoteLine(game,c,id,{count:1,patch})
   return {free:true,place:true,area:{width:1,depth:1},path,good:[bay.q],bad,remove,patch,lots,quote,error:quote.error,reason:'Small square'}
  }
- if(single&&['college','castle','manor','market','fortress'].includes(id)&&mode==='estate'){
+ if(single&&compound(id)&&mode==='estate'){
   const side=near&&dot(near.p,first,ref+right)<0?-1:1
   const centre=near?normal(near.p,ref,side*(halfWidth(near.cell.id)+.65)):first
   const facing=side>0?ref:ref+Math.PI
@@ -692,7 +699,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
    }
   }
  }else if(mode==='extension'&&(joint=attach(space,c.cells,single?[first]:raw,{tap:single,
-  ok:q=>!site(q),same:cell=>cell?.id===id&&!cell.detached&&cell.zone==null}))){
+  ok:q=>!site(q),same:cell=>kin(id,cell),modular:detached(id)}))){
   // Drawn from or beside a building of the same kind: part of it.
   shapes=joint.quads;snap={join:joint.kind}
  }else if(mode==='frontage'||mode==='opposite'){
@@ -823,7 +830,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   if(isolated&&mode!=='estate')cell.detached=true
   if(t.profile)cell.profile=t.profile
   if(t.finish)cell.finish=t.finish
-  if(id==='fortress')cell.parts=[t.fortPart??0]
+  if(id==='fortress')cell.parts=Array(cell.h).fill(t.fortPart??0)
   if(wall){
    const a=mix(q[0],q[3]),b=mix(q[1],q[2])
    cell.spans=[[{...a,fortified:t.fortified,d:0,end:true},{...b,d:distance(a,b),end:true}]]

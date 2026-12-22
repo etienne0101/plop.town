@@ -1,5 +1,21 @@
 # Town rendering and memory
 
+## Building in a large town
+
+Measured on December 22, 2026 with `SIZE=13 node scripts/building.mjs` on a freely drawn North Brittany town of 1,193 plots, Apple M3, ANGLE Metal, 1440 × 900 at DPR 2, with other programs open. Values are the longest gap between two frames.
+
+| Step | Before | After, two runs |
+|---|---:|---:|
+| Houses | 1,390 to 1,600 ms | 42 to 72 ms |
+| Raise a floor | about 1,500 ms | 59 to 68 ms |
+| Undo | 1,616 ms | 52 to 78 ms |
+| Street | not kept | 46 to 55 ms |
+
+Turning the view stays at 16.7 ms median. A single gap of 50 to 65 ms can appear once, when the graphics driver prepares a program or a new resolution.
+
+Each edit looked for the nearest plot by scanning all 21,000 of them, five times per building. `src/nearestLot.js` now keeps them in bins with the same results. Gardens are surveyed once per edit. The street furniture, the carriageway and the buildings are rebuilt in separate frames.
+
+
 ## Placement and management integration
 
 Working tree based on c646ec2, Chromium 149.0.7827.55, ANGLE Metal on Apple M3, 1440 × 900 at DPR 2. One warmup and three measured runs of `SYNC=1 DPR=2 SIZES=6x8,12x16,18x24 node scripts/heavy.mjs` with traffic. Each value is the median across runs.

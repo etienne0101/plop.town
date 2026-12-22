@@ -1,20 +1,76 @@
 import {contact} from './plotFit.js'
 import {X,Y} from './land.js'
 import {isStreet} from './streets.js'
+import {drawAnimal,breeds} from './herds.js'
 
 export const herdNames=['Troupeau local','Vaches','Moutons','Chèvres','Vaches et moutons','Moutons et chèvres','Troupeau mixte']
 const herds=[null,['cow'],['sheep'],['goat'],['cow','sheep'],['sheep','goat'],['cow','sheep','goat']]
-export function herdFor(profile,region,seed){
- const pool=['desert','semiarid','americanDesert','coldDesert','mediterranean'].includes(region)?[3,5,3,2]:
-  ['montane','alpine','steppe'].includes(region)?[5,2,3,6]:
-  ['boreal','tundra'].includes(region)?[2,4,2,5]:
-  region==='savanna'?[1,3,6,5]:[1,4,2,1,6]
- return herds[Number.isInteger(profile)&&herds[profile]?profile:pool[Math.floor(rand(seed)*pool.length)]]
+const arid=new Set(['desert','semiarid','americanDesert','coldDesert'])
+// A local herd follows the land: goats where it is dry, sheep on slopes,
+// on the steppe and in the tundra, cattle on temperate plains.
+export const steep=.09
+export function herdFor(profile,region,seed,slope=0){
+ if(Number.isInteger(profile)&&herds[profile])return herds[profile]
+ if(arid.has(region))return herds[3]
+ if(slope>=steep||region==='tundra'||region==='steppe')return herds[2]
+ if(region==='mediterranean')return herds[rand(seed)<.5?2:5]
+ return herds[region==='boreal'&&rand(seed)<.5?2:1]
+}
+// The look of the farm: dry ground and low stones, open hillside grazing,
+// or a meadow between hedges.
+export const landOf=(region,slope=0)=>arid.has(region)?'dry':slope>=steep?'hill':'meadow'
+export function slopeOf(farm,grid,sample){
+ let sum=0
+ const step=Math.ceil(farm.lots.length/24)
+ let n=0
+ for(let k=0;k<farm.lots.length;k+=step,n++){
+  const {x,z}=grid.lots[farm.lots[k]]
+  sum+=Math.hypot(sample(x+.5,z)-sample(x-.5,z),sample(x,z+.5)-sample(x,z-.5))
+ }
+ return sum/n
+}
+// Hedges split a meadow every five plots. Hillside and dry enclosures are
+// few and large, and small ones stay whole.
+export function split(plan,i,j,size,land){
+ const [every,least]=land==='meadow'?[5,12]:[9,40]
+ if(size<least)return false
+ const [a,b]=plan.of(i),[c,d]=plan.of(j)
+ return Math.floor(a/every)!==Math.floor(c/every)||Math.floor(b/every)!==Math.floor(d/every)
+}
+// What each plot of a farm carries, shared by the drawing and the herd.
+export function layout(farm,grid,sample,region){
+ const {lots,members}=farm,size=lots.length,seed=lots[0]
+ const slope=slopeOf(farm,grid,sample),land=landOf(region,slope),busy=new Map()
+ // A sheepfold or a goat shed is small, and needs little levelling.
+ const shed=land==='meadow'||farm.shed.size<3?farm.shed:farm.barn(2)
+ const field=lots.filter(i=>!shed.has(i))
+ const plot=land==='meadow'&&size>=7?field.find(i=>grid.lots[i].neighbors.some(j=>!members.has(j))):null
+ if(plot!=null)busy.set(plot,'crop')
+ for(const i of field)if(i!==plot&&size>2){
+  if(rand(i+29)<(land==='meadow'?.13:land==='dry'?.1:.05))busy.set(i,'tree')
+  else if(land==='meadow'&&rand(i+39)<.13)busy.set(i,'hay')
+  else if(land!=='meadow'&&rand(i+39)<.09)busy.set(i,'rock')
+ }
+ return {...farm,shed,seed,land,slope,busy,stock:herdFor(farm.profile,region,seed,slope),
+  open:(i,j)=>!split(farm.plan,i,j,size,land)}
 }
 
 export const pastureYield=5
 const rand=n=>Math.abs(Math.sin(n*73.31+4)*7432.1)%1
 
+// Rows and columns of a farm. Freely drawn plots have none of their own:
+// count them along the edges of the first plot.
+export function rows(lots,grid){
+ const first=grid.lots[lots[0]]
+ if(!first.free)return {of:i=>[grid.lots[i].col,grid.lots[i].row],at:(a,b)=>grid.lotAt(a,b)?.i}
+ const [p,q]=first.corners,t=Math.atan2(q.z-p.z,q.x-p.x),u=Math.cos(t),v=Math.sin(t)
+ const place=new Map(),taken=new Map()
+ for(const i of lots){
+  const l=grid.lots[i],x=l.x-first.x,z=l.z-first.z,at=[Math.round(x*u+z*v),Math.round(z*u-x*v)]
+  place.set(i,at);if(!taken.has(at.join()))taken.set(at.join(),i)
+ }
+ return {of:i=>place.get(i),at:(a,b)=>taken.get(a+','+b),turn:t}
+}
 export function pastureRect(grid,a,b){
  const path=new Map()
  for(let x=Math.min(a.col,b.col);x<=Math.max(a.col,b.col);x++)
@@ -63,48 +119,54 @@ export function pastures(grid,cells){
      best=d;gate=i
      let edge=Infinity
      l.neighbors.forEach((j,k)=>{
-      if(j<0||members.has(j))return
-      const p=grid.lots[j],dist=(p.x-r.x)**2+(p.z-r.z)**2
+      if(j<0&&!l.free||members.has(j))return
+      // No plot lies beyond the edge of a freely drawn field: use the edge.
+      const a=l.corners[(k+1)%4],b=l.corners[(k+2)%4]
+      const p=j<0?{x:a.x+b.x-l.x,z:a.z+b.z-l.z}:grid.lots[j],dist=(p.x-r.x)**2+(p.z-r.z)**2
       if(dist<edge){edge=dist;side=k}
      })
     }
    }
   }
   const size=lots.length,max=size>=36?6:size>=20?4:size>=6?2:1
-  const origin=grid.lots[gate],s=(side+(origin.rotation??0)+4)%4
-  const u=[1,0,-1,0][s],v=[0,1,0,-1][s]
-  let shed=[gate]
-  for(const [w,d] of [[3,2],[2,2],[2,1],[1,2]]){
-   if(w*d>max||shed.length>=w*d)continue
-   for(const offset of w===3?[1,0,2]:w===2?[0,1]:[0]){
-    const block=[]
-    for(let a=-offset;a<w-offset;a++)for(let b=0;b<d;b++){
-     const i=grid.lotAt(origin.col+a*v-b*u,origin.row-a*u-b*v)?.i
-     if(members.has(i))block.push(i)
-    }
-    if(block.length===w*d){shed=block;break}
-   }
+  const plan=rows(lots,grid),origin=grid.lots[gate],[col,row]=plan.of(gate)
+  let s=(side+(origin.rotation??0)+4)%4
+  if(plan.turn!=null){
+   const a=origin.corners[(side+1)%4],b=origin.corners[(side+2)%4]
+   s=(Math.round((Math.atan2((a.z+b.z)/2-origin.z,(a.x+b.x)/2-origin.x)-plan.turn)/(Math.PI/2))+8)%4
   }
-  farms.push({profile,lots,gate,side,shed:new Set(shed),members})
+  const u=[1,0,-1,0][s],v=[0,1,0,-1][s]
+  const barn=max=>{
+   let shed=[gate]
+   for(const [w,d] of [[3,2],[2,2],[2,1],[1,2]]){
+    if(w*d>max||shed.length>=w*d)continue
+    for(const offset of w===3?[1,0,2]:w===2?[0,1]:[0]){
+     const block=[]
+     for(let a=-offset;a<w-offset;a++)for(let b=0;b<d;b++){
+      const i=plan.at(col+a*v-b*u,row-a*u-b*v)
+      if(members.has(i))block.push(i)
+     }
+     if(block.length===w*d){shed=block;break}
+    }
+   }
+   return new Set(shed)
+  }
+  farms.push({profile,lots,gate,side,shed:barn(max),members,plan,barn})
  }
  return farms
 }
 
-export function drawPasture(farm,grid,sample,put,set,triangle,region){
- const {lots,gate,side,shed,members}=farm
- const earth=0xb69c69,wood=0x75432b,oak=0xb17c46,cream=0xffedc6
- const seed=lots[0],size=lots.length
- const stock=herdFor(farm.profile,region,seed)
+// still: draw the herd with the town, for scenes without street life.
+export function drawPasture(farm,grid,sample,put,set,triangle,region,still=true){
+ const {lots,gate,side,shed,members,land,busy,stock,seed,open}=farm.busy?farm:layout(farm,grid,sample,region)
+ const dry=land==='dry',hill=land==='hill'
+ const earth=dry?0xc7a878:0xb69c69,wood=dry?0x8a5a3a:hill?0x5f5145:0x75432b,oak=dry?0xc2905a:hill?0x857463:0xb17c46,cream=0xffedc6
+ const size=lots.length
  let animalIndex=0
  const entrance=grid.lots[gate]
- const facesFront=(k,l)=>(k+(l.rotation??0)+4)%4===(side+(entrance.rotation??0)+4)%4
- const field=lots.filter(i=>!shed.has(i))
- const plot=size>=7?field.find(i=>grid.lots[i].neighbors.some(j=>!members.has(j))):null
- const herd=new Set(field.filter(i=>i!==plot&&rand(i+17)<.46).slice(0,Math.min(22,Math.ceil(size/3))))
- for(const i of field){
-  if(herd.size>=stock.length)break
-  if(i!==plot)herd.add(i)
- }
+ const outward=(l,k)=>{const a=l.corners[(k+1)%4],b=l.corners[(k+2)%4];return Math.atan2((a.z+b.z)/2-l.z,(a.x+b.x)/2-l.x)}
+ const front0=outward(entrance,side)
+ const facesFront=(k,l)=>l.free?Math.cos(outward(l,k)-front0)>.7:(k+(l.rotation??0)+4)%4===(side+(entrance.rotation??0)+4)%4
  for(const i of lots){
   set(i)
   const l=grid.lots[i],x=X(i),z=Y(i)
@@ -112,19 +174,18 @@ export function drawPasture(farm,grid,sample,put,set,triangle,region){
   const y=grade(0,0)+.028
   const part=(shape,a,b,h,w,t,d,c,r=0)=>put(shape,x+a,h,z+b,w,t,d,c,r)
   const box=(...args)=>part(0,...args)
-  const mowing=Math.floor(l.col/3)+Math.floor(l.row/4)*7
-  const grass=[0x9eb963,0x96b35a,0x8eac55,0xadc36e][Math.floor(rand(mowing+seed)*4)]
+  const [col,row]=farm.plan.of(i),mowing=Math.floor(col/3)+Math.floor(row/4)*7
+  const grass=(dry?[0xcdb27c,0xc6a973,0xd2b985,0xbfa76c]:hill?[0x98b061,0x94ac5d,0x9cb466,0x90a95a]:[0x9eb963,0x96b35a,0x8eac55,0xadc36e])[Math.floor(rand(mowing+seed)*4)]
   for(let k=0;k<4;k++){
    const j=l.neighbors[k],outside=!members.has(j)
    triangle(i,l,l.corners[(k+1)%4],l.corners[k],shed.has(i)?earth:grass)
    if(outside&&l.free&&contact(grid.space,l.corners[(k+1)%4],l.corners[(k+2)%4]))continue
    if(shed.has(i)&&(members.has(j)||facesFront(k,l)))continue
-   if(!outside&&(j<i||shed.has(i)||shed.has(j)||size<12))continue
-   const m=grid.lots[j]
-   if(!outside&&Math.floor(l.col/5)===Math.floor(m.col/5)&&Math.floor(l.row/5)===Math.floor(m.row/5))continue
+   if(!outside&&(j<i||shed.has(i)||shed.has(j)||open(i,j)))continue
    const u=[1,0,-1,0][k],v=[0,1,0,-1][k],angle=Math.atan2(u,v)
-   const line=outside?0:l.col===m.col?Math.max(l.row,m.row):Math.max(l.col,m.col)
-   const water=!outside&&rand(seed+line+(l.col===m.col?31:0))<.5
+   if(land!=='meadow'){enclose(i,k,u,v,angle,part,grade);continue}
+   const [mc,mr]=outside?[col,row]:farm.plan.of(j),line=outside?0:col===mc?Math.max(row,mr):Math.max(col,mc)
+   const water=!outside&&rand(seed+line+(col===mc?31:0))<.5
    // A faceted canopy rooted in the actual deformed parcel. The
    // shoulders and ridge share vertices across each short run.
    const point=(a,b,lift)=>{
@@ -160,34 +221,45 @@ export function drawPasture(farm,grid,sample,put,set,triangle,region){
     part(5,dx,dz,h+.215,.335,.32,.269,rand(key)>.45?0x648338:0x869c45,angle)
    }
   }
-  if(i===plot){
+  const holds=busy.get(i)
+  if(holds==='crop'){
    box(0,0,y-.067,.77,.084,.73,0x855b37)
    for(let k=-2;k<=2;k++)box(k*.142,0,y+.016,.096,.054,.682,k%2?0x547939:0xb9bb59)
-  }else if(herd.has(i)||size===1){
-   const species=stock[animalIndex++%stock.length],cow=species==='cow',goat=species==='goat'
-   const coat=goat?(rand(i)<.5?0xb57641:0x73513a):cream
-   const a=size===1?(side%2?.34:0):rand(i+2)*.34-.17
-   const b=size===1?(side%2?0:.34):rand(i+3)*.34-.17
-   const r=size===1?(side%2?0:Math.PI/2):rand(i+4)*6.28,scale=cow?1:goat?.72:.8
-   const h=grade(a,b)+.028
-   const animal=(shape,x,z,y,w,t,d,color)=>part(shape,a+scale*(x*Math.cos(r)+z*Math.sin(r)),b+scale*(z*Math.cos(r)-x*Math.sin(r)),h+y*scale,w*scale,t*scale,d*scale,color,r)
-   for(const s of [-1,1])for(const f of [-1,1])animal(0,s*.041,f*.073,0,.027,goat?.119:.084,.03,0x483628)
-   animal(cow||goat?0:2,0,0,goat?.104:.069,goat?.105:.131,cow?.108:goat?.09:.146,.235,coat)
-   if(goat){
-    for(const s of [-1,1])animal(3,.031*s,.123,.205,.032,.079,.035,0xf9e1ae)
-    animal(0,0,.166,.091,.04,.064,.036,0x473326)
-   }
-   if(cow)animal(0,0,-.028,.07,.135,.111,.078,0x593c2c)
-   animal(0,0,.134,.107,.091,.094,.095,cow?0x794830:goat?coat:0x49392f)
-   animal(0,0,.184,.106,.08,.039,.036,0xd89d7a)
-  }else if(!shed.has(i)&&rand(i+29)<.19){
-   box(0,0,y-.052,.05,.36,.05,wood)
-   part(5,0,0,y+.164,.461,.413,.445,0x597d36)
-   part(5,.081,-.063,y+.31,.396,.39,.367,0x7c983c)
-  }else if(!shed.has(i)&&rand(i+39)<.18){
+  }else if(holds==='tree'){
+   const low=dry?.62:1
+   box(0,0,y-.052,.05,.36*low,.05,wood)
+   part(5,0,0,y+.164*low,.461,.413*low,.445,dry?0x8a8f4d:0x597d36)
+   part(5,.081,-.063,y+.31*low,.396,.39*low,.367,dry?0xa3a45c:0x7c983c)
+  }else if(holds==='hay'){
    for(const a of [-.13,.13]){
     box(a,0,y-.015,.221,.166,.237,0xd3a54c)
     box(a,0,y-.015,.022,.17,.242,0x996c36)
+   }
+  }else if(holds==='rock'){
+   const tone=dry?0xb08d64:0x9a998c
+   part(5,-.05,.03,y-.09,.36,.21,.29,tone,rand(i)*6)
+   part(5,.17,-.1,y-.07,.19,.14,.17,tone,rand(i+1)*6)
+  }else if(still&&(size===1||!shed.has(i)&&rand(i+17)<.46)){
+   const kind=stock[animalIndex++%stock.length],scale=breeds[kind].size
+   const a=size===1?(side%2?.38:0):rand(i+2)*.34-.17,b=size===1?(side%2?0:.38):rand(i+3)*.34-.17
+   const r=size===1?(side%2?0:Math.PI/2):rand(i+4)*6.28,h=grade(a,b)+.028
+   drawAnimal((shape,x,y,z,w,t,d,color)=>part(shape?2:0,a+scale*(x*Math.cos(r)+z*Math.sin(r)),b+scale*(z*Math.cos(r)-x*Math.sin(r)),h+y*scale,w*scale,t*scale,d*scale,color,r),{kind,id:i,seed},{})
+  }
+ }
+ // Hillside: thin weathered posts and one wire-like rail that disappear
+ // from afar. Dry land: a knee-high line of loose stones with gaps.
+ function enclose(i,k,u,v,angle,part,grade){
+  const key=i*17+k*83
+  for(let n=0;n<4;n++){
+   const a=(n+.5)*.25-.5,dx=u*.462+v*a,dz=v*.462-u*a,h=grade(dx,dz)
+   if(dry){
+    if(rand(key+n)<.2)continue
+    const w=.2+rand(key+n+5)*.05,t=.042+rand(key+n+9)*.03
+    part(0,dx,dz,h-.012,w,t+.012,.062,[0xbd9b70,0xae8b62,0xc9a97d][n%3],angle+(rand(key+n+2)-.5)*.16)
+   }else{
+    if(n===0||n===2)part(0,dx,dz,h-.02,.013,.094,.013,0x8f8a72,angle)
+    const p=grade(u*.462+v*(a-.125),v*.462-u*(a-.125)),q=grade(u*.462+v*(a+.125),v*.462-u*(a+.125))
+    part(0,dx,dz,(p+q)/2+.056,.25,.006,.006,0x97916f,angle)
    }
   }
  }
@@ -208,7 +280,7 @@ export function drawPasture(farm,grid,sample,put,set,triangle,region){
  const h=shed.size>2?.436:.319,rise=Math.min(.385,.145+w*.106)
  const at=(shape,x,z,y,width,t,depth,c,angle=0)=>put(shape,v*(a+x)+u*(b+z),base+y,v*(b+z)-u*(a+x),width,t,depth,c,r,angle)
  at(0,0,0,low-base,w,base-low,d,0xa18a68)
- at(0,0,0,0,w,h,d,wood)
+ at(0,0,0,0,w,h,d,dry?0xd2ab7c:hill?0x9c968a:wood)
  const boards=Math.ceil(w/.09)
  for(let k=0;k<boards;k++)at(0,((k+.5)/boards-.5)*w,d/2,0,w/boards*.94,h,.021,k%2?oak:0x985d36)
  const door=Math.min(.49,w*.54),dx=Math.max(-w*.5+door*.6,Math.min(w*.5-door*.6,v*entrance.x-u*entrance.z-a))
@@ -220,7 +292,7 @@ export function drawPasture(farm,grid,sample,put,set,triangle,region){
   at(4,0,s*(d/2+.061),h,w,rise-.025,.018,oak)
   for(const t of [-1,1])at(0,s*w*.495,t*d*.488,0,.05,h,.052,wood)
  }
- at(4,0,0,h,w+.112,rise,d+.117,0x9d442b)
+ at(4,0,0,h,w+.112,rise,d+.117,dry?0xb87a4c:hill?0x5b6068:0x9d442b)
  // Loft vent, lintel and the two sliding leaves, set back under the eaves.
  at(0,dx,d/2+.05,h*.81,door+.115,.032,.04,cream)
  at(0,0,d/2+.076,h+rise*.13,.119,rise*.32,.019,0x423323)
@@ -229,7 +301,7 @@ export function drawPasture(farm,grid,sample,put,set,triangle,region){
   at(0,dx+s*door*.38,d/2+.046,0,door*.235,h*.78,.02,0xa95534)
   for(const t of [.09,.64])at(0,dx+s*door*.38,d/2+.061,h*t,door*.237,.017,.018,oak)
  }
- at(0,0,0,h+rise-.022,.061,.043,d+.14,0xc16a42)
+ at(0,0,0,h+rise-.022,.061,.043,d+.14,dry?0xc98d5d:hill?0x747a82:0xc16a42)
  for(const s of [-1,1]){
   at(0,s*w*.51,0,h-.018,.072,.045,d+.132,0x633b2a)
   if(w>1&&Math.abs(s*w*.326-dx)>door*.5+.14){

@@ -1,5 +1,6 @@
 // Real pointer paths on a synthetic French site, without network traffic.
 import assert from 'node:assert/strict'
+import {player} from './tools.mjs'
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright')
 const browser=await chromium.launch({args:['--enable-gpu','--use-angle=metal','--ignore-gpu-blocklist']})
 const page=await browser.newPage({viewport:{width:1440,height:900}})
@@ -8,7 +9,7 @@ const errors=[]
 page.on('pageerror',e=>{console.log(e.stack);errors.push(e.message)})
 page.setDefaultTimeout(6000)
 await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
-const act=id=>page.locator('[data-act="'+id+'"]:visible').first().click()
+const act=player(page)
 const point=([x,z])=>page.evaluate(([x,z])=>mapzeroTest.screen(x,z),[x,z])
 async function draw(a,b){
  await page.mouse.move(...await point(a))

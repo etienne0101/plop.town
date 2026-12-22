@@ -8,7 +8,11 @@ const inside=(p,q,gap)=>q.every((a,k)=>{
  return (b.x-a.x)*(p.z-a.z)-(b.z-a.z)*(p.x-a.x)>-gap*distance(a,b)
 })
 // Kerbs may touch a garden, never the wall of a house.
-export const clearOf=(space,points,gap=.03)=>!space?.near(points[0],o=>!o.road&&o.cell.h>0&&points.some(p=>inside(p,o.q,gap)))
+export const clearOf=(space,points,gap=.03)=>!space?.near(points[0],o=>{
+ if(o.road||!(o.cell.h>0))return false
+ const r=(o.r??=Math.max(...o.q.map(v=>distance(v,o.l))))+.1
+ return points.some(p=>Math.abs(p.x-o.l.x)<r&&Math.abs(p.z-o.l.z)<r&&inside(p,o.q,gap))
+})
 
 function arc(o,r,from,to,steps){
  const s=turn(to-from)

@@ -186,7 +186,7 @@ Aujourd'hui, chaque cas est une suite d'heuristiques avec des seuils durs. Le mo
 ## 10. Performance et budgets
 
 - **P-1 (DOIT).** Aucun lag en traçant, y compris sur des toits existants. Pas de recalcul de toute la ville pour une modification locale.
-- **P-2 (décision du mainteneur).** Les budgets de taille (dont 900 000 octets de JavaScript compressé) peuvent être relevés de façon pragmatique, à condition que le jeu tourne bien sur la plupart des ordinateurs. Mesurer avant et après, comme le demande `CONTRIBUTING.md`.
+- **P-2 (décision du mainteneur, 22 décembre 2026).** Les plafonds de taille sont très larges et servent seulement à repérer un accident. Ce qui compte est l'absence de lag pour le joueur : construire, se déplacer et tourner la vue, y compris dans une ville de plus de 1 000 parcelles. Mesurer avec `scripts/building.mjs`.
 
 ## 11. Invariants à tester automatiquement
 

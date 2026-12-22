@@ -28,7 +28,8 @@ import {squareKey,squareRadius,squareNodes,roundabout} from './streetNet.js'
 import {crossings,spatial} from './footprints.js'
 import {automaticCrossing,boulevardCrossing,overpass,drawOverpass} from './overpass.js'
 import {textiles} from './festoons.js'
-import {pastures,drawPasture} from './pastures.js'
+import {pastures,drawPasture,layout} from './pastures.js'
+import {flocks} from './herds.js'
 import {patio} from './patio.js'
 import {porchDraft,buildingDraft} from './freebuild.js'
 import {terrace,crossesStreet,outlineLot,terraceGroups,terraceFloor,furnishTerrace} from './roadside.js'
@@ -1031,7 +1032,16 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   mesh.castShadow=mesh.receiveShadow=parent!==ghosts
   parent.add(mesh)
  }
- function refreshStreets(cells){
+ const carriageway=new T.Group()
+ objects.add(carriageway)
+ let landings=new Map()
+ function refreshCarriageway(cells){
+  active=-1
+  recycle(carriageway)
+  roadSurface(grid,cells,sample,deckMat,carriageway,undefined,camp.squares,{put,landings})
+  real.flush(carriageway)
+ }
+ function refreshStreets(cells,later=false){
   active=-1
   recycle(streets);paint.resetLights()
   for(const [a,b] of site.bridges){
@@ -1039,7 +1049,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    if(deck)bridgeSurface(deck,streets)
   }
   riverSpans(cells,sample,deck=>bridgeSurface(deck,streets))
-  const landings=new Map()
+  landings=new Map()
   names?.rebuild(camp,grid)
   const posts=new Set()
   // No benches or lamps left standing inside a square or a roundabout.
@@ -1111,7 +1121,6 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    }
   }
   active=-1
-  roadSurface(grid,cells,sample,deckMat,streets,undefined,camp.squares,{put,landings})
   for(const spot of shelters)shelter(spot)
   active=-1
   for(const route of patrols(cells))watchtower(put,place(route,0,sample),styles[camp.style]?.wall??0xb8aa96,styles[camp.style]?.roof??0x3c465b)
@@ -1127,14 +1136,16 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     tones.push(tone.r,tone.g,tone.b)
    }
   })
-  for(const farm of pastures(grid,camp.cells)){
+  const farms=pastures(grid,camp.cells).map(farm=>layout(farm,grid,sample,scape.id))
+  activity?.graze(flocks(farms,grid))
+  for(const farm of farms){
    drawPasture(farm,grid,sample,put,i=>active=i,(_,a,b,c,color)=>{
     tone.setHex(color)
     for(const p of [a,b,c]){
      decks.push(p.x,sample(p.x,p.z)+.022+(p.lift??0),p.z)
      tones.push(tone.r,tone.g,tone.b)
     }
-   },scape.id)
+   },scape.id,!activity)
   }
   active=-1
   for(const group of terraceGroups(grid,cells)){
@@ -1171,6 +1182,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   }
   real.flush(streets)
   courtyards(cells)
+  if(!later)refreshCarriageway(cells)
  }
  // Ground inside a closed wall: raked gravel, cut exactly along the wall.
  const yardMat=new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})
@@ -1332,17 +1344,31 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   }
   if(rising.size&&!growthFrame)growthFrame=requestAnimationFrame(rise)
   renderer.shadowMap.needsUpdate=true;draw()
-  clearTimeout(mergeTimer);mergeTimer=setTimeout(mergeHomes,340)
+  mergeSoon(340)
  }
- let mergeTimer=0
+ // Gardens follow the merge: surveying them before it would do the work twice.
+ function mergeSoon(wait){
+  clearTimeout(yardTimer);yardTimer=0
+  clearTimeout(mergeTimer);mergeTimer=setTimeout(mergeHomes,wait)
+ }
+ let mergeTimer=0,joinFrame=0,settledOnce=false
+ // Run the first pass now and one more in each following frame. A newer edit
+ // takes over: it starts from the same saved town and repeats every pass.
+ function inTurn(passes){
+  cancelAnimationFrame(joinFrame);joinFrame=0
+  passes.shift()()
+  renderer.shadowMap.needsUpdate=true;draw()
+  if(passes.length)joinFrame=requestAnimationFrame(()=>inTurn(passes))
+ }
  function mergeHomes(){
   if(!mergeTimer)return
   clearTimeout(mergeTimer);mergeTimer=0
   redraw('merge')
  }
  function redraw(change,homeLot,projectChanged=false,proposal){
+  const merging=change==='merge'
   if(proposal?.good?.length&&!proposal.remove?.size)edited=proposal.good.at(-1)[0]
-  if(change!=='day'&&!preview){if(courtMenu&&!trial){courtMenu.remove();courtMenu=null}clearTimeout(yardTimer);yardTimer=setTimeout(refreshYards,160)}
+  if(change!=='day'&&!preview){if(courtMenu&&!trial){courtMenu.remove();courtMenu=null}clearTimeout(yardTimer);yardTimer=setTimeout(refreshYards,change==='merge'?70:160)}
   if(change!=='day'&&change!=='merge'){
    if(camp.free||grid.lots.length>grid.base){
     const changed=grid.syncFree(camp,proposal&&!proposal.remove.size?proposal.lots:null)
@@ -1361,7 +1387,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
       extensions.push(group);objects.add(group)
       for(const i of changed)occupied.set(i,change)
       draw()
-      clearTimeout(mergeTimer);mergeTimer=setTimeout(mergeHomes,220)
+      mergeSoon(220)
       return
      }
     }
@@ -1374,8 +1400,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    paint.home(homeLot,cells)
    renderer.shadowMap.needsUpdate=true
    draw()
-   clearTimeout(mergeTimer)
-   mergeTimer=setTimeout(mergeHomes,extensions.length>=10?60:310)
+   mergeSoon(extensions.length>=10?60:310)
    return
   }
   if(mergeTimer){
@@ -1439,8 +1464,20 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    shelters=play?.game&&!preview?encampment(play.game,camp,grid,undefined,5,clear):[]
    updateForest({...display,...Object.fromEntries([...shelters.map(s=>s.i),...reserved].map(i=>[i,{id:'shelter'}]))})
    if(!single)paint.repaint(null,display)
-   if(!isZone(change)||hadCourts||courts.length)refreshStreets(display)
-   if(styleChanged||(!isZone(change)&&change!=='wall'))refreshBuildings()
+   // An edit costs three passes over the town: street furniture, the
+   // carriageway and the buildings. Give each its own frame. After a stroke
+   // the new pieces already stand in their own batch, so buildings join last;
+   // otherwise the building the player touched comes first.
+   const furniture=!isZone(change)||hadCourts||courts.length,walls=styleChanged||(!isZone(change)&&change!=='wall')
+   const spread=!preview&&!styleChanged&&!dirty.size&&furniture&&walls&&settledOnce
+   settledOnce=true
+   if(spread)inTurn(merging
+    ?[()=>refreshStreets(display,true),()=>refreshCarriageway(display),refreshBuildings]
+    :[refreshBuildings,()=>refreshStreets(display,true),()=>refreshCarriageway(display)])
+   else{
+    if(furniture)refreshStreets(display)
+    if(walls)refreshBuildings()
+   }
   }
   for(const [zone,{group}] of plots)if(!camp.zones?.[zone.lots[0]]||camp.zones[zone.lots[0]]!==zone){
    objects.remove(group);releaseGroup(group);plots.delete(zone)
@@ -1550,7 +1587,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     else if(d==='fine')mesh.visible=fine&&!light
     else if(d){
      const costly=mesh.geometry.getAttribute('position').count>=50
-     mesh.visible=!far&&(!light||!costly||mesh.parent===streets)
+     mesh.visible=!far&&(!light||!costly||mesh.parent===streets||mesh.parent===carriageway)
     }
    })
    sun.castShadow=!far
@@ -2644,7 +2681,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   if(endDemo)endDemo()
   cancelAnimationFrame(growthFrame);rising.clear()
   cancelInk();inkView.dispose();windowView?.dispose()
-  clearTimeout(mergeTimer)
+  clearTimeout(mergeTimer);cancelAnimationFrame(joinFrame)
   root.classList.remove('travelling')
   cancelAnimationFrame(orbitFrame);cancelAnimationFrame(frame);cancelAnimationFrame(panFrame);cancelAnimationFrame(hoverFrame);clearTimeout(settle);advice?.dispose();activity?.dispose()
   window.removeEventListener('blur',clearKeys)

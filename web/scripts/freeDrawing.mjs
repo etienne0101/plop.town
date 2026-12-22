@@ -1,6 +1,7 @@
 // Exercise real pointer paths in an isolated game. Chromium's old-space cap
 // constrains JS memory, not GPU memory or total physical RAM.
 import assert from 'node:assert/strict'
+import {player} from './tools.mjs'
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright')
 const browser=await chromium.launch({args:['--enable-gpu','--use-angle=metal','--ignore-gpu-blocklist','--js-flags=--max-old-space-size=512']})
 const base='http://127.0.0.1:'+(process.env.PORT||5180)
@@ -55,7 +56,7 @@ try{
   const homes=await size()
   console.log({mobile,homes})
   assert.equal(homes,16)
-  const act=async id=>page.locator('[data-act="'+id+'"]:visible').first().click({timeout:3000})
+  const act=player(page)
   await act('undo');assert.equal(await size(),0)
   if(mobile){
    await act('choose:wall')

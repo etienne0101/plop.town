@@ -12,6 +12,7 @@ import {shops,residences,hallName,shopTitle,shopLevel} from './commerce.js'
 import {square,furniture,offset,fountain} from './squares.js'
 import {isStreet} from './streets.js'
 import * as T from 'three'
+import {herdView} from './herds.js'
 import {cycle,clockHour,atHour,position,separate,trafficPlan,gatesFor} from './traffic.js'
 
 const coats=[0xb54730,0x315c72,0x387465,0xc88427,0x765473,0x486399,0x802f38]
@@ -439,7 +440,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  const sky={skyMode:{value:0},skyTime:{value:0},cloudCover:{value:0},horizon:{value:1},
   impact:{value:new T.Vector3(0,0,-1)},disc:{value:new T.Vector3()},sunset:{value:0},heading:{value:0},eye:{value:new T.Vector3()},pixel:{value:new T.Vector2()},
   fogMap:{value:null},wideShore:paint.wideShore,vapour:{value:null},bankHeight:{value:0},bankDensity:{value:.55}}
- const overlay=new T.Scene(),people=figures(overlay)
+ const overlay=new T.Scene(),people=figures(overlay),herd=herdView(overlay)
  const sun=new T.DirectionalLight(0xffefce,2.1)
  sun.position.set(-4,7,3)
  overlay.add(new T.HemisphereLight(0xfff8df,0x9eaea8,1.8),sun)
@@ -459,6 +460,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  let waves=false
  const get=s=>hud.querySelector(s)
  let time=atHour(7.6),paused=false,heat=false,plan,gates=[],signs=[],last=0,frame=0,visible=0,stale=true,previous=-1
+ let animals=[],grazing=0,pastureTime=0
  const point=new T.Vector3()
  function connections(){
   const n=Object.keys(camp.gates??{}).length
@@ -796,6 +798,9 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   }
   sound?.listen(actors,paused,visible)
   sound?.spatial(camera)
+  const near=heat?0:Math.max(0,Math.min(1,(camera.zoom-.245)/.07))
+  grazing=herd.show(animals,camera,sample,pastureTime,{rest:sleep(),grow:near*near*(3-2*near)})
+  visible+=grazing
   if(!renderer.shadowMap.needsUpdate&&!waves&&!climate.active()&&sky.disc.value.z===0&&!old&&!visible&&!rebuild)return
   if(renderFrame){
    people.finish()
@@ -804,16 +809,18 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
    return
   }
   const panorama=sky.horizon.value<1&&(sky.disc.value.z>0||climate.dark.value>.4)
-  if(!waves&&!visible&&!climate.active()&&!panorama&&!plan.trips.length&&!plan.night.trips.length&&!diners.length&&!springs.length&&!rounds.length){renderer.render(scene,camera);stale=true;return}
+  if(!waves&&!visible&&!climate.active()&&!panorama&&!plan.trips.length&&!plan.night.trips.length&&!diners.length&&!springs.length&&!rounds.length&&!animals.length){renderer.render(scene,camera);stale=true;return}
   people.finish()
   if(stale&&!panorama&&!sky.skyMode.value&&!sky.bankHeight.value&&performance.now()-moved<250)return background.direct(scene,overlay,camera)
   if(stale){background.capture(scene,camera);stale=false}
   renderer.render(overlay,camera)
  }
+ // The herd lies down at nightfall and gets up with the light.
+ const sleep=()=>{const v=Math.max(0,Math.min(1,(climate.dark.value-.35)/.35));return v*v*(3-2*v)}
  let pace=16.7,previousFrame=0
  function tick(t){
   frame=0
-  if(!climate.active()&&(paused||!climate.linked()&&!waves&&!plan.trips.length&&!plan.night.trips.length&&!plan.posts.size&&!diners.length&&!springs.length&&!rounds.length&&!wetness))return
+  if(!climate.active()&&(paused||!climate.linked()&&!waves&&!plan.trips.length&&!plan.night.trips.length&&!plan.posts.size&&!diners.length&&!springs.length&&!rounds.length&&!wetness&&!animals.length))return
   frame=requestAnimationFrame(tick)
   // Figures move at 60 fps while frames keep pace, and fall back to
   // 30 fps on a loaded or hot machine. The town stays cached.
@@ -822,7 +829,9 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   // A live backdrop filter can cost more than the cached city on a
   // constrained compositor. Retain the gradients and drop only the blur.
   const sunlight=climate.linked()&&!paused&&camera.zoom>.245&&climate.dark.value<.5&&!heat
-  const interval=!visible&&climate.slow()?48:visible||climate.active()?(pace>20?32:15):sunlight?31:waves?48:100
+  // A stroll reads well at 30 frames a second when nobody else is about.
+  const people=visible-grazing
+  const interval=!people&&climate.slow()?48:!people&&grazing&&!climate.active()?32:people||climate.active()?(pace>20?32:15):sunlight?31:waves?48:100
   if(t-last<interval)return
   const dt=last?Math.min(.125,(t-last)/1000):0
   last=t
@@ -830,6 +839,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   if(waves)surf.step(t)
   if(climate.active())climate.step(dt)
   if(!paused){
+   if(!calm)pastureTime+=dt*(1-sleep())
    const delta=dt*hoursPerSecond(game.pace,cycle)
    if(climate.linked()){
     if(climate.advance(delta,t,pace)){
@@ -896,6 +906,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
    records.push(snapshot())
    return true
   },
+  graze(list){animals=list;stale=true;if(list.length&&!frame)frame=requestAnimationFrame(tick)},
   overlay(key){
    if(key==='flow'){if(!heat||atlas.value)get('.density').click()}
    else{atlas.value=key;atlas.onchange()}
@@ -948,7 +959,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
    cancelAnimationFrame(frame);hud.remove();clearQuestions()
    if(pending)(idle?cancelIdleCallback:clearTimeout)(pending)
    for(const s of signs)s.label.remove()
-   sound?.dispose();people.dispose();background.dispose();climate.dispose();surf?.dispose()
+   sound?.dispose();people.dispose();herd.dispose();background.dispose();climate.dispose();surf?.dispose()
   }
  }
 }

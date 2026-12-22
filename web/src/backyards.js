@@ -48,10 +48,17 @@ function frontEdge(q,space){
  return d<1.4?best:-1
 }
 // Distance from p along t to the first lot that is not the house itself.
+// Gather the few lots along the way once, then walk past them.
 function room(space,p,t,self,limit){
+ const mid=move(p,t,limit/2),around=[]
+ space.near(mid,o=>{
+  if(o.l.i===self||!o.road&&!o.l.free)return
+  if(distance(o.l,mid)<=limit/2+(o.r??=Math.max(...o.q.map(v=>distance(v,o.l))))+.05)around.push(o)
+ })
+ if(!around.length)return {d:limit+1,house:false}
  for(let s=.04;s<=limit;s+=.05){
   const x=move(p,t,s)
-  const hit=space.near(x,o=>o.l.i!==self&&o.l.free&&inside(o.q,x)||o.road&&o.l.i!==self&&inside(o.q,x))
+  const hit=around.find(o=>inside(o.q,x))
   if(hit)return {d:s,house:!hit.road}
  }
  return {d:limit+1,house:false}

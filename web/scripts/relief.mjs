@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict'
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright')
 const browser=await chromium.launch({args:['--enable-gpu','--use-angle=metal','--ignore-gpu-blocklist']})
-const page=await browser.newPage({viewport:{width:1280,height:830}})
+// Wide enough to keep every stroke clear of the tool card on the left.
+const page=await browser.newPage({viewport:{width:1560,height:830}})
 const errors=[]
 page.on('pageerror',e=>errors.push(e.message))
 page.on('console',m=>{if(m.type()==='error'){console.log(m.text().slice(0,1250));errors.push(m.text().slice(0,110))}})
