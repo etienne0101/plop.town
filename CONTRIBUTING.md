@@ -30,7 +30,7 @@ The baseline is the December 16, 2026 local build at 9275a63 with Node 22.23.2. 
 |---|---:|---:|
 | All local build files | 2.76 MB | 6 MB |
 | All files compressed individually with gzip | 0.99 MB | 2 MB |
-| JavaScript gzip | 0.67 MB | 0.90 MB |
+| JavaScript gzip | 0.67 MB | 0.91 MB |
 | Building parts | 52,669 | 58,000 |
 | Additional geometry vertices | 7,368 | 8,200 |
 | Dense town model, Node heap and buffers | 58 MB | 75 MB |
