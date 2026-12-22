@@ -1,6 +1,7 @@
 // True local solar time (no time zones or daylight saving). Declination
 // and sunrise correction from NOAA Global Monitoring Laboratory:
 // https://gml.noaa.gov/grad/solcalc/solareqns.PDF
+import {language} from './labels.js'
 const rad=Math.PI/180,dayMs=86400000
 const clamp=x=>Math.max(0,Math.min(1,x))
 export function calendar(g,language){
@@ -35,7 +36,7 @@ export function solarPosition(latitude,declination,hour,out={}){
  out.warm=clamp(1-Math.abs(altitude-3)/18)*(1-dark)
  return out
 }
-export function clockText(hour){
+export function clockText(hour,locale=language){
  const min=Math.round(hour*60)%1440
- return String(Math.floor(min/60)).padStart(2,'0')+' h '+String(min%60).padStart(2,'0')
+ return String(Math.floor(min/60)).padStart(2,'0')+(locale==='fr'?' h ':':')+String(min%60).padStart(2,'0')
 }

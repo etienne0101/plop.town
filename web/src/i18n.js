@@ -3,7 +3,11 @@ import en from './en.json' with {type:'json'}
 import {language} from './labels.js'
 export {language}
 const escapePattern=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
-const phrases=Object.keys(en).sort((a,b)=>b.length-a.length).map(escapePattern)
+// These French words are also ordinary English words. Only translate them as
+// a label or a quantity, so "Sign in or create" never becomes "Sign in gold create".
+const end='(?=\\s*(?:$|[,.;:·/)]))'
+const homographs={Or:'Or'+end,or:'(?<=\\d\\s)or'+end,Route:'Route'+end}
+const phrases=Object.keys(en).sort((a,b)=>b.length-a.length).map(key=>homographs[key]??escapePattern(key))
 const pattern=new RegExp('(?<!\\p{L})(?:'+phrases.join('|')+')(?!\\p{L})','gu')
 export const translate=s=>language==='fr'?s:s.replace(pattern,key=>en[key])
 

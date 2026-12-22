@@ -9,7 +9,7 @@ export function cloudPanel(host,g,current,save){
  host.translate=false
  let cleanup,epoch=0
  const $=q=>host.querySelector(q)
- const fail=()=>{if($('output'))$('output').textContent=tr('Action impossible. Vérifie la connexion et les droits.','Check your connection and permissions.')}
+ const fail=()=>{if($('output'))$('output').textContent=tr('Action impossible. Vérifiez la connexion et les droits.','Check your connection and permissions.')}
  async function render(){
   cleanup?.();cleanup=null
   const n=++epoch
@@ -134,11 +134,11 @@ export function cloudPanel(host,g,current,save){
 async function sharing(area,g,current,save){
  area.className='card'
  area.innerHTML=`<h2>${tr('Visite en direct','Live visit')}</h2>
- <p>${tr('Toute personne avec le lien pourra explorer cette ville et son emplacement en lecture seule. Les changements sont transmis après chaque sauvegarde tant que tu es connecté.','Anyone with the link can explore this town and its location in read-only mode. Saves update the visit while you are signed in.')}</p>
+ <p>${tr('Toute personne avec le lien pourra explorer cette ville et son emplacement en lecture seule. Les changements sont transmis après chaque sauvegarde tant que vous êtes connecté.','Anyone with the link can explore this town and its location in read-only mode. Saves update the visit while you are signed in.')}</p>
  <select aria-label="${tr('Ville','Town')}"></select><div class="cloud-row"></div><output role="status"></output>`
  const select=area.querySelector('select'),row=area.querySelector('div'),status=area.querySelector('output')
  for(const c of g.camps)select.add(new Option(cityName(c),select.length,false,c===current))
- if(!select.length){status.textContent=tr('Crée une ville pour commencer.','Found a town first.');return}
+ if(!select.length){status.textContent=tr('Créez une ville pour commencer.','Found a town first.');return}
  async function update(action){
   select.disabled=true;row.replaceChildren();status.textContent='…'
   try{
@@ -191,7 +191,7 @@ async function users(area,page=1){
   }else form.onsubmit=e=>{e.preventDefault();act('add')}
   if(u.id){
    const del=document.createElement('button');del.type='button';del.textContent=tr('Supprimer','Delete')
-   del.onclick=()=>{if(confirm(tr('Supprimer définitivement ','Permanently delete ')+u.email+' ?'))act('delete')}
+   del.onclick=()=>{if(confirm(tr('Supprimer définitivement ','Permanently delete ')+u.email+tr(' ?','?')))act('delete')}
    form.append(del)
   }
  }
