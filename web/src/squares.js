@@ -139,9 +139,10 @@ export function benchAt(grid,cells,i){
 }
 
 // tree(x, z), when given, replaces the default street tree.
-export function furnish(grid,cells,i,place,tree){
+export function furnish(grid,cells,i,place,tree,keep){
  for(const {type,side,a,b,color,dining,at,roman} of furniture(grid,cells,i)){
   const [x,z]=at??offset(side,a,b)
+  if(keep&&!keep(x,z))continue
   const angle=[Math.PI/2,0,-Math.PI/2,Math.PI][side]
   const part=(k,u,h,v,w,t,d,c)=>{
    const [dx,dz]=offset(side,u,v)

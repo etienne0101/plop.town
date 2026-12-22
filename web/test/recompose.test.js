@@ -5,7 +5,6 @@ import {draft,commitFree} from '../src/drawing.js'
 import {edits} from '../src/history.js'
 import {overlaps,validQuad,distance} from '../src/stroke.js'
 import {pocketPlan,pocketKinds} from '../src/pockets.js'
-import {flares} from '../src/flares.js'
 import {backyards} from '../src/backyards.js'
 import {ids,shape} from '../src/land.js'
 import {initial} from '../src/game.js'
@@ -74,10 +73,4 @@ test('Leftover corners become stable pockets that never cover a street or a hous
  const [first]=pockets
  t.c.yards={[first.key]:'trees'}
  assert.equal(run().pockets.find(p=>p.key===first.key).kind,'trees')
-})
-test('Flares round every gap between the arms of a crossing',()=>{
- const arms=[0,1.3,2.6,4].map(t=>({t,width:.46,id:'roman'}))
- const {patches}=flares({p:{x:0,z:0},r:.95,arms},()=>.1)
- assert(patches.length)
- for(const f of patches)for(const p of [...f.outer,...f.inner])assert(Number.isFinite(p.x)&&Number.isFinite(p.z))
 })

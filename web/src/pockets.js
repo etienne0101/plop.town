@@ -28,7 +28,7 @@ function signed(x,z,q){
  return Math.abs(sides)>=q.length-.5?-d:d
 }
 // Streets, buildings, projects and drawn gardens bound the free ground.
-function obstacles(grid,cells,yards,nodes){
+function obstacles(grid,cells,yards,nodes,aprons){
  const out=[]
  const add=(q,road,ban=0,ring=null)=>{
   let x=0,z=0,r=0,sig=road?7:3
@@ -45,6 +45,8 @@ function obstacles(grid,cells,yards,nodes){
  }
  for(const list of [yards.plots,yards.fronts,yards.paving])for(const {quad} of list)add(quad,false)
  for(const node of nodes)if(node.r>=.3)add([node.p],true,0,node.r+.11)
+ // Rounded kerbs reach a little beyond the plots at each junction.
+ for(const t of aprons)add(t,true)
  return out
 }
 function field(tx,tz,list,sample,wet){
@@ -89,10 +91,10 @@ function field(tx,tz,list,sample,wet){
  return cells
 }
 // A generator, so that a large town spreads its first pass over frames.
-export function* pocketPlan(grid,camp,yards,nodes,sample,cache){
+export function* pocketPlan(grid,camp,yards,nodes,sample,cache,aprons=[]){
  const {cells}=camp,choices=camp.yards??{}
  const buckets=new Map()
- for(const o of obstacles(grid,cells,yards,nodes)){
+ for(const o of obstacles(grid,cells,yards,nodes,aprons)){
   const reach=o.r+cap
   for(let j=Math.floor((o.z-reach)/tile);j<=Math.floor((o.z+reach)/tile);j++)for(let i=Math.floor((o.x-reach)/tile);i<=Math.floor((o.x+reach)/tile);i++){
    const k=(i+64)*128+j+64

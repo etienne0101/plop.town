@@ -2,7 +2,24 @@
 // and pricing function. Trying a second interpretation must never edit a town.
 import {distance,heading,move,turn,project} from './stroke.js'
 
-export function resolveIntent(options,previous){
+// Where a proposal stands, to compare it with the one shown just before.
+export function standing(d){
+ const all=d.good?.length?d.good:d.bad
+ if(!all?.length)return
+ let x=0,z=0
+ for(const q of all)for(const p of q){x+=p.x;z+=p.z}
+ const n=all.reduce((n,q)=>n+q.length,0)
+ return {x:x/n,z:z/n}
+}
+export function resolveIntent(options,previous,tip){
+ // Between two readings that fit about as well, stay with the one already
+ // under the pointer: a preview should follow the hand, not leap around it.
+ const last=previous?.intent,moved=last?.tip&&tip?distance(last.tip,tip):Infinity
+ const leap=d=>{
+  if(!last?.at||moved>.9||d.error)return 0
+  const at=standing(d)
+  return at?Math.min(.34,.45*Math.max(0,distance(at,last.at)-moved-.12)):0
+ }
  let best,score=-Infinity
  for(const {kind,miss=0,regularity=1,plan} of options){
   const fit=regularity-miss+(kind===previous?.intent?.kind ? .12 : 0)
@@ -10,7 +27,7 @@ export function resolveIntent(options,previous){
   const d=plan()
   if(!d)continue
   const blocked=d.bad.length/Math.max(1,d.good.length+d.bad.length)
-  const value=fit-(d.error?100:0)-blocked*2-(d.alternative ? .16 : 0)
+  const value=fit-(d.error?100:0)-blocked*2-(d.alternative ? .16 : 0)-leap(d)
   if(value<=score)continue
   score=value
   d.intent={kind,score,miss}

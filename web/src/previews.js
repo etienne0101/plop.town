@@ -234,58 +234,80 @@ function lane(c,id,profile,x0,x1,y0,y1,z=0){
 }
 const wide=id=>id==='boulevard'?3:id==='path'||id==='pedestrian'?1.5:2.1
 // A street in front of a row in the local style, with what its profile adds.
+// The street itself fills the picture: its surface, kerbs, planting and
+// people. Buildings belong to other buttons.
 function street(c,id,profile=0){
  ground(c)
- const w=wide(id),y0=5.1-w/2,y1=5.1+w/2,shops=profile===1&&['pedestrian','roman'].includes(id)
- house(c,.7,.8,2.5,2.1,2.5,{along:'x'})
- house(c,3.2,.8,2.1,2.1,3.2,{along:'x'})
- house(c,5.3,.8,2.1,2.1,2.2,{along:'x'})
- if(shops)for(const [x,l,color] of [[.8,2.2,0xc9503f],[3.3,1.9,0x3d7a6b],[5.4,1.9,0xc58a2c]])awning(c,x,2.9,l,1.2,color)
+ const w=Math.min(3.6,wide(id)*1.55),y0=4-w/2,y1=4+w/2,stone=light(paving.avenue,.35),kerb=id==='path'||id==='pedestrian'?0:.62
+ const shops=profile===1&&['pedestrian','roman'].includes(id),back=y0-kerb,front=y1+kerb
+ // Planting behind the street comes first, so it stays behind.
+ const line=(n,y,s,kind)=>{for(let k=0;k<n;k++)tree(c,(k+.5)*8/n,y,s,kind)}
+ if(id==='avenue')line(4,back-.35,profile===2?1.05:.72)
+ else if(id==='path'&&profile===1)for(let x=.4;x<8;x+=.75)bush(c,x,back-.25,undefined,2.6)
+ else if(id==='path'&&profile===2)line(4,back-.6,.7,'round')
+ else if(!shops&&id!=='boulevard'){tree(c,1.1,back-1,.85);bush(c,3.2,back-.6);tree(c,6.4,back-.9,.75)}
+ if(shops)for(const [x,color] of [[.7,0xc9503f],[3.2,0x3d7a6b],[5.7,0xc58a2c]]){
+  c.box(x,back-.75,0,1.6,.5,.7,0xb98a5a);flowers(c,x+.1,back-.65,1.3,.3,5)
+  for(const u of [0,1.6])c.line([[x+u,back-.2,0],[x+u,back-.2,1.5]],0x6b5545,1)
+  awning(c,x-.1,back-.85,1.8,1.35,color)
+ }
+ if(kerb){
+  for(const y of [back,y1]){
+   c.flat(0,y,0,8,kerb,stone)
+   for(let x=.5;x<8;x+=.8)c.line([[x,y,0],[x,y+kerb,0]],dark(stone,.14),.5)
+  }
+ }
  lane(c,id,profile,0,8,y0,y1)
+ // A crossing where people step over the carriageway.
+ if(['roman','avenue','boulevard'].includes(id)&&!shops)for(let y=y0+.16;y<y1-.2;y+=.48)c.flat(6.1,y,0,.85,.24,0xfff8e8)
  if(id==='path'){
-  if(profile===1)for(let x=.4;x<8;x+=.75){bush(c,x,y0-.2,undefined,2.6);bush(c,x+.2,y1+.3,undefined,2.8)}
-  else if(profile===2)for(let k=0;k<4;k++){tree(c,1+k*2,y1+.6,.72,'round');c.dot(.8+k*2,y1+.5,1,1,0xd9483b);c.dot(1.2+k*2,y1+.6,1.25,1,0xd9483b)}
-  else{bush(c,1,y1+.9);tree(c,6.6,y1+1,.8)}
+  if(profile===1)for(let x=.6;x<8;x+=.75)bush(c,x,y1+.3,undefined,2.8)
+  else if(profile===2)for(let k=0;k<4;k++){tree(c,1+k*2,y1+.7,.72,'round');c.dot(.8+k*2,y1+.6,1,1,0xd9483b);c.dot(1.2+k*2,y1+.7,1.25,1,0xd9483b)}
+  else{bush(c,1,y1+.9);tree(c,6.6,y1+1,.8);flowers(c,3,y1+.6,2,.8,6)}
  }
  if(id==='avenue')for(let k=0;k<4;k++){
   const s=profile===2?1.15:.8
-  if(profile===1)flowers(c,k*2+.2,y1+.15,1.4,.6,7)
-  else tree(c,1+k*2,y1+.6,s)
+  if(profile===1)flowers(c,k*2+.2,front+.15,1.4,.6,7)
+  else tree(c,1+k*2,front+.4,s)
  }
  if(id==='boulevard'){
-  if(profile===1)flowers(c,.3,y0+w*.42,7.4,w*.16,18)
-  else if(!profile)for(let k=0;k<4;k++)tree(c,1+k*2,5.1,.7)
-  else for(let k=0;k<4;k++)bush(c,1+k*2,y1+.35)
+  if(profile===1)flowers(c,.3,y0+w*.42,5.4,w*.16,16)
+  else if(!profile)for(let k=0;k<3;k++)tree(c,1+k*2,4,.7)
+  else for(let k=0;k<4;k++)bush(c,1+k*2,front+.35)
  }
  if(id==='cycleway')for(const x of profile?[2,5.4]:[3.6]){
-  for(const u of [0,.75])c.out.push('<circle cx="'+c.P(x+u,5.1)[0]+'" cy="'+n1(c.P(x+u,5.1)[1]-1.8)+'" r="1.9" fill="none" stroke="#2e3c4d" stroke-width=".8"/>')
-  person(c,x+.36,5,0x2f6fb5)
+  for(const u of [0,.75])c.out.push('<circle cx="'+c.P(x+u,4)[0]+'" cy="'+n1(c.P(x+u,4)[1]-1.8)+'" r="1.9" fill="none" stroke="#2e3c4d" stroke-width=".8"/>')
+  person(c,x+.36,3.9,0x2f6fb5)
  }
  if(id==='pedestrian'&&profile===2){
   for(let x=.6;x<8;x+=1.7)c.line([[x,y1,0],[x,y1,1.7]],0x55606b,1.2)
-  c.poly([[.2,y0,1.9],[7.8,y0,1.9],[7.8,5.1,2.5],[.2,5.1,2.5]],0xa8c8d2,' opacity=".6"')
-  c.poly([[.2,y1,1.8],[7.8,y1,1.8],[7.8,5.1,2.5],[.2,5.1,2.5]],0xbfdce3,' opacity=".72"')
-  for(let x=.2;x<8;x+=1.52)c.line([[x,y1,1.8],[x,5.1,2.5]],0x55606b,.7)
+  c.poly([[.2,y0,1.9],[7.8,y0,1.9],[7.8,4,2.5],[.2,4,2.5]],0xa8c8d2,' opacity=".6"')
+  c.poly([[.2,y1,1.8],[7.8,y1,1.8],[7.8,4,2.5],[.2,4,2.5]],0xbfdce3,' opacity=".72"')
+  for(let x=.2;x<8;x+=1.52)c.line([[x,y1,1.8],[x,4,2.5]],0x55606b,.7)
  }
- if(id==='roman'&&profile===2)for(let k=0;k<3;k++){tree(c,1.4+k*2.6,y1+.55,.8);c.box(2.4+k*2.6,y1+.35,.25,.9,.25,.12,0x8a5a37)}
- if(id==='roman'&&profile===3)for(let x=0;x<8;x+=.5)c.line([[x,y1,0],[x,y1,.62]],0xefe4cf,1.3)
- if(id==='roman'&&profile===3)c.line([[0,y1,.66],[8,y1,.66]],0xfaf2e0,2)
- if(shops||id==='pedestrian'&&!profile){person(c,2.4,5);person(c,5.7,5.3,0xb5523f)}
+ if(id==='roman'&&profile===2)for(let k=0;k<3;k++){tree(c,1.4+k*2.6,front+.35,.8);c.box(2.4+k*2.6,front+.2,.25,.9,.25,.12,0x8a5a37)}
+ if(id==='roman'&&profile===3){
+  for(let x=0;x<8;x+=.5)c.line([[x,front,0],[x,front,.62]],0xefe4cf,1.3)
+  c.line([[0,front,.66],[8,front,.66]],0xfaf2e0,2)
+ }
+ if(shops){table(c,1.4,y1-.2);table(c,4.6,y1-.1,0x3d7a6b)}
+ if(shops||id==='pedestrian'&&!profile){person(c,2.4,4);person(c,5.7,4.3,0xb5523f)}
+ else if(id==='roman'||id==='boulevard')person(c,6.5,y0+.7,0xb5523f)
 }
 function stairs(c){
  const soil=c.look.soil,color=paving.pedestrian,top=2.7,at=x=>top*(1-x/8)
  c.poly([[0,8,top],[8,8,0],[8,8,-.5],[0,8,-.5]],dark(soil,.3))
  c.right(8,0,8,-.5,.5,dark(soil,.42))
  c.poly([[0,0,top],[8,0,0],[8,8,0],[0,8,top]],soil)
- for(const [x,h] of [[.5,1.6],[3,1.7],[5.5,1.9]])c.lift(at(x+1.9),()=>house(c,x,1,1.9,1.8,h,{along:'x',floors:1}))
+ for(const [x,y,s] of [[1.4,1.4,.9],[4.2,1.1,.8],[6.4,1.6,.7]])c.lift(at(x),()=>tree(c,x,y,s))
  for(let k=0;k<10;k++){
   const x=k*.8,z=at(x+.8)
-  c.flat(x,4,z+.27,.8,2.1,k%2?color:light(color,.12))
-  c.right(x+.8,4,2.1,z,.27,dark(color,.28))
+  c.flat(x,2.7,z+.27,.8,2.9,k%2?color:light(color,.12))
+  c.right(x+.8,2.7,2.9,z,.27,dark(color,.28))
  }
- for(const y of [4,6.1])c.line([[0,y,top+.75],[8,y,.75]],dark(c.look.trim,.1),1.1)
- bush(c,7,7.3);c.lift(at(2),()=>tree(c,2,7.2,.75))
- c.lift(at(4.3)+.2,()=>person(c,4.3,5,0xb5523f))
+ for(const y of [2.7,5.6])c.line([[0,y,top+.75],[8,y,.75]],dark(c.look.trim,.1),1.1)
+ bush(c,7,7);c.lift(at(2),()=>tree(c,2,7,.75))
+ c.lift(at(4.3)+.2,()=>person(c,4.3,4.2,0xb5523f))
 }
 function water(c,fill=0x5fa9c4){
  c.poly([[2.2,8,0],[5.8,8,0],[5.8,8,-.5],[2.2,8,-.5]],dark(fill,.25))
@@ -341,8 +363,10 @@ function tunnel(c,id='roman',profile=0){
 }
 function square(c,id='pedestrian'){
  ground(c)
- house(c,.4,.4,2.6,1.7,3,{along:'x'});house(c,3,.4,2.3,1.7,2.3,{along:'x'})
- house(c,5.3,.4,2.2,1.7,2.8,{along:'x'})
+ tree(c,1.3,1.6,.85);bush(c,2.6,1.1);tree(c,6.8,1.5,.8)
+ // Four arms open into the square.
+ const arm=paving[id]??paving.pedestrian
+ c.flat(3.4,0,0,1.2,8,arm)
  lane(c,id,0,0,8,4.3,5.5)
  c.disc(4,4.9,0,2.5,light(paving[id]??paving.pedestrian,.18))
  for(const r of [1.9,1.25])c.disc(4,4.9,0,r,light(paving[id]??paving.pedestrian,.1),' stroke="'+hex(dark(paving.pedestrian,.12))+'" stroke-width=".6"')
