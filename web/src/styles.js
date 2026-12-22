@@ -31,6 +31,7 @@ const palette={
  quebec:['Maison québécoise en pierre',0xc9b9a0,0x64757b,0x7b3025,.49,'quebec',true],
  cottage:['Maison à clin',0xe8d6a9,0x49535c,0x345d58,.43,'board',true],
  cabin:['Chalet de bois',0x9a613d,0x54463b,0x583727,.39,'log',true],
+ westcoast:['Chalet de la côte Ouest',0xb5774a,0x39434a,0x4a3527,.42,'log',true],
  maritime:['Bardeaux des Maritimes',0x648396,0x444651,0xffedcb,.52,'board',true],
  prairie:['Ferme des Prairies',0xe6d7b7,0x87412f,0x664735,.42,'board',true],
  adobe:['Adobe et terre cuite',0xd5a277,0x9c4832,0x684034,.17,'lime',false],
@@ -51,13 +52,13 @@ const families={
  IT:{alpine:'AO BZ TN SO BL VB',ligure:'GE SV SP IM',po:'MI BO PD CR LO MN MO VR TV RO FE PR PC RE RA BS BG VA PV TO VI MB VE NO',apulia:'LE BR FG BA BT TA',provence:'PA ME CT AG TP SR NA SA',tuscan:''},
  DE:{bavaria:'BY',baltic:'HH HB SH NI MV',brique:'BB BE',danube:'SN ST',fachwerk:''},
  ES:{basque:'SS VI BI NA',breton:'PO C LU OR O',catalan:'GI L T B',south:'GR SE CO AL CA H MA J CE ML',provence:'V CS A PM MU',castile:''},
- CA:{quebec:'QC',maritime:'NS NL NB PE',prairie:'SK AB MB',cottage:'ON',cabin:''},
- US:{maritime:'ME MA RI',adobe:'AZ NM CA NV',creole:'LA FL MS AL SC GA',cabin:'WA OR ID AK MT CO WY VT NH MN WI MI',prairie:'ND SD NE IA KS OK',cottage:''}
+ CA:{quebec:'QC',maritime:'NS NL NB PE',prairie:'SK AB MB',cottage:'ON',westcoast:'BC',cabin:''},
+ US:{maritime:'ME MA RI',adobe:'AZ NM CA NV',creole:'LA FL MS AL SC GA',westcoast:'WA OR AK',cabin:'ID MT CO WY VT NH MN WI MI',prairie:'ND SD NE IA KS OK',cottage:''}
 }
 const countries={
  maghreb:'MA DZ TN LY EG SA AE OM JO',alpine:'CH LI AD',bavaria:'AT',brique:'BE',flamand:'NL',fachwerk:'LU',red:'NO SE FI IS FO DK',east:'LT LV EE RU BY UA PL',danube:'CZ SK HU SI HR RO MD RS BG BA ME AL MK XK',greek:'GR CY MT TR',england:'GB',thatch:'IE',tuscan:'SM VA MC',south:'PT',andes:'PE BO EC CL',adobe:'MX AR UY PY',creole:'BR CO VE GY SR BZ CR CU DO SV GT HT HN NI PA BS JM TT BB GD LC VC DM AG KN PR',cabin:'GL'
 }
-const variants={red:'fjord cabin',maghreb:'south savanna',savanna:'thatch local',paris:'loire flamand',flamand:'brique paris',brique:'flamand paris',quebec:'cottage cabin',cottage:'cabin maritime',cabin:'cottage prairie',maritime:'cottage cabin',prairie:'cabin cottage',loire:'normand provence paris',alpine:'bavaria breton',alsace:'fachwerk loire',provence:'tuscan south',po:'tuscan alpine',baltic:'fachwerk flamand',bavaria:'fachwerk alpine',basque:'catalan castile',south:'castile catalan',breton:'normand loire',fachwerk:'bavaria baltic',tuscan:'po ligure',castile:'south catalan',creole:'cottage adobe',jp:'okinawa hokkaido',hokkaido:'jp cabin',okinawa:'jp hokkaido'}
+const variants={red:'fjord cabin',maghreb:'south savanna',savanna:'thatch local',paris:'loire flamand',flamand:'brique paris',brique:'flamand paris',quebec:'cottage cabin',cottage:'cabin maritime',cabin:'cottage westcoast prairie',westcoast:'cabin cottage',maritime:'cottage cabin',prairie:'cabin cottage',loire:'normand provence paris',alpine:'bavaria breton',alsace:'fachwerk loire',provence:'tuscan south',po:'tuscan alpine',baltic:'fachwerk flamand',bavaria:'fachwerk alpine',basque:'catalan castile',south:'castile catalan',breton:'normand loire',fachwerk:'bavaria baltic',tuscan:'po ligure',castile:'south catalan',creole:'cottage adobe',jp:'okinawa hokkaido',hokkaido:'jp cabin',okinawa:'jp hokkaido'}
 // Decode only polygons intersecting the requested point. Older
 // cached copies of the region file still contain coordinate arrays.
 export function ring(encoded){

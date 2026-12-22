@@ -39,7 +39,20 @@ const sharedSimulation={
  }
 }
 
+// Shader source is text to the minifier. Drop its comments and indentation
+// from the build, keeping every line break for the preprocessor.
+const compactShaders={
+ name:'compact-shaders',enforce:'pre',apply:'build',
+ transform(code,id){
+  if(/\/three\/build\/three\.[a-z.]*js$/.test(id))return {code:code.replace(/\\n(?:\\t| )*\/\/(?:[^\\"`]|\\t)*(?=\\n)/g,'').replace(/\\n(?:\\t)+/g,'\\n'),map:null}
+  if(!/\/src\/[^/]+\.js$/.test(id))return
+  const out=code.replace(/`[^`]*`/g,text=>/\b(vec[234]|float|sampler2D)\b/.test(text)&&!/<\w+[ >]/.test(text.replace(/#include *<\w+>/g,'').replace(/<\w+ [\d(]/g,''))?
+   text.replace(/^[ \t]*\/\/.*\n/gm,'').replace(/[ \t]+\/\/ [^\n`]*$/gm,'').replace(/\n[ \t]+/g,'\n').replace(/\n{2,}/g,'\n'):text)
+  return out===code?undefined:{code:out,map:null}
+ }
+}
+
 export default defineConfig({
- build:{copyPublicDir:false,minify:'terser',terserOptions:{compress:{passes:2}}},
- plugins:[sharedSimulation,compactLabels,soundBank(),publicStories(),{name:'public-pages',configureServer:publicPages,configurePreviewServer:publicPages}]
+ build:{copyPublicDir:false,minify:'terser',terserOptions:{ecma:2020,module:true,compress:{passes:3},format:{comments:false}}},
+ plugins:[sharedSimulation,compactLabels,compactShaders,soundBank(),publicStories(),{name:'public-pages',configureServer:publicPages,configurePreviewServer:publicPages}]
 })

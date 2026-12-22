@@ -1,4 +1,5 @@
 import {fitPlot} from './plotFit.js'
+import {recompose,yielding,wedge,prow} from './recompose.js'
 import {terrace} from './roadside.js'
 import {wallPost,wallRun,sharedPost,clearEdge,kerbRun} from './edgeFit.js'
 import {isShop} from './commerce.js'
@@ -231,8 +232,22 @@ function zonePlots(path,ref,flexible){
  for(let j=0;j<depth;j++)for(let i=0;i<width;i++)shapes.push(box(normal(move(origin,t,i),t,j),t,1,1))
  return {width,depth,shapes}
 }
-const setback=(game,c,id)=>isShop(id)?0:gardenStyle(c.code,c.center?.[1],game.designs?.find(d=>d.id===c.style)??styles[c.style],id).front
+export const setback=(game,c,id)=>isShop(id)?0:gardenStyle(c.code,c.center?.[1],game.designs?.find(d=>d.id===c.style)??styles[c.style],id).front
+const inside=(q,p)=>q.every((a,k)=>{const b=q[(k+1)%4];return (b.x-a.x)*(p.z-a.z)-(b.z-a.z)*(p.x-a.x)>=0})
 export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
+ const d=sketch(game,c,grid,raw,t,sample,anchor)
+ if(!d.error||!d.obstacle||t.quads||t.rough||raw.length<2)return d
+ // What stands in the way can make room, once the player agrees.
+ const road=roads.includes(t.id)
+ if(!['Building in way','Street in way'].includes(d.obstacle)||!road&&!canArch({id:t.id}))return d
+ const next=sketch(game,c,grid,raw,{...t,rework:true},sample,anchor)
+ if(next.error||!next.free||next.work||next.tunnel||next.square||next.bad.length||!next.good.length)return d
+ const change=recompose(grid.space,next.good,road)
+ if(!change)return d
+ return {...next,refit:change.refit,remove:new Set([...next.remove,...change.remove]),rough:undefined,rework:true,
+  choice:{id:t.id,raw:raw.map(({x,z,i})=>({x,z,i})),rework:true},reason:road?change.remove.size?'Opens the block':'Reshapes the facades':'Replaces the street'}
+}
+function sketch(game,c,grid,raw,t,sample,anchor){
  const space=grid.space??=spatial(grid,c.cells)
  const {id,isolated,alt,rough}=t,first=raw[0],last=raw.at(-1),road=roads.includes(id)
  if(canArch({id})&&(raw.length===1||raw.length===2&&distance(first,last)<.14)&&c.field.water[raster(first.x,first.z)]&&!nearestBank(c,first))
@@ -241,6 +256,7 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
   if(!space.rings||space.squares!==c.squares)squareNodes(grid,c.squares,crossings(grid,c.cells))
   return proposal(game,c,grid,[last],{id:'pedestrian'},sample,null,'place')
  }
+ if(t.quads)return proposal(game,c,grid,raw,t,sample,null,'corner')
  const run=(mode,read,points=raw)=>proposal(game,c,grid,points,t,sample,anchor,mode,read)
  if(alt||rough||['bridge','quay','port','marina'].includes(id))return run()
  const near=closest(space,first,Math.max(t.magnet??0,anchor?.side?1.62:1.35))
@@ -277,6 +293,15 @@ export function draft(game,c,grid,raw,t,sample=()=>0,anchor){
   // that exact boundary. A drag or an off-centre tap stays free.
   if(house&&!isolated&&raw.length===1&&lot?.open&&!lot.free&&!c.cells[lot.i]&&distance(first,lot)<.24&&
      lot.neighbors.some(i=>i>=0&&i<grid.base&&c.cells[i]))offer('infill',1.9,()=>run('infill'))
+  // Tapping the sharp ground between two streets draws the building that
+  // belongs there, ending in a narrow prow on the crossing.
+  if(house&&!isolated&&raw.length===1&&!detached(id)&&!t.rework){
+   const place=wedge(space.nodes??[],first),lots=place?.node.arms.length>3?prow(place,setback(game,c,id)):[]
+   for(let n=lots.length;n;n--)if(distance(first,place.node.p)<3||lots.slice(0,n).some(q=>inside(q,first)))offer('prow',2.1-n*.01,()=>{
+    const d=proposal(game,c,grid,raw,{...t,quads:lots.slice(0,n),levels:2},sample,null,'corner')
+    if(!d.error&&!d.bad.length)return {...d,reason:'Corner building'}
+   })
+  }
   if(house&&!isolated&&base==='rectangle'){
    const control=streetBlock(space,read.control,setback(game,c,id))
    if(control)offer('block',1.8,()=>{
@@ -457,6 +482,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
    // A field gives way to a house built on it.
    if(canArch({id})&&o.cell.id==='pasture'&&o.cell.zone==null)return false
    if(wall&&o.cell.id==='wall'&&sharedPost(q,o))return false
+   if(t.rework&&yielding(o,road))return false
    if(!road||!o.road)return true
    // Opposing spokes can share the centre even with slight pointer
    // jitter. Parallel segments on the same side still conflict.
@@ -611,6 +637,8 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
     }
    }
   }
+ }else if(mode==='corner'){
+  shapes=t.quads
  }else if(mode==='infill'){
   shapes=[lot.corners]
  }else if(wall){
@@ -692,7 +720,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
    shapes=segments(path,{road:road||wall,isolated:isolated&&!wall,depth,width})
   }
  }
- if(!isolated&&!alt&&!t.rough&&!read?.closed&&!detached(id)&&canArch({id})&&mode!=='estate'&&mode!=='infill'&&shapes.length){
+ if(!isolated&&!alt&&!t.rough&&!read?.closed&&!detached(id)&&canArch({id})&&mode!=='estate'&&!['infill','corner'].includes(mode)&&shapes.length){
   // Move only exposed gables. Never pull a shared corner off a party wall.
   const ends=shapes.length===1?[0]:[0,shapes.length-1]
   for(const i of ends)for(const k of [1,3]){
@@ -791,6 +819,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
    if(apron)cell.apron=apron
   }
   if(joint)cell.h=joint.h
+  if(t.levels)cell.h=t.levels
   if(isolated&&mode!=='estate')cell.detached=true
   if(t.profile)cell.profile=t.profile
   if(t.finish)cell.finish=t.finish
@@ -814,7 +843,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   }
   while(i<j)bays[i++].apron.width=w
  }
- const count=road||wall?Math.ceil(good.reduce((s,q)=>s+distance(mix(q[0],q[3]),mix(q[1],q[2])),0)-.001):good.length*(joint?.h??1)
+ const count=road||wall?Math.ceil(good.reduce((s,q)=>s+distance(mix(q[0],q[3]),mix(q[1],q[2])),0)-.001):good.length*(joint?.h??t.levels??1)
  const plan={patch,count:!road?count:Math.max(0,count-Math.floor([...remove].reduce((n,i)=>n+distance(...grid.lots[i].corners),0)+.001))}
  const quote=quoteLine(game,c,id,plan)
  const projectPlan=zone&&{id,kind:t.kind,lots:Object.keys(lots).map(Number),width:area.width,depth:area.depth,days:Math.min(100,4+count),cost:quote.cost,done:0}

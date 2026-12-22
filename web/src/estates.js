@@ -60,17 +60,17 @@ export function turret(put,x,z,y,tiles,wall,trim,parapet,seed,form=0,pitch=.45,r
   const h=.17+pitch*(1.03+seed*.53)
   const bell=form===2||form===5
   if(bell){
-   part(3,.407,1.15,h*.58,tiles)
+   part(3,.42,1.24,h*.58,tiles)
    part(6,.407+h*.50,.48,h*.35,wall)
    part(6,.407+h*.78,.55,.04,trim)
-   part(form===2?10:1,.407+h*.81,.627,h*.56,tiles)
+   part(form===2?19:1,.407+h*.81,.68,h*.56,tiles)
   }else if(form===3){
-   part(8,.407,1.54,h*.52,tiles)
-   part(1,.407+h*.52,.72,h*.44,tiles)
+   part(8,.42,1.62,h*.52,tiles)
+   part(1,.42+h*.51,.72,h*.44,tiles)
   }else if(form===4){
-   part(10,.407,1.14,h*.63,tiles)
-   part(10,.407+h*.27,.87,h*.84,tiles)
-  }else part(form===1?1:10,.407,1.12,h,tiles)
+   part(19,.42,1.24,h*.6,tiles)
+   part(19,.42+h*.2,.72,h*.86,tiles)
+  }else part(form===1?1:19,.42,form===1?1.1:1.24,h,tiles)
   const tip=.407+h*(bell?1.32:form===4?1.05:.93)
   part(6,tip,.032,.185,trim)
   part(5,tip+.155,.081,.096,gold)
@@ -87,6 +87,6 @@ export function bartizan(put,x,z,y,h,tiles,wall,trim,form=0,pitch=.45){
   put(0,x+.162*Math.sin(a),y+h+.015,z+.162*Math.cos(a),.047,.118,.02,0x2f3334,a)
  }
  const rise=.095+pitch*(.5+.1*(form%3))
- part([1,3,5].includes(form)?1:10,h+.214,.449,rise,tiles)
+ part([1,3,5].includes(form)?1:19,h+.214,.47,rise,tiles)
  part(5,h+.192+rise,.058,.086,0xe9b758)
 }

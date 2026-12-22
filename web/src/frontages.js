@@ -2,9 +2,10 @@
 export function frontage(detail,pane,paris,flemish,level,height,wall,rich,corner){
  const iron=0x29373d,stone=paris?0xe6d4b7:0xe5c996
  if(corner){
-  const x=corner*.44
-  detail(x,.015,.092,.464,.067,stone,.526)
-  detail(x,.426,.122,.053,.091,stone,.532)
+  // Both façades overlap here, so the corner reads as one solid pier.
+  const x=corner*.474
+  detail(x,.015,.13,.464,.06,stone,.509)
+  detail(x,.426,.16,.053,.09,stone,.509)
  }
  if(paris||flemish){
   detail(0,.454,1.005,.046,.094,stone,.514)

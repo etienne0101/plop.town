@@ -1,14 +1,18 @@
 import {borders,contact} from './plotFit.js'
 import {drawApron,shore} from './shoreBuilding.js'
-import {draft,farmAccess} from './drawing.js'
+import {draft,farmAccess,detached,setback} from './drawing.js'
 import {append,appendRoad,distance} from './stroke.js'
 import {demonstrate,hints,roadSurface,yardSurface} from './drawView.js'
+import {wedge,prow} from './recompose.js'
+import {pocketPlan,pocketKinds,doorPaths} from './pockets.js'
+import {pocketSurface,furnishPocket} from './pocketView.js'
 import {reshapeCourt} from './courtDrawing.js'
 import {forecourtMaterial,backyards,gardenStyle,courtKinds} from './backyards.js'
 import {label} from './labels.js'
 import {icon} from './hud.js'
 import {lookout,opening} from './lookout.js'
 import {designFor,tierFor} from './designs.js'
+import {landforms} from './landforms.js'
 import {escarpments} from './escarpment.js'
 import {scenery} from './scenery.js'
 import {groundProfile} from './foundations.js'
@@ -103,6 +107,8 @@ function dune(){
  geo.setIndex(indices);geo.computeVertexNormals()
  return geo
 }
+// Flared roof of a round tower: smooth from the eaves to the finial.
+const spire=()=>new T.LatheGeometry([[.3,-.5],[.5,-.5],[.485,-.46],[.38,-.29],[.25,-.02],[.12,.27],[0,.5]].map(p=>new T.Vector2(...p)),14)
 function archPanel(round=false){
  const shape=new T.Shape()
  const w=round?.5:.39,angle=round?0:.67
@@ -228,7 +234,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  shapes.push(prism)
  shapes.push(new T.IcosahedronGeometry(.5,0),new T.CylinderGeometry(.5,.5,1,16),
   new T.TorusGeometry(.433,.066,5,20),new T.CylinderGeometry(.32,.5,1,4).rotateY(Math.PI/4),new T.PlaneGeometry(),
-  new T.ConeGeometry(.5,1,7),new T.CylinderGeometry(.5,.5,1,6),sandstone(0),sandstone(1),sandstone(2),new T.PlaneGeometry(),dune(),archPanel(),archPanel(true))
+  new T.ConeGeometry(.5,1,7),new T.CylinderGeometry(.5,.5,1,6),sandstone(0),sandstone(1),sandstone(2),new T.PlaneGeometry(),dune(),archPanel(),archPanel(true),spire())
  const futureLawn=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.67})
  const lawn=gardenMaterial(paint)
  const mat=new T.MeshLambertMaterial()
@@ -428,6 +434,9 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  })
  const links=new Set(site.bridges.flat())
  const trees=[],rockSites=new Set()
+ if(relief.ice)scape.frozen=true
+ const forms=preview?null:landforms({camp,scape,mask,sample,terrain,parent:scene,grid,anchor})
+ const groundAt=forms?.sandy?(x,z)=>sample(x,z)+forms.at(x,z):sample
  const karst=!preview&&scape.id==='mediterranean'?limestoneSites(grid,scape,links,grid.lots[grid.hubs[0]],field.h):null
  if(!preview)for(const lot of grid.lots){
   if(lot.i>=grid.base)break
@@ -443,12 +452,15 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    !mask[r]&&rand(r+374)<.048&&slopeRock(scape,camp,r,rand))
   if(rock?.grade>.62&&scape.near[r]>=2)continue
   if(rock)rockSites.add(r)
+  // Continuous walls replace the separate blocks of a sea cliff.
+  if(rock&&forms?.covers(rock.x,rock.z))continue
   const plants=rock?[rock]:rockSites.has(r)?[]:plantsFor(scape,lot,r,rand(i+7),field.h)
   if(!plants.length)continue
   const near=new Set(corners.flatMap(v=>v.faces))
   // Keep long wings out of water and clear the entire ridge when a
   // player builds on it, including the lots beyond the first ring.
   if(plants[0].relief==='dunes'){
+   if(forms)continue
    const p=plants[0],radius=Math.ceil((1.65+1.2*p.seed)*p.s)
    for(let a=-radius;a<=radius;a++)for(let b=-radius;b<=radius;b++){
     const other=grid.lotAt(lot.col+a,lot.row+b)
@@ -484,6 +496,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   for(const [i,id] of occupied)if(next.get(i)!==id)for(const t of treeTiles.get(i)??[])dirtyForest.add(t)
   for(const [i,id] of next)if(occupied.get(i)!==id)for(const t of treeTiles.get(i)??[])dirtyForest.add(t)
   occupied=next
+  forms?.clear(occupied)
  }
  // The whole map keeps cheap silhouettes. Only materialise the nearby
  // crowns, branches and scree. A second radius keeps panning across a
@@ -523,7 +536,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    const emit=(shape,x,y,z,w,h,d,color,angle,roll,detail,stone=false)=>{
     // Fractional tags share the existing lot attribute. Values below .5
     // preserve the integer land-use lookup even on a large map.
-    if(!sways&&!grass&&!stone&&detail==='near'&&w<.5)y=Math.min(y,sample(x,z)-h*.28)
+    if(!sways&&!grass&&!stone&&detail==='near'&&w<.5)y=Math.min(y,groundAt(x,z)-h*.28)
     if(detailed||detail==='far')real.add(shape,x,y,z,w,h,d,color,angle,roll,-2-i-(stone?.25:grass?.375:0),detail)
    }
    for(const p of plants){
@@ -531,9 +544,9 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     sways=!!p.species
     grass=p.relief==='tufts'||p.relief==='tussocks'
     if(p.limestone){if(!near.some(j=>occupied.has(j)))ledges(emit,p,sample,rand,detailed);continue}
-    if(p.rock){if(!near.some(j=>occupied.has(j)))granite(emit,p,sample,rand);continue}
+    if(p.rock){if(!near.some(j=>occupied.has(j)))granite(emit,p,groundAt,rand);continue}
     if(p.relief&&(p.s>.75||p.relief==='dunes')&&near.some(j=>occupied.has(j)))continue
-    const y=sample(p.x,p.z)
+    const y=groundAt(p.x,p.z)
     if(p.species)drawTree(emit,p.species,p.x,y,p.z,p.s,p.seed,detailed,close)
     else drawRelief(emit,p.relief,p.x,y,p.z,p.s,p.seed,tone,p.angle)
    }
@@ -708,33 +721,62 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  // Gardens follow the houses after each change, and a small garden button
  // in each block lets the player choose lanes, touching gardens or a court.
  let yardTimer=0,yardMesh=null,yards={plots:[],courts:[],fronts:[],paving:[]}
+ // Every place with a choice: garden courts, then the planted pockets.
+ let spots=[],trial=null,pocketFrame=0,known=null,settled=null,edited=null
+ const pocketCache=new Map(),pocketMeshes=new Map(),pocketGroup=new T.Group(),pocketPlants=new T.Group()
+ objects.add(pocketGroup,pocketPlants)
+ const aridGround=['desert','americanDesert','coldDesert','semiarid'].includes(scape.id)
+ const gardenTrees=Object.keys(scape.biome.trees).filter(k=>species[k].h[1]>=.6&&species[k].h[1]<2)
  const courtLayer=document.createElement('div')
  courtLayer.className='court-choices'
  if(!preview)root.append(courtLayer)
- const courtNames={lane:'Individual gardens',joined:'Join gardens',shared:'Shared court'}
+ const choiceNames={lane:['Individual gardens','plots'],joined:['Join gardens','joined'],shared:['Shared court','court'],
+  corner:['Corner building','prow'],square:['Larger square','plaza'],
+  garden:['Flower garden','garden'],paved:['Paved corner','paving'],trees:['Small grove','grove']}
+ const picks=()=>trial?{...camp.yards,[trial.key]:trial.kind}:camp.yards??{}
  let courtMenu
- function closeCourt(){courtMenu?.remove();courtMenu=null}
- function openCourt(b,c){
+ function closeCourt(){
+  courtMenu?.remove();courtMenu=null
+  if(trial){trial=null;refreshYards()}
+ }
+ // Two or three glass buttons beside the place itself. Hovering or
+ // focusing one shows the result, a click keeps it, and undo comes back.
+ function openCourt(c,focus=true){
   closeCourt()
-  courtMenu=document.createElement('div')
-  courtMenu.className='court-menu'
-  courtMenu.translate=false
-  const action=(title,fn,chosen=false)=>{
+  const strip=courtMenu=document.createElement('div')
+  strip.className='choice-strip';strip.translate=false;strip.spot=c;strip.docked=!focus
+  strip.setAttribute('role','group');strip.ariaLabel=label('Choose a layout')
+  const action=(title,name,green,fn,chosen=false,show)=>{
    const button=document.createElement('button')
-   button.type='button';button.textContent=label(title)
+   button.type='button';button.innerHTML=icon(name,20)+'<span></span>'
+   button.lastChild.textContent=label(title)
+   if(green)button.className='green'
    button.setAttribute('aria-pressed',String(chosen))
-   button.onclick=()=>{closeCourt();fn()}
-   courtMenu.append(button)
+   if(show){button.onpointerenter=e=>{if(e.pointerType!=='touch')show()};button.onfocus=()=>{if(button.matches(':focus-visible'))show()}}
+   button.onclick=e=>{e.stopPropagation();trial=null;courtMenu?.remove();courtMenu=null;fn()}
+   strip.append(button)
   }
-  for(const kind of courtKinds){
+  const attempt=kind=>{
+   if((trial?.kind??c.kind)===kind)return
+   trial={key:c.key,kind};refreshYards()
+  }
+  // Between two streets of a crossing, the place can also become the prow
+  // of a building or go to the square itself.
+  const extra=c.pocket?cornerChoices(c):[]
+  const kinds=c.pocket?extra.length?[...new Set([c.kind,'garden'])]:pocketKinds:courtKinds
+  for(const kind of kinds){
    if(c.lots&&kind==='joined')continue
-   action(courtNames[kind],()=>{
+   const [title,name]=choiceNames[kind]
+   action(title,name,kind!=='paved',()=>{
     play.begin()
     camp.yards={...camp.yards,[c.key]:kind}
-    play.end();refreshYards()
-   },kind===c.kind)
+    play.end();settled={key:c.key,held:()=>camp.yards?.[c.key]===kind};refreshYards()
+   },kind===c.kind,()=>attempt(kind))
   }
-  if(c.lots)action(c.round?'Square court':'Round court',()=>{
+  for(const {kind,show,build,held} of extra.slice(0,3-kinds.length))action(...choiceNames[kind],false,()=>{
+   inkView.hide();settled={key:c.key,held};build()
+  },false,()=>{if(trial){trial=null;refreshYards()}show()})
+  if(c.lots)action(c.round?'Square court':'Round court','paving',false,()=>{
    const next=reshapeCourt(camp,grid,c,sample)
    if(!next){status.textContent=label('No room here');return}
    play.begin()
@@ -742,20 +784,52 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    if(!camp.yards?.[c.key])camp.yards={...camp.yards,[c.key]:c.round?'lane':'shared'}
    play.end();redraw()
   })
-  action('Close',()=>b.focus())
-  root.append(courtMenu)
-  const rect=b.getBoundingClientRect(),parent=root.getBoundingClientRect()
-  courtMenu.style.left=Math.max(6,Math.min(root.clientWidth-courtMenu.offsetWidth-6,rect.left-parent.left+rect.width/2-courtMenu.offsetWidth/2))+'px'
-  courtMenu.style.top=Math.max(6,Math.min(root.clientHeight-courtMenu.offsetHeight-6,rect.bottom-parent.top+4))+'px'
-  courtMenu.firstChild.focus()
+  strip.onpointerleave=()=>{if(extra.length)inkView.hide();if(trial){trial=null;refreshYards()}}
+  strip.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();closeCourt()}}
+  root.append(strip)
+  if(focus)strip.querySelector('[aria-pressed=true]')?.focus()
+  draw()
+ }
+ function cornerChoices(c){
+  const place=wedge(nodes,c)
+  if(!place)return []
+  const {node}=place,out=[],id=play.game.catalog[tool().id]&&canArch({id:tool().id})&&!detached(tool().id)?tool().id:'home'
+  const lots=place.angle<1.36?prow(place,setback(play.game,camp,id)):[]
+  for(let n=lots.length;n;n--){
+   let h=2
+   grid.space.near(node.p,o=>{if(!o.road&&canArch(o.cell)&&distance(o.l,node.p)<4)h=Math.max(h,Math.min(4,o.cell.h))})
+   const plan=()=>draft(play.game,camp,grid,[{...c,i:grid.nearest(c.x,c.z)}],{id,quads:lots.slice(0,n),levels:h},sample)
+   const d=plan()
+   if(d.error||d.bad?.length||!d.good.length)continue
+   const ids=Object.keys(d.patch).map(Number)
+   out.push({kind:'corner',show(){inkView.show(d,id,grid);status.textContent=play.price?.(d.quote)??'';draw()},held:()=>ids.every(i=>camp.cells[i]),
+    build(){const next=plan();if(!next.error)onBuild(Object.keys(next.patch).map(Number),grid,null,{...next,built:id})}})
+   break
+  }
+  const r=Math.min(node.limit,Math.max(.82,node.r+.35)),key=squareKey(node.p)
+  if(r>node.r+.15)out.push({kind:'square',show(){inkView.show({square:{...node.p,r},good:[],bad:[],remove:new Set(),path:[node.p]},'pedestrian',grid);draw()},
+   held:()=>camp.squares?.[key]===r,build(){play.begin();camp.squares={...camp.squares,[key]:r};play.end();redraw()}})
+  return out
+ }
+ function layoutStrip(w,h){
+  const c=courtMenu?.spot
+  if(!c)return
+  const v=mapHandle.set(c.x,sample(c.x,c.z)+.1,c.z).project(camera)
+  const off=Math.abs(v.x)>1||Math.abs(v.y)>1
+  courtMenu.hidden=off
+  if(off)return
+  // Buttons that appear on their own stay clear of the building site.
+  if(courtMenu.docked){courtMenu.style.transform=`translate(${(w/2).toFixed(1)}px,118px) translate(-50%,-100%)`;return}
+  const a=courtMenu.offsetWidth/2,x=Math.max(a+8,Math.min(w-a-8,(1+v.x)*w/2)),y=Math.max(70,Math.min(h-90,(1-v.y)*h/2-34))
+  courtMenu.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`
  }
  function refreshYards(){
-  clearTimeout(yardTimer);yardTimer=0;closeCourt()
+  clearTimeout(yardTimer);yardTimer=0
   refreshCrossings()
   if(yardMesh){yardMesh.parent?.remove(yardMesh);yardMesh.geometry.dispose();yardMesh=null}
-  if(!grid.space||!camp.free){yards={plots:[],courts:[],fronts:[],paving:[]};courtLayer.replaceChildren();draw();return}
+  if(!grid.space||!camp.free){yards={plots:[],courts:[],fronts:[],paving:[]};showSpots([]);plantPockets({pockets:[],at:new Map()});draw();return}
   const design=play?.game?.designs?.find(d=>d.id===camp.style)
-  yards=backyards(grid,camp.cells,gardenStyle(camp.code,camp.center?.[1],design),camp.yards??{},play?.forecourts?.())
+  yards=backyards(grid,camp.cells,gardenStyle(camp.code,camp.center?.[1],design),picks(),play?.forecourts?.())
   // Use the same deferred batch for the hedge and its gate. A new
   // neighbour or an undo updates the entrance without changing the save.
   const surfaces=new Set(),levels=new Map()
@@ -767,19 +841,62 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   yards.borders=borders(grid,surfaces,levels)
   yards.material=forecourtMaterial(design??styles[camp.style])
   yardMesh=yardSurface(yards,sample,deckMat,objects)??null
-  courtLayer.replaceChildren(...yards.courts.map(c=>{
+  // Large towns spread the first survey of their pockets over frames.
+  cancelAnimationFrame(pocketFrame)
+  const job=pocketPlan(grid,{cells:camp.cells,yards:picks()},yards,nodes,sample,pocketCache)
+  const work=()=>{
+   const end=performance.now()+7
+   let step
+   do step=job.next();while(!step.done&&performance.now()<end)
+   if(step.done){plantPockets(step.value);return}
+   pocketFrame=requestAnimationFrame(work)
+  }
+  work()
+  renderer.shadowMap.needsUpdate=true
+  draw()
+ }
+ function plantPockets(plan){
+  const {pockets,at}=plan,paths=pockets.length?doorPaths(grid,camp.cells,at):[]
+  pocketSurface(plan,paths,sample,deckMat,pocketGroup,pocketMeshes,aridGround)
+  recycle(pocketPlants);active=-1;target=real
+  for(const p of pockets)furnishPocket(p,at,paths,put,(x,z,s,seed)=>{
+   const id=gardenTrees[Math.floor(seed*gardenTrees.length)]
+   if(id)drawTree((k,u,h,v,w,t,d,c,angle,roll,detail)=>detail!=='far'&&put(k,u,h,v,w,t,d,c,angle,roll),id,x,sample(x,z),z,s*Math.min(1.15,species[id].h[0]),seed)
+  },sample,aridGround)
+  real.flush(pocketPlants)
+  showSpots([...yards.courts,...pockets.filter(p=>p.street&&p.area>.3&&p.radius>.16)])
+  renderer.shadowMap.needsUpdate=true
+  draw()
+ }
+ function showSpots(list){
+  spots=list
+  courtLayer.replaceChildren(...spots.map(c=>{
    const b=document.createElement('button')
    b.type='button';b.className='court-choice';b.dataset.key=c.key
-   b.innerHTML=icon('garden',16)
-   b.title=b.ariaLabel=label(courtNames[c.kind])
+   b.innerHTML=icon(c.pocket?choiceNames[c.kind][1]:'garden',16)
+   b.title=b.ariaLabel=label(choiceNames[c.kind][0])
    b.onclick=e=>{
     e.stopPropagation()
-    openCourt(b,c)
+    openCourt(c)
    }
    return b
   }))
-  renderer.shadowMap.needsUpdate=true
-  draw()
+  if(courtMenu&&!trial){
+   const c=spots.find(c=>c.key===courtMenu.spot.key)
+   if(!c)closeCourt()
+  }
+  // Undoing a choice brings its buttons back. A new place next to the
+  // last stroke offers them once, without taking the keyboard focus.
+  if(!trial&&settled&&!settled.held()){
+   const c=spots.find(c=>c.key===settled.key)
+   settled=null
+   if(c)openCourt(c,false)
+  }else if(!trial&&!courtMenu&&edited&&known){
+   const c=spots.filter(c=>!known.has(c.key)&&!camp.yards?.[c.key]&&(c.area??2)>.55&&distance(c,edited)<5&&![...known.values()].some(o=>distance(o,c)<.8))
+    .sort((a,b)=>(b.area??2)-(a.area??2))[0]
+   if(c)openCourt(c,false)
+  }
+  if(!trial){known=new Map(spots.map(c=>[c.key,c]));edited=null}
  }
  // Crossings show a soft handle in their centre while a street tool is in
  // hand. Dragging it opens a square, then a roundabout, up to the houses.
@@ -853,7 +970,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  // has no hover, so the larger touch targets stay visible.
  let hot
  function reveal(e){
-  if(e.pointerType==='touch'||e.buttons||strokeState||!nodes.length&&!yards.courts.length)return
+  if(e.pointerType==='touch'||e.buttons||strokeState||!nodes.length&&!spots.length)return
   const r=root.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top
   let next,best=1
   for(const layer of [crossLayer,courtLayer])if(!layer.hidden){
@@ -889,15 +1006,16 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   })
  }
  function layoutCourts(show,w,h){
-  const hide=!show||!yards.courts.length
+  const hide=!show||!spots.length
   if(courtLayer.hidden!==hide)courtLayer.hidden=hide
   if(hide)return
-  const v=mapHandle
-  yards.courts.forEach((c,k)=>{
+  // Handles of planted corners never sit under a building or road click.
+  const v=mapHandle,still=tool().id==='nav'
+  spots.forEach((c,k)=>{
    const b=courtLayer.children[k]
    if(!b)return
    v.set(c.x,sample(c.x,c.z)+.1,c.z).project(camera)
-   const off=Math.abs(v.x)>1||Math.abs(v.y)>1
+   const off=c.pocket&&!still||Math.abs(v.x)>1||Math.abs(v.y)>1
    if(b.hidden!==off)b.hidden=off
    if(!off)handlePosition(b,v,w,h,Math.max(38,Math.min(190,(c.radius??1)*camera.zoom*h/8)))
   })
@@ -1223,7 +1341,8 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   redraw('merge')
  }
  function redraw(change,homeLot,projectChanged=false,proposal){
-  if(change!=='day'&&!preview){clearTimeout(yardTimer);yardTimer=setTimeout(refreshYards,160)}
+  if(proposal?.good?.length&&!proposal.remove?.size)edited=proposal.good.at(-1)[0]
+  if(change!=='day'&&!preview){if(courtMenu&&!trial){courtMenu.remove();courtMenu=null}clearTimeout(yardTimer);yardTimer=setTimeout(refreshYards,160)}
   if(change!=='day'&&change!=='merge'){
    if(camp.free||grid.lots.length>grid.base){
     const changed=grid.syncFree(camp,proposal&&!proposal.remove.size?proposal.lots:null)
@@ -1439,11 +1558,12 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    names?.layout(camera,sample,!far&&camera.zoom>.9&&!windowView?.active)
    // Read layout once before moving either layer. Most frames have
    // no handles and need no DOM measurement or tool settings lookup.
-   if(!preview&&(nodes.length||yards.courts.length)){
+   if(!preview&&(nodes.length||spots.length||courtMenu)){
     const show=camera.zoom>.22&&!windowView?.active&&!strokeState&&tool().id!=='remove'
     const w=show?root.clientWidth:0,h=show?root.clientHeight:0
     layoutCourts(show,w,h)
     layoutCrossings(show,w,h)
+    if(courtMenu){if(show)layoutStrip(w,h);else courtMenu.hidden=true}
    }
    advice?.layout()
    if(activity)activity.show(true,light)
@@ -1955,17 +2075,17 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  }
  // A tunnel is optional. Keep its unbuilt path visible until the
  // player accepts it, cancels, navigates or starts a different stroke.
- function offerStreet(title,accept,surface){
+ function offerStreet(title,accept,surface,name='route'){
   streetChoice?.remove()
   const choice=streetChoice=document.createElement('div')
   choice.className='tunnel-choice'
-  const option=(title,fn)=>{
+  const option=(title,fn,name)=>{
    const b=document.createElement('button')
-   b.type='button';b.textContent=label(title);b.onclick=fn;choice.append(b)
+   b.type='button';b.innerHTML=icon(name,20)+'<span></span>';b.lastChild.textContent=label(title);b.onclick=fn;choice.append(b)
   }
-  option(title,accept)
-  if(surface)option('Over the hill',surface)
-  option('Cancel',refresh)
+  option(title,accept,name)
+  if(surface)option('Over the hill',surface,'route')
+  option('Cancel',refresh,'close')
   root.append(choice)
  }
  function offerTunnel(d){
@@ -1982,6 +2102,14 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    else refresh()
   }:null)
  }
+ // The preview stays in place: what is kept, reshaped and taken down.
+ function offerRework(d){
+  offerStreet(d.reason==='Replaces the street'?'Build here':d.remove.size?'Open the block':'Reshape the facades',()=>{
+   const next=tracePreview(d.choice.raw,tool())
+   if(next.rework&&!next.error)confirmInk(next,true)
+   else refresh()
+  },null,d.reason==='Replaces the street'?'home':'route')
+ }
  function offerAccess(i){
   const plan=()=>farmAccess(play.game,camp,grid,i,sample,excluded??=neighbours(camp,play.game.camps).blocked)
   const d=plan()
@@ -1994,14 +2122,16 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    if(next)onBuild(Object.keys(next.patch).map(Number),grid,null,next)
   })
  }
- function restoreTunnel({id,raw,bore}){
+ function restoreTunnel({id,raw,bore,rework}){
   if(tool().id!==id)return
   const d=tracePreview(raw,{...tool(),bore})
   if(!d.error&&d.tunnel)offerTunnel(d)
+  else if(rework&&d.rework&&!d.error)offerRework(d)
   else refresh()
  }
  function confirmInk(d,accepted=false){
   if(!accepted&&d?.tunnel&&!d.error){offerTunnel(d);return}
+  if(!accepted&&d?.rework&&!d.error){offerRework(d);return}
   const message=status.textContent
   const t=tool()
   refresh()
@@ -2527,7 +2657,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   for(const obj of [mat,lawn,futureLawn,ghostMat,roofMat,...shapes,geometry,terrain,border.geometry,border.material])obj.dispose()
   cloth?.geometry.dispose();clothMat.dispose()
   yard?.geometry.dispose();yardMat.dispose();deckMat.dispose();deckGhost.dispose()
-  sun.shadow.dispose();status.remove();names?.dispose();clearTimeout(yardTimer);closeCourt();squareRing?.geometry.dispose();squareRing?.material.dispose();courtLayer.remove();crossLayer.remove();yardMesh?.geometry.dispose()
+  sun.shadow.dispose();status.remove();names?.dispose();forms?.dispose();clearTimeout(yardTimer);cancelAnimationFrame(pocketFrame);trial=null;closeCourt();for(const m of pocketMeshes.values())m.geometry.dispose();squareRing?.geometry.dispose();squareRing?.material.dispose();courtLayer.remove();crossLayer.remove();yardMesh?.geometry.dispose()
   renderer.dispose();renderer.forceContextLoss();canvas.remove()
  }}
 }

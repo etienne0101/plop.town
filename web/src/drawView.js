@@ -3,10 +3,11 @@ import {plotBorder} from './plotBorder.js'
 import {roadbed,embankment,timberSpan} from './earthworks.js'
 import {apronFootprint,waterfront} from './shoreBuilding.js'
 import * as T from 'three'
-import {box,mix,distance,move,heading,turn} from './stroke.js'
+import {box,mix,distance,move,heading,turn,project} from './stroke.js'
 import {kerbFillets,squareNodes,roundabout} from './streetNet.js'
 import {crossings} from './footprints.js'
 import {ringAt} from './roundabouts.js'
+import {flares,clearOf} from './flares.js'
 import {isStreet} from './streets.js'
 import {monumentSize} from './zones.js'
 import {terrace} from './roadside.js'
@@ -169,7 +170,7 @@ function carriage(id){return {path:0xcdb18a,cycleway:0xa87560,pedestrian:0xbab3a
 // and keep their rhythm around bends and from one lot to the next.
 const paveCode={path:1,pedestrian:2,roman:3,avenue:4,boulevard:5,cycleway:6}
 const paveGLSL=`
-varying vec3 vPave;
+varying vec3 vPave,vGround;
 float paveHash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec3 setts(vec2 p,vec2 scale,vec3 base,float depth){
  vec2 s=p*scale;
@@ -180,8 +181,39 @@ vec3 setts(vec2 p,vec2 scale,vec3 base,float depth){
  float mortar=smoothstep(.421,.492,max(e.x,e.y));
  return base*(1.+fade*((stone-.5)*.23-.26*mortar+.08*(fract(s.y)-.5)));
 }
+// Pocket gardens carry the distance to their edge in v.x and a palette
+// seed in v.y: a flower bed, a stone edging, then lawn, setts or gravel.
+vec3 bed(vec2 p,float seed,float near){
+ vec2 s=p*17.,cell=floor(s);
+ float h=paveHash(cell),k=fract(h*7.3+seed);
+ vec3 leaf=mix(vec3(.10,.17,.045),vec3(.21,.31,.085),h);
+ vec3 a=k<.34?vec3(.80,.16,.24):k<.67?vec3(.93,.62,.13):vec3(.86,.80,.72);
+ a=mix(a,vec3(.47,.25,.66),step(.5,fract(seed*3.7))*step(k,.34));
+ float dot2=1.-smoothstep(.22,.4,length(fract(s)-.5-(vec2(h,k)-.5)*.3));
+ return mix(leaf,mix(mix(leaf,a,.42),mix(leaf,a,dot2),near),step(.36,h));
+}
+vec3 planted(vec3 c,vec3 v,int kind){
+ vec2 p=vGround.xz;
+ float near=1.-smoothstep(.3,.9,max(fwidth(p.x),fwidth(p.y))*17.);
+ float e=v.x+.012*sin(p.x*7.+p.y*5.)*step(.04,v.x),w=max(fwidth(v.x),.002);
+ float grain=paveHash(floor(p*60.))-.5,patch2=sin(p.x*2.1+sin(p.y*1.7))*sin(p.y*2.3);
+ if(kind==13){
+  vec3 s=setts(mat2(.8,.6,-.6,.8)*p,vec2(13.,13.),c,.9);
+  return mix(setts(vec2(p.x+p.y,e)*vec2(1.,1.),vec2(9.,14.),c*1.13,.9),s,smoothstep(.085-w,.085+w,e));
+ }
+ vec3 ground=c*(1.+.07*patch2+.12*grain*near);
+ if(kind==15)ground=c*(1.+.05*sin((e+.02*patch2)*150.)*near+.2*grain*near);
+ float wild=step(kind==14?.87:.965,paveHash(floor(p*11.)))*(1.-smoothstep(.12,.24,length(fract(p*11.)-.5)));
+ vec3 bloom=paveHash(floor(p*11.)+3.)<.5?vec3(.9,.86,.74):vec3(.86,.56,.2);
+ if(kind!=15)ground=mix(ground,bloom,wild*near);
+ if(kind==14)return mix(ground*.8,ground,smoothstep(0.,.12,e));
+ vec3 edge=setts(vec2(p.x+p.y,0.)+.5,vec2(11.,1.),vec3(.52,.47,.39),.7);
+ vec3 col=mix(bed(p,v.y,near),edge,smoothstep(.115-w,.115+w,e));
+ return mix(col,ground,smoothstep(.142-w,.142+w,e));
+}
 vec3 paved(vec3 c,vec3 v){
  int kind=int(v.z+.5);
+ if(kind>=12)return planted(c,v,kind);
  vec2 p=v.xy;
  if(kind==1){
   float g=paveHash(floor(p*36.));
@@ -205,12 +237,12 @@ vec3 paved(vec3 c,vec3 v){
 }
 `
 const streetMats=new WeakMap()
-function streetMaterial(base){
+export function streetMaterial(base){
  let m=streetMats.get(base)
  if(m)return m
  m=base.clone()
  m.onBeforeCompile=shader=>{
-  shader.vertexShader='attribute vec3 pave;\nvarying vec3 vPave;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPave=pave;')
+  shader.vertexShader='attribute vec3 pave;\nvarying vec3 vPave,vGround;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPave=pave;vGround=position;')
   shader.fragmentShader=paveGLSL+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=paved(diffuseColor.rgb,vPave);')
  }
  m.customProgramCacheKey=()=>'street-paving'
@@ -316,6 +348,17 @@ export function roadSurface(grid,cells,sample,material,parent,added,squares={},t
   for(let k=0;k<10;k++)for(const v of [outer[k],inner[k],inner[k+1],outer[k],inner[k+1],outer[k+1],outer[k],inner[k+1],inner[k],outer[k],outer[k+1],inner[k+1]])at3(...v)
   wall3([spot(open,.004,.016),...ring(open,.016),spot(-open,.004,.016)],0x17171b)
  }
+ // A street ending against another one slips under its carriageway.
+ const yields=l=>l.links?.some(j=>{
+  const o=grid.lots[j]
+  if(j<grid.base||cells[j].tunnel||cells[j].graded)return
+  const a=mix(o.corners[0],o.corners[3]),b=mix(o.corners[1],o.corners[2])
+  return [0,2].some(s=>{
+   const m=s?mix(l.corners[0],l.corners[3]):mix(l.corners[1],l.corners[2])
+   if(l.neighbors[s]>=0||distance(m,project(m,a,b))>.06)return
+   return (distance(m,a)>.12||o.neighbors[2]>=0)&&(distance(m,b)>.12||o.neighbors[0]>=0)
+  })
+ })
  for(const i of roads){
   const l=grid.lots[i],c=cells[i]
   if(c.tunnel){
@@ -334,7 +377,7 @@ export function roadSurface(grid,cells,sample,material,parent,added,squares={},t
    continue
   }
   const [a,b,d,e]=l.corners
-  const lift=.033+.003*(rank[c.id]??3)
+  const lift=yields(l)?.0315:.033+.003*(rank[c.id]??3)
   // Between its two cross sections a lot is drawn along a cubic curve
   // leaving each section square to it, so a bend reads as one smooth
   // ribbon while neighbours still meet exactly on the shared section.
@@ -376,10 +419,13 @@ export function roadSurface(grid,cells,sample,material,parent,added,squares={},t
  }
  if(!added){
   const axis=l=>[mix(l.corners[0],l.corners[3]),mix(l.corners[1],l.corners[2])]
-  for(const k of kerbFillets(grid,cells,roads,kerbShare)){
+  for(const k of kerbFillets(grid,cells,roads,kerbShare,ps=>clearOf(grid.space,ps))){
    color.setHex(carriage(k.id));code=paveCode[k.id]??3
    const lift=.034+.003*(rank[k.id]??3)
    for(let n=1;n<k.arc.length;n++){tri(k.corner,k.arc[n-1],k.arc[n],lift);tri(k.corner,k.arc[n],k.arc[n-1],lift)}
+   if(!k.kerb)continue
+   color.setHex(0xd1c1a5);code=9
+   for(let n=1;n<k.kerb.length;n++){tri(k.corner,k.kerb[n-1],k.kerb[n],.0215);tri(k.corner,k.kerb[n],k.kerb[n-1],.0215)}
   }
   // Two strokes ending at the same point leave a triangular notch on
   // the outside of a bend. Sweep the kerb between the two end sections.
@@ -442,13 +488,36 @@ export function roadSurface(grid,cells,sample,material,parent,added,squares={},t
     }
     code=0
    }
-   const kerb=t=>!node.arms.some(a=>Math.cos(t-a.t)>0&&Math.abs(Math.sin(t-a.t))*r<a.width*(1-2*kerbShare(a.id))+.025)
+   const {patches,kerb}=flares(node,kerbShare,grid.space)
+   const paveTint=!ring?0xc4b8a2:ring.cycle?0xb47964:0x9d9485,top=ring?.0595:.0635
+   // Facing up, with one lift per corner so a funnel rises to the ring.
+   const up=(a,b,c,x,y,z)=>{
+    if((b.x-a.x)*(c.z-a.z)<(b.z-a.z)*(c.x-a.x)){[b,c]=[c,b];[y,z]=[z,y]}
+    emit(a,x);emit(c,z);emit(b,y)
+   }
+   for(const f of patches){
+    const low=.034+.003*(rank[f.id]??3),n=f.inner.length-1
+    const rise=(k,a,b)=>a+(b-a)*(f.join?Math.sin(Math.PI*k/n)*.4:k/n)
+    color.setHex(f.join?carriage(f.id):paveTint);code=f.join?paveCode[f.id]??3:ring?ring.cycle?0:3:8
+    const [m,a,b]=f.fan,hub=f.join&&!a?low+.006:top
+    if(a){up(m,a,f.inner[0],top,top,low);up(m,b,f.inner[n],top,top,low)}
+    for(let k=0;k<n;k++)up(m,f.inner[k],f.inner[k+1],hub,rise(k,low,top),rise(k+1,low,top))
+    for(const [from,tint,kind,lift] of [[0,0xd9cbb6,9,.0005],[.86,0xffeccf,0,.002]]){
+     color.setHex(tint);code=kind
+     const edge=k=>from?mix(f.outer[k],f.inner[k],from):f.outer[k]
+     for(let k=0;k<n;k++){
+      const x=rise(k,low-.005,.066)+lift,y=rise(k+1,low-.005,.066)+lift
+      up(edge(k),f.inner[k],f.inner[k+1],x,x,y);up(edge(k),f.inner[k+1],edge(k+1),x,y,y)
+     }
+    }
+    code=0
+   }
    if(!ring){
-    band(0,r+.1,0xd1c1a5,.059,9);band(0,r,0xc4b8a2,.064,8)
+    band(r,r+.11,0xd9cbb6,.066,9,kerb);band(0,r,0xc4b8a2,.064,8)
     continue
    }
    const {island,cycle,lanes,width}=ring
-   const tint=cycle?0xb47964:0x918575
+   const tint=cycle?0xb47964:0x9d9485
    band(island-.05,r+.006,tint,.06,cycle?0:3)
    band(r,r+.11,0xd9cbb6,.066,9,kerb)
    band(r-.024,r,0xffeccf,.068,0,kerb)

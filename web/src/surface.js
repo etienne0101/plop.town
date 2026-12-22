@@ -79,6 +79,21 @@ export const surfaceGLSL=`
   #endif
   vec3 soil=mix(base,scrub,.43*smoothstep(-.25,.33,fleck));
   soil*=1.+.21*fleck+lod*(.055*grain+.105*(grit-.5));
+  // Broad meadows: mown and lush tones, then drifts of small flowers.
+  float sweep=fieldNoise(q*.31+vec2(7.,19.));
+  if(greenCover>.05){
+   soil*=mix(vec3(1.),mix(vec3(.9,.97,.86),vec3(1.1,1.06,.9),smoothstep(.25,.75,sweep)),greenCover*.8);
+   float drift=smoothstep(.56,.74,fieldNoise(q*.62+sweep*3.))*blades*greenCover;
+   if(drift>0.){
+    vec2 cell=q*8.5,id=floor(cell);
+    float pick=hashLot(id);
+    vec2 v=fract(cell)-.5-.6*(fract(pick*vec2(31.,57.))-.5);
+    float petal=1.-smoothstep(.07,.13+footprint*9.,length(v));
+    float tone=fract(pick*91.);
+    vec3 flower=tone<.4?vec3(.93,.9,.78):tone<.7?vec3(.9,.72,.2):tone<.87?vec3(.55,.42,.75):vec3(.8,.25,.2);
+    soil=mix(soil,flower,petal*drift*step(.62,pick)*.85);
+   }
+  }else if(tide<.3&&geology.w==0.)soil*=.93+.14*sweep;
   if(blades>0.&&greenCover>.05){
    // Soft, irregular pairs of grass blades. Their roots stay in world space.
    vec2 uv=mat2(18.,9.,-7.,15.)*q+vec2(grit,patchiness)*2.;
@@ -93,7 +108,8 @@ export const surfaceGLSL=`
    cut*=1.-smoothstep(.11,.32,abs(p.y));
    soil*=1.+greenCover*blades*((.09+.13*n)*cut*(2.*smoothstep(-.13,.02,p.y)-1.)-.012*brush);
   }
-  if(geology.w>0. && lod>0.)soil*=1.+.047*sin(dot(q,vec2(13.,26.))+patchiness*9.)*lod;
+  // Wind ripples bend, fork and fade from one patch to the next.
+  if(geology.w>0. && lod>0.)soil*=1.+(.02+.062*sweep)*sin(dot(q,mix(vec2(13.,26.),vec2(21.,18.),smoothstep(.3,.7,sweep)))+patchiness*9.+sweep*5.)*lod;
   vec3 sand=sandTone*(.92+.2*fleck+.13*grain);
   // Flat banks carry a long apron of sand. On a headland it shrinks
   // to a narrow wet line, exposing stratified stone above the water.
@@ -136,8 +152,15 @@ export const surfaceGLSL=`
    blue=mix(blue,vec3(.018,.14,.086),geology.z*meadow);
    // Simulate light transmitted from sand without a second transparent surface.
    blue=mix(blue,sand,.30*(1.-smoothstep(.0,.23,d)));
+   // Sandbanks drawn out by the current, never in a regular row.
+   float bank=fieldNoise(q*vec2(.21,.34)+1.7*fieldNoise(q*.13+5.));
+   bank=smoothstep(.55,.78,bank+.12*fleck)*(1.-smoothstep(.12,.46,d))*smoothstep(.5,.62,tide);
+   blue=mix(blue,mix(lagoon,sand,.72),bank*.7);
    vec3 channel=mix(vec3(.168,.459,.405),seaColor,smoothstep(.45,.94,tide));
-   soil=mix(soil,mix(channel,blue,sea),smoothstep(.45-aa,.53+aa,tide));
+   // Water never climbs a rock face: steep banks stay stone.
+   vec3 water=mix(channel,blue,sea);
+   water=mix(water,stone*vec3(.8,.72,.63),smoothstep(.4,.62,grade));
+   soil=mix(soil,water,smoothstep(.45-aa,.53+aa,tide));
   }
   return soil;
  }

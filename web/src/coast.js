@@ -4,9 +4,8 @@ import {raster} from './mesh.js'
 
 // Smooth a survey without erasing narrow rivers or isolated dry islands.
 // The second channel distinguishes breakers from river banks.
-export function shoreline(water,coast,field={}){
- const data=new Uint8Array(N*N*2)
- const weights=[1,4,6,4,1]
+export function wetness(water){
+ const out=new Float32Array(N*N),weights=[1,4,6,4,1]
  for(let i=0;i<water.length;i++){
   let sum=0
   for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){
@@ -14,7 +13,14 @@ export function shoreline(water,coast,field={}){
    if(water[j])sum+=weight
   }
   const wet=sum/256
-  data[i*2]=Math.round(255*(water[i]?Math.max(.61,wet):Math.min(.39,wet)))
+  out[i]=water[i]?Math.max(.61,wet):Math.min(.39,wet)
+ }
+ return out
+}
+export function shoreline(water,coast,field={}){
+ const data=new Uint8Array(N*N*2),wet=wetness(water)
+ for(let i=0;i<water.length;i++){
+  data[i*2]=Math.round(255*wet[i])
   // Reuse G as scratch space for two Manhattan distance sweeps.
   const k=2*i+1
   if(coast?.[i]===0)data[k]=Math.min(16,i%N?data[k-2]+1:16,i>=N?data[k-2*N]+1:16)

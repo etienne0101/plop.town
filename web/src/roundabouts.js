@@ -85,7 +85,7 @@ export function squareNodes(grid,squares,nodes){
   if(arms.length)all.push({p,arms})
  }
  const rings=new Map()
- if(space){space.rings=rings;space.squares=squares}
+ if(space){space.rings=rings;space.squares=squares;space.nodes=all}
  const ranked=all.map(n=>({n,r:squareRadius(n,squares)})).sort((a,b)=>
   (b.n.arms.length>4)-(a.n.arms.length>4)||b.r-a.r||b.n.arms.length-a.n.arms.length||
   a.n.p.x-b.n.p.x||a.n.p.z-b.n.p.z)

@@ -289,7 +289,12 @@ export function paving(camp,material,grid,scape,relief={},shades){
      nearView=0.;
     }
     float wet=coastRG.r;
-    diffuseColor.rgb=landscapeColor(diffuseColor.rgb,worldPoint,coastRG,grain,nearView,length(transformDirectionByInverseViewMatrix(normalize(vNormal),viewMatrix).xz));
+    diffuseColor.rgb=landscapeColor(diffuseColor.rgb,worldPoint,parcel.x>14.?vec2(0):coastRG,grain,nearView,(parcel.x>4.?.12:1.)*length(transformDirectionByInverseViewMatrix(normalize(vNormal),viewMatrix).xz));
+    // Loose sand: pale crests, warm slip faces turned away from the sun.
+    if(parcel.x>4.&&parcel.x<14.){
+     vec3 up=transformDirectionByInverseViewMatrix(normalize(vNormal),viewMatrix);
+     diffuseColor.rgb*=(.95+.17*smoothstep(.0,1.6,parcel.y))*(1.+.62*dot(up.xz,vec2(-.72,.62)));
+    }
     // Fine blades and dry patches appear only within a few metres of a window.
     if(!isOrthographic && wet<.43){
      float focusDetail=1.-smoothstep(.002,.012,length(fwidth(worldPoint.xz)));

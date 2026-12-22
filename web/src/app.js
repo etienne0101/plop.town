@@ -707,7 +707,8 @@ async function enter(c,source='open'){
    }
    commitFree(c,plan)
    firstHouse=false
-   const action=plan.place?'pedestrian':plan.access?'path':selected
+   const action=plan.place?'pedestrian':plan.access?'path':plan.built??selected
+   if(plan.rework)c.pop=Math.min(c.pop,capacity(g,c))
    model.redraw(action,null,false,plan.square||plan.refit?undefined:plan)
    if(isStreet(action))nameStreetsLater(c,grid,Object.keys(plan.patch).map(Number),plan.square)
    save()
@@ -784,9 +785,9 @@ async function enter(c,source='open'){
  }
  model=village($('#village'),c,(...args)=>{
   if(dialog.classList.contains('inspecting'))return false
-  if(!dragging)historyLog.begin(args[3]?.building&&!args[3].levels?args[0]:args[3]?.free&&!args[3].projectPlan&&!args[3].square?[...args[0],...args[3].remove,...(args[3].refit??[]).map(o=>o.i)]:selected==='home'&&!args[3]&&!args[4]&&Number.isInteger(args[0])?args[0]:undefined,args[3]?.intermediate,args[3]?.tunnel)
+  if(!dragging)historyLog.begin(args[3]?.building&&!args[3].levels?args[0]:args[3]?.free&&!args[3].projectPlan&&!args[3].square?[...args[0],...args[3].remove,...(args[3].refit??[]).map(o=>o.i)]:selected==='home'&&!args[3]&&!args[4]&&Number.isInteger(args[0])?args[0]:undefined,args[3]?.intermediate,args[3]?.tunnel??args[3]?.choice)
   const result=modify(...args)
-  const action=args[3]?.access?'path':selected
+  const action=args[3]?.access?'path':args[3]?.built??selected
   if(result&&!args[4]&&action!=='remove'){
    const sound=model.activity.plop,id=action
    sound?.(id,args[3]?.free?0:undefined)

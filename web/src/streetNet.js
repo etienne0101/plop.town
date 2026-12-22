@@ -861,7 +861,7 @@ function neighbourOutside(grid,l,inside){
 // Rounded kerb corners where two free streets meet. Each fillet is a fan
 // from the sharp corner of the two carriageway edges to an arc tangent to
 // both, so the carriageway spreads into the corner like a real kerb radius.
-export function kerbFillets(grid,cells,roads,kerbShare=()=>.17){
+export function kerbFillets(grid,cells,roads,kerbShare=()=>.17,clear=()=>true){
  const out=[],done=new Set(),corners=new Set(),rank={path:0,cycleway:1,pedestrian:2,roman:3,avenue:4,boulevard:5}
  const axis=l=>[mix(l.corners[0],l.corners[3]),mix(l.corners[1],l.corners[2])]
  const half=i=>distance(grid.lots[i].corners[0],grid.lots[i].corners[3])/2*(1-2*kerbShare(cells[i].id))
@@ -902,7 +902,11 @@ export function kerbFillets(grid,cells,roads,kerbShare=()=>.17){
     for(const ui of [ti,ti+Math.PI])for(const uj of [tj,tj+Math.PI]){
      const angle=Math.acos(Math.max(-1,Math.min(1,Math.cos(ui-uj))))
      if(angle<.35||angle>2.75)continue
-     const r=Math.min(.22,.5*Math.tan(angle/2)),reach=r/Math.tan(angle/2)
+     // Take the roundest corner that the façades around leave free.
+     const bank=Math.min(distance(grid.lots[i].corners[0],grid.lots[i].corners[3])/2-hi,distance(grid.lots[j].corners[0],grid.lots[j].corners[3])/2-hj)
+     const bisector=Math.atan2(Math.sin(ui)+Math.sin(uj),Math.cos(ui)+Math.cos(uj))
+     const kerbArc=(r,q)=>Array.from({length:q+1},(_,k)=>{const O=move(C,bisector,r/Math.sin(angle/2)),a=heading(O,move(C,ui,r/Math.tan(angle/2))),b=heading(O,move(C,uj,r/Math.tan(angle/2)));return move(O,a+turn(b-a)*k/q,Math.max(.03,r-bank))})
+     const r=[.5,.36,.22].map(v=>Math.min(v,.5*Math.tan(angle/2))).find((v,k)=>k===2||clear(kerbArc(v,4))),reach=r/Math.tan(angle/2)
      // The two kerbs must run on, away from the corner, along their own
      // streets, and the corner itself must stay outside both carriageways.
      const P=move(C,ui,reach+.03),Q=move(C,uj,reach+.03)
@@ -919,7 +923,7 @@ export function kerbFillets(grid,cells,roads,kerbShare=()=>.17){
      for(let k=0;k<=6;k++)arc.push(move(O,from+sweep*k/6,r))
      const at=Math.round(C.x*50)+':'+Math.round(C.z*50)
      if(corners.has(at))continue
-     corners.add(at);out.push({corner:C,arc,id})
+     corners.add(at);out.push({corner:C,arc,id,kerb:bank>.05&&clear(kerbArc(r,4))?kerbArc(r,6):null})
     }
    }
   }

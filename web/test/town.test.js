@@ -53,18 +53,28 @@ test('un porche traverse trois cases, conserve les étages et refuse le passage 
  for(let k=0;k<3;k++)build(g,c,lot(0),'remove',false,grid)
  assert.equal(c.cells[lot(0)],undefined)
 })
-test('tourelle au troisième étage isolé puis toiture commune après élargissement',()=>{
+test('Some isolated third floors carry a turret, and widening merges the roof',()=>{
  const c=camp()
  c.cells[lot(0)]={id:'home',h:3}
  c.cells[lot(1)]={id:'home',h:2}
  function spires(){
   let count=0
-  const geo=architecture(c,new Float32Array(grid.lots.length),shape=>{if(shape===10)count++},()=>{},grid)
+  const geo=architecture(c,new Float32Array(grid.lots.length),shape=>{if([1,8,19].includes(shape))count++},()=>{},grid)
   geo?.dispose()
   return count
  }
- assert.equal(spires(),1)
- c.cells[lot(1)].h++
+ // One property in a few gets a tower, so a street never lines them up.
+ const crowned=[]
+ for(let x=-8;x<8;x+=2){
+  c.cells={[lot(x)]:{id:'home',h:3},[lot(x+1)]:{id:'home',h:2}}
+  crowned.push(spires()>0)
+ }
+ assert.ok(crowned.includes(true)&&crowned.includes(false))
+ const x=2*crowned.indexOf(true)-8
+ c.cells={[lot(x)]:{id:'home',h:3},[lot(x+1)]:{id:'home',h:2}}
+ assert.ok(spires()>0)
+ c.style='red';assert.equal(spires(),0);c.style='local'
+ c.cells[lot(x+1)].h++
  assert.equal(spires(),0)
 })
 test('échanges des deux côtés, livraisons différées et retour des visiteurs après suspension',()=>{

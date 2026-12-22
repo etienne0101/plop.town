@@ -82,9 +82,14 @@ test('A 9 m infill uses one bay and blocked plots split the preview',()=>{
  const d=build('home',[pt(0,0)])
  assert.equal(d.good.length,1);assert.ok(Math.abs(distance(...d.good[0])*12.5-9)<1e-6)
  const before=JSON.stringify(c.cells)
- // A street is built whole or not at all: the blocked run shows in red.
+ // A street through houses is a proposal: it names every plot it takes.
  const street=build('path',[pt(-6,0),pt(6,0)])
- assert.ok(street.bad.length>0);assert.equal(street.good.length,0)
+ assert.ok(street.rework);assert.equal(street.remove.size+street.refit.length,2)
+ // A castle never gives way, so the blocked run still shows in red.
+ c.cells[Object.keys(c.cells)[0]].id='castle';grid.syncFree(c)
+ const refused=build('path',[pt(-6,0),pt(6,0)])
+ assert.ok(refused.bad.length>0);assert.equal(refused.good.length,0)
+ c.cells[Object.keys(c.cells)[0]].id='home';grid.syncFree(c)
  assert.equal(before,JSON.stringify(c.cells))
 })
 test('Free intersections connect and retracing does not stack roads',()=>{

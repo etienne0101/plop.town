@@ -174,7 +174,7 @@ test('paired manor towers match until one is raised',()=>{
   let active
   const roofs=new Map()
   const geo=architecture(c,height,(shape,x,y,z,w,h,d,color)=>{
-   if(color===styles.loire.roof&&[1,3,8,10].includes(shape)){
+   if(color===styles.loire.roof&&[1,3,8,19].includes(shape)){
     if(!roofs.has(active))roofs.set(active,[])
     roofs.get(active).push(shape)
    }

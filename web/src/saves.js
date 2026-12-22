@@ -41,7 +41,7 @@ export function readSave(text){
    Array.isArray(names)&&names.length>=1&&names.length<=2&&names.every(n=>typeof n==='string'&&n.length<=40)))
   if(c.squareNames!==undefined)requireValid(record(c.squareNames)&&Object.entries(c.squareNames).every(([key,sn])=>
    /^-?\d{1,3},-?\d{1,3}$/.test(key)&&Number.isInteger(sn)&&!!c.streetNames?.[sn]))
-  if(c.yards!==undefined)requireValid(record(c.yards)&&Object.values(c.yards).every(v=>['lane','shared','joined'].includes(v)))
+  if(c.yards!==undefined)requireValid(record(c.yards)&&Object.values(c.yards).every(v=>['lane','shared','joined','garden','paved','trees'].includes(v)))
   for(const [index,cell] of Object.entries(c.cells)){
    requireValid(/^\d+$/.test(index)&&typeof cell?.id==='string')
    if(cell.plaza!=null)requireValid(cell.plaza===true&&cell.id==='pedestrian'&&c.free?.lots[index])

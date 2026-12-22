@@ -7,7 +7,7 @@
 import {N,X,Y,ids} from './land.js'
 
 const hash=n=>{let h=Math.imul(n|0,0x9e3779b1)^0x5bd1e995;h^=h>>>15;h=Math.imul(h,0x85ebca6b);h^=h>>>13;return (h>>>0)/4294967296}
-const noise=(x,z,k=1)=>{
+export const noise=(x,z,k=1)=>{
  // Smooth value noise on a coarse lattice, used for patches of soil.
  const fx=Math.floor(x/k),fz=Math.floor(z/k),u=x/k-fx,v=z/k-fz
  const r=(a,b)=>hash(a*7919+b*104729+13)
@@ -19,109 +19,109 @@ const noise=(x,z,k=1)=>{
 // color: base tint, spread: patch contrast, relief: decorations drawn
 // on free lots (dunes, boulders, scree, mounds, tussocks...).
 export const soils={
- meadow:{name:'Prairie tempérée',color:0x80a35f,spread:.1,relief:'tufts'},
- alpine:{name:'Pelouse alpine',color:0x88a85e,spread:.13,relief:'stones'},
- forestFloor:{name:'Litière forestière',color:0x60784c,spread:.12},
- needles:{name:'Tapis d’aiguilles',color:0x627351,spread:.1},
- humus:{name:'Humus tropical',color:0x4f6a33,spread:.12},
- laterite:{name:'Latérite',color:0xa86e45,spread:.14,relief:'mounds'},
- savanna:{name:'Savane herbeuse',color:0xc0a45e,spread:.12,relief:'mounds'},
- dune:{name:'Erg · sable de dunes',color:0xdcb277,spread:.08,relief:'dunes'},
- wash:{name:'Lit sec',color:0xd3b284,spread:.055,relief:'stones'},
- sandstone:{name:'Grès ocre',color:0xc2895a,spread:.078,relief:'ledges'},
- reg:{name:'Reg · plaine de graviers',color:0xb59a78,spread:.1,relief:'pebbles'},
- hamada:{name:'Hamada · plateau rocheux',color:0x9e7a5c,spread:.14,relief:'outcrops'},
- beach:{name:'Sable corallien',color:0xeee0bb,spread:.05},
- mud:{name:'Vase de mangrove',color:0x6b6448,spread:.1},
- tundra:{name:'Toundra · mousses et lichens',color:0x8c8a5e,spread:.16,relief:'tussocks'},
- snow:{name:'Névé',color:0xf2f4f6,spread:.04,relief:'drifts'},
- scree:{name:'Éboulis',color:0x9b9790,spread:.1,relief:'scree'},
- rossa:{name:'Terra rossa · garrigue',color:0x859457,spread:.14,relief:'stones'},
- steppe:{name:'Steppe · lœss',color:0xb7b07a,spread:.1,relief:'tufts'},
- bog:{name:'Tourbière',color:0x6a6a3f,spread:.12,relief:'tussocks'},
- basalt:{name:'Sable volcanique',color:0x4b4643,spread:.1,relief:'outcrops'},
- oasis:{name:'Limon irrigué',color:0x7b9a3f,spread:.08},
- fields:{name:'Champs cultivés',color:0xa8a55c,spread:.16},
- salt:{name:'Sebkha · croûte de sel',color:0xe6ded0,spread:.05}
+ meadow:{color:0x80a35f,spread:.1,relief:'tufts'},
+ alpine:{color:0x88a85e,spread:.13,relief:'stones'},
+ forestFloor:{color:0x60784c,spread:.12},
+ needles:{color:0x627351,spread:.1},
+ humus:{color:0x4f6a33,spread:.12},
+ laterite:{color:0xa86e45,spread:.14,relief:'mounds'},
+ savanna:{color:0xc0a45e,spread:.12,relief:'mounds'},
+ dune:{color:0xdcb277,spread:.08,relief:'dunes'},
+ wash:{color:0xd3b284,spread:.055,relief:'stones'},
+ sandstone:{color:0xc2895a,spread:.078,relief:'ledges'},
+ reg:{color:0xb59a78,spread:.1,relief:'pebbles'},
+ hamada:{color:0x9e7a5c,spread:.14,relief:'outcrops'},
+ beach:{color:0xeee0bb,spread:.05},
+ mud:{color:0x6b6448,spread:.1},
+ tundra:{color:0x8c8a5e,spread:.16,relief:'tussocks'},
+ snow:{color:0xf2f4f6,spread:.04,relief:'drifts'},
+ scree:{color:0x9b9790,spread:.1,relief:'scree'},
+ rossa:{color:0x859457,spread:.14,relief:'stones'},
+ steppe:{color:0xb7b07a,spread:.1,relief:'tufts'},
+ bog:{color:0x6a6a3f,spread:.12,relief:'tussocks'},
+ basalt:{color:0x4b4643,spread:.1,relief:'outcrops'},
+ oasis:{color:0x7b9a3f,spread:.08},
+ fields:{color:0xa8a55c,spread:.16},
+ salt:{color:0xe6ded0,spread:.05}
 }
 
 // ── Tree species ────────────────────────────────────────────────────
 // form: silhouette, trunk/leaf colours, h: height range (1 = 12.5 m).
-const S=(name,form,trunk,leaf,h,extra={})=>({name,form,trunk,leaf,h,...extra})
+const S=(form,trunk,leaf,h,extra={})=>({form,trunk,leaf,h,...extra})
 export const species={
  // Temperate broadleaf
- oak:S('Chêne pédonculé','round',0x5b4632,[0x4d6a2c,0x5a7832],[.9,1.35],{w:1.05}),
- beech:S('Hêtre','round',0x8a8678,[0x55752f,0x638236],[1,1.45],{w:.95}),
- maple:S('Érable sycomore','round',0x6a5440,[0x5c7c30,0x6b8a37],[.85,1.25]),
- lime:S('Tilleul','oval',0x5e4a39,[0x62853a,0x6f913f],[.9,1.3]),
- chestnut:S('Châtaignier','round',0x5a4130,[0x4f6d28,0x587628],[.8,1.2],{w:1.1}),
- ash:S('Frêne','round',0x7a705f,[0x6c8c3f,0x7b9846],[.95,1.35],{w:.85,sparse:true}),
- walnut:S('Noyer','round',0x5d5040,[0x5f7b35,0x6a8638],[.75,1.05],{w:1.2}),
- hornbeam:S('Charme','oval',0x7d786b,[0x56772f,0x618233],[.7,1.05]),
- birch:S('Bouleau verruqueux','birch',0xe8e4da,[0x7d9a44,0x8aa64c],[.8,1.2]),
- poplar:S('Peuplier d’Italie','column',0x6e6655,[0x5f8136,0x6a8c3c],[1.2,1.7]),
- willow:S('Saule pleureur','weeping',0x5f5240,[0x8aa651,0x96b05a],[.75,1.05]),
+ oak:S('round',0x5b4632,[0x4d6a2c,0x5a7832],[.9,1.35],{w:1.05}),
+ beech:S('round',0x8a8678,[0x55752f,0x638236],[1,1.45],{w:.95}),
+ maple:S('round',0x6a5440,[0x5c7c30,0x6b8a37],[.85,1.25]),
+ lime:S('oval',0x5e4a39,[0x62853a,0x6f913f],[.9,1.3]),
+ chestnut:S('round',0x5a4130,[0x4f6d28,0x587628],[.8,1.2],{w:1.1}),
+ ash:S('round',0x7a705f,[0x6c8c3f,0x7b9846],[.95,1.35],{w:.85,sparse:true}),
+ walnut:S('round',0x5d5040,[0x5f7b35,0x6a8638],[.75,1.05],{w:1.2}),
+ hornbeam:S('oval',0x7d786b,[0x56772f,0x618233],[.7,1.05]),
+ birch:S('birch',0xe8e4da,[0x7d9a44,0x8aa64c],[.8,1.2]),
+ poplar:S('column',0x6e6655,[0x5f8136,0x6a8c3c],[1.2,1.7]),
+ willow:S('weeping',0x5f5240,[0x8aa651,0x96b05a],[.75,1.05]),
  // Conifers, boreal and mountain
- spruce:S('Épicéa','conifer',0x4b3a2c,[0x2f4a2e,0x36532f],[1.1,1.7],{w:.55}),
- fir:S('Sapin blanc','conifer',0x5a4a3a,[0x2d4630,0x33502f],[1.1,1.6],{w:.62}),
- pine:S('Pin sylvestre','pine',0x9a5a34,[0x3f5a30,0x4a6535],[1,1.45]),
- larch:S('Mélèze','conifer',0x6a4a34,[0x7f9a48,0x8ca452],[1,1.5],{w:.5}),
- arolla:S('Pin cembro','conifer',0x5a4636,[0x35502f,0x3f5a35],[.8,1.2],{w:.7}),
- mugo:S('Pin mugo','krummholz',0x4b3d2f,[0x34502f,0x3c5733],[.25,.45]),
- downy:S('Bouleau pubescent','birch',0xddd8cc,[0x7a9348,0x87a052],[.6,.95]),
- aspen:S('Tremble','oval',0xc9c6b5,[0x8aa04a,0x97ab50],[.8,1.15],{w:.7}),
- dwarfBirch:S('Bouleau nain','krummholz',0x6a5040,[0x8a8f45,0x9c8e48],[.15,.3]),
- arcticWillow:S('Saule arctique','krummholz',0x5d4c3a,[0x7d8f55,0x8d9a5e],[.12,.25]),
- douglas:S('Douglas','conifer',0x6b4330,[0x2f4b33,0x36553a],[1.5,2.2],{w:.6}),
- sequoia:S('Séquoia','conifer',0x8a3f24,[0x35532f,0x3d5c35],[2,2.8],{w:.7}),
+ spruce:S('conifer',0x4b3a2c,[0x2f4a2e,0x36532f],[1.1,1.7],{w:.55}),
+ fir:S('conifer',0x5a4a3a,[0x2d4630,0x33502f],[1.1,1.6],{w:.62}),
+ pine:S('pine',0x9a5a34,[0x3f5a30,0x4a6535],[1,1.45]),
+ larch:S('conifer',0x6a4a34,[0x7f9a48,0x8ca452],[1,1.5],{w:.5}),
+ arolla:S('conifer',0x5a4636,[0x35502f,0x3f5a35],[.8,1.2],{w:.7}),
+ mugo:S('krummholz',0x4b3d2f,[0x34502f,0x3c5733],[.25,.45]),
+ downy:S('birch',0xddd8cc,[0x7a9348,0x87a052],[.6,.95]),
+ aspen:S('oval',0xc9c6b5,[0x8aa04a,0x97ab50],[.8,1.15],{w:.7}),
+ dwarfBirch:S('krummholz',0x6a5040,[0x8a8f45,0x9c8e48],[.15,.3]),
+ arcticWillow:S('krummholz',0x5d4c3a,[0x7d8f55,0x8d9a5e],[.12,.25]),
+ douglas:S('conifer',0x6b4330,[0x2f4b33,0x36553a],[1.5,2.2],{w:.6}),
+ sequoia:S('conifer',0x8a3f24,[0x35532f,0x3d5c35],[2,2.8],{w:.7}),
  // Mediterranean
- olive:S('Olivier','olive',0x6f6655,[0x7f8f62,0x8c9a6c],[.45,.7]),
- holmOak:S('Chêne vert','olive',0x4d4033,[0x44582f,0x4d6233],[.6,.9]),
- cork:S('Chêne-liège','olive',0xa45b32,[0x56692f,0x5f7335],[.6,.85]),
- stonePine:S('Pin parasol','umbrella',0x885837,[0x325638,0x536626],[.89,1.62],{w:1.25}),
- aleppo:S('Pin d’Alep','pine',0x8a7060,[0x5d7a3e,0x6a8644],[.8,1.15]),
- cypress:S('Cyprès de Provence','column',0x5a4a3a,[0x2d452c,0x33502f],[1.1,1.6],{w:.32}),
- cedar:S('Cèdre du Liban','cedar',0x5b4a3b,[0x3c5637,0x46603e],[1.1,1.5]),
- argan:S('Arganier','olive',0x6a5a48,[0x6a7f3d,0x76894a],[.4,.6],{w:1.15}),
- juniper:S('Genévrier','column',0x6b5444,[0x4a5d3c,0x52663f],[.35,.6],{w:.55}),
+ olive:S('olive',0x6f6655,[0x7f8f62,0x8c9a6c],[.45,.7]),
+ holmOak:S('olive',0x4d4033,[0x44582f,0x4d6233],[.6,.9]),
+ cork:S('olive',0xa45b32,[0x56692f,0x5f7335],[.6,.85]),
+ stonePine:S('umbrella',0x885837,[0x325638,0x536626],[.89,1.62],{w:1.25}),
+ aleppo:S('pine',0x8a7060,[0x5d7a3e,0x6a8644],[.8,1.15]),
+ cypress:S('column',0x5a4a3a,[0x2d452c,0x33502f],[1.1,1.6],{w:.32}),
+ cedar:S('cedar',0x5b4a3b,[0x3c5637,0x46603e],[1.1,1.5]),
+ argan:S('olive',0x6a5a48,[0x6a7f3d,0x76894a],[.4,.6],{w:1.15}),
+ juniper:S('column',0x6b5444,[0x4a5d3c,0x52663f],[.35,.6],{w:.55}),
  // Deserts and drylands
- date:S('Palmier dattier','palm',0x8a6a48,[0x6e8a4e,0x7d9658],[1,1.45],{fronds:9,droop:-.25,dates:true}),
- acacia:S('Acacia tortilis','umbrella',0x5a4434,[0x7a8a45,0x86964d],[.55,.85],{w:1.35,flat:true}),
- ghaf:S('Ghaf','umbrella',0x6a5a4a,[0x8d9a6a,0x97a272],[.5,.8],{w:1.1}),
- saguaro:S('Saguaro','cactus',0x5f7f47,[0x5f7f47,0x6a8a4f],[.6,1]),
- joshua:S('Arbre de Josué','joshua',0x6c5f4a,[0x76874f,0x84925a],[.45,.75]),
- creosote:S('Créosotier','shrub',0x5a4a3a,[0x6e7a40,0x7a8545],[.12,.22]),
- tamarisk:S('Tamaris','feathery',0x7a6050,[0x9aa080,0xa89f8c],[.5,.8]),
- dragon:S('Dragonnier','dragon',0x8f8a7a,[0x55703a,0x5f7a3f],[.55,.85]),
- sagebrush:S('Armoise','shrub',0x6a6050,[0x9aa384,0xa6ad8e],[.1,.2]),
+ date:S('palm',0x8a6a48,[0x6e8a4e,0x7d9658],[1,1.45],{fronds:9,droop:-.25,dates:true}),
+ acacia:S('umbrella',0x5a4434,[0x7a8a45,0x86964d],[.55,.85],{w:1.35,flat:true}),
+ ghaf:S('umbrella',0x6a5a4a,[0x8d9a6a,0x97a272],[.5,.8],{w:1.1}),
+ saguaro:S('cactus',0x5f7f47,[0x5f7f47,0x6a8a4f],[.6,1]),
+ joshua:S('joshua',0x6c5f4a,[0x76874f,0x84925a],[.45,.75]),
+ creosote:S('shrub',0x5a4a3a,[0x6e7a40,0x7a8545],[.12,.22]),
+ tamarisk:S('feathery',0x7a6050,[0x9aa080,0xa89f8c],[.5,.8]),
+ dragon:S('dragon',0x8f8a7a,[0x55703a,0x5f7a3f],[.55,.85]),
+ sagebrush:S('shrub',0x6a6050,[0x9aa384,0xa6ad8e],[.1,.2]),
  // Savanna and tropics
- baobab:S('Baobab','baobab',0x9a8a78,[0x6a8a3a,0x789843],[.9,1.3]),
- thorn:S('Acacia à épines','umbrella',0x4a3a2e,[0x6f8a3c,0x7c9644],[.5,.8],{w:1.2,flat:true}),
- flame:S('Flamboyant','umbrella',0x6a5a4a,[0xd4472a,0xe0582e],[.6,.85],{w:1.3}),
- jacaranda:S('Jacaranda','round',0x5f5040,[0x8a72c2,0x9a80cf],[.7,1],{w:1.1}),
- eucalyptus:S('Eucalyptus','eucalyptus',0xd8d0c0,[0x7f9277,0x8c9c82],[1.2,1.8]),
- kapok:S('Fromager','emergent',0x9a9080,[0x3f6a2c,0x4a7531],[2,2.8]),
- mahogany:S('Acajou','emergent',0x6a4a34,[0x355f2a,0x3e692e],[1.7,2.4]),
- fig:S('Figuier étrangleur','canopy',0x7a6a55,[0x2f5a26,0x386628],[1.3,1.8]),
- cecropia:S('Cecropia','candelabra',0xb0aa98,[0x7f9e5a,0x8aa862],[1,1.4]),
- rubber:S('Hévéa','canopy',0x6a5a48,[0x3a6a2a,0x44752f],[1.1,1.5]),
- dipterocarp:S('Diptérocarpe','emergent',0xa09684,[0x3d6830,0x467334],[2.2,3]),
- treeFern:S('Fougère arborescente','fern',0x4a3a2e,[0x4f7a32,0x5a8638],[.4,.7]),
- bamboo:S('Bambou','bamboo',0x9aa64a,[0x7d9d3e,0x8aa848],[.8,1.2]),
- banana:S('Bananier','banana',0x7a8a4a,[0x6a9a3a,0x78a842],[.35,.55]),
- teak:S('Teck','round',0x7a6a55,[0x6a7f3a,0x758a40],[1.1,1.5],{w:1.05,sparse:true}),
+ baobab:S('baobab',0x9a8a78,[0x6a8a3a,0x789843],[.9,1.3]),
+ thorn:S('umbrella',0x4a3a2e,[0x6f8a3c,0x7c9644],[.5,.8],{w:1.2,flat:true}),
+ flame:S('umbrella',0x6a5a4a,[0xd4472a,0xe0582e],[.6,.85],{w:1.3}),
+ jacaranda:S('round',0x5f5040,[0x8a72c2,0x9a80cf],[.7,1],{w:1.1}),
+ eucalyptus:S('eucalyptus',0xd8d0c0,[0x7f9277,0x8c9c82],[1.2,1.8]),
+ kapok:S('emergent',0x9a9080,[0x3f6a2c,0x4a7531],[2,2.8]),
+ mahogany:S('emergent',0x6a4a34,[0x355f2a,0x3e692e],[1.7,2.4]),
+ fig:S('canopy',0x7a6a55,[0x2f5a26,0x386628],[1.3,1.8]),
+ cecropia:S('candelabra',0xb0aa98,[0x7f9e5a,0x8aa862],[1,1.4]),
+ rubber:S('canopy',0x6a5a48,[0x3a6a2a,0x44752f],[1.1,1.5]),
+ dipterocarp:S('emergent',0xa09684,[0x3d6830,0x467334],[2.2,3]),
+ treeFern:S('fern',0x4a3a2e,[0x4f7a32,0x5a8638],[.4,.7]),
+ bamboo:S('bamboo',0x9aa64a,[0x7d9d3e,0x8aa848],[.8,1.2]),
+ banana:S('banana',0x7a8a4a,[0x6a9a3a,0x78a842],[.35,.55]),
+ teak:S('round',0x7a6a55,[0x6a7f3a,0x758a40],[1.1,1.5],{w:1.05,sparse:true}),
  // Coasts and islands
- coconut:S('Cocotier','palm',0x9a8468,[0x5f8a3a,0x6a9440],[1.1,1.6],{fronds:8,droop:-.55,lean:.22,coconuts:true}),
- mangrove:S('Palétuvier','mangrove',0x5a4a3a,[0x3a5f2e,0x436a33],[.55,.8]),
- casuarina:S('Filao','pine',0x6a5a4a,[0x5a6f4a,0x667a52],[1,1.4]),
- pandanus:S('Pandanus','joshua',0x7a6a50,[0x6a8a3f,0x769448],[.4,.6],{stilts:true}),
- royalPalm:S('Palmier royal','palm',0xc8c2b0,[0x5a8a3a,0x649440],[1.4,1.9],{fronds:7,droop:-.4,shaft:true}),
- almond:S('Badamier','tiered',0x5a4a3a,[0x4f7a30,0x5a8636],[.7,1]),
+ coconut:S('palm',0x9a8468,[0x5f8a3a,0x6a9440],[1.1,1.6],{fronds:8,droop:-.55,lean:.22,coconuts:true}),
+ mangrove:S('mangrove',0x5a4a3a,[0x3a5f2e,0x436a33],[.55,.8]),
+ casuarina:S('pine',0x6a5a4a,[0x5a6f4a,0x667a52],[1,1.4]),
+ pandanus:S('joshua',0x7a6a50,[0x6a8a3f,0x769448],[.4,.6],{stilts:true}),
+ royalPalm:S('palm',0xc8c2b0,[0x5a8a3a,0x649440],[1.4,1.9],{fronds:7,droop:-.4,shaft:true}),
+ almond:S('tiered',0x5a4a3a,[0x4f7a30,0x5a8636],[.7,1]),
  // Humid subtropics
- liveOak:S('Chêne de Virginie','round',0x4a3e32,[0x3f5a2e,0x48632f],[.7,1],{w:1.45,moss:true}),
- magnolia:S('Magnolia','oval',0x5a4c3e,[0x355a2a,0x3e642e],[.8,1.15]),
- camphor:S('Camphrier','round',0x5d4d3c,[0x4f7a32,0x5a8436],[.9,1.25],{w:1.15}),
- sabal:S('Palmier sabal','palm',0x7a6a55,[0x5a7a3a,0x648440],[.7,1],{fronds:10,droop:-.1,fan:true})
+ liveOak:S('round',0x4a3e32,[0x3f5a2e,0x48632f],[.7,1],{w:1.45,moss:true}),
+ magnolia:S('oval',0x5a4c3e,[0x355a2a,0x3e642e],[.8,1.15]),
+ camphor:S('round',0x5d4d3c,[0x4f7a32,0x5a8436],[.9,1.25],{w:1.15}),
+ sabal:S('palm',0x7a6a55,[0x5a7a3a,0x648440],[.7,1],{fronds:10,droop:-.1,fan:true})
 }
 
 // ── Biomes ──────────────────────────────────────────────────────────
@@ -131,6 +131,8 @@ export const species={
 const B=(name,o)=>({name,...o})
 export const biomes={
  temperate:B('Forêt tempérée',{soil:'meadow',trees:{oak:5,beech:4,maple:3,lime:2,chestnut:2,ash:2,hornbeam:2,birch:1,walnut:1},riparian:{willow:3,poplar:3,ash:1},density:.2,forest:.8,sky:0xbad2d4,bounce:0x9eaea8,water:0x438b98}),
+ // Temperate rainforest from Cape Mendocino to the Alaska Panhandle.
+ pacific:B('Forêt pluviale du Pacifique',{soil:'meadow',trees:{douglas:6,spruce:3,fir:4,sequoia:1,maple:1,birch:.6},riparian:{willow:1,maple:2,spruce:2},density:.27,forest:.95,sky:0xbfd2d6,bounce:0x94a69c,water:0x3f7f88}),
  montane:B('Forêt de montagne',{soil:'needles',trees:{spruce:6,fir:4,larch:3,pine:2,beech:1,arolla:1},riparian:{downy:2,aspen:1},density:.3,forest:.85,sky:0xc4d8e2,bounce:0xa2aea8,water:0x4f8fa0}),
  alpine:B('Haute montagne',{soil:'alpine',trees:{mugo:4,arolla:2,larch:1,juniper:1},density:.05,forest:.25,sky:0xcfe0ec,bounce:0xb8bec0,water:0x5d9cb0}),
  boreal:B('Taïga boréale',{soil:'needles',trees:{spruce:6,pine:4,larch:3,downy:3,aspen:2,fir:1},riparian:{downy:3,arcticWillow:1},density:.3,forest:.85,sky:0xc8d6dc,bounce:0x9aa6a2,water:0x3f6f80}),
@@ -152,6 +154,7 @@ export const biomes={
 
 // Coarse climate map, first match wins: [biome, west, east, south, north].
 const zones=[
+ ['pacific',-137,-121,40.6,60],['montane',-121,-113.6,45,56],
  ['tundra',-95,-55,58,90],['tundra',-170,-95,67,90],['tundra',-170,-155,59,90],['tundra',60,180,69,90],['tundra',30,60,67.5,90],['tundra',-30,30,70.5,90],['tundra',-25,-13,63,67],['tundra',-75,-10,59,84],
  ['boreal',-170,-52,50,70],['boreal',10,180,58.5,70],['boreal',30,180,55,70],['boreal',85,145,50.5,55],
  ['americanDesert',-118,-108,27,36.5],['americanDesert',-108,-103,27,33],['americanDesert',-116,-109,22.5,30],
@@ -257,7 +260,7 @@ export function landscape(camp){
   else if(g===SAND)k=coast[i]<=3||id==='island'?'beach':arid||warm?'dune':'beach'
   else if(g===WET)k=tropical.has(base0)&&coast[i]<=4?'mud':arid?'salt':'bog'
   else if(g===FARM)k=arid?'oasis':'fields'
-  else if(g===WOOD)k=arid?'oasis':{temperate:'forestFloor',subtropical:'forestFloor',mediterranean:'forestFloor',savanna:'laterite',semiarid:'savanna'}[id]??biome.soil
+  else if(g===WOOD)k=arid?'oasis':{temperate:'forestFloor',pacific:'forestFloor',subtropical:'forestFloor',mediterranean:'forestFloor',savanna:'laterite',semiarid:'savanna'}[id]??biome.soil
   else if(g===GRASS&&!arid&&id!=='alpine')k=id==='mediterranean'&&n>.42?'rossa':id==='tundra'?'tundra':id==='savanna'||id==='semiarid'?'savanna':lush?'humus':'meadow'
   else if(g===SCRUB)k=arid?'reg':id==='mediterranean'?'rossa':biome.soil
   // Coastal strips, oases along rivers and dry dunes on mapped sand.
@@ -388,19 +391,21 @@ export function drawTree(emit,id,x,y,z,s,seed,detailed=true,close=false){
  // foliage, sharing the same trunk and crown batches as the base trees.
  if(close&&['round','oval','birch','column','conifer','weeping'].includes(sp.form)){
   const narrow=sp.form==='column'||sp.form==='birch',fir=sp.form==='conifer'
-  const reach=(narrow?.15:sp.form==='oval'?.2:fir?.22:.26)*w
-  for(let k=0;k<4;k++){
+  const reach=(narrow?.15:sp.form==='oval'?.2:.26)*w
+  // Conifers gain drooping boughs around each whorl, never bare limbs.
+  if(fir)for(let k=0;k<7;k++){
+   const a=turn+2.4*k,q=k/7,c=w*s*(.41-.27*q),d=s*w*(.4-.2*q)
+   emit(CONE,x+c*Math.cos(a),y+(.13+.62*q)*s,z-c*Math.sin(a),d,.24*s,d*.8,mix(leaf,k%2?0x6f8f4a:0x1d3524,.2),a,-.2,'near')
+  }
+  else for(let k=0;k<4;k++){
    const a=turn+2.4*k,r=hash(91*k+seed*217)
-   const start=y+s*((fir?.18:.12)+k*.112+.065*r)
-   const [u,v,b]=limb(emit,BOX,x,start,z,s*reach*(1.07+.25*r),.029*s,.03*s,trunk,a,fir?1.53:1.07)
-   const [tx,ty,tz]=limb(emit,BOX,u,v,b,.125*s,.017*s,.016*s,trunk,a+.46,fir?1.32:.51)
+   const start=y+s*(.12+k*.112+.065*r)
+   const [u,v,b]=limb(emit,BOX,x,start,z,s*reach*(1.07+.25*r),.029*s,.03*s,trunk,a,1.07)
+   const [tx,ty,tz]=limb(emit,BOX,u,v,b,.125*s,.017*s,.016*s,trunk,a+.46,.51)
    const d=(narrow?.19:.26)*s*(.91+.34*r)
    const shade=mix(leaf,k<2?0x243919:0xb2bc5c,.15+.21*r)
-   if(fir)emit(CONE,u,v-.07*s,b,d,.25*s,d,shade,a,0,'near')
-   else{
-    emit(BLOB,tx,ty-.045*s,tz,d,.29*s,d,shade,a,0,'near')
-    emit(BLOB,u,v+.04*s,b,d*1.16,.28*s,d*1.11,mix(leaf,shade,.55),a+.72,0,'near')
-   }
+   emit(BLOB,tx,ty-.045*s,tz,d,.29*s,d,shade,a,0,'near')
+   emit(BLOB,u,v+.04*s,b,d*1.16,.28*s,d*1.11,mix(leaf,shade,.55),a+.72,0,'near')
   }
  }
  switch(sp.form){

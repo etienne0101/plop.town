@@ -355,9 +355,14 @@ body.at-window #village canvas:active{cursor:grabbing}
 .inside #dock .tray.picked :is(.tray-title,.palette,.tool-tip){display:none}
 .inside #dock .tray.picked .hint{border:0;padding:0}
 @media(min-width:901px){.inside #dock .tray.picked{align-self:flex-end;max-width:165px}}
-.court-menu{position:absolute;display:grid;gap:3px;z-index:6;padding:5px;border-radius:14px;background:white;box-shadow:0 5px 26px #18282944}
-.court-menu button{border:0;border-radius:9px;background:white;color:#162e4a;min-height:36px;padding:6px 14px}
-.court-menu button:is(:hover,:focus-visible,[aria-pressed=true]){color:white;background:#2149b3}
+.choice-strip{position:absolute;left:0;top:0;display:flex;gap:6px;z-index:6;padding:5px;border-radius:19px;background:#ffffff2e;backdrop-filter:blur(7px);animation:strip .18s ease-out}
+.choice-strip[hidden]{display:none}
+@keyframes strip{from{opacity:0}}
+.choice-strip button{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 15px 6px 11px;border:1px solid #ffffffd9;border-radius:14px;color:#162e4a;background:#ffffffd4;font-weight:620;font-size:13px;white-space:nowrap;cursor:pointer;box-shadow:0 2px 9px #17263a3b;transition:background .13s,transform .13s}
+.choice-strip button.green{color:#fff;background:#3f7a41d6;border-color:#d9f0cfb8}
+.choice-strip button:is(:hover,:focus-visible){background:#fff;transform:translateY(-1px)}
+.choice-strip button.green:is(:hover,:focus-visible){background:#2f6a34}
+.choice-strip button[aria-pressed=true]{outline:2px solid #fff;outline-offset:1px}
 #village :is(.court-choice,.crossing-handle){position:absolute;left:0;top:0;pointer-events:auto;display:grid;place-items:center;width:32px;height:32px;box-sizing:border-box;padding:0;border-radius:50%;border:1px solid #ffffffde;color:white;background:linear-gradient(145deg,#ffffff70,#ffffff0a 58%),#18455780;backdrop-filter:blur(5px);box-shadow:inset 0 1px 3px #fffc,0 2px 7px #172a414d;opacity:0;transition:opacity .13s;cursor:grab;touch-action:none}
 #village .court-choice{cursor:pointer;background-color:#345f35aa}
 #village .crossing-handle{color:#fff;background:linear-gradient(145deg,#fff5,transparent 50%),#18364f59;border-color:#ffffff9c;backdrop-filter:blur(10px) saturate(155%);box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 3px #fff3,0 2px 8px #102a3938}
@@ -366,12 +371,14 @@ body.at-window #village canvas:active{cursor:grabbing}
 #village .crossing-handle:focus-visible{outline:2px solid white;outline-offset:3px}
 #village :is(.crossing-handle,.court-choice):is(.near,:hover,:focus-visible,:active){opacity:1}
 #village :is(.crossing-handle,.court-choice)[hidden]{display:none}
-@media(hover:none),(pointer:coarse){#village :is(.court-choice,.crossing-handle){width:48px;height:48px;opacity:.75}.court-menu button{min-height:48px}}
-@media(prefers-reduced-motion:reduce){#village :is(.court-choice,.crossing-handle){transition:none}}
+@media(hover:none),(pointer:coarse){#village :is(.court-choice,.crossing-handle){width:48px;height:48px;opacity:.75}.choice-strip button{min-height:48px}}
+@media(max-width:560px){.choice-strip button{flex-direction:column;gap:2px;padding:7px 9px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){#village :is(.court-choice,.crossing-handle){transition:none}.choice-strip{animation:none}.choice-strip button{transition:none}}
 
-.tunnel-choice{max-width:calc(100% - 12px);flex-wrap:wrap;justify-content:center;position:absolute;z-index:8;display:flex;gap:6px;top:20%;left:50%;transform:translateX(-50%);padding:5px;border-radius:20px;background:#183738eb;box-shadow:0 4px 18px #0003}
-.tunnel-choice button{min-height:46px;padding:0 16px;background:transparent;color:white;border:none;border-radius:16px;white-space:nowrap}
-.tunnel-choice button:first-child{background:#ffe6ad;color:#183738;font-weight:bold}
+.tunnel-choice{width:max-content;max-width:calc(100% - 12px);flex-wrap:wrap;justify-content:center;position:absolute;z-index:8;display:flex;gap:6px;top:20%;left:50%;transform:translateX(-50%);padding:5px;border-radius:19px;background:#ffffff2e;backdrop-filter:blur(7px)}
+.tunnel-choice button{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px 0 12px;background:#ffffffd4;color:#162e4a;border:1px solid #ffffffd9;border-radius:14px;white-space:nowrap;box-shadow:0 2px 9px #17263a3b}
+.tunnel-choice button:is(:hover,:focus-visible){background:#fff}
+.tunnel-choice button:first-child{font-weight:bold}
 
 .dust-cloud{position:fixed;pointer-events:none;width:22px;height:22px;border-radius:50%;color:#f4e5cb;background:currentColor;box-shadow:13px 4px 3px -3px,-13px 3px 2px -2px,3px -9px 3px -2px;animation:scatter-dust .36s ease-out both}
 @keyframes scatter-dust{from{opacity:.86;transform:translate(-50%,-45%) scale(.35)}to{opacity:0;transform:translate(-50%,-115%) scale(1.45)}}

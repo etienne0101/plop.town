@@ -5,6 +5,9 @@
 Start a trial with `/?essai&lang=en` or `/?essai&lang=fr`. The town uses session storage. Drag with one finger or the left button. Release to build. A second finger cancels construction and lets you pan, turn and zoom. Explore, the middle button or Space plus drag moves the map. Alt bypasses most fitting.
 
 - Draw a bowed square or four separate sides with House. Hover inside the court to reveal its garden button. Choose individual gardens or a shared forecourt. Switch the shape between square and round if there is room. Touch screens show the button without hover.
+- Two or three glass buttons offer the layouts of a court or a leftover corner. Hover or focus one to see it in place, then click to keep it. Undo brings the buttons back. The handles of planted corners appear with the navigation arrow, so they never catch a building click.
+- Tap House on the sharp ground of a crossing with four or more streets to place a corner building with a narrow prow.
+- Draw a street across a row of houses. The preview shows which plots shrink and which disappear before you accept.
 - Start on a roof. Stay on roofs to raise the selected bays or leave the building to draw a wing. Detached placement is explicit. A tap in an empty original parcel in a dense old town can recover that parcel.
 - Drag a rectangle for formal gardens, natural spaces, kitchen gardens, vineyards, pastures, flower or wooden decks and pedestrian plaza projects. Near a kerb or building the outline adjusts to the available land. Hold Alt for an unfitted rectangle. A low hedge, drainage channel and gate mark each continuous street or building frontage. A wall between two points on the same curved kerb can follow the bend.
 - With a path, pedestrian street, Roman road, avenue or cycleway selected, switch on Square. Tap on open ground beside a street. Each tap adds one paved pedestrian bay at the pedestrian rate. Adjacent bays share a kerb. Cafés, bars and restaurants furnish tables for guests. Flags between facing buildings give way to strings of lights at night, including over boulevards.
@@ -23,6 +26,16 @@ One terrain unit is 12.5 m. The resolver compares feasible interpretations using
 Store only committed corners in optional camp.free = {v: 1, lots: {index: [x0,z0,...,x3,z3]}}. The corresponding cells hold the existing inventory, type, profile and level state. Allocate stable indices after the last survey parcel, reuse holes and keep the survey and ground triangles intact. The adapter supplies shared edges, neighbours, entrances, road connections and the existing bilinear transform to architecture, traffic and the day worker. No migration of occupied parcels. The same planned corners feed preview and commit. History includes the corner records. Validate bounds and convexity on import.
 
 Keep specialist water, project and bridge rules and costs. Treat tight turns, mixed old and new connections, accidental overlap, gaps after erasing, worker cache invalidation, pointer cancellation and very large strokes as high-risk cases. Bound drawing and GPU storage. Compare legacy fixtures, actual strokes and repeated days separately. Browser heap limits do not emulate unified memory or a slower GPU.
+
+## Rearranging a block
+
+A street that meets ordinary buildings becomes a proposal. `src/recompose.js` slides the two corners of each facade back along its side walls, turning the wall to follow the new kerb, and moves the shared corner of a neighbour by the same amount. A plot that would lose its usable width disappears. Floors, shops and residents stay with the plots that remain. Castles, estates, districts and bridges never give way, and a proposal touches ten buildings at most. Undo restores the plots and shows the proposal again.
+
+## Leftover corners
+
+`src/pockets.js` rolls a disc of about 9 m over the free ground. Whatever it cannot reach becomes a planted pocket, so its edge follows kerbs and walls and its open side ends in a curve. Pockets are drawn only. They take no plot, and building there recomputes them. The town is split into tiles of 50 m and only tiles with changed neighbours are surveyed again, over several frames in a large town. A choice is saved in `yards` under the position of the pocket.
+
+Each arm of a crossing opens onto the ring with a rounded kerb (`src/flares.js`). Two arms at a sharp angle share a rounded nose.
 
 ## Junction clearance
 

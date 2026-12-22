@@ -19,7 +19,7 @@ export function wildDesign(zone,scape,code){
  const seed=zone.lots[0]+zone.width*97+zone.depth*211+scape.seed
  const id=scape.id,med=id==='mediterranean'
  const dry=['desert','americanDesert','coldDesert','semiarid','steppe'].includes(id)
- const north=['boreal','tundra','montane','alpine'].includes(id)
+ const north=['boreal','tundra','montane','alpine','pacific'].includes(id)
  const breton=/^FR-(22|29|35|56)$/.test(code)
  const palette=med?stone.chalk:dry?stone.sand:north||breton?stone.granite:id==='island'?stone.basalt:stone.earth
  const t=rand(seed),pondChance=dry?.03:med?.13:.25
