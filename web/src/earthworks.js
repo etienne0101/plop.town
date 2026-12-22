@@ -11,6 +11,29 @@ export function roadbed(q,sample,wet){
  return [high(q[0],q[3]),high(q[1],q[2])]
 }
 
+// Footways climb a steep bay on steps instead of a ramp.
+export const onFoot=id=>id==='pedestrian'||id==='path'
+export const stepped=([a,b],q,slope=.2)=>Math.abs(b-a)>slope*distance(mix(q[0],q[3]),mix(q[1],q[2]))
+// A flight between u0 and u1: level treads, upright risers and a low stone
+// string along each side.
+export function flight(at,deck,[u0,u1],{tread,wall,colors:[light,dark,edge]}){
+ const level=u=>deck[0]+(deck[1]-deck[0])*u,rise=level(u1)-level(u0)
+ const n=Math.max(1,Math.round(Math.abs(rise)/.05)),s=.075
+ const xyz=(p,y)=>[p.x,y,p.z]
+ for(let k=0;k<n;k++){
+  const a=u0+(u1-u0)*k/n,b=u0+(u1-u0)*(k+1)/n,y=Math.max(level(a),level(b))+.03
+  const low=rise>0?a:b
+  tread([at(a,s),at(b,s),at(b,1-s),at(a,1-s)],y,k%2?light:dark)
+  wall([xyz(at(low,s),y-Math.abs(rise)/n-.02),xyz(at(low,1-s),y-Math.abs(rise)/n-.02),xyz(at(low,1-s),y),xyz(at(low,s),y)],edge)
+  for(const [v,w] of [[0,s],[1,1-s]]){
+   const top=u=>level(u)+.095
+   wall([xyz(at(a,v),top(a)),xyz(at(b,v),top(b)),xyz(at(b,w),top(b)),xyz(at(a,w),top(a))],0xe0d3b8)
+   wall([xyz(at(a,w),level(a)-.03),xyz(at(b,w),level(b)-.03),xyz(at(b,w),top(b)),xyz(at(a,w),top(a))],0xb5a78c)
+   wall([xyz(at(a,v),level(a)),xyz(at(b,v),level(b)),xyz(at(b,v),top(b)),xyz(at(a,v),top(a))],0xbfb196)
+  }
+ }
+}
+
 // Build the downhill shoulder and timber safety rails in the same static
 // mesh as the road. Keep the outer kerb continuous around a hairpin.
 export function embankment(at,deck,sample,wall,steps,cap=false){
@@ -115,13 +138,14 @@ export function boreThrough(shapes,errors,sample,climb,manual=false){
 
 // Follow the same swept edges as the road. A lighter cap catches the
 // light over the two handrails. Leave open bays at street junctions.
-export function timberSpan(at,deck,grid,lot,put,landings){
+export function timberSpan(at,deck,grid,lot,put,landings,quays=[]){
  const [y,end]=deck
  const beam=(a,b,h,k,height,depth,color,main=false)=>{
   const m=mix(a,b),w=distance(a,b)
   put(0,m.x,(h+k)/2,m.z,Math.hypot(w,k-h)+.013,height,depth,color,-heading(a,b),Math.atan2(k-h,w),main)
  }
- const open=(a,b)=>landings?.some(p=>distance(p,project(p,a,b))<.154)
+ // Railings leave the way free where a pier lands and along a quay.
+ const open=(a,b)=>landings?.some(p=>distance(p,project(p,a,b))<.154)||quays.some(([p,q])=>[a,b].some(v=>distance(v,project(v,p,q))<.5))
  for(const u of [0,1]){
   const m=at(u,.5)
   if(lot.neighbors[u?0:2]>=0||lot.links?.length||!grid.wet(m.x,m.z))continue

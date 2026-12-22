@@ -2,7 +2,8 @@ import {borders,contact} from './plotFit.js'
 import {drawApron,shore} from './shoreBuilding.js'
 import {draft,farmAccess,detached,setback} from './drawing.js'
 import {append,appendRoad,distance} from './stroke.js'
-import {demonstrate,hints,roadSurface,yardSurface} from './drawView.js'
+import {quaySides} from './reroute.js'
+import {demonstrate,hints,roadSurface,roadSteps,yardSurface} from './drawView.js'
 import {wedge,prow} from './recompose.js'
 import {pocketPlan,pocketKinds,doorPaths} from './pockets.js'
 import {pocketSurface,furnishPocket} from './pocketView.js'
@@ -25,6 +26,7 @@ import {profiles,urbanPlan,dailyEvent,streetscape,fair} from './urban.js'
 import {shoreRock,slopeRock,granite} from './coast.js'
 import {streetLabels} from './streetNames.js'
 import {squareKey,squareRadius,squareNodes,roundabout} from './streetNet.js'
+import {network,inJunction,aprons} from './junctions.js'
 import {crossings,spatial} from './footprints.js'
 import {automaticCrossing,boulevardCrossing,overpass,drawOverpass} from './overpass.js'
 import {textiles} from './festoons.js'
@@ -299,8 +301,12 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   const l=grid.lots[i],external=camp.cells[i]!==cell
   const vertical=bits===10&&cell.id!=='boulevard'
   const point=(a,b)=>vertical?[x+b,z+a]:[x+a,z+b]
+  // Junctions and their crossings stay free of benches, trees and lamps.
+  const near=external||!l.free?null:network(grid,cells,camp.squares).around.get(i)
+  const keep=near&&((a,b)=>{const [x,z]=grid.at(i,a,b);return !near.some(n=>inJunction(n,{x,z}))})
   const tree=(a,b,scale)=>{
    const [x,z]=point(a,b),y=altitude(x,z)
+   if(keep&&!keep(x-X(i),z-Y(i)))return
    if(avenue){
     drawTree((k,u,h,v,w,t,d,c,angle,roll,detail)=>detail!=='far'&&put(k,u,h,v,w,t,d,c,angle,roll),avenue,x,y,z,.7*scale*species[avenue].h[0],rand(i))
     return
@@ -311,6 +317,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   }
   const lamp=(a,b)=>{
    const [x,z]=point(a,b),y=altitude(x,z)
+   if(keep&&!keep(x-X(i),z-Y(i)))return
    if(target===real)paint.lamp(i,x-X(i),z-Y(i))
    box(x,y-.04,z,.026,.39,.026,0x423728)
    box(x,y,z,.071,.064,.071,0x4b443a)
@@ -334,7 +341,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   }
   if(external){if(cell.id==='boulevard'&&i%6===0)lamp(0,.36);return}
   if(!cell.plaza&&profiles[cell.id])streetscape(i,grid,cells,urban,
-   (k,a,h,b,w,t,d,color,r,roll)=>put(k,x+a,h,z+b,w,t,d,color,r,roll),
+   (k,a,h,b,w,t,d,color,r,roll)=>(!keep||keep(a,b))&&put(k,x+a,h,z+b,w,t,d,color,r,roll),
    (a,b)=>altitude(x+a,z+b),(a,b,s)=>vertical?tree(b,a,s):tree(a,b,s),lamp)
   if(target===real){
    const side=l.neighbors.findIndex(j=>eveningWeight[cells[j]?.id])
@@ -348,7 +355,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   },avenue&&((dx,dz)=>{
     const u=x+dx,v=z+dz
     drawTree((k,a,b,c,w,t,d,color,angle,roll,detail)=>detail!=='far'&&put(k,a,b,c,w,t,d,color,angle,roll),avenue,u,altitude(u,v),v,.55*species[avenue].h[0],rand(i))
-  }))
+  }),keep)
  }
  const finish={value:0}
  const roofMat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
@@ -844,7 +851,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   yardMesh=yardSurface(yards,sample,deckMat,objects)??null
   // Large towns spread the first survey of their pockets over frames.
   cancelAnimationFrame(pocketFrame)
-  const job=pocketPlan(grid,{cells:camp.cells,yards:picks()},yards,nodes,sample,pocketCache)
+  const job=pocketPlan(grid,{cells:camp.cells,yards:picks()},yards,nodes,sample,pocketCache,aprons(grid.space?network(grid,camp.cells,camp.squares).nodes:[]))
   const work=()=>{
    const end=performance.now()+7
    let step
@@ -1035,12 +1042,20 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  const carriageway=new T.Group()
  objects.add(carriageway)
  let landings=new Map()
- function refreshCarriageway(cells){
-  active=-1
-  recycle(carriageway)
-  roadSurface(grid,cells,sample,deckMat,carriageway,undefined,camp.squares,{put,landings})
-  real.flush(carriageway)
+ // Two passes: the plots, then the junctions and the finished mesh.
+ function carriagewayPasses(cells){
+  let steps
+  return [()=>{
+   steps=roadSteps(grid,cells,sample,deckMat,carriageway,undefined,camp.squares,{put,landings,quays:quaySides(cells)})
+   steps.next()
+  },()=>{
+   active=-1
+   recycle(carriageway)
+   while(!steps.next().done);
+   real.flush(carriageway)
+  }]
  }
+ function refreshCarriageway(cells){for(const pass of carriagewayPasses(cells))pass()}
  function refreshStreets(cells,later=false){
   active=-1
   recycle(streets);paint.resetLights()
@@ -1098,7 +1113,14 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     if(cell.beacon)lighthouse(cell.beacon,2,waterfrontStyle(camp,'port'),put,lightModel(camp))
     continue
    }
-   if(id==='quay'){active=-1;drawDeck(cell,cells,sample,put,camp.center[1]);continue}
+   if(id==='quay'){
+    // Nothing planted or moored where a street runs over the promenade.
+    const q=cells[cell.next]?.point,taken=q&&grid.space&&[.1,.5,.9].some(u=>[-.4,0,.4].some(v=>{
+     const d=Math.hypot(q.x-cell.point.x,q.z-cell.point.z)||1
+     return grid.space.at({x:cell.point.x+(q.x-cell.point.x)*u-(q.z-cell.point.z)/d*v,z:cell.point.z+(q.z-cell.point.z)*u+(q.x-cell.point.x)/d*v})?.road
+    }))
+    active=-1;drawDeck(taken?{...cell,ornament:-1,bollard:false}:cell,cells,sample,put,camp.center[1]);continue
+   }
    if(isStreet(id)){if(!cell.fly&&!cell.tunnel&&!cell.graded&&!l.links?.some(j=>cells[j]?.id==='bridge')&&!(l.free&&opened.length&&inSquare(l)))landscaping(i,cell,cells);continue}
    if(id==='wall'){wallSegments(l,cell,posts);continue}
    if(id==='garden'){
@@ -1464,16 +1486,18 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    shelters=play?.game&&!preview?encampment(play.game,camp,grid,undefined,5,clear):[]
    updateForest({...display,...Object.fromEntries([...shelters.map(s=>s.i),...reserved].map(i=>[i,{id:'shelter'}]))})
    if(!single)paint.repaint(null,display)
-   // An edit costs three passes over the town: street furniture, the
+   // An edit costs a few passes over the town: street furniture, the
    // carriageway and the buildings. Give each its own frame. After a stroke
    // the new pieces already stand in their own batch, so buildings join last;
    // otherwise the building the player touched comes first.
    const furniture=!isZone(change)||hadCourts||courts.length,walls=styleChanged||(!isZone(change)&&change!=='wall')
    const spread=!preview&&!styleChanged&&!dirty.size&&furniture&&walls&&settledOnce
    settledOnce=true
+   // The plan of the junctions is shared by the last two and comes first.
+   const joints=()=>grid.space&&network(grid,display,camp.squares)
    if(spread)inTurn(merging
-    ?[()=>refreshStreets(display,true),()=>refreshCarriageway(display),refreshBuildings]
-    :[refreshBuildings,()=>refreshStreets(display,true),()=>refreshCarriageway(display)])
+    ?[joints,()=>refreshStreets(display,true),...carriagewayPasses(display),refreshBuildings]
+    :[refreshBuildings,joints,()=>refreshStreets(display,true),...carriagewayPasses(display)])
    else{
     if(furniture)refreshStreets(display)
     if(walls)refreshBuildings()
@@ -2167,6 +2191,9 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   else refresh()
  }
  function confirmInk(d,accepted=false){
+  // A street that only trims a few facades simply gets built: undo brings
+  // the former plots back. Opening a whole block is still a question.
+  if(d?.rework&&!d.error&&isStreet(d.choice?.id)&&d.remove.size<=2)accepted=true
   if(!accepted&&d?.tunnel&&!d.error){offerTunnel(d);return}
   if(!accepted&&d?.rework&&!d.error){offerRework(d);return}
   const message=status.textContent
@@ -2212,7 +2239,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   const i=hit?.i
   if(canArch(cells[i]))Object.assign(p,{x:hit.x,z:hit.z,i})
   const existing=i!=null&&canArch(cells[i])?i:null
-  strokeState={id:t.id,pointer:e.pointerId,x:e.clientX,y:e.clientY,raw:[p],touch,existing,raise:new Map(existing!=null?[[existing,hit]]:[])}
+  strokeState={id:t.id,pointer:e.pointerId,x:e.clientX,y:e.clientY,raw:[p],touch,existing,snap:touch?undefined:hoverSnap,raise:new Map(existing!=null?[[existing,hit]]:[])}
   sketchMove(e)
  }
  function finishInk(e){
@@ -2446,7 +2473,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  // Some browsers report several moves per frame. Hovering casts at most
  // one ray per frame: the first move at once, the latest one at the next
  // frame. Strokes stay exact.
- let hoverEvent=null,hoverFrame=0
+ let hoverEvent=null,hoverFrame=0,hoverSnap
  function hover(e){
   if(streetChoice)return
   const t=tool()
@@ -2462,7 +2489,9 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     if(hit&&canArch(cells[hit.i])){
      inkView.hide();showBuilding(new Map([[hit.i,hit]]),t);return
     }
-    tracePreview([p],{...t,alt:e.altKey});return
+    // The next click lays exactly what the pointer was showing.
+    const d=tracePreview([p],{...t,alt:e.altKey},hoverSnap)
+    hoverSnap={...d.snap,intent:d.intent};return
    }
   }
   const hit=pick(e),id=tool().id

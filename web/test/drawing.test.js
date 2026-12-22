@@ -85,10 +85,13 @@ test('A 9 m infill uses one bay and blocked plots split the preview',()=>{
  // A street through houses is a proposal: it names every plot it takes.
  const street=build('path',[pt(-6,0),pt(6,0)])
  assert.ok(street.rework);assert.equal(street.remove.size+street.refit.length,2)
- // A castle never gives way, so the blocked run still shows in red.
- c.cells[Object.keys(c.cells)[0]].id='castle';grid.syncFree(c)
- const refused=build('path',[pt(-6,0),pt(6,0)])
- assert.ok(refused.bad.length>0);assert.equal(refused.good.length,0)
+ // A castle never gives way: the path is offered around it instead.
+ const keep=Object.keys(c.cells)[0]
+ c.cells[keep].id='castle';grid.syncFree(c)
+ const detour=build('path',[pt(-6,0),pt(6,0)])
+ assert.equal(detour.error,'');assert.ok(detour.alternative&&detour.good.length)
+ assert.ok(!detour.remove.has(+keep)&&!detour.refit?.some(r=>r.i===+keep))
+ assert.ok(!detour.good.some(q=>overlaps(q,grid.lots[keep].corners)))
  c.cells[Object.keys(c.cells)[0]].id='home';grid.syncFree(c)
  assert.equal(before,JSON.stringify(c.cells))
 })

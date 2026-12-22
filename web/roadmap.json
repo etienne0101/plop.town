@@ -348,6 +348,15 @@
       "by": "player",
       "text": "Herds that follow the land: sheep on slopes, cattle on plains, goats where it is dry.",
       "fr": "Des troupeaux selon le terrain : moutons sur les pentes, vaches en plaine, chèvres dans les régions arides."
+    },
+    {
+      "id": "street-joins",
+      "category": "play",
+      "status": "doing",
+      "asked": "2026-12-22",
+      "by": "player",
+      "text": "Streets of any kind join in clean bends and crossings, and a stroke that does not fit is offered a nearby way.",
+      "fr": "Toutes les rues se raccordent en virages et carrefours nets, et un tracé impossible reçoit une proposition voisine."
     }
   ]
 }

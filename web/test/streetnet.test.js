@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {centreLine,readStroke,kerbFillets,squareRadius,squareRoom,squareKey} from '../src/streetNet.js'
+import {centreLine,readStroke,squareRadius,squareRoom,squareKey} from '../src/streetNet.js'
+import {network} from '../src/junctions.js'
 import {draft,commitFree} from '../src/drawing.js'
 import {townMesh} from '../src/mesh.js'
 import {shape,ids} from '../src/land.js'
@@ -48,8 +49,9 @@ test('Retracing a street straightens it and a tee gets rounded kerbs',()=>{
  assert.ok(again.remove.size>0)
  for(const q of again.good)for(const p of q)assert.ok(Math.abs(p.z)<.6)
  build('roman',line(pt(1,5),pt(1,.6)))
- const roads=Object.keys(c.cells).map(Number)
- assert.ok(kerbFillets(grid,c.cells,roads).length>=2)
+ const [node]=network(grid,c.cells,c.squares).nodes
+ assert.equal(node.arms.length,3)
+ assert.ok(node.corners.filter(c=>c.gap<2.7&&c.outer.length>6).length===2)
 })
 
 test('A four way crossing opens into a square that undo can close again',()=>{

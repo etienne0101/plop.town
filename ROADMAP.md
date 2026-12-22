@@ -24,6 +24,7 @@ _Walkers, traffic, weather, water, animals and animation._
 
 _Building tools, workshop, globe, menus, controls and smooth play on every device._
 
+- Streets of any kind join in clean bends and crossings, and a stroke that does not fit is offered a nearby way. *Requested by a player.* *In progress.*
 - Optional architecture and scenery packs with selective preloading and offline reuse.
 - Local laws and policies for each town, such as pedestrian streets near schools and markets.
 - Smooth towns on modest phones.

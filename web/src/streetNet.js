@@ -8,7 +8,6 @@
 import {squareKey,squareRoom,ringAt,roomBetween} from './roundabouts.js'
 export {squareKey,squareRoom,squareRadius,roundabout,squareNodes} from './roundabouts.js'
 import {quadrangle} from './intent.js'
-import {isStreet as isStreetId} from './streets.js'
 import {distance,heading,move,mix,turn,project} from './stroke.js'
 
 const right=Math.PI/2
@@ -573,11 +572,18 @@ function junctionAt(space,grid,p){
  return hit
 }
 
+// Where a stroke meets a street it keeps the bearing the hand gave it.
+// Nearly square arrivals become square, grazing ones open up to `widest`,
+// so both pavements keep a readable corner.
+function easedBearing(t,n,widest=.75){
+ const off=turn(t-n)
+ return Math.abs(off)<.3?n:n+Math.max(-widest,Math.min(widest,off))
+}
 // Fit a new street into the network. Returns the dense centre line, the
 // pinned end sections, the run of lots to replace, and how each end met
 // the network.
-export function plan(space,grid,raw,id,{alt=false,rough=false,read}={}){
- const pts=raw.map(p=>({x:p.x,z:p.z}))
+export function plan(space,grid,raw,id,{alt=false,rough=false,read,open=false}={}){
+ let pts=raw.map(p=>({x:p.x,z:p.z}))
  const travel=length(pts),short=travel<shortest
  // Join nearby, facing dead ends at the actual kerbs. A chord through
  // the two centres alone can put a corner inside a shop on the bend.
@@ -601,7 +607,8 @@ export function plan(space,grid,raw,id,{alt=false,rough=false,read}={}){
  const meets=[null,null]
  // A retrace replaces the part of a free street it follows.
  if(!alt){
-  const fix=retrace(space,grid,pts,id)
+  let fix=retrace(space,grid,pts,id)
+  if(!fix){const over=within(space,grid,pts);fix=over&&retrace(space,grid,over.points,id,over.ends)}
   if(fix)return fix
  }
  let shape=clean&&(read??readStroke(pts,{radius:minimumRadius(id)}))
@@ -611,6 +618,7 @@ export function plan(space,grid,raw,id,{alt=false,rough=false,read}={}){
  if(shape?.closed&&(touches(pts[0])||touches(pts.at(-1))))shape=readStroke(pts,{radius:minimumRadius(id),closed:false})
  let control=shape?shape.control.map(p=>({...p})):markCorners(simplify(pts,Math.max(.08,Math.min(.24,length(pts)*.028))),pts)
  const pinned={}
+ if(!alt&&!shape?.closed)pts=withoutOverrun(space,pts)
  for(const end of [0,1]){
   if(alt)break
   const k=end?pts.length-1:0,p=pts[k]
@@ -689,7 +697,8 @@ export function plan(space,grid,raw,id,{alt=false,rough=false,read}={}){
    }
   })
   const n=s.t+right,side=Math.sign((toward.x-q.x)*Math.cos(n)+(toward.z-q.z)*Math.sin(n))||1
-  const approach=move(q,n,side*Math.max(.7,sideOf(s)+w+.18))
+  const out=side>0?n:n+Math.PI,bearing=easedBearing(heading(q,toward),out,open?0:.75)
+  const approach=move(q,bearing,Math.max(.7,sideOf(s)+w+.18)/Math.cos(bearing-out))
   if(end){
    while(control.length>2&&distance(control.at(-2),q)<distance(approach,q)+.08)control.splice(-2,1)
    control.splice(-1,1,approach,q)
@@ -701,7 +710,7 @@ export function plan(space,grid,raw,id,{alt=false,rough=false,read}={}){
  }
  // Crossings: square up the run across each street the stroke passes.
  const before=control.length
- if(!alt)control=squareCrossings(space,grid,control,id,meets)
+ if(!alt)control=squareCrossings(space,grid,control,id,meets,open)
  if(control.length<2||length(control)<shortest)return {tap:true}
  const straight=control.length===2||control.every(p=>distance(p,project(p,control[0],control.at(-1)))<Math.max(.07,.04*length(control)))
  let points,closed=false
@@ -726,8 +735,34 @@ export function crossesAt(a,b,c,d){
  if(t< -1e-6||t>1+1e-6||u< -1e-6||u>1+1e-6)return
  return {t,p:mix(a,b,t)}
 }
+// A stroke that runs a little past a street was meant to join it. The far
+// side needs room for a corner and some street before it counts as an arm.
+function withoutOverrun(space,pts){
+ for(const end of [0,1]){
+  const ps=end?pts.slice().reverse():pts,p=ps[0]
+  let len=0,cut
+  for(let k=1;k<ps.length&&len<1.7&&!cut;k++){
+   const a=ps[k-1],b=ps[k]
+   space.near(a,o=>{
+    if(cut||!o.road||o.cell.tunnel||o.cell.fly)return
+    const off=q=>(q.x-o.a.x)*Math.cos(o.t+right)+(q.z-o.a.z)*Math.sin(o.t+right),u=off(a),v=off(b)
+    if(u*v>0||Math.abs(u-v)<1e-6||Math.abs(off(p))>sideOf(o)+.6)return
+    const q=mix(a,b,u/(u-v))
+    if(distance(q,project(q,o.a,o.b))>.02)return
+    // Another street ahead is a place to go: leave the stroke alone.
+    if(space.near(p,n=>n.road&&n.l!==o.l&&Math.abs(Math.sin(n.t-o.t))<.4&&distance(p,project(p,n.a,n.b))<.62&&Math.abs(off(project(p,n.a,n.b)))>.5))return
+    cut={k,q}
+   })
+   len+=distance(a,b)
+  }
+  if(!cut)continue
+  const rest=[{...p,...cut.q},...ps.slice(cut.k)]
+  if(length(rest)>1.1)pts=end?rest.reverse():rest
+ }
+ return pts
+}
 const fixed=p=>({x:p.x,z:p.z,fixed:true})
-function squareCrossings(space,grid,control,id,meets){
+function squareCrossings(space,grid,control,id,meets,open){
  const w=halfWidth(id),hits=[]
  // Arc length of every crossing with an existing street axis.
  let acc=0
@@ -758,6 +793,10 @@ function squareCrossings(space,grid,control,id,meets){
   keep.push(h)
  }
  if(!keep.length)return control
+ const through=(h,t)=>{
+  const n=Math.cos(t-h.o.t-right)<0?h.o.t-right:h.o.t+right,u=easedBearing(t,n,open?0:.75),reach=h.reach/Math.cos(u-n)
+  return [fixed(move(h.p,u,-reach)),fixed(h.p),fixed(move(h.p,u,reach))]
+ }
  // Rebuild the control line: drop points inside each squared stretch.
  const out=[],cum=[0]
  for(let i=1;i<control.length;i++)cum.push(cum[i-1]+distance(control[i-1],control[i]))
@@ -765,34 +804,53 @@ function squareCrossings(space,grid,control,id,meets){
  for(let i=0;i<control.length;i++){
   while(k<keep.length&&keep[k].s<=cum[i]-keep[k].reach){
    const h=keep[k++],a=control[Math.max(0,i-1)],b=control[i]
-   const n=h.o.t+right,dir=Math.sign(Math.cos(heading(a,b)-n))||1
-   out.push(fixed(move(h.p,n,-dir*h.reach)),fixed(h.p),fixed(move(h.p,n,dir*h.reach)))
+   out.push(...through(h,heading(a,b)))
   }
   const inside=keep.some(h=>Math.abs(cum[i]-h.s)<h.reach)
   if(!inside||i===0||i===control.length-1)out.push(control[i])
  }
  while(k<keep.length){
   const h=keep[k++],a=control.at(-2),b=control.at(-1)
-  const n=h.o.t+right,dir=Math.sign(Math.cos(heading(a,b)-n))||1
-  out.splice(out.length-1,0,fixed(move(h.p,n,-dir*h.reach)),fixed(h.p),fixed(move(h.p,n,dir*h.reach)))
+  out.splice(out.length-1,0,...through(h,heading(a,b)))
  }
  for(let i=1;i<out.length-1;i++){
   if(distance(out[i-1],out[i])<.02||Math.cos(heading(out[i-1],out[i])-heading(out[i],out[i+1]))<-.3){out.splice(i,1);i=Math.max(0,i-2)}
  }
  return out
 }
+// Redrawing a street that ends in a junction: the hand starts or stops on
+// the other street there. Keep the part that lies on the street itself.
+function within(space,grid,pts){
+ const ps=resample(pts,.12),n=ps.length
+ if(n<12)return
+ const hits=ps.map((p,k)=>{
+  const t=heading(ps[Math.max(0,k-3)],ps[Math.min(n-1,k+3)])
+  return nearestStreet(space,p,.58,o=>o.l.free&&Math.abs(Math.cos(o.t-t))>.85)
+ })
+ const from=hits.findIndex(Boolean),to=hits.findLastIndex(Boolean)
+ if(from<0||(to-from)*.12<1.2||hits.slice(from,to+1).filter(h=>!h).length>.1*(to-from))return
+ const out=ps.slice(from,to+1)
+ for(const [k,rest] of [[from,from],[to,n-1-to]]){
+  if(rest*.12>1.3)return
+  const lot=hits[k].l,at=k===from?0:out.length-1
+  const tip=axisOfLot(lot).sort((a,b)=>distance(a,ps[k])-distance(b,ps[k]))[0]
+  if(rest>5&&!(lot.links?.length&&distance(tip,ps[k])<.9))return
+  if(lot.links?.length&&distance(tip,ps[k])<.9)out[at]={x:tip.x,z:tip.z}
+ }
+ return {points:out,ends:[hits[from],hits[to]]}
+}
 // A stroke that stays along one free street and starts and ends on it
 // replaces that part. Retracing smooths a sharp bend, and a nearly
 // straight retrace straightens it.
-function retrace(space,grid,pts,id){
+function retrace(space,grid,pts,id,ends=[]){
  const d=length(pts)
  if(d<1.2)return
  // Drawing over a street of another kind replaces it with the new one,
  // aligned on the stroke: the stroke must then stay right over it.
  const along=(p,r=.58)=>nearestStreet(space,p,r,o=>o.l.free)
- const a=along(pts[0],1)
+ const a=ends[0]??along(pts[0],1)
  const returns=a&&freeEnd(space,grid,pts[0],1)&&Math.abs(Math.cos(a.t-heading(pts[0],pts.at(-1))))>.97
- const b=along(pts.at(-1),returns?1.65:1)
+ const b=ends[1]??along(pts.at(-1),returns?1.65:1)
  if(!a||!b||a.l===b.l)return
  const same=a.cell.id===id&&b.cell.id===id
  // Reshaping a street may wander a little further from it on a long run.
@@ -856,78 +914,6 @@ function neighbourOutside(grid,l,inside){
   const far=k===0?[o.corners[3],o.corners[0]]:[o.corners[1],o.corners[2]]
   return {lot:j,edge,far}
  }
-}
-
-// Rounded kerb corners where two free streets meet. Each fillet is a fan
-// from the sharp corner of the two carriageway edges to an arc tangent to
-// both, so the carriageway spreads into the corner like a real kerb radius.
-export function kerbFillets(grid,cells,roads,kerbShare=()=>.17,clear=()=>true){
- const out=[],done=new Set(),corners=new Set(),rank={path:0,cycleway:1,pedestrian:2,roman:3,avenue:4,boulevard:5}
- const axis=l=>[mix(l.corners[0],l.corners[3]),mix(l.corners[1],l.corners[2])]
- const half=i=>distance(grid.lots[i].corners[0],grid.lots[i].corners[3])/2*(1-2*kerbShare(cells[i].id))
- const inside=(p,i)=>{
-  const q=grid.lots[i]?.corners
-  if(!q)return false
-  for(let k=0;k<4;k++){const u=q[k],v=q[(k+1)%4];if((v.x-u.x)*(p.z-u.z)-(v.z-u.z)*(p.x-u.x)<-1e-6)return false}
-  return true
- }
- const road=j=>j>=0&&grid.lots[j]?.free&&isStreetId(cells[j]?.id)
- const near=(p,i,depth=2)=>{
-  const seen=new Set([i]),stack=[[i,0]]
-  while(stack.length){
-   const [j,d]=stack.pop()
-   if(inside(p,j))return true
-   if(d>=depth)continue
-   for(const k of [...grid.lots[j].neighbors,...(grid.lots[j].links??[])])if(road(k)&&!seen.has(k)){seen.add(k);stack.push([k,d+1])}
-  }
-  return false
- }
- const meet=(p,t,q,u)=>{
-  const den=Math.cos(t)*Math.sin(u)-Math.sin(t)*Math.cos(u)
-  if(Math.abs(den)<.2)return
-  return move(p,t,((q.x-p.x)*Math.sin(u)-(q.z-p.z)*Math.cos(u))/den)
- }
- for(const i of roads){
-  for(const j of grid.lots[i].links??[]){
-   const key=Math.min(i,j)+':'+Math.max(i,j)
-   if(done.has(key)||!road(j))continue
-   done.add(key)
-   const [a,b]=axis(grid.lots[i]),[c]=axis(grid.lots[j]),ti=heading(a,b),tj=heading(c,axis(grid.lots[j])[1])
-   if(Math.abs(Math.sin(tj-ti))<.3)continue
-   const hi=half(i),hj=half(j)
-   const id=(rank[cells[i].id]??3)>=(rank[cells[j].id]??3)?cells[i].id:cells[j].id
-   for(const si of [-1,1])for(const sj of [-1,1]){
-    const C=meet(move(a,ti+Math.PI/2,si*hi),ti,move(c,tj+Math.PI/2,sj*hj),tj)
-    if(!C)continue
-    for(const ui of [ti,ti+Math.PI])for(const uj of [tj,tj+Math.PI]){
-     const angle=Math.acos(Math.max(-1,Math.min(1,Math.cos(ui-uj))))
-     if(angle<.35||angle>2.75)continue
-     // The corner sits on the pavement side of both kerbs, the opposite
-     // side inside both carriageways. Most candidates stop here.
-     const bis=Math.atan2(Math.sin(ui)+Math.sin(uj),Math.cos(ui)+Math.cos(uj))
-     const across=(p,o,t,h)=>Math.abs((p.x-o.x)*Math.sin(t)-(p.z-o.z)*Math.cos(t))<h-1e-3
-     const inner=move(C,bis,.04),probe=move(C,bis+Math.PI,.04)
-     if(across(inner,a,ti,hi)||across(inner,c,tj,hj))continue
-     if(!across(probe,a,ti,hi+.02)||!across(probe,c,tj,hj+.02))continue
-     const at=Math.round(C.x*50)+':'+Math.round(C.z*50)
-     if(corners.has(at))continue
-     // Take the roundest corner that the façades around leave free.
-     const bank=Math.min(distance(grid.lots[i].corners[0],grid.lots[i].corners[3])/2-hi,distance(grid.lots[j].corners[0],grid.lots[j].corners[3])/2-hj)
-     const kerbArc=(r,q)=>Array.from({length:q+1},(_,k)=>{const O=move(C,bis,r/Math.sin(angle/2)),a=heading(O,move(C,ui,r/Math.tan(angle/2))),b=heading(O,move(C,uj,r/Math.tan(angle/2)));return move(O,a+turn(b-a)*k/q,Math.max(.03,r-bank))})
-     const r=[.5,.36,.22].map(v=>Math.min(v,.5*Math.tan(angle/2))).find((v,k)=>k===2||clear(kerbArc(v,4))),reach=r/Math.tan(angle/2)
-     // The two kerbs must run on, away from the corner, along their own
-     // streets, and the corner itself must stay outside both carriageways.
-     const P=move(C,ui,reach+.03),Q=move(C,uj,reach+.03)
-     if(!near(P,i)||!near(Q,j))continue
-     const U=move(C,ui,reach),V=move(C,uj,reach),O=move(C,bis,r/Math.sin(angle/2))
-     const from=heading(O,U),sweep=turn(heading(O,V)-from),arc=[]
-     for(let k=0;k<=6;k++)arc.push(move(O,from+sweep*k/6,r))
-     corners.add(at);out.push({corner:C,arc,id,kerb:bank>.05&&clear(kerbArc(r,4))?kerbArc(r,6):null})
-    }
-   }
-  }
- }
- return out
 }
 
 // Distinguish repainting the centre line from drawing a second edge of
