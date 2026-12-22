@@ -16,9 +16,9 @@ _Regional styles, buildings, colours, materials and visual detail._
 
 _Walkers, traffic, weather, water, animals and animation._
 
-- Walkers close their umbrellas under covered galleries.
 - More varied recordings for rain, wind, village crowds and craft workshops. *Requested by a player.*
 - Fountains freeze over in frost. *Later.*
+- A few walkers pause under shop awnings in the rain. *Later.*
 
 ## Play and interface
 
@@ -47,6 +47,7 @@ _Optional online features for saving and sharing towns._
 
 | Date | Area | Change | Commit |
 |---|---|---|---|
+| 2026-12-22 | Town life | Walkers furl their umbrellas under porches and covered galleries. | 0e7ef48 |
 | 2026-12-22 | Architecture and look | Steep thatched farmhouses in Japanese mountain villages. | ceb6107 |
 | 2026-12-21 | Town life | Walkers shelter under arcades and porches when it rains. | 5d762c9 |
 | 2026-12-21 | Town life | Outdoor tables empty out when it rains. | 5d762c9 |
