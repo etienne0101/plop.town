@@ -8,11 +8,11 @@
  "alternatives": ["castile","catalan"],
  "build": {"wall":"#fff5e3","roof":"#bf6144","trim":"#306153","rise":0.21,"kind":"lime","gable":false,"terraced":true,"cover":"pantile","details":["grilles","tiles","flowers","balcony","whitewash","vine"]},
  "variants": [
-  {"wall":"#fff5e3","trim":"#306153","roof":"#bf6144","door":"#306153","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"door"},
-  {"wall":"#fff8ea","trim":"#2f5f8a","roof":"#bf6144","door":"#5c3b28","storeys":3,"bays":2,"form":"flat","window":"arched","doorway":"double","steps":"none","ground":"shop"},
-  {"wall":"#fdf3df","trim":"#5c3b28","roof":"#bf6144","door":"#2f5f8a","storeys":2,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"door"},
-  {"wall":"#f6dfae","trim":"#306153","roof":"#bf6144","door":"#306153","storeys":3,"bays":2,"form":"flat","window":"arched","doorway":"double","steps":"none","ground":"shop"},
-  {"wall":"#fff5e3","trim":"#8a3a2e","roof":"#bf6144","door":"#5c3b28","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"door"}
+  {"wall":"#fff4e0","trim":"#355e52","roof":"#bf6144","door":"#335e52","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#fff6e4","trim":"#355c76","roof":"#bf6144","door":"#573f2f","storeys":3,"bays":2,"form":"flat","window":"arched","doorway":"double","steps":"none","ground":"shop"},
+  {"wall":"#fdf3de","trim":"#534436","roof":"#bf6144","door":"#335c7e","storeys":2,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#fae8c3","trim":"#355e52","roof":"#bf6144","door":"#335e52","storeys":3,"bays":2,"form":"flat","window":"arched","doorway":"double","steps":"none","ground":"shop"},
+  {"wall":"#fff4e0","trim":"#714439","roof":"#bf6144","door":"#573f2f","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"door"}
  ],
  "paints": [
   ["#fff5e3","#306153"],

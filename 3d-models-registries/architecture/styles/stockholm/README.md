@@ -44,11 +44,11 @@ Ochre, rust and rose plaster on tall medieval plots, iron wall anchors, small-pa
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#d9a04a` | `#4a5a45` | `#4f6b5c` | `#2f5a46` | 4 | eaves | casement | arched | none | shop |
-| **B** | `#b5553a` | `#f0e2c4` | `#5b5c60` | `#23462f` | 5 | bell | casement | double | step | door |
-| **C** | `#e5bfa0` | `#5c4a3a` | `#4a4f55` | `#5c3b28` | 4 | stepped | casement | arched | none | shop |
-| **D** | `#e9d9a8` | `#5b6a62` | `#6b6f73` | `#2c3f5c` | 5 | eaves | casement | double | step | door |
-| **E** | `#c97f4e` | `#3f4f45` | `#54605a` | `#4a2f22` | 4 | eaves | casement | arched | none | shop |
+| **A** | `#d8a04e` | `#4e5c48` | `#506a5c` | `#305845` | 4 | eaves | casement | arched | none | shop |
+| **B** | `#bc6542` | `#d8ceb2` | `#595e60` | `#254630` | 5 | bell | casement | double | step | door |
+| **C** | `#e2b891` | `#5d4f3f` | `#4c5457` | `#593c2a` | 4 | stepped | casement | arched | none | shop |
+| **D** | `#e5cc98` | `#5c6a60` | `#666d6e` | `#2d3f59` | 5 | eaves | casement | double | step | door |
+| **E** | `#cc8652` | `#455348` | `#54615b` | `#483124` | 4 | eaves | casement | arched | none | shop |
 
 ## Where
 

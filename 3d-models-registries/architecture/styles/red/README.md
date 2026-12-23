@@ -44,11 +44,11 @@ Boards painted with the red pigment of the Falun copper mine, white corner board
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#973e2f` | `#f9ecd2` | `#453f3a` | `#3f6b52` | 2 | eaves | casement | panel | step | door |
-| **B** | `#cd9c4b` | `#f7ecd6` | `#453f3a` | `#2c5a7a` | 2 | gable | casement | double | step | shop |
-| **C** | `#efe9dc` | `#55676b` | `#453f3a` | `#e0c070` | 2 | eaves | casement | panel | step | door |
-| **D** | `#7c909b` | `#f4efe4` | `#453f3a` | `#3f6b52` | 2 | gable | casement | double | step | shop |
-| **E** | `#4f6b58` | `#f2ead6` | `#453f3a` | `#2c5a7a` | 2 | eaves | casement | panel | step | door |
+| **A** | `#984838` | `#f5e9d1` | `#453f3a` | `#416c54` | 2 | eaves | casement | panel | step | door |
+| **B** | `#c2924e` | `#f4e9d4` | `#453f3a` | `#305d78` | 2 | gable | casement | double | step | shop |
+| **C** | `#ddcebf` | `#6c7a7b` | `#453f3a` | `#d3b96f` | 2 | eaves | casement | panel | step | door |
+| **D** | `#83888c` | `#f1ece0` | `#453f3a` | `#416c54` | 2 | gable | casement | double | step | shop |
+| **E** | `#606b58` | `#f0e8d4` | `#453f3a` | `#305d78` | 2 | eaves | casement | panel | step | door |
 
 ## Where
 

@@ -44,11 +44,11 @@ Dressed limestone fronts from the renovation of Paris after 1853. One cornice li
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#decbb0` | `#344345` | `#465469` | `#2f4a3c` | 6 | mansard | french | double | none | shop |
-| **B** | `#e6d6bd` | `#3a4a44` | `#515c6b` | `#5a2f28` | 5 | mansard | french | arched | none | door |
-| **C** | `#d3c0a2` | `#2c3a44` | `#3f4b5c` | `#274463` | 6 | mansard | french | glass | none | shop |
-| **D** | `#e9dcc6` | `#4a4238` | `#596573` | `#3b2a22` | 7 | mansard | french | double | none | door |
-| **E** | `#cdb795` | `#2f4038` | `#4a5562` | `#1f3b33` | 6 | mansard | french | arched | none | arcade |
+| **A** | `#decbb0` | `#354344` | `#475569` | `#30473b` | 6 | mansard | french | double | none | shop |
+| **B** | `#e2d1b7` | `#394743` | `#4d596a` | `#53312b` | 5 | mansard | french | arched | none | door |
+| **C** | `#d8c4a8` | `#2f3d43` | `#445061` | `#2a425a` | 6 | mansard | french | glass | none | shop |
+| **D** | `#e4d4bc` | `#43423b` | `#525e6e` | `#3a2d27` | 7 | mansard | french | double | none | door |
+| **E** | `#d4c0a1` | `#31413b` | `#4a5565` | `#233b34` | 6 | mansard | french | arched | none | arcade |
 
 ## Where
 

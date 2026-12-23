@@ -10,11 +10,11 @@
  "since": 2,
  "build": {"wall":"#eed79a","roof":"#9a5a44","trim":"#5c6b5a","rise":0.34,"kind":"ashlar","gable":false,"terraced":true,"cover":"tile","details":["stucco","pediments","bands","cornice","rustic"]},
  "variants": [
-  {"wall":"#eed79a","trim":"#5c6b5a","roof":"#9a5a44","door":"#3f2f26","storeys":5,"bays":4,"form":"eaves","window":"sash","doorway":"arched","steps":"none","ground":"shop"},
-  {"wall":"#e9e1cf","trim":"#4a5560","roof":"#8c4f3d","door":"#2f4a3c","storeys":5,"bays":5,"form":"parapet","window":"casement","doorway":"double","steps":"none","ground":"door"},
-  {"wall":"#d8c4a8","trim":"#6b4a35","roof":"#945440","door":"#4a2f22","storeys":5,"bays":4,"form":"eaves","window":"sash","doorway":"arched","steps":"none","ground":"shop"},
-  {"wall":"#c7d0bf","trim":"#5b5247","roof":"#9d5e48","door":"#35433f","storeys":5,"bays":5,"form":"eaves","window":"casement","doorway":"double","steps":"none","ground":"shop"},
-  {"wall":"#e3b99a","trim":"#4f5b50","roof":"#8a4c3a","door":"#5a2f28","storeys":5,"bays":4,"form":"parapet","window":"sash","doorway":"arched","steps":"none","ground":"door"}
+  {"wall":"#ead5a0","trim":"#5b6758","roof":"#985943","door":"#3f3128","storeys":5,"bays":4,"form":"eaves","window":"sash","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#e7dabd","trim":"#4f595c","roof":"#90533f","door":"#334639","storeys":5,"bays":5,"form":"parapet","window":"casement","doorway":"double","steps":"none","ground":"door"},
+  {"wall":"#decaa8","trim":"#65513f","roof":"#955541","door":"#483125","storeys":5,"bays":4,"form":"eaves","window":"sash","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#d4d1b4","trim":"#5b574b","roof":"#9a5b45","door":"#37413c","storeys":5,"bays":5,"form":"eaves","window":"casement","doorway":"double","steps":"none","ground":"shop"},
+  {"wall":"#e4c4a0","trim":"#535d51","roof":"#8f513e","door":"#553129","storeys":5,"bays":4,"form":"parapet","window":"sash","doorway":"arched","steps":"none","ground":"door"}
  ],
  "paints": [
   ["#eed79a","#5c6b5a","#9a5a44"],

@@ -44,11 +44,11 @@ Round logs notched at the corners, a stone chimney, a deep covered porch and a s
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#9a613d` | `#583727` | `#54463b` | `#2f5a46` | 1 | gable | sash | panel | step | door |
-| **B** | `#b07a4c` | `#4f3325` | `#4a5250` | `#7a3528` | 2 | eaves | casement | panel | step | shop |
-| **C** | `#7c4c33` | `#d9b587` | `#5f4836` | `#4f3325` | 2 | gable | sash | panel | step | door |
-| **D** | `#8d8272` | `#eadcc0` | `#4c5348` | `#2f5a46` | 1 | eaves | casement | panel | step | shop |
-| **E** | `#a9683d` | `#3b332d` | `#5a3f33` | `#7a3528` | 2 | gable | sash | panel | step | door |
+| **A** | `#9a6340` | `#614231` | `#54473c` | `#365542` | 1 | gable | sash | panel | step | door |
+| **B** | `#a67148` | `#5b4030` | `#4e4e47` | `#72382a` | 2 | eaves | casement | panel | step | shop |
+| **C** | `#89583b` | `#b79671` | `#5a4839` | `#503628` | 2 | gable | sash | panel | step | door |
+| **D** | `#92755d` | `#c2b097` | `#504e43` | `#365542` | 1 | eaves | casement | panel | step | shop |
+| **E** | `#a26740` | `#4e4035` | `#574338` | `#72382a` | 2 | gable | sash | panel | step | door |
 
 ## Where
 

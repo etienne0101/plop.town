@@ -44,11 +44,11 @@ Tall family towers of stone and fired brick, with bands of white gypsum patterns
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#b5784f` | `#f6efdc` | `#a88a62` | `#5c3b28` | 6 | crenel | qamariya | arched | none | door |
-| **B** | `#a3623f` | `#faf4e4` | `#9c7f5a` | `#2f5f6b` | 7 | crenel | qamariya | arched | none | shop |
-| **C** | `#c99468` | `#f6efdc` | `#b09468` | `#4a2f22` | 6 | crenel | lattice | arched | none | door |
-| **D** | `#8f5638` | `#f4ecd8` | `#94785a` | `#2f5a46` | 7 | crenel | qamariya | arched | none | shop |
-| **E** | `#bf8a5a` | `#fdf6e8` | `#a58a60` | `#3f6fa0` | 6 | crenel | qamariya | arched | none | door |
+| **A** | `#b4784f` | `#f6efdd` | `#a78962` | `#573f31` | 6 | crenel | qamariya | arched | none | door |
+| **B** | `#aa6b46` | `#f9f3e2` | `#a0835d` | `#335c66` | 7 | crenel | qamariya | arched | none | shop |
+| **C** | `#bf875c` | `#f6efdd` | `#ab8f65` | `#48362c` | 6 | crenel | lattice | arched | none | door |
+| **D** | `#9f6542` | `#f5edda` | `#9c7f5d` | `#335848` | 7 | crenel | qamariya | arched | none | shop |
+| **E** | `#b98155` | `#fbf4e5` | `#a58960` | `#3f6990` | 6 | crenel | qamariya | arched | none | door |
 
 ## Where
 

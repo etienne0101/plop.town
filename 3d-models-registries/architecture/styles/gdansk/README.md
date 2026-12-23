@@ -44,11 +44,11 @@ Tall and very narrow coloured fronts with scrolled gables and statues on top, la
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#d98f6a` | `#f3e6c8` | `#a8482f` | `#2f4a3c` | 4 | bell | sash | arched | stoop | door |
-| **B** | `#8fa6a0` | `#f6efdc` | `#9c4430` | `#5a2f28` | 5 | stepped | cross | double | stoop | shop |
-| **C** | `#e9cf8e` | `#5c3b28` | `#b05238` | `#2c3f5c` | 4 | neck | sash | arched | stoop | door |
-| **D** | `#a85a48` | `#efe0bc` | `#94402c` | `#23262b` | 5 | gable | cross | double | stoop | door |
-| **E** | `#c3cfa8` | `#4a5a45` | `#a54b34` | `#4a2f22` | 4 | bell | sash | arched | stoop | shop |
+| **A** | `#d29470` | `#e6dabd` | `#a7482f` | `#31463b` | 4 | bell | sash | arched | stoop | door |
+| **B** | `#a9a18e` | `#e8dfca` | `#a04630` | `#54302b` | 5 | stepped | cross | double | stoop | shop |
+| **C** | `#dbb884` | `#826853` | `#ab4e34` | `#2f3d54` | 4 | neck | sash | arched | stoop | door |
+| **D** | `#b7775e` | `#e4d6b5` | `#9c442e` | `#28292d` | 5 | gable | cross | double | stoop | door |
+| **E** | `#c6b892` | `#767d66` | `#a54a32` | `#473026` | 4 | bell | sash | arched | stoop | shop |
 
 ## Where
 

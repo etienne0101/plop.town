@@ -44,11 +44,11 @@ Pale boards or cladding under steep folded-metal roofs painted blue, red or gree
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e2dccd` | `#4f5b63` | `#3d6d8a` | `#6b4a3a` | 2 | gable | casement | panel | step | door |
-| **B** | `#f1ecdf` | `#3b4a55` | `#a4423a` | `#4f5b63` | 2 | gambrel | sash | glass | step | shop |
-| **C** | `#c9d3d3` | `#f4efe4` | `#4f7a5c` | `#35607c` | 2 | eaves | casement | panel | step | door |
-| **D** | `#d9c9a8` | `#5b4a3a` | `#35607c` | `#7a3528` | 2 | gable | sash | glass | step | shop |
-| **E** | `#b9c0b4` | `#f4efe4` | `#6b4a3a` | `#2f5a46` | 2 | gambrel | casement | panel | step | door |
+| **A** | `#dfdacb` | `#5c656b` | `#46687e` | `#664b3e` | 2 | gable | casement | panel | step | door |
+| **B** | `#e7e3d5` | `#4f5a62` | `#7e5152` | `#50595f` | 2 | gambrel | sash | glass | step | shop |
+| **C** | `#d1d5ce` | `#c9c8c1` | `#4f7065` | `#3b5d73` | 2 | eaves | casement | panel | step | door |
+| **D** | `#dacfb6` | `#645a50` | `#416177` | `#723b30` | 2 | gable | sash | glass | step | shop |
+| **E** | `#c8cabd` | `#c9c8c1` | `#5f5552` | `#365848` | 2 | gambrel | casement | panel | step | door |
 
 ## Where
 

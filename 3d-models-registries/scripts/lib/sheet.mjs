@@ -1,9 +1,9 @@
 // A tiny vector sheet: polygons, lines and text, written as SVG or as PDF.
 // No dependency, so a plate costs a few milliseconds to regenerate.
 import {deflateSync} from 'node:zlib'
-export const mix=(a,b,t)=>{let v=0;for(const s of [16,8,0])v|=Math.round((a>>s&255)*(1-t)+(b>>s&255)*t)<<s;return v}
+export {mix,ink,paper} from '../../../web/src/houseModel.js'
+import {mix,ink,paper} from '../../../web/src/houseModel.js'
 export const hex=c=>'#'+c.toString(16).padStart(6,'0')
-export const paper=0xfbf7ec,ink=0x2d2b33
 export class Sheet{
  constructor(w,h){this.w=w;this.h=h;this.ops=[]}
  poly(points,{fill,stroke=ink,w=1.6,merge=false}={}){if(points.length>1)this.ops.push({p:points,close:true,fill,stroke:stroke===null?undefined:stroke,w,merge})}

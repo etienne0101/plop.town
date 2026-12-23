@@ -44,11 +44,11 @@ Joined shops with family rooms above, a covered five-foot way along the street, 
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#a9cfc4` | `#f6f0e0` | `#b0603f` | `#2f5a63` | 2 | eaves | shutter | double | none | arcade |
-| **B** | `#f0b9b0` | `#f6efe0` | `#a8553a` | `#7a3f34` | 2 | parapet | french | sliding | none | arcade |
-| **C** | `#f0d98f` | `#4a6a5a` | `#b5663f` | `#3f5d4a` | 3 | eaves | shutter | double | none | arcade |
-| **D** | `#b9c9e5` | `#f6f2e6` | `#ad5a3c` | `#35506e` | 2 | parapet | french | sliding | none | arcade |
-| **E** | `#e9a27a` | `#f4ecd8` | `#a3523a` | `#23462f` | 2 | eaves | shutter | double | none | arcade |
+| **A** | `#afcdc1` | `#f3eddd` | `#b05f3f` | `#315961` | 2 | eaves | shutter | double | none | arcade |
+| **B** | `#e6bcb1` | `#f3eddd` | `#a9573b` | `#744136` | 2 | parapet | french | sliding | none | arcade |
+| **C** | `#e6d598` | `#637d6d` | `#b3643f` | `#3f5c4a` | 3 | eaves | shutter | double | none | arcade |
+| **D** | `#bbc9db` | `#f3efe2` | `#ad5b3c` | `#36506b` | 2 | parapet | french | sliding | none | arcade |
+| **E** | `#e1aa87` | `#f1ead7` | `#a5543b` | `#264732` | 2 | eaves | shutter | double | none | arcade |
 
 ## Where
 

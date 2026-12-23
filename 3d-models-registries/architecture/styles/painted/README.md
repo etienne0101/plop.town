@@ -44,11 +44,11 @@ Redwood Victorian and Edwardian row houses in several pastel colours, with stack
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#9fb9c9` | `#f6f0e2` | `#5b6068` | `#7a2f3b` | 3 | gable | sash | double | stoop | door |
-| **B** | `#e9c9a8` | `#f4ecd8` | `#6b5a50` | `#2f4a63` | 3 | crown | arched | glass | straight | door |
-| **C** | `#a9b99a` | `#f4efe0` | `#565b5e` | `#5a2f28` | 3 | gable | sash | double | stoop | door |
-| **D** | `#d9a3a0` | `#f6efe2` | `#5f5a60` | `#35506e` | 3 | gable | arched | glass | straight | door |
-| **E** | `#e5d38c` | `#f6f0e0` | `#62605c` | `#2f5a46` | 3 | crown | sash | double | stoop | door |
+| **A** | `#a4b9c4` | `#f6f0e2` | `#5b6066` | `#75313d` | 3 | gable | sash | double | stoop | door |
+| **B** | `#dec6aa` | `#f4ecd9` | `#685b54` | `#314961` | 3 | crown | arched | glass | straight | door |
+| **C** | `#acb9a0` | `#f4efe0` | `#585c5f` | `#58312c` | 3 | gable | sash | double | stoop | door |
+| **D** | `#d2a8a4` | `#f6efe2` | `#5f5b60` | `#374f6b` | 3 | gable | arched | glass | straight | door |
+| **E** | `#dbce95` | `#f6f0e0` | `#61605d` | `#315847` | 3 | crown | sash | double | stoop | door |
 
 ## Where
 

@@ -44,11 +44,11 @@ Blind lime walls on the lane, a horseshoe doorway in glazed tiles, lattice windo
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#f7e2bb` | `#235767` | `#c9a97c` | `#235767` | 2 | crenel | horseshoe | horseshoe | none | door |
-| **B** | `#fbf3e0` | `#2f6aa0` | `#d8c4a0` | `#2f6aa0` | 3 | flat | lattice | horseshoe | step | shop |
-| **C** | `#d99a72` | `#6d3a23` | `#b98a62` | `#6d3a23` | 2 | crenel | horseshoe | horseshoe | none | arcade |
-| **D** | `#e8b98c` | `#2f7d6a` | `#a06a44` | `#2f7d6a` | 3 | flat | lattice | horseshoe | step | door |
-| **E** | `#c9785a` | `#1f4f57` | `#7a4a35` | `#1f4f57` | 2 | crenel | horseshoe | horseshoe | none | shop |
+| **A** | `#f2d7b1` | `#275866` | `#a79772` | `#275866` | 2 | crenel | horseshoe | horseshoe | none | door |
+| **B** | `#f5e1c5` | `#2f648c` | `#afa685` | `#306793` | 3 | flat | lattice | horseshoe | step | shop |
+| **C** | `#e2b089` | `#584439` | `#9e8663` | `#624130` | 2 | crenel | horseshoe | horseshoe | none | arcade |
+| **D** | `#eac197` | `#2f7168` | `#907553` | `#307668` | 3 | flat | lattice | horseshoe | step | door |
+| **E** | `#d99d7c` | `#24525b` | `#7b634b` | `#245159` | 2 | crenel | horseshoe | horseshoe | none | shop |
 
 ## Where
 

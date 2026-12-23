@@ -44,11 +44,11 @@ Thick earthen walls with soft edges, projecting roof beams, deep-set turquoise d
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#d5a277` | `#684034` | `#9c4832` | `#2b7c84` | 1 | flat | casement | panel | none | door |
-| **B** | `#c98a63` | `#2b7c84` | `#9c4832` | `#5c3b28` | 2 | flat | casement | double | side | arcade |
-| **C** | `#e0b78c` | `#5c3b28` | `#9c4832` | `#3f6fa0` | 2 | eaves | casement | arched | none | shop |
-| **D** | `#e8a27c` | `#3f6fa0` | `#9c4832` | `#2b7c84` | 1 | flat | casement | panel | side | door |
-| **E** | `#f0d2a0` | `#7a3f2c` | `#9c4832` | `#5c3b28` | 2 | flat | casement | double | none | arcade |
+| **A** | `#d7a479` | `#64443b` | `#9c4832` | `#30767e` | 1 | flat | casement | panel | none | door |
+| **B** | `#d1976e` | `#3c6c70` | `#9c4832` | `#574234` | 2 | flat | casement | double | side | arcade |
+| **C** | `#ddb085` | `#5c4133` | `#9c4832` | `#406c94` | 2 | eaves | casement | arched | none | shop |
+| **D** | `#e2a47c` | `#496382` | `#9c4832` | `#30767e` | 1 | flat | casement | panel | side | door |
+| **E** | `#e6bf90` | `#704335` | `#9c4832` | `#574234` | 2 | flat | casement | double | none | arcade |
 
 ## Where
 

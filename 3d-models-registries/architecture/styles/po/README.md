@@ -44,11 +44,11 @@ Warm brick or yellow render, a long two-storey range with a tall arcade and hay 
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#c6855c` | `#405646` | `#a44a30` | `#405646` | 2 | eaves | casement | arched | none | arcade |
-| **B** | `#e0b06e` | `#3f5d4a` | `#ad5638` | `#5c3b28` | 3 | hip | casement | panel | none | door |
-| **C** | `#d59a72` | `#5c3b28` | `#9c4630` | `#5c3b28` | 2 | eaves | casement | arched | none | shop |
-| **D** | `#e8c78c` | `#4a5f50` | `#b0603f` | `#385346` | 3 | hip | casement | panel | none | arcade |
-| **E** | `#b9744e` | `#35483b` | `#94422d` | `#4f3325` | 2 | eaves | casement | arched | none | door |
+| **A** | `#c98b60` | `#415545` | `#a44b31` | `#435242` | 2 | eaves | casement | arched | none | arcade |
+| **B** | `#d7a36a` | `#405a48` | `#a85235` | `#593d2a` | 3 | hip | casement | panel | none | door |
+| **C** | `#d1976c` | `#544331` | `#9f4931` | `#593d2a` | 2 | eaves | casement | arched | none | shop |
+| **D** | `#dcb07a` | `#485b4c` | `#aa5739` | `#3c5042` | 3 | hip | casement | panel | none | arcade |
+| **E** | `#c28258` | `#3a4c3e` | `#9b462f` | `#4f3628` | 2 | eaves | casement | arched | none | door |
 
 ## Where
 

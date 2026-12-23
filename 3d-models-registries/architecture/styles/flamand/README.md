@@ -44,11 +44,11 @@ Tall and narrow brick houses that turn a stepped or scrolled gable to the square
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#934f38` | `#eedbb1` | `#bb643b` | `#2f5a46` | 3 | stepped | cross | panel | step | shop |
-| **B** | `#b76341` | `#f2e3c2` | `#a9573a` | `#6c3326` | 4 | bell | sash | arched | step | door |
-| **C** | `#8d4232` | `#e6d2a6` | `#9c4f38` | `#2c4f6b` | 3 | stepped | cross | panel | step | shop |
-| **D** | `#d8b98a` | `#7a3b2c` | `#b5603c` | `#35523f` | 4 | spout | sash | arched | step | shop |
-| **E** | `#7f3f33` | `#f0e2c4` | `#ad5c3a` | `#23262b` | 3 | neck | cross | panel | step | door |
+| **A** | `#98543c` | `#e9d5ad` | `#b7623b` | `#315645` | 3 | stepped | cross | panel | step | shop |
+| **B** | `#ac5e41` | `#ecdab8` | `#ae5b3a` | `#62362b` | 4 | bell | sash | arched | step | door |
+| **C** | `#954c39` | `#e4cfa5` | `#a65639` | `#2f4d62` | 3 | stepped | cross | panel | step | shop |
+| **D** | `#be8e6a` | `#9c6b54` | `#b4603b` | `#364f3f` | 4 | spout | sash | arched | step | shop |
+| **E** | `#8d4b3a` | `#ebd9b9` | `#b05d3a` | `#272c2f` | 3 | neck | cross | panel | step | door |
 
 ## Where
 

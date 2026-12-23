@@ -44,11 +44,11 @@ Rendered lower storeys with painted scenes and frames, carved wooden balconies a
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#ffe7c3` | `#66412c` | `#9b5039` | `#35523f` | 3 | gable | casement | arched | step | door |
-| **B** | `#fff3df` | `#5a3a28` | `#8c4a36` | `#66412c` | 3 | gable | casement | double | step | shop |
-| **C** | `#f3d7a4` | `#4f3426` | `#9f573f` | `#7d2f2b` | 3 | gable | casement | arched | step | door |
-| **D** | `#f6ead2` | `#35523f` | `#7b5140` | `#35523f` | 3 | gable | casement | double | step | shop |
-| **E** | `#efcfae` | `#6b4632` | `#94503b` | `#513126` | 3 | gable | casement | arched | step | door |
+| **A** | `#fde6c3` | `#63412d` | `#985039` | `#3b4f3c` | 3 | gable | casement | arched | step | door |
+| **B** | `#fdecd2` | `#5b3c2a` | `#904d38` | `#62412d` | 3 | gable | casement | double | step | shop |
+| **C** | `#f7ddb2` | `#533829` | `#9a543d` | `#74332c` | 3 | gable | casement | arched | step | door |
+| **D** | `#f8e7cb` | `#424c39` | `#87513d` | `#3b4f3c` | 3 | gable | casement | double | step | shop |
+| **E** | `#f4d8b7` | `#664431` | `#94503b` | `#513428` | 3 | gable | casement | arched | step | door |
 
 ## Where
 

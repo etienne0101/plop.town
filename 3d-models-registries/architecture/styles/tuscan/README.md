@@ -44,11 +44,11 @@ Rubble stone or pale ochre plaster, quiet façades with green shutters, a low hi
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#d7b183` | `#385346` | `#b96038` | `#5c3b28` | 3 | hip | casement | arched | none | door |
-| **B** | `#e6c793` | `#41584a` | `#ac5735` | `#385346` | 4 | eaves | arched | panel | none | shop |
-| **C** | `#c79c70` | `#4d5b45` | `#b5653f` | `#4f3325` | 3 | hip | casement | arched | none | arcade |
-| **D** | `#ecd3a6` | `#33503f` | `#a85133` | `#6b3f28` | 4 | eaves | arched | panel | none | door |
-| **E** | `#dba679` | `#46604f` | `#bf6b45` | `#385346` | 3 | hip | casement | arched | none | shop |
+| **A** | `#d8b284` | `#3a5446` | `#b76038` | `#593d2a` | 3 | hip | casement | arched | none | door |
+| **B** | `#e1be8d` | `#405749` | `#b05b37` | `#3c5042` | 4 | eaves | arched | panel | none | shop |
+| **C** | `#d0a779` | `#485946` | `#b5623c` | `#4f3628` | 3 | hip | casement | arched | none | arcade |
+| **D** | `#e4c597` | `#365242` | `#ae5736` | `#65402a` | 4 | eaves | arched | panel | none | door |
+| **E** | `#dbac7e` | `#435d4c` | `#ba6640` | `#3c5042` | 3 | hip | casement | arched | none | shop |
 
 ## Where
 

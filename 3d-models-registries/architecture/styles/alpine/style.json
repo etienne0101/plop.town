@@ -8,11 +8,11 @@
  "alternatives": ["bavaria","breton"],
  "build": {"wall":"#ad7045","roof":"#6d5242","trim":"#513126","rise":0.32,"kind":"log","gable":true,"terraced":false,"cover":"shingle","details":["logs","balcony","shutters","lace","stonebase"]},
  "variants": [
-  {"wall":"#ad7045","trim":"#513126","roof":"#6d5242","door":"#7d2f2b","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"door"},
-  {"wall":"#9a5f3a","trim":"#3f2a20","roof":"#5f4a3e","door":"#2f5a46","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"shop"},
-  {"wall":"#c08a5a","trim":"#5b3a28","roof":"#77604c","door":"#513126","storeys":2,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"door"},
-  {"wall":"#7d4c33","trim":"#d9b587","roof":"#584439","door":"#8a3a2e","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"shop"},
-  {"wall":"#b98052","trim":"#4a3026","roof":"#6a5546","door":"#35523f","storeys":2,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"door"}
+  {"wall":"#ab7045","trim":"#56362a","roof":"#6b5242","door":"#76332d","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#a1663f","trim":"#4a3226","roof":"#644d40","door":"#385542","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#b67e51","trim":"#5c3c2b","roof":"#715948","door":"#533429","storeys":2,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#915c3c","trim":"#b08e6a","roof":"#604a3d","door":"#803b2f","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#b2784d","trim":"#51362a","roof":"#6a5344","door":"#3c4f3d","storeys":2,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"door"}
  ],
  "paints": [
   ["#ad7045","#513126","#6d5242"],

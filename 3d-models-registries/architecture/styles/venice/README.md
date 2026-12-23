@@ -44,11 +44,11 @@ Pink and red plaster over brick, pointed ogee windows grouped in the middle of t
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#c9705a` | `#f3ead6` | `#b05c3c` | `#2f4a3c` | 3 | hip | ogee | pointed | step | door |
-| **B** | `#e3a27a` | `#f3ead6` | `#a8553a` | `#35433f` | 4 | eaves | ogee | arched | step | arcade |
-| **C** | `#e9c998` | `#efe6d2` | `#b8664a` | `#5c3b28` | 3 | hip | arched | pointed | step | shop |
-| **D** | `#b55a48` | `#efe0c4` | `#a04c34` | `#23463c` | 4 | eaves | ogee | arched | step | door |
-| **E** | `#f0dcc0` | `#4a5f50` | `#b36042` | `#2c4f6b` | 3 | hip | ogee | pointed | step | arcade |
+| **A** | `#cb765f` | `#f0e7d3` | `#b05c3c` | `#304a3d` | 3 | hip | ogee | pointed | step | door |
+| **B** | `#df9d78` | `#f0e7d3` | `#a9563b` | `#35433f` | 4 | eaves | ogee | arched | step | arcade |
+| **C** | `#e4bb8f` | `#ece4d0` | `#b66447` | `#583c2b` | 3 | hip | arched | pointed | step | shop |
+| **D** | `#bb6551` | `#ecdfc4` | `#a34f36` | `#25463d` | 4 | eaves | ogee | arched | step | door |
+| **E** | `#e9caae` | `#627363` | `#b25f41` | `#2d4e67` | 3 | hip | ogee | pointed | step | arcade |
 
 ## Where
 

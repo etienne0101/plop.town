@@ -10,11 +10,11 @@
  "since": 2,
  "build": {"wall":"#a9cfc4","roof":"#b0603f","trim":"#f6f0e0","rise":0.36,"kind":"lime","gable":false,"terraced":true,"cover":"pantile","details":["stucco","tiles","shutters","columns","signs"]},
  "variants": [
-  {"wall":"#a9cfc4","trim":"#f6f0e0","roof":"#b0603f","door":"#2f5a63","storeys":2,"bays":3,"form":"eaves","window":"shutter","doorway":"double","steps":"none","ground":"arcade"},
-  {"wall":"#f0b9b0","trim":"#f6efe0","roof":"#a8553a","door":"#7a3f34","storeys":2,"bays":3,"form":"parapet","window":"french","doorway":"sliding","steps":"none","ground":"arcade"},
-  {"wall":"#f0d98f","trim":"#4a6a5a","roof":"#b5663f","door":"#3f5d4a","storeys":3,"bays":3,"form":"eaves","window":"shutter","doorway":"double","steps":"none","ground":"arcade"},
-  {"wall":"#b9c9e5","trim":"#f6f2e6","roof":"#ad5a3c","door":"#35506e","storeys":2,"bays":3,"form":"parapet","window":"french","doorway":"sliding","steps":"none","ground":"arcade"},
-  {"wall":"#e9a27a","trim":"#f4ecd8","roof":"#a3523a","door":"#23462f","storeys":2,"bays":3,"form":"eaves","window":"shutter","doorway":"double","steps":"none","ground":"arcade"}
+  {"wall":"#afcdc1","trim":"#f3eddd","roof":"#b05f3f","door":"#315961","storeys":2,"bays":3,"form":"eaves","window":"shutter","doorway":"double","steps":"none","ground":"arcade"},
+  {"wall":"#e6bcb1","trim":"#f3eddd","roof":"#a9573b","door":"#744136","storeys":2,"bays":3,"form":"parapet","window":"french","doorway":"sliding","steps":"none","ground":"arcade"},
+  {"wall":"#e6d598","trim":"#637d6d","roof":"#b3643f","door":"#3f5c4a","storeys":3,"bays":3,"form":"eaves","window":"shutter","doorway":"double","steps":"none","ground":"arcade"},
+  {"wall":"#bbc9db","trim":"#f3efe2","roof":"#ad5b3c","door":"#36506b","storeys":2,"bays":3,"form":"parapet","window":"french","doorway":"sliding","steps":"none","ground":"arcade"},
+  {"wall":"#e1aa87","trim":"#f1ead7","roof":"#a5543b","door":"#264732","storeys":2,"bays":3,"form":"eaves","window":"shutter","doorway":"double","steps":"none","ground":"arcade"}
  ],
  "paints": [
   ["#a9cfc4","#f6f0e0","#b0603f"],

@@ -44,11 +44,11 @@ Large Inca or colonial stone courses at street level, white plaster above, carve
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#c4a27b` | `#3f6fa0` | `#98432f` | `#3f6fa0` | 2 | eaves | casement | arched | none | door |
-| **B** | `#f4ead2` | `#3f6fa0` | `#a24b33` | `#3f6fa0` | 2 | eaves | arched | double | step | shop |
-| **C** | `#f2e6cc` | `#3f6b52` | `#8f3f2c` | `#3f6b52` | 3 | eaves | casement | arched | none | arcade |
-| **D** | `#d9b48a` | `#795738` | `#9d4a34` | `#5c3b28` | 2 | eaves | arched | double | step | door |
-| **E** | `#e9d3a8` | `#8a3a2e` | `#93432e` | `#8a3a2e` | 2 | eaves | casement | arched | none | shop |
+| **A** | `#c8a881` | `#456c93` | `#98432f` | `#416d9a` | 2 | eaves | casement | arched | none | door |
+| **B** | `#ede0c5` | `#456c93` | `#a04932` | `#416d9a` | 2 | eaves | arched | double | step | shop |
+| **C** | `#ecddc0` | `#456952` | `#91402d` | `#416954` | 3 | eaves | casement | arched | none | arcade |
+| **D** | `#d8b68d` | `#76583c` | `#9c4933` | `#5b3e2e` | 2 | eaves | arched | double | step | door |
+| **E** | `#e5cea4` | `#844034` | `#94432e` | `#853d33` | 2 | eaves | casement | arched | none | shop |
 
 ## Where
 

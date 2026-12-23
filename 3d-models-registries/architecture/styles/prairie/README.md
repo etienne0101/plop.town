@@ -44,11 +44,11 @@ A plain frame house with a long porch, a red barn beside it, a windmill and rows
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e6d7b7` | `#664735` | `#87412f` | `#664735` | 2 | gable | sash | panel | step | door |
-| **B** | `#f6f0e0` | `#35506e` | `#6b6f73` | `#35506e` | 2 | eaves | sash | panel | step | shop |
-| **C** | `#9c4632` | `#f4ecd8` | `#5f4a40` | `#f4ecd8` | 1 | gambrel | sash | panel | step | door |
-| **D** | `#d9c48e` | `#4a5f45` | `#7a4434` | `#7a3528` | 2 | gable | sash | panel | step | shop |
-| **E** | `#b9c4b8` | `#f4efe0` | `#6f5a4c` | `#2f5a46` | 2 | eaves | sash | panel | step | door |
+| **A** | `#e0ceb0` | `#6e5646` | `#814635` | `#684e3e` | 2 | gable | sash | panel | step | door |
+| **B** | `#e8dcc6` | `#4e5c6b` | `#725f5b` | `#41556c` | 2 | eaves | sash | panel | step | shop |
+| **C** | `#b77f67` | `#cdc3b2` | `#6b4a3f` | `#dad2c0` | 1 | gambrel | sash | panel | step | door |
+| **D** | `#d9c499` | `#5c6650` | `#7a4738` | `#784034` | 2 | gable | sash | panel | step | shop |
+| **E** | `#c7c4b0` | `#cdc5b7` | `#745345` | `#3d5d4c` | 2 | eaves | sash | panel | step | door |
 
 ## Where
 

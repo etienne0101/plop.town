@@ -44,11 +44,11 @@ A neutral village house used when no regional reference applies: rubble stone, o
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#dbc29a` | `#56402b` | `#89503b` | `#56402b` | 2 | eaves | casement | panel | step | door |
-| **B** | `#e8d6b2` | `#3f5d4a` | `#7f4a37` | `#3f5d4a` | 3 | hip | casement | arched | step | shop |
-| **C** | `#c9ad84` | `#5f4a35` | `#945a42` | `#6b3f28` | 2 | gable | casement | panel | step | door |
-| **D** | `#efe2c6` | `#4a5a63` | `#84503d` | `#35506e` | 3 | eaves | casement | arched | step | shop |
-| **E** | `#d3b48c` | `#6b4632` | `#8d543e` | `#4f3325` | 2 | hip | casement | panel | step | door |
+| **A** | `#dbc39c` | `#56432f` | `#89503b` | `#54412f` | 2 | eaves | casement | panel | step | door |
+| **B** | `#e3cea9` | `#465644` | `#844d39` | `#425847` | 3 | hip | casement | arched | step | shop |
+| **C** | `#d2b790` | `#5c4936` | `#8f563f` | `#65402c` | 2 | gable | casement | panel | step | door |
+| **D** | `#e6d4b4` | `#4e5454` | `#86503d` | `#3a4e64` | 3 | eaves | casement | arched | step | shop |
+| **E** | `#d7bb94` | `#644734` | `#8b533d` | `#4f372a` | 2 | hip | casement | panel | step | door |
 
 ## Where
 

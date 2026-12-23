@@ -44,11 +44,11 @@ Stained cedar, heavy exposed posts, wide glazed gables open on the forest and th
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#b5774a` | `#4a3527` | `#39434a` | `#c98d55` | 2 | gable | tall | glass | step | door |
-| **B** | `#8a5636` | `#2f2a26` | `#46584c` | `#2d6170` | 2 | shed | sash | panel | step | shop |
-| **C** | `#a39482` | `#e9e0cf` | `#3c4247` | `#8a3a2e` | 3 | gable | tall | glass | step | door |
-| **D** | `#5f6f62` | `#d9b587` | `#6b4b34` | `#c98d55` | 2 | gable | sash | panel | step | shop |
-| **E** | `#3d4b54` | `#c98d55` | `#2f363b` | `#2d6170` | 2 | shed | tall | glass | step | door |
+| **A** | `#a7744e` | `#5a4433` | `#3c4448` | `#ba8656` | 2 | gable | tall | glass | step | door |
+| **B** | `#8f6243` | `#483d33` | `#434f49` | `#3d636b` | 2 | shed | sash | panel | step | shop |
+| **C** | `#9d846c` | `#c4b5a3` | `#3e4346` | `#884437` | 3 | gable | tall | glass | step | door |
+| **D** | `#776f5b` | `#b99973` | `#58483c` | `#ba8656` | 2 | gable | sash | panel | step | shop |
+| **E** | `#655c53` | `#ae7e52` | `#373d40` | `#3d636b` | 2 | shed | tall | glass | step | door |
 
 ## Where
 

@@ -8,11 +8,11 @@
  "alternatives": [],
  "build": {"wall":"#edddbb","roof":"#535759","trim":"#57382e","rise":0.51,"kind":"frame","gable":false,"terraced":true,"cover":"slate","details":["frame","jetty","dormers","chimneys"]},
  "variants": [
-  {"wall":"#edddbb","trim":"#57382e","roof":"#535759","door":"#57382e","storeys":3,"bays":2,"form":"eaves","window":"cross","doorway":"panel","steps":"step","ground":"shop"},
-  {"wall":"#f3e8cf","trim":"#4a3026","roof":"#4b5054","door":"#3f5d4a","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"dutch","steps":"step","ground":"door"},
-  {"wall":"#e2c8a0","trim":"#633f30","roof":"#7b4a38","door":"#6b2f28","storeys":4,"bays":2,"form":"eaves","window":"cross","doorway":"panel","steps":"step","ground":"door"},
-  {"wall":"#f6efdc","trim":"#3f4a44","roof":"#575b5e","door":"#2f4f6b","storeys":3,"bays":3,"form":"hip","window":"casement","doorway":"dutch","steps":"step","ground":"shop"},
-  {"wall":"#d9bf98","trim":"#4f342a","roof":"#4f5558","door":"#57382e","storeys":2,"bays":2,"form":"eaves","window":"cross","doorway":"panel","steps":"step","ground":"door"}
+  {"wall":"#ecdcbb","trim":"#56392e","roof":"#555657","door":"#553a31","storeys":3,"bays":2,"form":"eaves","window":"cross","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#efe2c6","trim":"#4d3329","roof":"#505254","door":"#425848","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"dutch","steps":"step","ground":"door"},
+  {"wall":"#e6d1ac","trim":"#5e3d30","roof":"#6b4f45","door":"#65332d","storeys":4,"bays":2,"form":"eaves","window":"cross","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#f1e6cd","trim":"#46453d","roof":"#57585a","door":"#354c62","storeys":3,"bays":3,"form":"hip","window":"casement","doorway":"dutch","steps":"step","ground":"shop"},
+  {"wall":"#e1cca7","trim":"#50362c","roof":"#535557","door":"#553a31","storeys":2,"bays":2,"form":"eaves","window":"cross","doorway":"panel","steps":"step","ground":"door"}
  ],
  "paints": [
   ["#edddbb","#57382e","#535759"],

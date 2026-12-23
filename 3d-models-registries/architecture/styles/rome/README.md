@@ -44,11 +44,11 @@ Burnt orange, ochre and rose plaster, travertine frames, heavy portals, a deep c
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#d98a54` | `#5a4a3a` | `#b5633f` | `#4a3426` | 4 | eaves | casement | arched | none | shop |
-| **B** | `#e5a96a` | `#4a5a45` | `#a9573a` | `#35433f` | 5 | hip | arched | arched | none | door |
-| **C** | `#cf7a5a` | `#6b5a45` | `#b96a48` | `#5c3b28` | 4 | flat | casement | arched | none | arcade |
-| **D** | `#ecc58c` | `#5c4a38` | `#ad5c3e` | `#3f5d4a` | 5 | eaves | arched | arched | none | shop |
-| **E** | `#d9a088` | `#51503f` | `#a35036` | `#3b2a22` | 4 | hip | casement | arched | none | door |
+| **A** | `#da8f5b` | `#5a4c3b` | `#b3613f` | `#493628` | 4 | eaves | casement | arched | none | shop |
+| **B** | `#e0a067` | `#4f5642` | `#ad5b3c` | `#38423c` | 5 | hip | arched | arched | none | door |
+| **C** | `#d4865e` | `#655642` | `#b56544` | `#573c2a` | 4 | flat | casement | arched | none | arcade |
+| **D** | `#e4af7a` | `#5b4c3a` | `#af5d3e` | `#405745` | 5 | eaves | arched | arched | none | shop |
+| **E** | `#da9b78` | `#54503e` | `#a9573a` | `#3d2e25` | 4 | hip | casement | arched | none | door |
 
 ## Where
 

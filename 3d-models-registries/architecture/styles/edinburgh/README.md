@@ -44,11 +44,11 @@ Four and five storeys of honey or grey sandstone, shared stairs, large sash wind
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#b5a68a` | `#3f4a4f` | `#474c55` | `#2c3f5c` | 4 | eaves | sash | fan | stoop | door |
-| **B** | `#c9b48c` | `#4a4238` | `#50545d` | `#5a2320` | 4 | stepped | sash | panel | none | shop |
-| **C** | `#9c9484` | `#2f3b44` | `#3f444d` | `#1f3b33` | 5 | eaves | sash | fan | stoop | door |
-| **D** | `#d3bf98` | `#55504a` | `#4b505a` | `#23262b` | 4 | eaves | sash | panel | none | shop |
-| **E** | `#a89a86` | `#3a4a44` | `#444953` | `#a8433a` | 5 | stepped | sash | fan | stoop | door |
+| **A** | `#b5a68a` | `#3f494d` | `#474c55` | `#323d55` | 4 | eaves | sash | fan | stoop | door |
+| **B** | `#c0ae8c` | `#47443e` | `#4c505a` | `#572625` | 4 | stepped | sash | panel | none | shop |
+| **C** | `#a89d87` | `#353f46` | `#434851` | `#283a34` | 5 | eaves | sash | fan | stoop | door |
+| **D** | `#c6b492` | `#4e4d4a` | `#494e58` | `#2b292d` | 4 | eaves | sash | panel | none | shop |
+| **E** | `#aea088` | `#3c4946` | `#454a54` | `#954039` | 5 | stepped | sash | fan | stoop | door |
 
 ## Where
 

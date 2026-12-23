@@ -44,11 +44,11 @@ Tall eclectic row houses in pale and coloured brick, with sweeping iron bay wind
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e3d3b3` | `#2f5a46` | `#4b535d` | `#2f5a46` | 3 | mansard | arched | glass | step | door |
-| **B** | `#b5674a` | `#f0e2c4` | `#515866` | `#5c3b28` | 4 | gable | tall | double | stoop | shop |
-| **C** | `#d9c49a` | `#6b3f28` | `#475061` | `#6b3f28` | 3 | eaves | round | glass | step | door |
-| **D** | `#c9d0c0` | `#7a4a35` | `#565c68` | `#2c5a5c` | 4 | mansard | arched | double | stoop | door |
-| **E** | `#9c5140` | `#e9d8b0` | `#444c59` | `#3b4a2f` | 3 | gable | tall | glass | step | shop |
+| **A** | `#dac5a6` | `#44634d` | `#4b535e` | `#345744` | 3 | mansard | arched | glass | step | door |
+| **B** | `#c18a6d` | `#c4bda1` | `#4f5663` | `#583e2c` | 4 | gable | tall | double | stoop | shop |
+| **C** | `#d5bd99` | `#6c513a` | `#495260` | `#64412c` | 3 | eaves | round | glass | step | door |
+| **D** | `#ccc3ae` | `#765842` | `#525864` | `#315755` | 4 | mansard | arched | double | stoop | door |
+| **E** | `#b37e67` | `#bfb694` | `#48505c` | `#3d4a31` | 3 | gable | tall | glass | step | shop |
 
 ## Where
 

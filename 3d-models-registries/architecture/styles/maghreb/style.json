@@ -8,11 +8,11 @@
  "alternatives": ["south","savanna"],
  "build": {"wall":"#f7e2bb","roof":"#307765","trim":"#235767","rise":0.15,"kind":"lime","gable":false,"terraced":false,"cover":"terrace","details":["tiles","oriel","lantern","whitewash","parapet"]},
  "variants": [
-  {"wall":"#f7e2bb","trim":"#235767","roof":"#c9a97c","door":"#235767","storeys":2,"bays":2,"form":"crenel","window":"horseshoe","doorway":"horseshoe","steps":"none","ground":"door"},
-  {"wall":"#fbf3e0","trim":"#2f6aa0","roof":"#d8c4a0","door":"#2f6aa0","storeys":3,"bays":2,"form":"flat","window":"lattice","doorway":"horseshoe","steps":"step","ground":"shop"},
-  {"wall":"#d99a72","trim":"#6d3a23","roof":"#b98a62","door":"#6d3a23","storeys":2,"bays":2,"form":"crenel","window":"horseshoe","doorway":"horseshoe","steps":"none","ground":"arcade"},
-  {"wall":"#e8b98c","trim":"#2f7d6a","roof":"#a06a44","door":"#2f7d6a","storeys":3,"bays":2,"form":"flat","window":"lattice","doorway":"horseshoe","steps":"step","ground":"door"},
-  {"wall":"#c9785a","trim":"#1f4f57","roof":"#7a4a35","door":"#1f4f57","storeys":2,"bays":2,"form":"crenel","window":"horseshoe","doorway":"horseshoe","steps":"none","ground":"shop"}
+  {"wall":"#f2d7b1","trim":"#275866","roof":"#a79772","door":"#275866","storeys":2,"bays":2,"form":"crenel","window":"horseshoe","doorway":"horseshoe","steps":"none","ground":"door"},
+  {"wall":"#f5e1c5","trim":"#2f648c","roof":"#afa685","door":"#306793","storeys":3,"bays":2,"form":"flat","window":"lattice","doorway":"horseshoe","steps":"step","ground":"shop"},
+  {"wall":"#e2b089","trim":"#584439","roof":"#9e8663","door":"#624130","storeys":2,"bays":2,"form":"crenel","window":"horseshoe","doorway":"horseshoe","steps":"none","ground":"arcade"},
+  {"wall":"#eac197","trim":"#2f7168","roof":"#907553","door":"#307668","storeys":3,"bays":2,"form":"flat","window":"lattice","doorway":"horseshoe","steps":"step","ground":"door"},
+  {"wall":"#d99d7c","trim":"#24525b","roof":"#7b634b","door":"#245159","storeys":2,"bays":2,"form":"crenel","window":"horseshoe","doorway":"horseshoe","steps":"none","ground":"shop"}
  ],
  "paints": [
   ["#f7e2bb","#235767","#307765"],

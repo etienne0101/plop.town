@@ -10,11 +10,11 @@
  "since": 2,
  "build": {"wall":"#d9a862","roof":"#c29a62","trim":"#8a5a34","rise":0.15,"kind":"stone","gable":false,"terraced":true,"cover":"terrace","details":["jharokha","screens","bands","parapet","brackets"]},
  "variants": [
-  {"wall":"#d9a862","trim":"#8a5a34","roof":"#c29a62","door":"#5c3b28","storeys":3,"bays":3,"form":"chhatri","window":"cusped","doorway":"cusped","steps":"stoop","ground":"door"},
-  {"wall":"#e5bf8a","trim":"#7a4a35","roof":"#caa570","door":"#2f5a63","storeys":4,"bays":3,"form":"parapet","window":"lattice","doorway":"cusped","steps":"step","ground":"shop"},
-  {"wall":"#cf8a72","trim":"#f4e6cc","roof":"#b98f6a","door":"#4a2f22","storeys":3,"bays":3,"form":"crenel","window":"cusped","doorway":"cusped","steps":"stoop","ground":"arcade"},
-  {"wall":"#e9d3a2","trim":"#9c5a3a","roof":"#c7a878","door":"#35506e","storeys":4,"bays":3,"form":"chhatri","window":"lattice","doorway":"cusped","steps":"step","ground":"door"},
-  {"wall":"#c9925a","trim":"#6b4028","roof":"#b58e5c","door":"#6b2f28","storeys":3,"bays":3,"form":"parapet","window":"cusped","doorway":"cusped","steps":"stoop","ground":"shop"}
+  {"wall":"#d9a865","trim":"#8b5c37","roof":"#c29a63","door":"#5a3c2a","storeys":3,"bays":3,"form":"chhatri","window":"cusped","doorway":"cusped","steps":"stoop","ground":"door"},
+  {"wall":"#e2ba84","trim":"#7e4f38","roof":"#c8a36e","door":"#325860","storeys":4,"bays":3,"form":"parapet","window":"lattice","doorway":"cusped","steps":"step","ground":"shop"},
+  {"wall":"#d19171","trim":"#e4d1b6","roof":"#bb9169","door":"#4a3125","storeys":3,"bays":3,"form":"crenel","window":"cusped","doorway":"cusped","steps":"stoop","ground":"arcade"},
+  {"wall":"#e5ca97","trim":"#9b5c3c","roof":"#c6a574","door":"#374f6a","storeys":4,"bays":3,"form":"chhatri","window":"lattice","doorway":"cusped","steps":"step","ground":"door"},
+  {"wall":"#cd975f","trim":"#72462d","roof":"#b8915e","door":"#68312a","storeys":3,"bays":3,"form":"parapet","window":"cusped","doorway":"cusped","steps":"stoop","ground":"shop"}
  ],
  "paints": [
   ["#d9a862","#8a5a34","#c29a62"],

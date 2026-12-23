@@ -44,11 +44,11 @@ Golden sandstone merchants' mansions with projecting jharokha balconies, scallop
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#d9a862` | `#8a5a34` | `#c29a62` | `#5c3b28` | 3 | chhatri | cusped | cusped | stoop | door |
-| **B** | `#e5bf8a` | `#7a4a35` | `#caa570` | `#2f5a63` | 4 | parapet | lattice | cusped | step | shop |
-| **C** | `#cf8a72` | `#f4e6cc` | `#b98f6a` | `#4a2f22` | 3 | crenel | cusped | cusped | stoop | arcade |
-| **D** | `#e9d3a2` | `#9c5a3a` | `#c7a878` | `#35506e` | 4 | chhatri | lattice | cusped | step | door |
-| **E** | `#c9925a` | `#6b4028` | `#b58e5c` | `#6b2f28` | 3 | parapet | cusped | cusped | stoop | shop |
+| **A** | `#d9a865` | `#8b5c37` | `#c29a63` | `#5a3c2a` | 3 | chhatri | cusped | cusped | stoop | door |
+| **B** | `#e2ba84` | `#7e4f38` | `#c8a36e` | `#325860` | 4 | parapet | lattice | cusped | step | shop |
+| **C** | `#d19171` | `#e4d1b6` | `#bb9169` | `#4a3125` | 3 | crenel | cusped | cusped | stoop | arcade |
+| **D** | `#e5ca97` | `#9b5c3c` | `#c6a574` | `#374f6a` | 4 | chhatri | lattice | cusped | step | door |
+| **E** | `#cd975f` | `#72462d` | `#b8915e` | `#68312a` | 3 | parapet | cusped | cusped | stoop | shop |
 
 ## Where
 

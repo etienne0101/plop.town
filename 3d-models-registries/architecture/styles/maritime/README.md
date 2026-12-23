@@ -44,11 +44,11 @@ Close rows of wooden houses painted in vivid colours above the harbour, white tr
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#648396` | `#ffedcb` | `#444651` | `#d9a531` | 3 | gable | sash | panel | straight | door |
-| **B** | `#8a8a83` | `#f5f1e6` | `#444651` | `#a8433a` | 2 | mansard | sash | panel | step | shop |
-| **C** | `#9c7a5c` | `#f4ecda` | `#444651` | `#2f5b7c` | 3 | eaves | sash | panel | straight | door |
-| **D** | `#a8433a` | `#f6eedc` | `#444651` | `#d9a531` | 2 | gable | sash | panel | step | shop |
-| **E** | `#e3b640` | `#f8f2e2` | `#444651` | `#a8433a` | 3 | mansard | sash | panel | straight | door |
+| **A** | `#748288` | `#feedce` | `#444651` | `#ce9a35` | 3 | gable | sash | panel | straight | door |
+| **B** | `#89867e` | `#f7f0e0` | `#444651` | `#a74c3c` | 2 | mansard | sash | panel | step | shop |
+| **C** | `#937d68` | `#f6edd8` | `#444651` | `#465f71` | 3 | eaves | sash | panel | straight | door |
+| **D** | `#995f55` | `#f8eeda` | `#444651` | `#ce9a35` | 2 | gable | sash | panel | step | shop |
+| **E** | `#ba9e59` | `#f9f1de` | `#444651` | `#a74c3c` | 3 | mansard | sash | panel | straight | door |
 
 ## Where
 

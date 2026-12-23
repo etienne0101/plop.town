@@ -8,11 +8,11 @@
  "alternatives": ["cabin","cottage"],
  "build": {"wall":"#b5774a","roof":"#39434a","trim":"#4a3527","rise":0.42,"kind":"log","gable":true,"terraced":false,"cover":"shingle","details":["boards","posts","balcony","stonebase"]},
  "variants": [
-  {"wall":"#b5774a","trim":"#4a3527","roof":"#39434a","door":"#c98d55","storeys":2,"bays":2,"form":"gable","window":"tall","doorway":"glass","steps":"step","ground":"door"},
-  {"wall":"#8a5636","trim":"#2f2a26","roof":"#46584c","door":"#2d6170","storeys":2,"bays":3,"form":"shed","window":"sash","doorway":"panel","steps":"step","ground":"shop"},
-  {"wall":"#a39482","trim":"#e9e0cf","roof":"#3c4247","door":"#8a3a2e","storeys":3,"bays":2,"form":"gable","window":"tall","doorway":"glass","steps":"step","ground":"door"},
-  {"wall":"#5f6f62","trim":"#d9b587","roof":"#6b4b34","door":"#c98d55","storeys":2,"bays":3,"form":"gable","window":"sash","doorway":"panel","steps":"step","ground":"shop"},
-  {"wall":"#3d4b54","trim":"#c98d55","roof":"#2f363b","door":"#2d6170","storeys":2,"bays":2,"form":"shed","window":"tall","doorway":"glass","steps":"step","ground":"door"}
+  {"wall":"#a7744e","trim":"#5a4433","roof":"#3c4448","door":"#ba8656","storeys":2,"bays":2,"form":"gable","window":"tall","doorway":"glass","steps":"step","ground":"door"},
+  {"wall":"#8f6243","trim":"#483d33","roof":"#434f49","door":"#3d636b","storeys":2,"bays":3,"form":"shed","window":"sash","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#9d846c","trim":"#c4b5a3","roof":"#3e4346","door":"#884437","storeys":3,"bays":2,"form":"gable","window":"tall","doorway":"glass","steps":"step","ground":"door"},
+  {"wall":"#776f5b","trim":"#b99973","roof":"#58483c","door":"#ba8656","storeys":2,"bays":3,"form":"gable","window":"sash","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#655c53","trim":"#ae7e52","roof":"#373d40","door":"#3d636b","storeys":2,"bays":2,"form":"shed","window":"tall","doorway":"glass","steps":"step","ground":"door"}
  ],
  "paints": [
   ["#b5774a","#4a3527","#39434a"],

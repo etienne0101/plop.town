@@ -44,11 +44,11 @@ Rows of small brick houses for miners and weavers, with limestone bands, glazed 
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#b36245` | `#f6dfae` | `#554942` | `#35523f` | 2 | eaves | sash | panel | step | door |
-| **B** | `#a3553c` | `#efe2c2` | `#4a4340` | `#7a3528` | 3 | gable | casement | glass | step | door |
-| **C** | `#c07a55` | `#f3ead6` | `#8c4a34` | `#2c4f6b` | 2 | eaves | sash | panel | step | shop |
-| **D** | `#8f4a38` | `#e8d5a8` | `#51464a` | `#23262b` | 2 | eaves | casement | glass | step | door |
-| **E** | `#b87058` | `#f6efdc` | `#5b4d46` | `#d9a531` | 2 | gable | sash | panel | step | door |
+| **A** | `#b16246` | `#f5e0b2` | `#574942` | `#3d523e` | 2 | eaves | sash | panel | step | door |
+| **B** | `#a85b41` | `#f0e2bf` | `#514540` | `#743b2c` | 3 | gable | casement | glass | step | door |
+| **C** | `#b86f4f` | `#f3e7cd` | `#76493a` | `#365061` | 2 | eaves | sash | panel | step | shop |
+| **D** | `#9d553f` | `#ecd9ae` | `#554746` | `#2f2f2e` | 2 | eaves | casement | glass | step | door |
+| **E** | `#b46a50` | `#f5ead1` | `#5b4b44` | `#c09433` | 2 | gable | sash | panel | step | door |
 
 ## Where
 

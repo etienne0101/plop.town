@@ -7,6 +7,8 @@ import {dirs,N,X,Y} from './land.js'
 import {RAILING,CORNICE,DOOR,LINTEL,FLOWERS,CLIMBER,LAUNDRY} from './trims.js'
 import {CROWN} from './foliage.js'
 import {paints,traits} from './registry.js'
+import {plateOf} from './houses.js'
+import {plateIndex} from './rows.js'
 
 const hash=(n,k)=>(Math.imul(n+k*7919,0x9e3779b1)>>>16)/65536
 const pick=(list,t)=>list[Math.floor(t*list.length)%list.length]
@@ -17,7 +19,7 @@ export const woodwork=[...new Set([...traits.montreal.door,...traits.plateau.doo
 const irons=[0x26282b,0x2c5a49,0x2b5a8c,0x26282b,0x6b6f72,0x7d2f2b]
 
 export const isPlex=style=>!style.custom&&(style.id==='montreal'||style.id==='plateau')
-export function plex(group,cells,base,terrain,grid,put,select,face,style,clipped,cornerBay,streetDoor){
+export function plex(group,cells,base,terrain,grid,put,select,face,style,clipped,cornerBay,streetDoor,house=null,sample=null){
  const stone=style.id==='plateau',mix=stone?greystones:bricks
  const same=(j,h)=>cells[j]?.id==='home'&&cells[j].style===cells[group[0]].style&&cells[j].h>=h
  for(const i of group){
@@ -58,6 +60,27 @@ export function plex(group,cells,base,terrain,grid,put,select,face,style,clipped
   const free=n=>!cells[near((k+n)%4)],alley=free(2)||cells[near((k+2)%4)]?.id!=='home'
   const arch=porch!=null
   const F=arch?E-.03:D>1.15?E-.3:.2*D,B=arch||!alley?-E:D>1.15?-E+.15:-.36*D,deep=F-B,mid=(F+B)/2,low=ground.low-.16
+  if(house&&!arch){
+   // The house itself is the plate of the registry, set back behind its garden.
+   const plate=plateOf(style),v=plate.variants[plateIndex(i,grid,cells)],p=plate.variants.indexOf(v)
+   const E1=D>1.15?E-.34:E-.3,B1=alley?(D>1.15?-E+.26:-E+.2):-E,feet=[at(-.5,E1/D),at(.5,E1/D),at(-.5,B1/D),at(.5,B1/D)]
+   const curb=sample(...at(0,.5)),tall=top-curb,bays=W<.88?2:Math.min(3,v.bays),size=Math.round(Math.max(4.9,Math.min(7,W*6.1))*2)/2,depth=Math.max(4,Math.round((E1-B1)*6.4))
+   const storeys=Math.max(h,Math.min(9,Math.round((tall/.163-3.5)/2.86)+1)),open=n=>!same(near((k+n)%4),h),run=Math.round((E-E1)*61)/10+.35
+   const steps=storeys>4||storeys<2?'step':v.steps,form=h>4||h<2&&v.form==='tower'?'flat':v.form
+   const options={variant:{...v,bays,ground:'door',steps},width:size,depth,reach:Math.min(9,Math.max(7,depth)),storeys,sides:[open(1),open(3)],rear:alley,run,...(form!==v.form?{form}:{})}
+   house({i,x:grid.lots[i].x,z:grid.lots[i].z,style:{id:plate.id},k:p,options,quad:feet,level:curb+.012,low:ground.low-.03,top,seed:hash(i,11),tone:hash(i,17),
+    key:[plate.id,p,size,depth,storeys,+options.sides[0],+options.sides[1],+alley,run,bays,form,steps].join()})
+   // Garden, path, fence and the yard on the alley.
+   const door=(p%bays+.5)/bays-.5,soil=ground.low-.16,tip=curb+.018,lawn=(E1/D*D+E)/2
+   P(0,0,soil,lawn,1,tip-soil,E-E1,hash(i,11)<.8?0x7d9c4b:0x9b968a)
+   P(0,door,tip-.004,lawn,.2,.012,E-E1,0xbdb6a6)
+   const edge=door>0?-.49:.49,gate=door+Math.sign(edge)*.13
+   quad(RAILING,(gate+edge)/2,tip,E-.013,Math.abs(edge-gate),.1,iron)
+   for(const a of [.3,.62])if(hash(i,21+a*10)<.75)P(CROWN,gate+(edge-gate)*a,tip-.01,E-.09,.15,.12+.08*hash(i,12),.13,[0x55793a,0x6b8a3f,0x4a6d3c][Math.floor(hash(i,23+a)*3)])
+   if(hash(i,24)<.5)quad(FLOWERS,(gate+edge)/2,tip,E-.05,.2,.08,[0xd23f49,0xe9b7c4,0xf0d25a][i%3])
+   if(alley)P(0,0,soil,(B1-E)/2,1,Math.max(.02,sample(...at(0,-.5))+.012-soil),E+B1,hash(i,19)<.6?0x86934f:0x9a9486)
+   continue
+  }
   // Floors share the height left by a half basement.
   const plinth=arch?0:.085,step=(top-base-plinth)/h,floor=j=>base+plinth+j*step
   const from=arch?base+Math.max(1,h-1)*.5-(h>1?0:.02):low

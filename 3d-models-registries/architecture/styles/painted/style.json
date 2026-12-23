@@ -10,11 +10,11 @@
  "since": 2,
  "build": {"wall":"#9fb9c9","roof":"#5b6068","trim":"#f6f0e2","rise":0.5,"kind":"board","gable":true,"terraced":true,"cover":"shingle","details":["boards","oriel","lace","brackets","scales","corners"]},
  "variants": [
-  {"wall":"#9fb9c9","trim":"#f6f0e2","roof":"#5b6068","door":"#7a2f3b","storeys":3,"bays":2,"form":"gable","window":"sash","doorway":"double","steps":"stoop","ground":"door"},
-  {"wall":"#e9c9a8","trim":"#f4ecd8","roof":"#6b5a50","door":"#2f4a63","storeys":3,"bays":2,"form":"crown","window":"arched","doorway":"glass","steps":"straight","ground":"door"},
-  {"wall":"#a9b99a","trim":"#f4efe0","roof":"#565b5e","door":"#5a2f28","storeys":3,"bays":2,"form":"gable","window":"sash","doorway":"double","steps":"stoop","ground":"door"},
-  {"wall":"#d9a3a0","trim":"#f6efe2","roof":"#5f5a60","door":"#35506e","storeys":3,"bays":2,"form":"gable","window":"arched","doorway":"glass","steps":"straight","ground":"door"},
-  {"wall":"#e5d38c","trim":"#f6f0e0","roof":"#62605c","door":"#2f5a46","storeys":3,"bays":2,"form":"crown","window":"sash","doorway":"double","steps":"stoop","ground":"door"}
+  {"wall":"#a4b9c4","trim":"#f6f0e2","roof":"#5b6066","door":"#75313d","storeys":3,"bays":2,"form":"gable","window":"sash","doorway":"double","steps":"stoop","ground":"door"},
+  {"wall":"#dec6aa","trim":"#f4ecd9","roof":"#685b54","door":"#314961","storeys":3,"bays":2,"form":"crown","window":"arched","doorway":"glass","steps":"straight","ground":"door"},
+  {"wall":"#acb9a0","trim":"#f4efe0","roof":"#585c5f","door":"#58312c","storeys":3,"bays":2,"form":"gable","window":"sash","doorway":"double","steps":"stoop","ground":"door"},
+  {"wall":"#d2a8a4","trim":"#f6efe2","roof":"#5f5b60","door":"#374f6b","storeys":3,"bays":2,"form":"gable","window":"arched","doorway":"glass","steps":"straight","ground":"door"},
+  {"wall":"#dbce95","trim":"#f6f0e0","roof":"#61605d","door":"#315847","storeys":3,"bays":2,"form":"crown","window":"sash","doorway":"double","steps":"stoop","ground":"door"}
  ],
  "paints": [
   ["#9fb9c9","#f6f0e2","#5b6068"],

@@ -44,11 +44,11 @@ Regular brick fronts with tall sash windows, white reveals, a panelled door unde
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#a4614b` | `#f6dfb1` | `#484956` | `#23262b` | 4 | eaves | sash | fan | stoop | door |
-| **B** | `#c4a06a` | `#f6f0e2` | `#4f505b` | `#2c4f8c` | 4 | parapet | sash | fan | step | door |
-| **C** | `#e9dfc9` | `#3a3f45` | `#474a55` | `#a8302c` | 3 | mansard | sash | fan | stoop | shop |
-| **D** | `#8f5443` | `#f2e9d6` | `#3f424e` | `#2f5e3f` | 4 | eaves | sash | fan | step | door |
-| **E** | `#b58a5e` | `#f4ecd8` | `#50525c` | `#5b3a6e` | 3 | parapet | sash | fan | stoop | door |
+| **A** | `#a96d54` | `#eedab2` | `#484956` | `#2c2b32` | 4 | eaves | sash | fan | stoop | door |
+| **B** | `#bb8f65` | `#eee6d2` | `#4c4d59` | `#334c80` | 4 | parapet | sash | fan | step | door |
+| **C** | `#cfb299` | `#72706a` | `#484a55` | `#963333` | 3 | mansard | sash | fan | stoop | shop |
+| **D** | `#9d6650` | `#ece1ca` | `#444652` | `#355842` | 4 | eaves | sash | fan | step | door |
+| **E** | `#b2835e` | `#ede3cc` | `#4d4e59` | `#583b68` | 3 | parapet | sash | fan | stoop | door |
 
 ## Where
 

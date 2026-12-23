@@ -10,11 +10,11 @@
  "since": 2,
  "build": {"wall":"#e5c998","roof":"#8c7a5a","trim":"#6b4a35","rise":0.2,"kind":"ashlar","gable":false,"terraced":true,"cover":"terrace","details":["sgraffito","balcony","oriel","lace","cornice","tiles"]},
  "variants": [
-  {"wall":"#e5c998","trim":"#6b4a35","roof":"#8c7a5a","door":"#4a2f22","storeys":6,"bays":3,"form":"crest","window":"french","doorway":"double","steps":"none","ground":"shop"},
-  {"wall":"#d9a98a","trim":"#4a5f50","roof":"#7a6f5a","door":"#2f4a3c","storeys":5,"bays":4,"form":"parapet","window":"arched","doorway":"glass","steps":"none","ground":"door"},
-  {"wall":"#c9cfb0","trim":"#7a4a35","roof":"#8a7d62","door":"#5c3b28","storeys":6,"bays":3,"form":"crest","window":"tall","doorway":"double","steps":"none","ground":"arcade"},
-  {"wall":"#f0e0bc","trim":"#35506e","roof":"#80745a","door":"#2c4f6b","storeys":5,"bays":4,"form":"crest","window":"french","doorway":"glass","steps":"none","ground":"shop"},
-  {"wall":"#cf8f6a","trim":"#51503f","roof":"#857658","door":"#3b2a22","storeys":6,"bays":3,"form":"parapet","window":"arched","doorway":"double","steps":"none","ground":"door"}
+  {"wall":"#e2c698","trim":"#674b39","roof":"#8a795a","door":"#483226","storeys":6,"bays":3,"form":"crest","window":"french","doorway":"double","steps":"none","ground":"shop"},
+  {"wall":"#dcb490","trim":"#51594b","roof":"#80735a","door":"#32473b","storeys":5,"bays":4,"form":"parapet","window":"arched","doorway":"glass","steps":"none","ground":"door"},
+  {"wall":"#d3c9a5","trim":"#714b39","roof":"#897b5f","door":"#563b2b","storeys":6,"bays":3,"form":"crest","window":"tall","doorway":"double","steps":"none","ground":"arcade"},
+  {"wall":"#e8d2ac","trim":"#434f5e","roof":"#83765a","door":"#304b60","storeys":5,"bays":4,"form":"crest","window":"french","doorway":"glass","steps":"none","ground":"shop"},
+  {"wall":"#d6a67f","trim":"#564f3f","roof":"#867759","door":"#3c2e26","storeys":6,"bays":3,"form":"parapet","window":"arched","doorway":"double","steps":"none","ground":"door"}
  ],
  "paints": [
   ["#e5c998","#6b4a35","#8c7a5a"],

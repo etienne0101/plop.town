@@ -44,11 +44,11 @@ Close vertical studs over a stone plinth, plaster panels, small-paned windows an
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#edddbb` | `#57382e` | `#535759` | `#57382e` | 3 | eaves | cross | panel | step | shop |
-| **B** | `#f3e8cf` | `#4a3026` | `#4b5054` | `#3f5d4a` | 3 | gable | casement | dutch | step | door |
-| **C** | `#e2c8a0` | `#633f30` | `#7b4a38` | `#6b2f28` | 4 | eaves | cross | panel | step | door |
-| **D** | `#f6efdc` | `#3f4a44` | `#575b5e` | `#2f4f6b` | 3 | hip | casement | dutch | step | shop |
-| **E** | `#d9bf98` | `#4f342a` | `#4f5558` | `#57382e` | 2 | eaves | cross | panel | step | door |
+| **A** | `#ecdcbb` | `#56392e` | `#555657` | `#553a31` | 3 | eaves | cross | panel | step | shop |
+| **B** | `#efe2c6` | `#4d3329` | `#505254` | `#425848` | 3 | gable | casement | dutch | step | door |
+| **C** | `#e6d1ac` | `#5e3d30` | `#6b4f45` | `#65332d` | 4 | eaves | cross | panel | step | door |
+| **D** | `#f1e6cd` | `#46453d` | `#57585a` | `#354c62` | 3 | hip | casement | dutch | step | shop |
+| **E** | `#e1cca7` | `#50362c` | `#535557` | `#553a31` | 2 | eaves | cross | panel | step | door |
 
 ## Where
 

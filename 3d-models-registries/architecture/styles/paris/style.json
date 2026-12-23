@@ -8,11 +8,11 @@
  "alternatives": ["loire","flamand"],
  "build": {"wall":"#decbb0","roof":"#465469","trim":"#344345","rise":0.42,"kind":"ashlar","gable":false,"terraced":true,"cover":"zinc","details":["bands","pediments","keystones","dormers","cornice","balcony"]},
  "variants": [
-  {"wall":"#decbb0","trim":"#344345","roof":"#465469","door":"#2f4a3c","storeys":6,"bays":3,"form":"mansard","window":"french","doorway":"double","steps":"none","ground":"shop"},
-  {"wall":"#e6d6bd","trim":"#3a4a44","roof":"#515c6b","door":"#5a2f28","storeys":5,"bays":4,"form":"mansard","window":"french","doorway":"arched","steps":"none","ground":"door"},
-  {"wall":"#d3c0a2","trim":"#2c3a44","roof":"#3f4b5c","door":"#274463","storeys":6,"bays":3,"form":"mansard","window":"french","doorway":"glass","steps":"none","ground":"shop"},
-  {"wall":"#e9dcc6","trim":"#4a4238","roof":"#596573","door":"#3b2a22","storeys":7,"bays":4,"form":"mansard","window":"french","doorway":"double","steps":"none","ground":"door"},
-  {"wall":"#cdb795","trim":"#2f4038","roof":"#4a5562","door":"#1f3b33","storeys":6,"bays":3,"form":"mansard","window":"french","doorway":"arched","steps":"none","ground":"arcade"}
+  {"wall":"#decbb0","trim":"#354344","roof":"#475569","door":"#30473b","storeys":6,"bays":3,"form":"mansard","window":"french","doorway":"double","steps":"none","ground":"shop"},
+  {"wall":"#e2d1b7","trim":"#394743","roof":"#4d596a","door":"#53312b","storeys":5,"bays":4,"form":"mansard","window":"french","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#d8c4a8","trim":"#2f3d43","roof":"#445061","door":"#2a425a","storeys":6,"bays":3,"form":"mansard","window":"french","doorway":"glass","steps":"none","ground":"shop"},
+  {"wall":"#e4d4bc","trim":"#43423b","roof":"#525e6e","door":"#3a2d27","storeys":7,"bays":4,"form":"mansard","window":"french","doorway":"double","steps":"none","ground":"door"},
+  {"wall":"#d4c0a1","trim":"#31413b","roof":"#4a5565","door":"#233b34","storeys":6,"bays":3,"form":"mansard","window":"french","doorway":"arched","steps":"none","ground":"arcade"}
  ],
  "paints": [
   ["#decbb0","#344345","#465469"],

@@ -8,11 +8,11 @@
  "alternatives": ["brique","paris"],
  "build": {"wall":"#974c39","roof":"#bb643b","trim":"#eedbb1","rise":0.57,"kind":"brick","gable":true,"terraced":true,"cover":"pantile","details":["bands","hoist","anchors","brickart"]},
  "variants": [
-  {"wall":"#934f38","trim":"#eedbb1","roof":"#bb643b","door":"#2f5a46","storeys":3,"bays":2,"form":"stepped","window":"cross","doorway":"panel","steps":"step","ground":"shop"},
-  {"wall":"#b76341","trim":"#f2e3c2","roof":"#a9573a","door":"#6c3326","storeys":4,"bays":3,"form":"bell","window":"sash","doorway":"arched","steps":"step","ground":"door"},
-  {"wall":"#8d4232","trim":"#e6d2a6","roof":"#9c4f38","door":"#2c4f6b","storeys":3,"bays":2,"form":"stepped","window":"cross","doorway":"panel","steps":"step","ground":"shop"},
-  {"wall":"#d8b98a","trim":"#7a3b2c","roof":"#b5603c","door":"#35523f","storeys":4,"bays":2,"form":"spout","window":"sash","doorway":"arched","steps":"step","ground":"shop"},
-  {"wall":"#7f3f33","trim":"#f0e2c4","roof":"#ad5c3a","door":"#23262b","storeys":3,"bays":2,"form":"neck","window":"cross","doorway":"panel","steps":"step","ground":"door"}
+  {"wall":"#98543c","trim":"#e9d5ad","roof":"#b7623b","door":"#315645","storeys":3,"bays":2,"form":"stepped","window":"cross","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#ac5e41","trim":"#ecdab8","roof":"#ae5b3a","door":"#62362b","storeys":4,"bays":3,"form":"bell","window":"sash","doorway":"arched","steps":"step","ground":"door"},
+  {"wall":"#954c39","trim":"#e4cfa5","roof":"#a65639","door":"#2f4d62","storeys":3,"bays":2,"form":"stepped","window":"cross","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#be8e6a","trim":"#9c6b54","roof":"#b4603b","door":"#364f3f","storeys":4,"bays":2,"form":"spout","window":"sash","doorway":"arched","steps":"step","ground":"shop"},
+  {"wall":"#8d4b3a","trim":"#ebd9b9","roof":"#b05d3a","door":"#272c2f","storeys":3,"bays":2,"form":"neck","window":"cross","doorway":"panel","steps":"step","ground":"door"}
  ],
  "paints": [
   ["#934f38","#eedbb1","#bb643b"],

@@ -44,11 +44,11 @@ Ochre limewash, louvred shutters, low roofs of canal tiles over a génoise corni
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#eac187` | `#51756b` | `#c66a42` | `#51756b` | 3 | eaves | casement | panel | none | shop |
-| **B** | `#e2a873` | `#6f8f8a` | `#c66a42` | `#5b7fa0` | 4 | eaves | casement | arched | none | door |
-| **C** | `#f0d3a4` | `#7d9aa8` | `#c66a42` | `#7a4a35` | 3 | eaves | casement | panel | none | door |
-| **D** | `#d99a78` | `#5c7a64` | `#c66a42` | `#51756b` | 4 | eaves | casement | arched | none | shop |
-| **E** | `#ecc9a0` | `#8b7f9c` | `#c66a42` | `#5b7fa0` | 3 | eaves | casement | panel | none | door |
+| **A** | `#e9bf88` | `#577870` | `#c66a42` | `#53746d` | 3 | eaves | casement | panel | none | shop |
+| **B** | `#e5b17d` | `#6b8a85` | `#c66a42` | `#5b7c97` | 4 | eaves | casement | arched | none | door |
+| **C** | `#ecc998` | `#749199` | `#c66a42` | `#745242` | 3 | eaves | casement | panel | none | door |
+| **D** | `#e0a980` | `#5e7c6c` | `#c66a42` | `#53746d` | 4 | eaves | casement | arched | none | shop |
+| **E** | `#eac396` | `#7d7f91` | `#c66a42` | `#5b7c97` | 3 | eaves | casement | panel | none | door |
 
 ## Where
 

@@ -44,11 +44,11 @@ High pastel storeys, columned arcades along the boulevards, tall louvred doors w
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e5b98a` | `#35607c` | `#b08a62` | `#35607c` | 3 | parapet | french | double | none | arcade |
-| **B** | `#9fc4c0` | `#f4ecd8` | `#a8906c` | `#2f5a63` | 4 | flat | fanlight | arched | none | shop |
-| **C** | `#f0d88f` | `#4a6a5a` | `#b59668` | `#4a6a5a` | 3 | parapet | french | double | none | arcade |
-| **D** | `#e09a8c` | `#f6eedb` | `#ac8a66` | `#7a3f34` | 4 | flat | fanlight | arched | none | arcade |
-| **E** | `#c3cfe0` | `#5b6f8a` | `#a58c6a` | `#3f6fa0` | 3 | parapet | french | double | none | shop |
+| **A** | `#e2ba8e` | `#3e667f` | `#b08a63` | `#37607a` | 3 | parapet | french | double | none | arcade |
+| **B** | `#acc2b8` | `#dddbcc` | `#a98f6b` | `#315a64` | 4 | flat | fanlight | arched | none | shop |
+| **C** | `#ebd292` | `#4f6e63` | `#b39468` | `#4a695b` | 3 | parapet | french | double | none | arcade |
+| **D** | `#dea28f` | `#dfddcf` | `#ac8a66` | `#754239` | 4 | flat | fanlight | arched | none | arcade |
+| **E** | `#c8cbd1` | `#5d738b` | `#a78c69` | `#406d9b` | 3 | parapet | french | double | none | shop |
 
 ## Where
 

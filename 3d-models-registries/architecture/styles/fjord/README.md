@@ -44,11 +44,11 @@ Tall and narrow timber warehouses side by side on the quay, in red, ochre and wh
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#783e2c` | `#f1d5a0` | `#546340` | `#3f6b52` | 3 | gable | casement | panel | step | door |
-| **B** | `#cd9c4b` | `#f7ecd6` | `#9a4a33` | `#2c5a7a` | 3 | gable | sash | double | step | shop |
-| **C** | `#f3ecdf` | `#7a4a35` | `#8f4a34` | `#7a3528` | 3 | gable | casement | panel | step | door |
-| **D** | `#93402e` | `#fbf1dc` | `#5a5f58` | `#e0c070` | 3 | gable | sash | double | step | shop |
-| **E** | `#b5623f` | `#f4efe4` | `#a0523a` | `#2f5a46` | 3 | gable | casement | panel | step | door |
+| **A** | `#804632` | `#efd4a1` | `#5a6140` | `#436b52` | 3 | gable | casement | panel | step | door |
+| **B** | `#c28f4a` | `#f4e7cf` | `#904e36` | `#325c76` | 3 | gable | sash | double | step | shop |
+| **C** | `#e0cebe` | `#8c6048` | `#884e36` | `#783a2c` | 3 | gable | casement | panel | step | door |
+| **D** | `#954834` | `#f7ebd4` | `#5e5e52` | `#d4b76d` | 3 | gable | sash | double | step | shop |
+| **E** | `#af6241` | `#f2eada` | `#95543b` | `#345c47` | 3 | gable | casement | panel | step | door |
 
 ## Where
 

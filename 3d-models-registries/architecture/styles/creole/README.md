@@ -44,11 +44,11 @@ Pastel stucco fronts, tall shuttered doors, and iron galleries that cover the pa
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#f1c989` | `#306458` | `#666660` | `#306458` | 2 | eaves | french | double | none | shop |
-| **B** | `#e79a80` | `#f4ecd8` | `#666660` | `#a8433a` | 3 | flat | french | glass | step | door |
-| **C** | `#8fc0b4` | `#f6eedb` | `#666660` | `#3f6fa0` | 2 | hip | french | double | none | arcade |
-| **D** | `#f0dc9a` | `#3f6fa0` | `#666660` | `#306458` | 3 | eaves | french | glass | step | shop |
-| **E** | `#e9b7b0` | `#4a6a5a` | `#666660` | `#a8433a` | 2 | flat | french | double | none | door |
+| **A** | `#eec78b` | `#396a5f` | `#666660` | `#356358` | 2 | eaves | french | double | none | shop |
+| **B** | `#e6a384` | `#dcdbc9` | `#666660` | `#a1453d` | 3 | flat | french | glass | step | door |
+| **C** | `#a1c0ad` | `#deddcc` | `#666660` | `#436d99` | 2 | hip | french | double | none | arcade |
+| **D** | `#edd699` | `#45739b` | `#666660` | `#356358` | 3 | eaves | french | glass | step | shop |
+| **E** | `#e8b9aa` | `#4e6f60` | `#666660` | `#a1453d` | 2 | flat | french | double | none | door |
 
 ## Where
 

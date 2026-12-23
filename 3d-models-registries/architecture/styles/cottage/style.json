@@ -8,11 +8,11 @@
  "alternatives": ["cabin","maritime"],
  "build": {"wall":"#e8d6a9","roof":"#49535c","trim":"#345d58","rise":0.43,"kind":"board","gable":true,"terraced":false,"cover":"shingle","details":["boards","corners","porch","lace","shutters"]},
  "variants": [
-  {"wall":"#e8d6a9","trim":"#345d58","roof":"#49535c","door":"#8a3a2e","storeys":2,"bays":2,"form":"gable","window":"sash","doorway":"panel","steps":"step","ground":"door"},
-  {"wall":"#f0e9da","trim":"#3a4a55","roof":"#49535c","door":"#345d58","storeys":2,"bays":3,"form":"eaves","window":"sash","doorway":"glass","steps":"stoop","ground":"shop"},
-  {"wall":"#b9c8c0","trim":"#f6efe0","roof":"#49535c","door":"#2d4f7a","storeys":2,"bays":2,"form":"cross","window":"sash","doorway":"panel","steps":"step","ground":"door"},
-  {"wall":"#d9b79a","trim":"#f4ecdc","roof":"#49535c","door":"#8a3a2e","storeys":2,"bays":3,"form":"gable","window":"sash","doorway":"glass","steps":"stoop","ground":"shop"},
-  {"wall":"#9fb0bd","trim":"#f6f0e4","roof":"#49535c","door":"#345d58","storeys":2,"bays":2,"form":"eaves","window":"sash","doorway":"panel","steps":"step","ground":"door"}
+  {"wall":"#e1d2ad","trim":"#4c6e69","roof":"#49535c","door":"#7f3e34","storeys":2,"bays":2,"form":"gable","window":"sash","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#e6ddc8","trim":"#506167","roof":"#49535c","door":"#3b5a56","storeys":2,"bays":3,"form":"eaves","window":"sash","doorway":"glass","steps":"stoop","ground":"shop"},
+  {"wall":"#c7cbba","trim":"#cccfc3","roof":"#49535c","door":"#354e71","storeys":2,"bays":2,"form":"cross","window":"sash","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#d9c1a5","trim":"#cbcdc0","roof":"#49535c","door":"#7f3e34","storeys":2,"bays":3,"form":"gable","window":"sash","doorway":"glass","steps":"stoop","ground":"shop"},
+  {"wall":"#b9beb8","trim":"#cccfc5","roof":"#49535c","door":"#3b5a56","storeys":2,"bays":2,"form":"eaves","window":"sash","doorway":"panel","steps":"step","ground":"door"}
  ],
  "paints": [
   ["#e8d6a9","#345d58"],

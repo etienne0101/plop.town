@@ -5,6 +5,8 @@ import {frontage,mansard,steppedGable} from './frontages.js'
 import {isStreet} from './streets.js'
 import {outlineLot,centre} from './roadside.js'
 import {streetDoor} from './streets.js'
+import {plated} from './houses.js'
+import {rows} from './rows.js'
 import {university} from './university.js'
 import {foundation,lowerFacade,groundProfile} from './foundations.js'
 import {venues,venueLift,venueCrown,venueFront} from './venues.js'
@@ -93,7 +95,7 @@ export function facadeModules(corners,dx,dz){
   return mod
  })
 }
-export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sample=null,bases=new Map(),urban=null){
+export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sample=null,bases=new Map(),urban=null,house=null){
  const {cells}=camp
  let active
  const positions=[],colors=[]
@@ -160,8 +162,20 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
     }
   }
   if(id==='college')return university(group,cells,base,terrain,grid,put,i=>{active=i;setLot(i)},face,style,clipped,cornerBay,family)
+  const trade=shops[id],terraced=trade&&!trade.prestige&&!venues.has(id)&&id!=='market'
+  if((id==='home'||terraced)&&house&&grid&&sample&&!style.custom&&!(id==='home'&&isPlex(style))&&plated(style)){
+   const rest=rows({shop:trade,group,cells,grid,terrain,sample,style,camp,house,select:i=>{active=i;setLot(i)},streetDoor,clipped,bases,
+    sign:(i,dx,dz,y,shop)=>{
+     const angle=Math.atan2(dx,dz),s=i%2?1:-1,at=(a,out,b,w,t,d,c,turn=0,shape=15)=>put(shape,X(i)+dx*out+a*dz,b,Y(i)+dz*out-a*dx,w,t,d,c,angle+turn)
+     at(0,.533,y-.085,.62,.062,SIGN,shop.color)
+     at(s*.42,.61,y+.07,.012,.012,.17,0x27292c,0,0);at(s*.42,.625,y-.035,.13,.1,SIGN,shop.color,Math.PI/2)
+    },
+    put:(shape,i,low,top)=>put(shape,X(i),low,Y(i),.98,top-low,.98,0xffffff)})
+   if(!rest.length)return
+   group=rest
+  }
   if(id==='home'&&isPlex(style)){
-   return plex(group,cells,base,terrain,grid,put,i=>{active=i;setLot(i)},face,style,clipped,cornerBay,streetDoor)
+   return plex(group,cells,base,terrain,grid,put,i=>{active=i;setLot(i)},face,style,clipped,cornerBay,streetDoor,sample?house:null,sample)
   }
   const shop=shops[id],hall=id==='market',size=group.length
   const venue=venues.has(id),lift=venueLift(id,size)

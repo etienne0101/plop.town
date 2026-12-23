@@ -8,11 +8,11 @@
  "alternatives": ["okinawa","hokkaido"],
  "build": {"wall":"#ece4d2","roof":"#4b5158","trim":"#3e2c22","rise":0.34,"kind":"frame","gable":true,"terraced":false,"cover":"kawara","details":["lattice","noren","pentroof","posts"]},
  "variants": [
-  {"wall":"#ece4d2","trim":"#3e2c22","roof":"#4b5158","door":"#3e2c22","storeys":2,"bays":2,"form":"eaves","window":"lattice","doorway":"sliding","steps":"none","ground":"shop"},
-  {"wall":"#d8c4a0","trim":"#33251d","roof":"#454b52","door":"#4a3426","storeys":2,"bays":2,"form":"eaves","window":"shoji","doorway":"sliding","steps":"none","ground":"door"},
-  {"wall":"#b89a72","trim":"#2b211b","roof":"#50565c","door":"#33251d","storeys":2,"bays":3,"form":"eaves","window":"lattice","doorway":"sliding","steps":"none","ground":"shop"},
-  {"wall":"#f3eee0","trim":"#5a3f2e","roof":"#41474e","door":"#5a3f2e","storeys":3,"bays":2,"form":"eaves","window":"shoji","doorway":"sliding","steps":"none","ground":"shop"},
-  {"wall":"#c9b48f","trim":"#47332a","roof":"#565b60","door":"#2f2620","storeys":2,"bays":2,"form":"eaves","window":"lattice","doorway":"sliding","steps":"none","ground":"door"}
+  {"wall":"#e7dcc7","trim":"#3e2c22","roof":"#4b5158","door":"#3f2d22","storeys":2,"bays":2,"form":"eaves","window":"lattice","doorway":"sliding","steps":"none","ground":"shop"},
+  {"wall":"#dccbac","trim":"#37281f","roof":"#484e54","door":"#483326","storeys":2,"bays":2,"form":"eaves","window":"shoji","doorway":"sliding","steps":"none","ground":"door"},
+  {"wall":"#cab492","trim":"#32251e","roof":"#4e545a","door":"#36271e","storeys":2,"bays":3,"form":"eaves","window":"lattice","doorway":"sliding","steps":"none","ground":"shop"},
+  {"wall":"#eae2cf","trim":"#51392a","roof":"#464c52","door":"#553c2c","storeys":3,"bays":2,"form":"eaves","window":"shoji","doorway":"sliding","steps":"none","ground":"shop"},
+  {"wall":"#d3c2a2","trim":"#443128","roof":"#51565c","door":"#332821","storeys":2,"bays":2,"form":"eaves","window":"lattice","doorway":"sliding","steps":"none","ground":"door"}
  ],
  "paints": [
   ["#ece4d2","#3e2c22","#4b5158"],

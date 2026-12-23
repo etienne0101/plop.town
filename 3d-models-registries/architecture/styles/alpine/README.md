@@ -44,11 +44,11 @@ A masonry base for the animals, storeys of squared logs above, a wide shallow ro
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#ad7045` | `#513126` | `#6d5242` | `#7d2f2b` | 3 | gable | casement | panel | step | door |
-| **B** | `#9a5f3a` | `#3f2a20` | `#5f4a3e` | `#2f5a46` | 3 | gable | casement | panel | step | shop |
-| **C** | `#c08a5a` | `#5b3a28` | `#77604c` | `#513126` | 2 | gable | casement | panel | step | door |
-| **D** | `#7d4c33` | `#d9b587` | `#584439` | `#8a3a2e` | 3 | gable | casement | panel | step | shop |
-| **E** | `#b98052` | `#4a3026` | `#6a5546` | `#35523f` | 2 | gable | casement | panel | step | door |
+| **A** | `#ab7045` | `#56362a` | `#6b5242` | `#76332d` | 3 | gable | casement | panel | step | door |
+| **B** | `#a1663f` | `#4a3226` | `#644d40` | `#385542` | 3 | gable | casement | panel | step | shop |
+| **C** | `#b67e51` | `#5c3c2b` | `#715948` | `#533429` | 2 | gable | casement | panel | step | door |
+| **D** | `#915c3c` | `#b08e6a` | `#604a3d` | `#803b2f` | 3 | gable | casement | panel | step | shop |
+| **E** | `#b2784d` | `#51362a` | `#6a5344` | `#3c4f3d` | 2 | gable | casement | panel | step | door |
 
 ## Where
 

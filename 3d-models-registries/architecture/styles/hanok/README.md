@@ -44,11 +44,11 @@ Low timber houses with heated floors, curved tiled eaves, paper-covered lattice 
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#f0e8d6` | `#5c3b28` | `#4b5054` | `#5c3b28` | 1 | curved | lattice | lattice | step | door |
-| **B** | `#e3d3b3` | `#4a2f22` | `#43484d` | `#6b4632` | 1 | curved | shoji | lattice | step | shop |
-| **C** | `#d8cdb8` | `#6b4632` | `#50555a` | `#4a2f22` | 1 | curved | lattice | lattice | step | door |
-| **D** | `#f4eee0` | `#3f5d4a` | `#474c51` | `#3f5d4a` | 1 | curved | shoji | lattice | step | shop |
-| **E** | `#cfbc98` | `#51382a` | `#3d4247` | `#3b2a22` | 1 | curved | lattice | lattice | step | door |
+| **A** | `#ece4d0` | `#5a3c2a` | `#4a4f53` | `#593c29` | 1 | curved | lattice | lattice | step | door |
+| **B** | `#e5d8bc` | `#4e3426` | `#464b4f` | `#654431` | 1 | curved | shoji | lattice | step | shop |
+| **C** | `#dfd5bf` | `#644430` | `#4d5256` | `#4b3224` | 1 | curved | lattice | lattice | step | door |
+| **D** | `#efe7d5` | `#475340` | `#484d51` | `#425744` | 1 | curved | shoji | lattice | step | shop |
+| **E** | `#dacbae` | `#533a2b` | `#42474c` | `#3f2e24` | 1 | curved | lattice | lattice | step | door |
 
 ## Where
 

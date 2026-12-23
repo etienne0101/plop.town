@@ -44,11 +44,11 @@ Low wooden houses with red clay tiles set in white plaster, a lion guardian on t
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#dccfb3` | `#5f4c3b` | `#bc5a3d` | `#5f4c3b` | 1 | hip | shoji | sliding | none | door |
-| **B** | `#eee6d2` | `#4a3a2e` | `#b0503a` | `#4a3a2e` | 1 | hip | casement | sliding | none | shop |
-| **C** | `#c9b690` | `#6b5442` | `#c4684a` | `#3b2f27` | 2 | hip | shoji | sliding | none | door |
-| **D** | `#f3ecdb` | `#3f5d4a` | `#b8583c` | `#3f5d4a` | 1 | hip | casement | sliding | none | shop |
-| **E** | `#d3c3a0` | `#54432f` | `#a94c36` | `#54432f` | 2 | hip | shoji | sliding | none | door |
+| **A** | `#dccfb3` | `#5e4c3b` | `#bb5a3d` | `#5d4b3a` | 1 | hip | shoji | sliding | none | door |
+| **B** | `#eae1cc` | `#4c3d30` | `#b2523b` | `#4a3b2f` | 1 | hip | casement | sliding | none | shop |
+| **C** | `#cebc98` | `#685341` | `#c26547` | `#3d3128` | 2 | hip | shoji | sliding | none | door |
+| **D** | `#eee6d3` | `#435a47` | `#b8583c` | `#405b48` | 1 | hip | casement | sliding | none | shop |
+| **E** | `#d5c6a5` | `#554431` | `#ad4f38` | `#534330` | 2 | hip | shoji | sliding | none | door |
 
 ## Where
 

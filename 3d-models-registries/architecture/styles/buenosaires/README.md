@@ -44,11 +44,11 @@ Long houses with rooms in a row along a side patio, Italianate stucco fronts wit
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e9dcc0` | `#3f4f45` | `#a08a6a` | `#2f4a3c` | 2 | parapet | french | double | step | door |
-| **B** | `#d9b08a` | `#4a3a30` | `#9c8566` | `#4a2f22` | 2 | parapet | french | glass | step | shop |
-| **C** | `#e5cf8f` | `#35506e` | `#a38d6c` | `#35506e` | 3 | parapet | french | double | step | door |
-| **D** | `#c9d0c4` | `#5c3b28` | `#97836a` | `#5c3b28` | 2 | parapet | french | glass | step | shop |
-| **E** | `#e0a08a` | `#3a4a44` | `#9f8868` | `#23262b` | 2 | parapet | french | double | step | door |
+| **A** | `#e7d8bc` | `#3f4e45` | `#a08a6a` | `#30493c` | 2 | parapet | french | double | step | door |
+| **B** | `#dbb692` | `#493d33` | `#9d8667` | `#493024` | 2 | parapet | french | glass | step | shop |
+| **C** | `#e4ce96` | `#374f67` | `#a28c6b` | `#364e69` | 3 | parapet | french | double | step | door |
+| **D** | `#cecfbf` | `#583d2d` | `#99846a` | `#593b2a` | 2 | parapet | french | glass | step | shop |
+| **E** | `#e0aa92` | `#3b4a44` | `#9f8868` | `#25282c` | 2 | parapet | french | double | step | door |
 
 ## Where
 

@@ -44,11 +44,11 @@ Tall fishermen's houses in ochre, salmon and terracotta, with window frames and 
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#dc916b` | `#244c42` | `#55545b` | `#244c42` | 5 | hip | casement | arched | none | shop |
-| **B** | `#e7a96b` | `#2f5a46` | `#55545b` | `#5c3b28` | 6 | eaves | casement | panel | none | arcade |
-| **C** | `#e9c27a` | `#244c42` | `#55545b` | `#244c42` | 5 | hip | casement | arched | none | door |
-| **D** | `#d77a5c` | `#2a4f40` | `#55545b` | `#5c3b28` | 6 | eaves | casement | panel | none | shop |
-| **E** | `#efb69a` | `#355b4c` | `#55545b` | `#244c42` | 5 | hip | casement | arched | none | arcade |
+| **A** | `#dd936c` | `#254d42` | `#55545b` | `#264b41` | 5 | hip | casement | arched | none | shop |
+| **B** | `#e6a66c` | `#2e5846` | `#55545b` | `#593c2a` | 6 | eaves | casement | panel | none | arcade |
+| **C** | `#e7b978` | `#254d42` | `#55545b` | `#264b41` | 5 | hip | casement | arched | none | door |
+| **D** | `#d98160` | `#2a4f40` | `#55545b` | `#593c2a` | 6 | eaves | casement | panel | none | shop |
+| **E** | `#ecb091` | `#33594b` | `#55545b` | `#264b41` | 5 | hip | casement | arched | none | arcade |
 
 ## Where
 

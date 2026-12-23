@@ -10,11 +10,11 @@
  "since": 2,
  "build": {"wall":"#b5a68a","roof":"#474c55","trim":"#3f4a4f","rise":0.42,"kind":"stone","gable":false,"terraced":true,"cover":"slate","details":["bands","oriel","chimneys","railings","quoins"]},
  "variants": [
-  {"wall":"#b5a68a","trim":"#3f4a4f","roof":"#474c55","door":"#2c3f5c","storeys":4,"bays":3,"form":"eaves","window":"sash","doorway":"fan","steps":"stoop","ground":"door"},
-  {"wall":"#c9b48c","trim":"#4a4238","roof":"#50545d","door":"#5a2320","storeys":4,"bays":3,"form":"stepped","window":"sash","doorway":"panel","steps":"none","ground":"shop"},
-  {"wall":"#9c9484","trim":"#2f3b44","roof":"#3f444d","door":"#1f3b33","storeys":5,"bays":3,"form":"eaves","window":"sash","doorway":"fan","steps":"stoop","ground":"door"},
-  {"wall":"#d3bf98","trim":"#55504a","roof":"#4b505a","door":"#23262b","storeys":4,"bays":3,"form":"eaves","window":"sash","doorway":"panel","steps":"none","ground":"shop"},
-  {"wall":"#a89a86","trim":"#3a4a44","roof":"#444953","door":"#a8433a","storeys":5,"bays":3,"form":"stepped","window":"sash","doorway":"fan","steps":"stoop","ground":"door"}
+  {"wall":"#b5a68a","trim":"#3f494d","roof":"#474c55","door":"#323d55","storeys":4,"bays":3,"form":"eaves","window":"sash","doorway":"fan","steps":"stoop","ground":"door"},
+  {"wall":"#c0ae8c","trim":"#47443e","roof":"#4c505a","door":"#572625","storeys":4,"bays":3,"form":"stepped","window":"sash","doorway":"panel","steps":"none","ground":"shop"},
+  {"wall":"#a89d87","trim":"#353f46","roof":"#434851","door":"#283a34","storeys":5,"bays":3,"form":"eaves","window":"sash","doorway":"fan","steps":"stoop","ground":"door"},
+  {"wall":"#c6b492","trim":"#4e4d4a","roof":"#494e58","door":"#2b292d","storeys":4,"bays":3,"form":"eaves","window":"sash","doorway":"panel","steps":"none","ground":"shop"},
+  {"wall":"#aea088","trim":"#3c4946","roof":"#454a54","door":"#954039","storeys":5,"bays":3,"form":"stepped","window":"sash","doorway":"fan","steps":"stoop","ground":"door"}
  ],
  "paints": [
   ["#b5a68a","#3f4a4f","#474c55"],

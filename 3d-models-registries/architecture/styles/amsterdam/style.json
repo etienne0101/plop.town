@@ -10,11 +10,11 @@
  "since": 2,
  "build": {"wall":"#5f3a30","roof":"#8c4a34","trim":"#f6f0e2","rise":0.57,"kind":"brick","gable":true,"terraced":true,"cover":"pantile","details":["hoist","bands","brickart","cornice"]},
  "variants": [
-  {"wall":"#5f3a30","trim":"#f6f0e2","roof":"#8c4a34","door":"#1f3b33","storeys":4,"bays":3,"form":"neck","window":"sash","doorway":"fan","steps":"stoop","ground":"door"},
-  {"wall":"#8a4a38","trim":"#f3ead6","roof":"#7d4231","door":"#2c3f5c","storeys":5,"bays":2,"form":"bell","window":"sash","doorway":"double","steps":"step","ground":"shop"},
-  {"wall":"#3f3a3a","trim":"#f6f0e2","roof":"#6b3b2c","door":"#23462f","storeys":4,"bays":3,"form":"spout","window":"sash","doorway":"fan","steps":"stoop","ground":"door"},
-  {"wall":"#a8674a","trim":"#efe4cc","roof":"#91503a","door":"#5a2320","storeys":5,"bays":2,"form":"neck","window":"sash","doorway":"double","steps":"step","ground":"door"},
-  {"wall":"#d8cbb0","trim":"#33403c","roof":"#7a4433","door":"#1f2f3b","storeys":4,"bays":3,"form":"stepped","window":"sash","doorway":"fan","steps":"stoop","ground":"shop"}
+  {"wall":"#6a4539","trim":"#eee8da","roof":"#894934","door":"#223a34","storeys":4,"bays":3,"form":"neck","window":"sash","doorway":"fan","steps":"stoop","ground":"door"},
+  {"wall":"#824e3d","trim":"#ece4d2","roof":"#814432","door":"#2c3d55","storeys":5,"bays":2,"form":"bell","window":"sash","doorway":"double","steps":"step","ground":"shop"},
+  {"wall":"#59453e","trim":"#eee8da","roof":"#77402f","door":"#254331","storeys":4,"bays":3,"form":"spout","window":"sash","doorway":"fan","steps":"stoop","ground":"door"},
+  {"wall":"#925e47","trim":"#e9e0cb","roof":"#8c4c37","door":"#512725","storeys":5,"bays":2,"form":"neck","window":"sash","doorway":"double","steps":"step","ground":"door"},
+  {"wall":"#ad957f","trim":"#6c746c","roof":"#7f4533","door":"#22313a","storeys":4,"bays":3,"form":"stepped","window":"sash","doorway":"fan","steps":"stoop","ground":"shop"}
  ],
  "paints": [
   ["#5f3a30","#f6f0e2","#8c4a34"],

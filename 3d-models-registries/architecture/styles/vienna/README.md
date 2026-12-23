@@ -44,11 +44,11 @@ Five-storey rental palaces from the late nineteenth century, with rusticated gro
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#eed79a` | `#5c6b5a` | `#9a5a44` | `#3f2f26` | 5 | eaves | sash | arched | none | shop |
-| **B** | `#e9e1cf` | `#4a5560` | `#8c4f3d` | `#2f4a3c` | 5 | parapet | casement | double | none | door |
-| **C** | `#d8c4a8` | `#6b4a35` | `#945440` | `#4a2f22` | 5 | eaves | sash | arched | none | shop |
-| **D** | `#c7d0bf` | `#5b5247` | `#9d5e48` | `#35433f` | 5 | eaves | casement | double | none | shop |
-| **E** | `#e3b99a` | `#4f5b50` | `#8a4c3a` | `#5a2f28` | 5 | parapet | sash | arched | none | door |
+| **A** | `#ead5a0` | `#5b6758` | `#985943` | `#3f3128` | 5 | eaves | sash | arched | none | shop |
+| **B** | `#e7dabd` | `#4f595c` | `#90533f` | `#334639` | 5 | parapet | casement | double | none | door |
+| **C** | `#decaa8` | `#65513f` | `#955541` | `#483125` | 5 | eaves | sash | arched | none | shop |
+| **D** | `#d4d1b4` | `#5b574b` | `#9a5b45` | `#37413c` | 5 | eaves | casement | double | none | shop |
+| **E** | `#e4c4a0` | `#535d51` | `#8f513e` | `#553129` | 5 | parapet | sash | arched | none | door |
 
 ## Where
 

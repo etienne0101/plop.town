@@ -44,11 +44,11 @@ Three stacked flats in brown or orange brick, each with its own front door. Iron
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#a95a3a` | `#f1ece0` | `#5b5c60` | `#a3312c` | 3 | flat | sash | glass | spiral | door |
-| **B** | `#96503a` | `#2d6796` | `#55575c` | `#2d6796` | 3 | flat | sash | panel | straight | door |
-| **C** | `#b66f4a` | `#2f6d4e` | `#606166` | `#2f6d4e` | 3 | flat | sash | glass | curved | door |
-| **D** | `#7f4637` | `#c89a35` | `#4f5156` | `#c89a35` | 2 | flat | sash | panel | spiral | shop |
-| **E** | `#c19468` | `#8a2f4d` | `#5a5b60` | `#6a4886` | 3 | flat | sash | glass | straight | door |
+| **A** | `#a85d3d` | `#dbd6ca` | `#5a5c60` | `#993b36` | 3 | flat | sash | glass | spiral | door |
+| **B** | `#9d573d` | `#5a7e99` | `#57595d` | `#3b668a` | 3 | flat | sash | panel | straight | door |
+| **C** | `#af6846` | `#5b8269` | `#5d5e63` | `#3c6b51` | 3 | flat | sash | glass | curved | door |
+| **D** | `#91523c` | `#c0a059` | `#54565a` | `#b68e3d` | 2 | flat | sash | panel | spiral | shop |
+| **E** | `#b57d56` | `#975969` | `#5a5b60` | `#6b4d7d` | 3 | flat | sash | glass | straight | door |
 
 ## Reference photographs
 

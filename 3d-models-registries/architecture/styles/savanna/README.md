@@ -44,11 +44,11 @@ Rounded earthen rooms joined by low walls, geometric patterns in black, white an
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#c47a4c` | `#603322` | `#b38746` | `#603322` | 1 | flat | slot | panel | none | door |
-| **B** | `#a9603c` | `#f0e2c4` | `#a67c3e` | `#3b2a22` | 1 | thatch | casement | arched | side | door |
-| **C** | `#d99a66` | `#3b2a22` | `#ba9150` | `#4a2f22` | 2 | flat | slot | panel | none | door |
-| **D** | `#b5704a` | `#e8d8b4` | `#9f7639` | `#7a3322` | 1 | flat | casement | arched | side | door |
-| **E** | `#8f4f36` | `#d9c49a` | `#ae8443` | `#3b2a22` | 1 | thatch | slot | panel | none | door |
+| **A** | `#c0784b` | `#6f4634` | `#b18645` | `#5d3222` | 1 | flat | slot | panel | none | door |
+| **B** | `#b16942` | `#ceba9f` | `#aa8041` | `#402b22` | 1 | thatch | casement | arched | side | door |
+| **C** | `#cc8959` | `#564034` | `#b58c4b` | `#4c2f22` | 2 | flat | slot | panel | none | door |
+| **D** | `#b8724a` | `#c9b494` | `#a67d3e` | `#723222` | 1 | flat | casement | arched | side | door |
+| **E** | `#a3603f` | `#bfa683` | `#ae8443` | `#402b22` | 1 | thatch | slot | panel | none | door |
 
 ## Where
 

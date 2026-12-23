@@ -44,11 +44,11 @@ Chamfered blocks of the Eixample with sgraffito walls, floral ironwork, glazed g
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e5c998` | `#6b4a35` | `#8c7a5a` | `#4a2f22` | 6 | crest | french | double | none | shop |
-| **B** | `#d9a98a` | `#4a5f50` | `#7a6f5a` | `#2f4a3c` | 5 | parapet | arched | glass | none | door |
-| **C** | `#c9cfb0` | `#7a4a35` | `#8a7d62` | `#5c3b28` | 6 | crest | tall | double | none | arcade |
-| **D** | `#f0e0bc` | `#35506e` | `#80745a` | `#2c4f6b` | 5 | crest | french | glass | none | shop |
-| **E** | `#cf8f6a` | `#51503f` | `#857658` | `#3b2a22` | 6 | parapet | arched | double | none | door |
+| **A** | `#e2c698` | `#674b39` | `#8a795a` | `#483226` | 6 | crest | french | double | none | shop |
+| **B** | `#dcb490` | `#51594b` | `#80735a` | `#32473b` | 5 | parapet | arched | glass | none | door |
+| **C** | `#d3c9a5` | `#714b39` | `#897b5f` | `#563b2b` | 6 | crest | tall | double | none | arcade |
+| **D** | `#e8d2ac` | `#434f5e` | `#83765a` | `#304b60` | 5 | crest | french | glass | none | shop |
+| **E** | `#d6a67f` | `#564f3f` | `#867759` | `#3c2e26` | 6 | parapet | arched | double | none | door |
 
 ## Where
 

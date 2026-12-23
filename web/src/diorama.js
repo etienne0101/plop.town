@@ -64,6 +64,37 @@ export function reliefShade(source){
  return out
 }
 
+// Plots follow the slope, so their lattice is turned and may stop short of
+// the corners of the square. List the unit cells it leaves open, wholly or in
+// part: the ground there is scenery, never a plot.
+export function openCorners(lots,base=lots.length){
+ const n=2*Math.ceil(HALF+1)+1,half=(n-1)/2,seen=new Uint8Array(4*n*n),w=2*n
+ for(let k=0;k<base;k++){
+  const l=lots[k]
+  if(Math.abs(l.x)<HALF-8&&Math.abs(l.z)<HALF-8)continue
+  const c=l.corners,x=c.map(p=>2*(p.x+half)),z=c.map(p=>2*(p.z+half))
+  for(let j=Math.max(0,Math.ceil(Math.min(...z)));j<=Math.min(w-1,Math.floor(Math.max(...z)));j++)
+   for(let i=Math.max(0,Math.ceil(Math.min(...x)));i<=Math.min(w-1,Math.floor(Math.max(...x)));i++){
+    let side=0,inside=true
+    for(let q=0;q<4&&inside;q++){
+     const r=(q+1)%4,cross=(x[r]-x[q])*(j-z[q])-(z[r]-z[q])*(i-x[q])
+     if(Math.abs(cross)<1e-9)continue
+     if(side&&side!==Math.sign(cross))inside=false
+     side=Math.sign(cross)
+    }
+    if(inside)seen[j*w+i]=1
+   }
+ }
+ const out=[]
+ for(let j=0;j<n-1;j++)for(let i=0;i<n-1;i++){
+  if(Math.max(Math.abs(i+.5-half),Math.abs(j+.5-half))<HALF-8)continue
+  let covered=true
+  for(let b=0;b<3;b++)for(let a=0;a<3;a++)covered&&=!!seen[(2*j+b)*w+2*i+a]
+  if(!covered)out.push([i-half,j-half])
+ }
+ return out
+}
+
 // The four walls. One column every half unit carries the heights of the
 // surface and of the bed, and the shader paints everything in between.
 export function wallGeometry(source,water,shades,floor){

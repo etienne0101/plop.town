@@ -44,11 +44,11 @@ Painted horizontal boards, white corner posts, a front porch with turned columns
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e8d6a9` | `#345d58` | `#49535c` | `#8a3a2e` | 2 | gable | sash | panel | step | door |
-| **B** | `#f0e9da` | `#3a4a55` | `#49535c` | `#345d58` | 2 | eaves | sash | glass | stoop | shop |
-| **C** | `#b9c8c0` | `#f6efe0` | `#49535c` | `#2d4f7a` | 2 | cross | sash | panel | step | door |
-| **D** | `#d9b79a` | `#f4ecdc` | `#49535c` | `#8a3a2e` | 2 | gable | sash | glass | stoop | shop |
-| **E** | `#9fb0bd` | `#f6f0e4` | `#49535c` | `#345d58` | 2 | eaves | sash | panel | step | door |
+| **A** | `#e1d2ad` | `#4c6e69` | `#49535c` | `#7f3e34` | 2 | gable | sash | panel | step | door |
+| **B** | `#e6ddc8` | `#506167` | `#49535c` | `#3b5a56` | 2 | eaves | sash | glass | stoop | shop |
+| **C** | `#c7cbba` | `#cccfc3` | `#49535c` | `#354e71` | 2 | cross | sash | panel | step | door |
+| **D** | `#d9c1a5` | `#cbcdc0` | `#49535c` | `#7f3e34` | 2 | gable | sash | glass | stoop | shop |
+| **E** | `#b9beb8` | `#cccfc5` | `#49535c` | `#3b5a56` | 2 | eaves | sash | panel | step | door |
 
 ## Where
 

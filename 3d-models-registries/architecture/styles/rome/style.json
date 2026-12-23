@@ -10,11 +10,11 @@
  "since": 2,
  "build": {"wall":"#d98a54","roof":"#b5633f","trim":"#5a4a3a","rise":0.24,"kind":"lime","gable":false,"terraced":true,"cover":"pantile","details":["cornice","quoins","shutters","vine","pediments"]},
  "variants": [
-  {"wall":"#d98a54","trim":"#5a4a3a","roof":"#b5633f","door":"#4a3426","storeys":4,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"shop"},
-  {"wall":"#e5a96a","trim":"#4a5a45","roof":"#a9573a","door":"#35433f","storeys":5,"bays":3,"form":"hip","window":"arched","doorway":"arched","steps":"none","ground":"door"},
-  {"wall":"#cf7a5a","trim":"#6b5a45","roof":"#b96a48","door":"#5c3b28","storeys":4,"bays":4,"form":"flat","window":"casement","doorway":"arched","steps":"none","ground":"arcade"},
-  {"wall":"#ecc58c","trim":"#5c4a38","roof":"#ad5c3e","door":"#3f5d4a","storeys":5,"bays":3,"form":"eaves","window":"arched","doorway":"arched","steps":"none","ground":"shop"},
-  {"wall":"#d9a088","trim":"#51503f","roof":"#a35036","door":"#3b2a22","storeys":4,"bays":3,"form":"hip","window":"casement","doorway":"arched","steps":"none","ground":"door"}
+  {"wall":"#da8f5b","trim":"#5a4c3b","roof":"#b3613f","door":"#493628","storeys":4,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#e0a067","trim":"#4f5642","roof":"#ad5b3c","door":"#38423c","storeys":5,"bays":3,"form":"hip","window":"arched","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#d4865e","trim":"#655642","roof":"#b56544","door":"#573c2a","storeys":4,"bays":4,"form":"flat","window":"casement","doorway":"arched","steps":"none","ground":"arcade"},
+  {"wall":"#e4af7a","trim":"#5b4c3a","roof":"#af5d3e","door":"#405745","storeys":5,"bays":3,"form":"eaves","window":"arched","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#da9b78","trim":"#54503e","roof":"#a9573a","door":"#3d2e25","storeys":4,"bays":3,"form":"hip","window":"casement","doorway":"arched","steps":"none","ground":"door"}
  ],
  "paints": [
   ["#d98a54","#5a4a3a","#b5633f"],

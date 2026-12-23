@@ -8,11 +8,11 @@
  "alternatives": [],
  "build": {"wall":"#a4614b","roof":"#484956","trim":"#f6dfb1","rise":0.39,"kind":"brick","gable":false,"terraced":true,"cover":"slate","details":["bands","fanlight","railings","chimneys","cornice"]},
  "variants": [
-  {"wall":"#a4614b","trim":"#f6dfb1","roof":"#484956","door":"#23262b","storeys":4,"bays":3,"form":"eaves","window":"sash","doorway":"fan","steps":"stoop","ground":"door"},
-  {"wall":"#c4a06a","trim":"#f6f0e2","roof":"#4f505b","door":"#2c4f8c","storeys":4,"bays":3,"form":"parapet","window":"sash","doorway":"fan","steps":"step","ground":"door"},
-  {"wall":"#e9dfc9","trim":"#3a3f45","roof":"#474a55","door":"#a8302c","storeys":3,"bays":3,"form":"mansard","window":"sash","doorway":"fan","steps":"stoop","ground":"shop"},
-  {"wall":"#8f5443","trim":"#f2e9d6","roof":"#3f424e","door":"#2f5e3f","storeys":4,"bays":3,"form":"eaves","window":"sash","doorway":"fan","steps":"step","ground":"door"},
-  {"wall":"#b58a5e","trim":"#f4ecd8","roof":"#50525c","door":"#5b3a6e","storeys":3,"bays":3,"form":"parapet","window":"sash","doorway":"fan","steps":"stoop","ground":"door"}
+  {"wall":"#a96d54","trim":"#eedab2","roof":"#484956","door":"#2c2b32","storeys":4,"bays":3,"form":"eaves","window":"sash","doorway":"fan","steps":"stoop","ground":"door"},
+  {"wall":"#bb8f65","trim":"#eee6d2","roof":"#4c4d59","door":"#334c80","storeys":4,"bays":3,"form":"parapet","window":"sash","doorway":"fan","steps":"step","ground":"door"},
+  {"wall":"#cfb299","trim":"#72706a","roof":"#484a55","door":"#963333","storeys":3,"bays":3,"form":"mansard","window":"sash","doorway":"fan","steps":"stoop","ground":"shop"},
+  {"wall":"#9d6650","trim":"#ece1ca","roof":"#444652","door":"#355842","storeys":4,"bays":3,"form":"eaves","window":"sash","doorway":"fan","steps":"step","ground":"door"},
+  {"wall":"#b2835e","trim":"#ede3cc","roof":"#4d4e59","door":"#583b68","storeys":3,"bays":3,"form":"parapet","window":"sash","doorway":"fan","steps":"stoop","ground":"door"}
  ],
  "paints": [
   ["#a4614b","#f6dfb1","#484956"],

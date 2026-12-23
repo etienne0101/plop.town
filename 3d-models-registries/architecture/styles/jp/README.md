@@ -44,11 +44,11 @@ A narrow wooden town house, latticed at street level, with clay walls, a low upp
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#ece4d2` | `#3e2c22` | `#4b5158` | `#3e2c22` | 2 | eaves | lattice | sliding | none | shop |
-| **B** | `#d8c4a0` | `#33251d` | `#454b52` | `#4a3426` | 2 | eaves | shoji | sliding | none | door |
-| **C** | `#b89a72` | `#2b211b` | `#50565c` | `#33251d` | 2 | eaves | lattice | sliding | none | shop |
-| **D** | `#f3eee0` | `#5a3f2e` | `#41474e` | `#5a3f2e` | 3 | eaves | shoji | sliding | none | shop |
-| **E** | `#c9b48f` | `#47332a` | `#565b60` | `#2f2620` | 2 | eaves | lattice | sliding | none | door |
+| **A** | `#e7dcc7` | `#3e2c22` | `#4b5158` | `#3f2d22` | 2 | eaves | lattice | sliding | none | shop |
+| **B** | `#dccbac` | `#37281f` | `#484e54` | `#483326` | 2 | eaves | shoji | sliding | none | door |
+| **C** | `#cab492` | `#32251e` | `#4e545a` | `#36271e` | 2 | eaves | lattice | sliding | none | shop |
+| **D** | `#eae2cf` | `#51392a` | `#464c52` | `#553c2c` | 3 | eaves | shoji | sliding | none | shop |
+| **E** | `#d3c2a2` | `#443128` | `#51565c` | `#332821` | 2 | eaves | lattice | sliding | none | door |
 
 ## Where
 

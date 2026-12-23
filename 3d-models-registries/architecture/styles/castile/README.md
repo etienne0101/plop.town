@@ -44,11 +44,11 @@ Adobe, brick and timber behind plain ochre plaster, wrought iron window cages, w
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#c79a68` | `#513b31` | `#974625` | `#513b31` | 3 | eaves | casement | arched | none | arcade |
-| **B** | `#d9b07a` | `#4a3a2e` | `#a04c2a` | `#6b3f28` | 3 | eaves | casement | double | none | shop |
-| **C** | `#b98458` | `#5f4433` | `#8c4024` | `#4f3325` | 4 | eaves | casement | arched | none | door |
-| **D** | `#e3c594` | `#3f4f45` | `#a9553a` | `#3f5d4a` | 3 | eaves | casement | double | none | arcade |
-| **E** | `#d0986c` | `#5c3b28` | `#96492c` | `#513b31` | 3 | eaves | casement | arched | none | shop |
+| **A** | `#c99c6b` | `#513c31` | `#984727` | `#513c31` | 3 | eaves | casement | arched | none | arcade |
+| **B** | `#d3a875` | `#4c3c2f` | `#9d4a2a` | `#663f2a` | 3 | eaves | casement | double | none | shop |
+| **C** | `#c29062` | `#5a4233` | `#924426` | `#503628` | 4 | eaves | casement | arched | none | door |
+| **D** | `#d9b483` | `#454a3f` | `#a24f32` | `#435745` | 3 | eaves | casement | double | none | arcade |
+| **E** | `#ce9b6d` | `#583c2b` | `#97492b` | `#513c31` | 3 | eaves | casement | arched | none | shop |
 
 ## Where
 

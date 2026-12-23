@@ -44,11 +44,11 @@ Bright limewashed panels between dark oak posts, carved corner beams, steep roof
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#f2c68a` | `#59352a` | `#ad5236` | `#59352a` | 3 | gable | cross | arched | step | shop |
-| **B** | `#e9b06a` | `#5a3524` | `#ad5236` | `#355f4c` | 4 | eaves | casement | panel | step | door |
-| **C** | `#d98f78` | `#4f2f26` | `#ad5236` | `#59352a` | 3 | gable | cross | arched | step | shop |
-| **D** | `#9fb6c0` | `#4a3428` | `#ad5236` | `#355f4c` | 4 | gable | casement | panel | step | door |
-| **E** | `#f3e6cb` | `#5b382b` | `#ad5236` | `#59352a` | 3 | eaves | cross | arched | step | shop |
+| **A** | `#ecc38e` | `#58352a` | `#ad5236` | `#56382d` | 3 | gable | cross | arched | step | shop |
+| **B** | `#e7b77c` | `#593526` | `#ad5236` | `#395a48` | 4 | eaves | casement | panel | step | door |
+| **C** | `#dea584` | `#523127` | `#ad5236` | `#56382d` | 3 | gable | cross | arched | step | shop |
+| **D** | `#bebaab` | `#4e3428` | `#ad5236` | `#395a48` | 4 | gable | casement | panel | step | door |
+| **E** | `#ecd4b1` | `#5a372a` | `#ad5236` | `#56382d` | 3 | eaves | cross | arched | step | shop |
 
 ## Where
 

@@ -44,11 +44,11 @@ Timber frames filled with pale plaster or slate, jettied storeys, crossed braces
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#f4e8cd` | `#48332c` | `#78483e` | `#48332c` | 3 | gable | cross | panel | step | shop |
-| **B** | `#f0dcb2` | `#54342a` | `#78483e` | `#2f5a46` | 4 | eaves | casement | arched | step | door |
-| **C** | `#f7efdf` | `#3b2f2b` | `#78483e` | `#7a3528` | 3 | gable | cross | panel | step | shop |
-| **D** | `#e9c9a0` | `#4c3027` | `#78483e` | `#48332c` | 4 | gable | casement | arched | step | door |
-| **E** | `#dfe0cf` | `#43352e` | `#78483e` | `#2f5a46` | 3 | eaves | cross | panel | step | shop |
+| **A** | `#f2e6ca` | `#48332c` | `#78483e` | `#48362e` | 3 | gable | cross | panel | step | shop |
+| **B** | `#f0dfbb` | `#50332a` | `#78483e` | `#345543` | 4 | eaves | casement | arched | step | door |
+| **C** | `#f4ead4` | `#3f302b` | `#78483e` | `#70382b` | 3 | gable | cross | panel | step | shop |
+| **D** | `#ecd5b2` | `#4b3128` | `#78483e` | `#48362e` | 4 | gable | casement | arched | step | door |
+| **E** | `#e7e1cb` | `#45342d` | `#78483e` | `#345543` | 3 | eaves | cross | panel | step | shop |
 
 ## Where
 

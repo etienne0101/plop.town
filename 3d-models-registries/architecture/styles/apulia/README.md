@@ -44,11 +44,11 @@ Thick limewashed walls, flat or vaulted roofs used as terraces, outside stairs, 
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#fff3d8` | `#416779` | `#d6ba8a` | `#416779` | 2 | flat | casement | arched | side | door |
-| **B** | `#fffaf0` | `#3f7a6a` | `#cdb489` | `#3f7a6a` | 2 | flat | casement | glass | step | arcade |
-| **C** | `#f6e6c2` | `#5c3b28` | `#c9ab7a` | `#5c3b28` | 3 | eaves | casement | arched | side | shop |
-| **D** | `#fdf1dc` | `#2f5f8a` | `#d9c096` | `#2f5f8a` | 2 | flat | casement | glass | step | door |
-| **E** | `#f3dcae` | `#51756b` | `#d0b283` | `#7a4a35` | 2 | flat | casement | arched | side | arcade |
+| **A** | `#fef1d6` | `#426675` | `#d5b98a` | `#446573` | 2 | flat | casement | arched | side | door |
+| **B** | `#fef5e3` | `#41736b` | `#d0b589` | `#427467` | 2 | flat | casement | glass | step | arcade |
+| **C** | `#f9eaca` | `#544940` | `#ceb081` | `#594133` | 3 | eaves | casement | arched | side | shop |
+| **D** | `#fdf0d8` | `#366181` | `#d6bc90` | `#355e81` | 2 | flat | casement | glass | step | door |
+| **E** | `#f7e5bf` | `#4d706c` | `#d1b486` | `#714d3d` | 2 | flat | casement | arched | side | arcade |
 
 ## Where
 

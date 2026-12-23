@@ -1,6 +1,5 @@
 // Cameras. Every plate looks at the same model of the house: lengths are in
 // metres, x runs along the street, y towards the back yard, z upwards.
-import {mix,ink,paper} from './sheet.mjs'
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
 const unit=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
 export class View{
@@ -43,4 +42,4 @@ export class View{
   return .5+.5*dot(n,this.sun)
  }
 }
-export const tint=(color,light=1,wash=.12)=>mix(mix(color,ink,Math.max(0,.34*(1-light))),paper,wash)
+export {tint} from '../../../web/src/houseModel.js'

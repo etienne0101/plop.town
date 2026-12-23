@@ -1,30 +1,33 @@
-// The model behind every plate. A house is a set of planes with openings,
-// a roof form and a few additions, all read from style.json. The same model
-// is drawn from the street, from the yard, from above and in section.
-import {mix,ink,paper} from './sheet.mjs'
-import {rgb} from './registry.mjs'
-import {tint} from './view.mjs'
+// The model of a house, shared by the plates of the architecture registry and
+// by the town. A house is a set of planes with openings, a roof form and a few
+// additions, all read from style.json, in metres: x runs along the street, y
+// towards the back yard, z upwards. A view turns it into a drawing (see
+// 3d-models-registries/scripts/lib/view.mjs) or into triangles (houseMesh.js).
+export const paper=0xfbf7ec,ink=0x2d2b33
+export const mix=(a,b,t)=>{let v=0;for(const s of [16,8,0])v|=Math.round((a>>s&255)*(1-t)+(b>>s&255)*t)<<s;return v}
+export const rgb=v=>typeof v==='number'?v:parseInt(v.slice(1),16)
+export const tint=(color,light=1,wash=.12)=>mix(mix(color,ink,Math.max(0,.34*(1-light))),paper,wash)
 const lerp=(a,b,t)=>a+(b-a)*t,mid=(a,b,t)=>a.map((v,k)=>lerp(v,b[k],t))
 const noise=(...v)=>{const s=Math.sin(v.reduce((a,x,i)=>a+x*(12.9898+i*41.37),4.1))*43758.5453;return s-Math.floor(s)}
 export const covers={zinc:0x8a949b,slate:0x4d5868,tile:0xa5553a,pantile:0xb9643f,shingle:0x7a6552,thatch:0xb08d52,tin:0x7d8a8e,gravel:0x9c978c,terrace:0xcdb891,kawara:0x4d5359}
-const glass=0x6d838d,dusk=0x35424c,leaf=0x6f8f52,moss=0x8ea465,iron=0x2b2d31,timber=0x6b4a30,stone=0xcfc6b2
+export const glass=0x6d838d,dusk=0x35424c,leaf=0x6f8f52,moss=0x8ea465,iron=0x2b2d31,timber=0x6b4a30,stone=0xcfc6b2
 
 export class Face{
  constructor(view,at,w){
-  this.view=view;this.at=at;this.w=w;this.layers=[]
+  this.view=view;this.at=at;this.w=w;this.layers=[];this.shift=0;this.layer=0
   const p=[at(0,0,0),at(w,0,0),at(w,1,0)];this.visible=view.faces(p);this.light=view.shade(p)
  }
- poly(p,color,{d=0,line=ink,w=1.1,merge=false,light=this.light}={}){this.view.poly(p.map(([u,v])=>this.at(u,v,d)),{fill:tint(color,light),stroke:line,w,merge})}
+ poly(p,color,{d=0,line=ink,w=1.1,merge=false,light=this.light,m,ring}={}){this.view.poly(p.map(([u,v])=>this.at(u,v,d+this.shift)),{fill:tint(color,light),stroke:line,w,merge,...(this.view.solid?{raw:color,face:this,flat:p,d:d+this.shift,m,ring}:{})})}
  rect(a,b,c,e,color,o){this.poly([[a,b],[c,b],[c,e],[a,e]],color,o)}
- line(p,{d=0,color=ink,w=.8}={}){this.view.line(p.map(([u,v,k])=>this.at(u,v,k??d)),{stroke:color,w})}
+ line(p,{d=0,color=ink,w=.8}={}){this.view.line(p.map(([u,v,k])=>this.at(u,v,(k??d)+this.shift)),{stroke:color,w,...(this.view.solid?{face:this}:{})})}
  // Thickness in metres.
- beam(p,color,size,d=0){this.line(p,{d,color:tint(color,this.light),w:size*this.view.pixel})}
- box(a,b,c,e,d0,d1,color,{line=ink,w=1.1}={}){
-  const {at,view}=this,sides=[
+ beam(p,color,size,d=0){this.line(p,{d,color:this.view.solid?color:tint(color,this.light),w:size*this.view.pixel})}
+ box(a,b,c,e,d0,d1,color,{line=ink,w=1.1,m}={}){
+  const {view}=this,at=(u,v,d)=>this.at(u,v,d+this.shift),sides=[
    [at(a,b,d0),at(c,b,d0),at(c,b,d1),at(a,b,d1)],[at(a,e,d1),at(c,e,d1),at(c,e,d0),at(a,e,d0)],
    [at(a,b,d0),at(a,b,d1),at(a,e,d1),at(a,e,d0)],[at(c,b,d1),at(c,b,d0),at(c,e,d0),at(c,e,d1)],
    [at(a,b,d1),at(c,b,d1),at(c,e,d1),at(a,e,d1)]]
-  for(const p of sides)if(view.faces(p))view.poly(p,{fill:tint(color,view.shade(p)),stroke:line,w})
+  for(const [i,p] of sides.entries())if(view.faces(p))view.poly(p,{fill:tint(color,view.shade(p)),stroke:line,w,...(view.solid?{raw:color,m,box:true,...(i===4?{face:this,flat:[[a,b],[c,b],[c,e],[a,e]],d:d1+this.shift}:{})}:{})})
  }
  later(layer,draw){(this.layers[layer]??=[]).push(draw)}
  flush(){for(const l of this.layers)l?.forEach(f=>f());this.layers=[]}
@@ -32,7 +35,7 @@ export class Face{
 export const world=view=>new Face(view,(u,v,d)=>[u,-d,v],1)
 export const block=(view,x,y,z,color,o)=>{
  const F=world(view),back=[[x[1],y[1],z[0]],[x[0],y[1],z[0]],[x[0],y[1],z[1]],[x[1],y[1],z[1]]]
- F.box(x[0],z[0],x[1],z[1],-y[1],-y[0],color,o);if(view.faces(back))view.poly(back,{fill:tint(color,view.shade(back)),w:1.1,...o})
+ F.box(x[0],z[0],x[1],z[1],-y[1],-y[0],color,o);if(view.faces(back))view.poly(back,{fill:tint(color,view.shade(back)),w:1.1,...(view.solid?{raw:color}:{}),...o})
 }
 
 const arc=(cx,cy,rx,ry,from,to,n)=>Array.from({length:n+1},(_,i)=>{const a=from+(to-from)*i/n;return [cx+rx*Math.cos(a),cy+ry*Math.sin(a)]})
@@ -53,17 +56,18 @@ export function pane(F,c,v,type,s,{scale=1,k=0}={}){
  let [w,h]=sizes[type]??sizes.casement;w=Math.min(w*scale,s.span*.74);h=Math.min(h,s.room-.35)*Math.min(1,scale)
  const {has,trim,surround}=s,o=opening(type,c,w,v,h),fine=s.fine>0,plain=s.fine<0,d=s.d??0
  const shut=has('shutters')&&!['round','lattice','shoji'].includes(type)||type==='shutter',sw=Math.min(w*.5,(s.span-w)/2-.05)
- if(surround!==undefined)F.later(1,()=>F.poly(opening(type==='casement'&&s.kind!=='frame'?'segment':type,c,w+.26,v-.04,h+.17),surround,{d,w:.7,merge:true}))
- F.later(2,()=>F.poly(o,type==='shoji'?0xf2ead6:glass,{d,w:1,merge:true}))
- if(!plain&&type!=='shoji'&&type!=='round')F.later(3,()=>F.poly([[c-w/2,v+h*(o.length>4?.62:.86)],[c+w/2,v+h*(o.length>4?.62:.86)],...o.slice(2)],dusk,{d,line:null}))
+ const deep=F.view.hole?.(F,o,.15,d,s.wall)??0,g=d-deep
+ if(surround!==undefined)F.later(1,()=>F.poly(opening(type==='casement'&&s.kind!=='frame'?'segment':type,c,w+.26,v-.04,h+.17),surround,{d,w:.7,merge:true,ring:deep?o:undefined}))
+ F.later(2,()=>F.poly(o,type==='shoji'?0xf2ead6:glass,{d:g,w:1,merge:true,m:type==='shoji'?undefined:'glass'}))
+ if(!F.view.solid&&!plain&&type!=='shoji'&&type!=='round')F.later(3,()=>F.poly([[c-w/2,v+h*(o.length>4?.62:.86)],[c+w/2,v+h*(o.length>4?.62:.86)],...o.slice(2)],dusk,{d,line:null}))
  const bar=mix(trim,0xffffff,s.pale?.75:.1),bars=[],top=v+h*(o.length>4?.66:.72)
  if(type==='lattice'||type==='shoji'||type==='horseshoe'||type==='cusped'){for(let i=1;i<(fine?6:4);i++)bars.push([[c-w/2+w*i/(fine?6:4),v],[c-w/2+w*i/(fine?6:4),v+h*(type==='horseshoe'||type==='cusped'?.7:1)]]);for(let i=1;i<3;i++)bars.push([[c-w/2,v+h*i/3],[c+w/2,v+h*i/3]])}
  else if(type==='sash'){bars.push([[c-w/2,v+h/2],[c+w/2,v+h/2]]);if(fine||s.pale&&!plain)bars.push([[c-w/6,v],[c-w/6,v+h]],[[c+w/6,v],[c+w/6,v+h]]);if(fine)bars.push([[c-w/2,v+h*.25],[c+w/2,v+h*.25]],[[c-w/2,v+h*.75],[c+w/2,v+h*.75]])}
  else if(type!=='slot'&&type!=='round'){bars.push([[c,v],[c,v+h*(o.length>4?.95:1)]],[[c-w/2,top],[c+w/2,top]]);if(fine||type==='cross')bars.push([[c-w/2,v+h*.36],[c+w/2,v+h*.36]])}
  else if(type==='round')bars.push([[c-w/2,v+h/2],[c+w/2,v+h/2]],[[c,v],[c,v+h]])
- F.later(4,()=>{for(const b of bars)F.line(b,{d,color:bar,w:Math.max(1,.055*F.view.pixel)});F.line([...o,o[0]],{d,color:bar,w:Math.max(1.1,.075*F.view.pixel)})})
- if(type==='fanlight'||type==='qamariya')F.later(4,()=>{for(let i=0;i<4;i++)F.poly(arc(c,v+h-w/2,w*.44,w*.44,Math.PI*(i+.08)/4,Math.PI*(i+.92)/4,2).concat([[c,v+h-w/2]]),[0xd2703c,0x4f8a6b,0xd9b04a,0x4a78a8][i],{d,line:null})})
- if(shut)F.later(5,()=>{for(const q of [-1,1]){const a=c+q*(w/2+.02),b=c+q*(w/2+.02+sw);F.rect(Math.min(a,b),v,Math.max(a,b),v+h*(o.length>4?.86:1),trim,{d:d+.05,w:.9,merge:true});if(fine)for(let i=1;i<9;i++)F.line([[Math.min(a,b)+.05,v+h*i/10],[Math.max(a,b)-.05,v+h*i/10]],{d:d+.05,color:mix(trim,ink,.35),w:.7})}})
+ F.later(4,()=>{for(const b of bars)F.line(b,{d:g,color:bar,w:Math.max(1,.055*F.view.pixel)});F.line([...o,o[0]],{d:g,color:bar,w:Math.max(1.1,.075*F.view.pixel)})})
+ if(type==='fanlight'||type==='qamariya')F.later(4,()=>{for(let i=0;i<4;i++)F.poly(arc(c,v+h-w/2,w*.44,w*.44,Math.PI*(i+.08)/4,Math.PI*(i+.92)/4,2).concat([[c,v+h-w/2]]),[0xd2703c,0x4f8a6b,0xd9b04a,0x4a78a8][i],{d:g,line:null})})
+ if(shut)F.later(5,()=>{for(const q of [-1,1]){const a=c+q*(w/2+.02),b=c+q*(w/2+.02+sw);if(F.view.solid?.level===0)F.box(Math.min(a,b),v,Math.max(a,b),v+h*(o.length>4?.86:1),d,d+.06,trim,{m:'louvre'});else F.rect(Math.min(a,b),v,Math.max(a,b),v+h*(o.length>4?.86:1),trim,{d:d+.05,w:.9,merge:true,m:'louvre'});if(fine&&!F.view.solid)for(let i=1;i<9;i++)F.line([[Math.min(a,b)+.05,v+h*i/10],[Math.max(a,b)-.05,v+h*i/10]],{d:d+.05,color:mix(trim,ink,.35),w:.7})}})
  if(has('pediments')&&k%2===0&&surround!==undefined)F.later(5,()=>F.poly([[c-w/2-.22,v+h+.16],[c+w/2+.22,v+h+.16],[c,v+h+.5]],surround,{d:d+.08,w:.9}))
  if(has('lintel')&&surround!==undefined)F.later(5,()=>F.rect(c-w/2-.2,v+h+.1,c+w/2+.2,v+h+.32,surround,{d:d+.06,w:.9}))
  if(!plain&&has('keystones')&&surround!==undefined)F.later(5,()=>F.poly([[c-.1,v+h],[c+.1,v+h],[c+.16,v+h+.3],[c-.16,v+h+.3]],surround,{d:d+.06,w:.8}))
@@ -74,6 +78,7 @@ export function pane(F,c,v,type,s,{scale=1,k=0}={}){
  return {w,h}
 }
 export function flowers(F,a,b,v,d,color,k){
+ if(F.view.solid)return F.view.tufts(F,a,b,v,d-.08,color,k)
  const n=Math.max(3,Math.round((b-a)/.2)),p=[[a,v-.05]]
  for(let i=0;i<=n;i++)p.push([lerp(a,b,i/n),v+.1+.13*noise(i,k,2)])
  p.push([b,v-.05]);F.poly(p,leaf,{d,w:.7})
@@ -83,16 +88,17 @@ export function doorway(F,c,v,type,s,{h=2.25}={}){
  const {has,surround}=s,fine=s.fine>0,w=type==='double'||type==='sliding'?1.45:type==='moon'?1.8:type==='lattice'?1.6:1.02,color=s.door,d=0
  const shape=type==='double'&&has('arcadeDoor')?'arched':['arched','horseshoe','pointed','cusped','moon','fan'].includes(type)?type:'rect'
  const tall=shape==='fan'||shape==='arched'?h+.45:h,o=opening(shape,c,w,v,tall)
- F.later(1,()=>F.poly(opening(shape,c,w+.4,v,tall+.2),surround??mix(s.trim,0xffffff,.2),{d:.04,w:1}))
- F.later(2,()=>F.poly(o,shape==='fan'?glass:color,{d,w:1.1}))
+ const deep=F.view.hole?.(F,o,.2,0,s.wall)??0,inside=(layer,draw)=>F.later(layer,()=>{F.shift=-deep;draw();F.shift=0})
+ F.later(1,()=>F.poly(opening(shape,c,w+.4,v,tall+.2),surround??mix(s.trim,0xffffff,.2),{d:.04,w:1,ring:deep?o:undefined}))
+ inside(2,()=>F.poly(o,shape==='fan'?glass:color,{d,w:1.1,m:shape==='fan'?'glass':'planks'}))
  const dark=mix(color,ink,.35),pale=mix(color,0xffffff,.22),leaves=['double','sliding','lattice','horseshoe','moon'].includes(type)||shape==='pointed'?2:1
- F.later(3,()=>{
+ inside(3,()=>{
   if(shape==='fan'){F.rect(c-w/2,v,c+w/2,v+h-.1,color,{w:1});for(let i=1;i<4;i++)F.line([[c,v+h],[c+w*.48*Math.cos(Math.PI*i/4),v+h+w*.48*Math.sin(Math.PI*i/4)]],{color:0xf6f0e2,w:1.2})}
   if(type==='moon')return F.poly(opening('moon',c,w*.8,v+.2,tall-.4),dusk,{w:.8})
   for(let i=0;i<leaves;i++){
    const a=c-w/2+w*i/leaves+.1,b=c-w/2+w*(i+1)/leaves-.1,top=v+(shape==='rect'?h-.14:h*.72)
    if(type==='sliding'||type==='lattice'){for(let q=1;q<(fine>0?6:4);q++)F.line([[lerp(a,b,q/(fine?6:4)),v+.5],[lerp(a,b,q/(fine?6:4)),top]],{color:pale,w:1});F.line([[a,v+.5],[b,v+.5]],{color:pale,w:1.2});continue}
-   if(type==='glass')F.rect(a,v+h*.42,b,top,glass,{w:.8});else F.rect(a,v+h*.5,b,top,pale,{w:.7})
+   if(type==='glass')F.rect(a,v+h*.42,b,top,glass,{w:.8,m:'glass'});else F.rect(a,v+h*.5,b,top,pale,{w:.7})
    if(type==='dutch')F.line([[c-w/2,v+h*.5],[c+w/2,v+h*.5]],{w:2})
    F.rect(a,v+.16,b,v+h*.38,type==='glass'?pale:mix(color,0xffffff,.12),{w:.7})
   }
@@ -106,6 +112,7 @@ export function doorway(F,c,v,type,s,{h=2.25}={}){
 
 // Wall finishes stay sparse, the way a draughtsman suggests a material.
 function finish(F,a,b,v0,v1,s){
+ if(F.view.solid)return
  const {kind,wall,fine,has,seed}=s,dark=mix(wall,ink,.2),pale=mix(wall,0xffffff,.45),line=(p,color=dark,w=.7)=>F.line(p,{color:tint(color,F.light,.1),w})
  const area=(b-a)*(v1-v0)*(fine<0?.45:1),scatter=(n,draw)=>{for(let i=0;i<n;i++)draw(lerp(a,b,noise(i,seed,1)),lerp(v0,v1,noise(i,seed,2)),noise(i,seed,3))}
  const cut=(u,l)=>[u,Math.min(b,u+l)]
@@ -140,6 +147,7 @@ function timbering(F,a,b,floors,s){
 
 // Roofs. Quads run eave left, eave right, ridge right, ridge left.
 export function slope(view,q,cover,color,{edge=true,fine=0}={}){
+ if(view.solid)return view.slab(q,cover,color,edge)
  if(!view.faces(q))return
  const light=view.shade(q),dark=tint(mix(color,ink,.32),light),pale=tint(mix(color,0xffffff,.35),light),[a,b,c,d]=q,dist=(p,r)=>Math.hypot(...p.map((v,k)=>v-r[k]))
  view.poly(q,{fill:tint(color,light),w:1.2})
@@ -172,8 +180,8 @@ const round=p=>{for(let k=0;k<2;k++)p=[p[0],...p.slice(1,-1).flatMap((q,i)=>[mid
 export const profile=(form,r)=>{let p=(profiles[form]??profiles.gable)(r);if(['bell','crest'].includes(form))p=round(p);return [...p,...p.slice(0,-1).reverse().map(([u,v])=>[1-u,v])]}
 
 const rises={mansard:3.5,tower:3.4,flat:0,parapet:0,crenel:0,crest:0,chhatri:0,horsehead:1.9,barrel:0,shed:1.6}
-export function house(style,k,{x=0,fine=0,width,depth=11,storeys,form,villa=false,features=[],y=0,base}={}){
- const v=style.variants[k],b=style.build,details=new Set([...(villa?b.details.filter(d=>!['garden','jetty','hoist','signs','laundry','railings'].includes(d)):b.details),...features])
+export function house(style,k,{x=0,fine=0,width,depth=11,storeys,form,villa=false,features=[],y=0,base,reach=0,sides=[false,false],rear=true,run=0,...own}={}){
+ const v=own.variant??style.variants[k],b=style.build,details=new Set([...(villa?b.details.filter(d=>!['garden','jetty','hoist','signs','laundry','railings'].includes(d)):b.details),...features])
  const bays=villa?Math.max(2,Math.round(width/3)):v.bays,narrow=['neck','bell','spout','stepped'].includes(v.form)
  const w=width??bays*(['arcade','shop'].includes(v.ground)?1.95:narrow?1.7:1.85)+.9,f=storeys??v.storeys,roof=form??v.form
  const ground=v.ground==='arcade'||v.ground==='shop'?3.6:3.05,room=style.build.kind==='ashlar'||['havana','barcelona','vienna'].includes(style.id)?3.25:2.85
@@ -181,34 +189,34 @@ export function house(style,k,{x=0,fine=0,width,depth=11,storeys,form,villa=fals
  const floors=[[lift,lift+(villa?2.9:ground)]];for(let i=1;i<f;i++)floors.push([floors.at(-1)[1],floors.at(-1)[1]+(i===f-1&&f>4?2.55:room)])
  const H=floors.at(-1)[1]+(roof==='flat'||roof==='parapet'?.25:.1),pitch=b.rise
  const across=['gable','bell','stepped','neck','spout','gambrel','crown'].includes(roof)
- const span=across?w:depth,R=rises[roof]??Math.max(.9,Math.min(villa?6:7.5,span*pitch*(across?1.15:.85)))
+ const span=across?w:Math.max(depth,reach),R=rises[roof]??Math.max(.9,Math.min(villa?6:7.5,span*pitch*(across?1.15:.85)))
  const wall=rgb(v.wall),trim=rgb(v.trim),pale=['england','amsterdam','brownstone','edinburgh','brique','flamand','stockholm','fjord','red','maritime','painted','prairie','cottage','plateau','montreal'].includes(style.id)&&((trim>>16&255)+(trim>>8&255)+(trim&255)>420)
  const lace=mix(((trim>>16&255)+(trim>>8&255)+(trim&255))>380?trim:0xf4ecd8,0xffffff,.25)
  const surround=['frame','log'].includes(b.kind)?undefined:b.kind==='board'?lace:['montreal'].includes(style.id)?0xd9cdb6:b.kind==='brick'?mix(trim,0xf0e2c4,.7):details.has('whitewash')?undefined:mix(wall,0xffffff,.42)
- const color=rgb(v.roof),cover=b.cover
- return {style,v,k,x,y,w,D:depth,H,R,floors,bays,roof,across,cover,color,wall,trim,door:rgb(v.door),surround,pale,lace,kind:b.kind,fine,villa,lift,seed:k*7+style.id.length*3+style.id.charCodeAt(0),
+ const color=own.color??rgb(v.roof),cover=own.cover??b.cover
+ return {style,v,k,x,y,w,D:depth,sides,rear,run,awning:own.awning,H,R,floors,bays,roof,across,cover,color,wall,trim,door:rgb(v.door),surround,pale,lace,kind:b.kind,fine,villa,lift,seed:k*7+style.id.length*3+style.id.charCodeAt(0),
   has:d=>details.has(d),span:(w-.7)/bays,room:2.85,garnish:['paris','provence','ligure','rome','venice','alsace','south','shophouse','creole','vienna'].includes(style.id),bloom:[0xc8414a,0xd8688a,0xe0a04a,0xb04a90,0xe8e0d0][k%5],overhang:villa||!narrow?{alpine:1.1,bavaria:1,hanok:.9,istanbul:.8,basque:.8,jp:.7,okinawa:.9,westcoast:.8,tuscan:.6}[style.id]??.38:.05}
 }
 const front=(view,h)=>new Face(view,(u,v,d)=>[h.x+u,h.y-d,v],h.w),rear=(view,h)=>new Face(view,(u,v,d)=>[h.x+h.w-u,h.y+h.D+d,v],h.w)
 const left=(view,h)=>new Face(view,(u,v,d)=>[h.x-d,h.y+h.D-u,v],h.D),right=(view,h)=>new Face(view,(u,v,d)=>[h.x+h.w+d,h.y+u,v],h.D)
-const cameraSide=(view,h)=>{const e=view.eye?view.eye[1]:-view.f[1]*1e4;return e<h.y+h.D/2?1:-1}
+const cameraSide=(view,h)=>{if(view.solid)return 1;const e=view.eye?view.eye[1]:-view.f[1]*1e4;return e<h.y+h.D/2?1:-1}
 
 function shell(view,h){
- for(const F of [left(view,h),right(view,h)]){
+ for(const [side,F] of [left(view,h),right(view,h)].entries()){
   if(!F.visible)continue
-  F.rect(0,0,h.D,h.H,h.wall);finish(F,.05,h.D-.05,.1,h.H-.05,{...h,fine:0})
-  if(h.villa){h.has('stonebase')&&F.rect(0,0,h.D,h.floors[0][1],stone);const n=Math.max(1,Math.round(h.D/3.4));for(const [v0,v1] of h.floors)for(let i=0;i<n;i++)pane(F,h.D*(i+.5)/n,v0+.9,h.v.window==='french'?'casement':h.v.window,{...h,span:h.D/n,room:v1-v0-.6},{k:i+1});F.flush()}
+  F.rect(0,0,h.D,h.H,h.wall,{m:'wall'});finish(F,.05,h.D-.05,.1,h.H-.05,{...h,fine:0})
+  if(h.villa||h.sides[side]){(h.has('stonebase')||h.has('jetty')&&!h.villa)&&F.rect(0,0,h.D,h.floors[0][1],stone,{m:'stone'});if(!h.villa&&h.has('frame'))timbering(F,0,h.D,h.floors,{...h,bays:Math.max(2,Math.round(h.D/2.1)),allTimber:!h.has('jetty')});const n=Math.max(1,Math.round(h.D/(h.villa?3.4:2.7)));for(const [f,[v0,v1]] of h.floors.entries())for(let i=0;i<n;i++)if(h.villa||noise(i,f,h.seed,side)<.72)pane(F,h.D*(i+.5)/n,v0+.9,h.v.window==='french'?'casement':h.v.window,{...h,span:h.D/n,room:v1-v0-.6},{k:i+1});F.flush()}
  }
 }
 export function roofing(view,h){
  const {x,y,w,D,H,R,roof,cover,color,fine}=h,o=h.overhang,X=x+w,o1=h.villa?o*.8:0,s={fine},Q=(q,c=cover,k=color)=>slope(view,q,c,k,s)
- const wallPoly=p=>{if(view.faces(p))view.poly(p,{fill:tint(h.wall,view.shade(p)),w:1.1})}
+ const wallPoly=p=>{if(view.faces(p))view.poly(p,{fill:tint(h.wall,view.shade(p)),w:1.1,...(view.solid?{raw:h.wall,m:'wall'}:{})})}
  const z=H,m=y+D/2,drop=o*.55
  if(['flat','parapet','crenel','crest','chhatri'].includes(roof)){
   const p=roof==='crenel'?.75:roof==='flat'?.4:.7,t=.28,floor=[[x,y,z],[X,y,z],[X,y+D,z],[x,y+D,z]]
   Q(floor,cover,cover==='gravel'?0xa8a294:color)
-  const wall=(a,b,c,d,h1=p)=>block(view,[a,b],[c,d],[z-.02,z+h1],h.wall,{w:1})
-  const near=cameraSide(view,h)>0,F=()=>{if(roof==='crest'){const G=front(view,h);G.poly(profile('crest',2).map(([u,v])=>[u*w,v+z]),h.wall,{d:0,w:1.2});G.line(profile('crest',1.75).map(([u,v])=>[.12+u*(w-.24),v+z]),{color:h.lace,w:2})}else wall(x,X,y,y+t)},B=()=>wall(x,X,y+D-t,y+D)
+  const wall=(a,b,c,d,h1=p)=>block(view,[a,b],[c,d],[z-.02,z+h1],h.wall,{w:1,m:'wall'})
+  const near=cameraSide(view,h)>0,F=()=>{if(roof==='crest'){const G=front(view,h),p=profile('crest',2).map(([u,v])=>[u*w,v+z]);if(view.solid)view.rim(G,p,-.3,0,h.lace);G.poly(p,h.wall,{d:0,w:1.2,m:'wall'});G.line(profile('crest',1.75).map(([u,v])=>[.12+u*(w-.24),v+z]),{color:h.lace,w:2})}else wall(x,X,y,y+t)},B=()=>wall(x,X,y+D-t,y+D)
   near?B():F();wall(x,x+t,y,y+D);wall(X-t,X,y,y+D)
   if(roof==='flat'&&cover==='gravel'){block(view,[x+w*.3,x+w*.3+1.5],[y+D*.55,y+D*.55+2],[z,z+1.6],mix(h.wall,0xffffff,.15));block(view,[x+w*.65,x+w*.65+.5],[y+D*.3,y+D*.3+.5],[z,z+1.1],0x9a5a44)}
   if(cover==='terrace'&&roof!=='chhatri'){const a=x+w*.18,b=x+w*.58,c=y+D*.5;if(h.k%2===0){block(view,[a,b],[c,c+2.6],[z,z+2.1],h.wall)}else{for(const i of [0,1])view.line([[a+i*(b-a),c,z],[a+i*(b-a),c,z+1.9]],{stroke:timber,w:1.6});view.line([[a,c,z+1.75],[b,c,z+1.75]],{stroke:iron,w:.8});for(let i=0;i<4;i++)view.poly([[a+(b-a)*(i+.15)/4,c,z+1.75],[a+(b-a)*(i+.85)/4,c,z+1.75],[a+(b-a)*(i+.85)/4,c,z+.9],[a+(b-a)*(i+.15)/4,c,z+.9]],{fill:[0xf6f0e2,0xd98a6a,0x8fb0c4,0xe5cf8f][i],w:.8})}}
@@ -222,8 +230,8 @@ export function roofing(view,h){
  if(h.across){
   const c=x+w/2,f=o,deep=y+D+(h.villa?o:0),eave=[x-o1,z-drop*(h.villa?1:0)],other=[X+o1,eave[1]]
   const near=cameraSide(view,h)>0,shaped=['stepped','bell','neck','spout','crown'].includes(roof),start=y-(shaped?0:f)
-  const gableWall=F=>{if(!F.visible)return;const shape=F.back||!shaped?(roof==='gambrel'?[[0,0],[.18,R*.62],[.5,R],[.82,R*.62],[1,0]]:[[0,0],[.5,R],[1,0]]):profile(roof,R);const p=shape.map(([u,v])=>[u*w,v+z]);F.poly(p,h.wall)
-   if(h.has('frame')){F.beam([[0,z+.06],[w,z+.06]],h.trim,.2);for(const u of [.3,.5,.7])F.beam([[w*u,z],[w*u,z+R*(1-Math.abs(u-.5)*2)*.94]],h.trim,.15);F.beam([[w*.22,z+R*.42],[w*.78,z+R*.42]],h.trim,.15)}else if(h.kind==='board'||h.kind==='log')for(let v=.3;v<R*.9;v+=.36)F.line([[w*.5*v/R+.1,z+v],[w-w*.5*v/R-.1,z+v]],{color:mix(h.wall,ink,.25),w:.7})
+  const gableWall=F=>{if(!F.visible)return;const shape=F.back||!shaped?(roof==='gambrel'?[[0,0],[.18,R*.62],[.5,R],[.82,R*.62],[1,0]]:[[0,0],[.5,R],[1,0]]):profile(roof,R);const p=shape.map(([u,v])=>[u*w,v+z]);F.poly(p,h.wall,{m:'wall'});if(view.solid&&shaped&&!F.back)view.rim(F,p,-.32,0,h.kind==='brick'?h.surround:h.lace)
+   if(h.has('frame')){F.beam([[0,z+.06],[w,z+.06]],h.trim,.2);for(const u of [.3,.5,.7])F.beam([[w*u,z],[w*u,z+R*(1-Math.abs(u-.5)*2)*.94]],h.trim,.15);F.beam([[w*.22,z+R*.42],[w*.78,z+R*.42]],h.trim,.15)}else if(!view.solid&&(h.kind==='board'||h.kind==='log'))for(let v=.3;v<R*.9;v+=.36)F.line([[w*.5*v/R+.1,z+v],[w-w*.5*v/R-.1,z+v]],{color:mix(h.wall,ink,.25),w:.7})
    const lit=h.kind==='brick'?h.surround:h.lace
    if(shaped&&!F.back){F.line(p,{color:tint(lit,F.light),w:.16*view.pixel});if(roof!=='crown')F.line([[w*.12,z+R*.18],[w*.88,z+R*.18]],{color:tint(lit,F.light),w:.1*view.pixel})}
    const n=R>4&&w>5?2:1;for(let i=0;i<n;i++){pane(F,w*(n===2?.36+.28*i:.5),z+.45,h.v.window==='french'||h.v.window==='shoji'?'casement':h.v.window,{...h,span:1.7,room:2.1},{scale:.72,k:1})}if(R>3.4)pane(F,w/2,z+R*.58,'small',{...h,has:d=>false,span:1.4,room:1.4},{k:1});F.flush()
@@ -249,7 +257,7 @@ export function roofing(view,h){
   if(lift){for(const [p1,p2,t1,t2] of [[corner(b,ys[1]),corner(a,ys[1]),r2,r1],[corner(a,ys[1]),corner(a,ys[0]),r1,r1],[corner(b,ys[0]),corner(b,ys[1]),r2,r2],[corner(a,ys[0]),corner(b,ys[0]),r1,r2]].sort(()=>0)){const n=4,low=t=>{const p=mid(p1,p2,t);p[2]-=lift*4*t*(1-t);return p};for(let i=0;i<n;i++)Q([low(i/n),low((i+1)/n),mid(t1,t2,(i+1)/n),mid(t1,t2,i/n)])}}
   else for(const p of [[[b,ys[1],e],[a,ys[1],e],r1,r2],[[a,ys[1],e],[a,ys[0],e],r1,r1],[[b,ys[0],e],[b,ys[1],e],r2,r2],[[a,ys[0],e],[b,ys[0],e],r2,r1]])Q(p)
   view.line([r1,r2],{stroke:tint(mix(color,ink,.25)),w:Math.max(2,.2*view.pixel)})
- }else if(roof==='shed'){ends([[y,z],[y+D,z],[y+D,z+R]]);Q(q(y-o,z-o*.2,y+D+.2,z+R));const B=rear(view,h);if(B.visible)B.rect(0,z,w,z+R,h.wall)}
+ }else if(roof==='shed'){ends([[y,z],[y+D,z],[y+D,z+R]]);Q(q(y-o,z-o*.2,y+D+.2,z+R));const B=rear(view,h);if(B.visible)B.rect(0,z,w,z+R,h.wall,{m:'wall'})}
  else{
   const flare=roof==='flared',e=z-drop
   ends([[y,z],[y+D,z],[m,z+R]])
@@ -258,8 +266,8 @@ export function roofing(view,h){
    if(flare){const b=side>0?y+.5:y+D-.5;Q(turn(q(a,z-.1,b,z+.45)));Q(turn(q(b,z+.45,m,z+R)))}else Q(turn(q(a,e,m,z+R)))
   }
   view.line([[x-(h.villa?o1:0),m,z+R],[X+(h.villa?o1:0),m,z+R]],{stroke:tint(mix(color,ink,.25)),w:Math.max(1.6,(cover==='thatch'?.3:.16)*view.pixel)})
-  if(roof==='horsehead')for(const xx of [x,X])for(const [ya,yb,dz] of [[y-.2,y+D*.26,.7],[y+D*.26,y+D*.38,1.5],[y+D*.38,y+D*.62,2.3],[y+D*.62,y+D*.74,1.5],[y+D*.74,y+D+.2,.7]]){block(view,[xx-.16,xx+.16],[ya,yb],[z-.3,z+dz],h.wall,{w:.9});block(view,[xx-.28,xx+.28],[ya-.1,yb+.1],[z+dz,z+dz+.18],h.color,{w:.9})}
-  if(roof==='cross'){const c=x+w*.32,g=w*.2,r=R*.82;const y1=y-o,tip=[c,y1,z+r],inn=[c,m-(D/2)*(1-r/R),z+r];Q([[c-g-.2,y+.2,z-.1],[c-g-.2,y1,z-.1],tip,inn]);Q([[c+g+.2,y1,z-.1],[c+g+.2,y+.2,z-.1],inn,tip]);const F=front(view,h);if(F.visible){F.poly([[c-x-g,z],[c-x+g,z],[c-x,z+r]],h.wall);pane(F,c-x,z+.4,h.v.window,{...h,span:1.8,room:1.9},{scale:.75,k:1});F.flush()}}
+  if(roof==='horsehead')for(const xx of [x,X])for(const [ya,yb,dz] of [[y-.2,y+D*.26,.7],[y+D*.26,y+D*.38,1.5],[y+D*.38,y+D*.62,2.3],[y+D*.62,y+D*.74,1.5],[y+D*.74,y+D+.2,.7]]){block(view,[xx-.16,xx+.16],[ya,yb],[z-.3,z+dz],h.wall,{w:.9,m:'wall'});block(view,[xx-.28,xx+.28],[ya-.1,yb+.1],[z+dz,z+dz+.18],h.color,{w:.9})}
+  if(roof==='cross'){const c=x+w*.32,g=w*.2,r=R*.82;const y1=y-o,tip=[c,y1,z+r],inn=[c,m-(D/2)*(1-r/R),z+r];Q([[c-g-.2,y+.2,z-.1],[c-g-.2,y1,z-.1],tip,inn]);Q([[c+g+.2,y1,z-.1],[c+g+.2,y+.2,z-.1],inn,tip]);const F=front(view,h);if(F.visible){F.poly([[c-x-g,z],[c-x+g,z],[c-x,z+r]],h.wall,{m:'wall'});pane(F,c-x,z+.4,h.v.window,{...h,span:1.8,room:1.9},{scale:.75,k:1});F.flush()}}
  }
 }
 export function cone(view,cx,cy,z,r,rise,color,n=14){
@@ -274,7 +282,7 @@ export function dome(view,cx,cy,z,r,rise,color){
 export function crowning(view,h){
  const {x,y,w,D,H,R,roof,v}=h,m=y+D/2,near=cameraSide(view,h),steep=roof==='mansard'||roof==='tower'
  const F=near>0?front(view,h):rear(view,h),slopeAt=z=>steep?.95*(z/(R*.76)):D/2*z/R
- if(h.has('dormers')&&!h.across&&!['flat','parapet'].includes(roof)&&F.visible){
+ if(h.has('dormers')&&!h.across&&!['flat','parapet'].includes(roof))for(const F of view.solid?[front(view,h),...(h.rear?[rear(view,h)]:[])]:[near>0?front(view,h):rear(view,h)])if(F.visible){
   const n=Math.max(1,steep?h.bays:Math.min(h.bays,Math.round(w/3.2))),low=steep?.35:R*.16,tall=steep?1.75:Math.min(1.5,R*.42),dw=.62
   for(let i=0;i<n;i++){
    const c=w*(i+.5)/n,d1=-slopeAt(low)+(steep?.35:.1),d0=-slopeAt(low+tall+.4)-.3,paint=h.style.id==='plateau'||h.kind==='board'?h.trim:mix(h.wall,0xffffff,.2),z=H+low
@@ -291,11 +299,12 @@ export function crowning(view,h){
  if(h.has('stonechimney'))block(view,h.villa?[x-1,x]:[x+w-1.3,x+w-.3],[m-.8,m+.8],[h.villa?0:H,H+R+1],0xa39a8a)
  if(h.has('flue'))block(view,[x+w*.7,x+w*.7+.24],[y+D*.35,y+D*.35+.24],[H,H+R+1],0x7d8488)
  if(h.has('shisa')&&F.visible){const c=x+w/2;block(view,[c-.22,c+.22],[y+D*.3-.2,y+D*.3+.2],[H+R*.55,H+R*.55+.6],0xb5603f)}
- if(h.has('crown')&&!h.villa&&['flat','parapet'].includes(roof)&&near>0){const G=front(view,h);G.poly(profile(h.k%2?'crown':'crest',[1.5,1.1,1.35,1,1.6][h.k]).map(([u,q])=>[u*w,q+H-.05]),h.surround??mix(h.wall,0xffffff,.1),{d:.1,w:1.2});G.box(-.05,H-.3,w+.05,H-.02,0,.35,h.trim)}
+ if(h.has('crown')&&!h.villa&&['flat','parapet'].includes(roof)&&near>0){const G=front(view,h);const p=profile(h.k%2?'crown':'crest',[1.5,1.1,1.35,1,1.6][h.k]).map(([u,q])=>[u*w,q+H-.05]),c=h.surround??mix(h.wall,0xffffff,.1);if(view.solid)view.rim(G,p,-.22,.1,c);G.poly(p,c,{d:.1,w:1.2});G.box(-.05,H-.3,w+.05,H-.02,0,.35,h.trim)}
  if(h.has('altana')&&h.k%2===0){const z=H+R*.5+1,a=x+w*.35,b=x+w*.85,c=y+D*.45;for(const px of [a,b])for(const py of [c,c+2.4])view.line([[px,py,H+R*.4],[px,py,z+1]],{stroke:timber,w:1.6});view.poly([[a,c,z],[b,c,z],[b,c+2.4,z],[a,c+2.4,z]],{fill:0xa8845c,w:1});view.line([[a,c,z+.9],[b,c,z+.9],[b,c+2.4,z+.9],[a,c+2.4,z+.9],[a,c,z+.9]],{stroke:timber,w:1.3})}
  if(h.has('statues')&&h.across&&near>0){const G=front(view,h);G.poly([[w/2-.16,H+R*1.05],[w/2+.16,H+R*1.05],[w/2+.12,H+R*1.05+.8],[w/2,H+R*1.05+1.05],[w/2-.12,H+R*1.05+.8]],h.lace,{d:.05,w:.9})}
 }
 function rail(F,a,b,v,d0,d1,color,{style='iron',h=.95,fine=0}={}){
+ if(F.view.solid)return F.view.railing(F,[[a,v,d0],[a,v,d1],[b,v,d1],[b,v,d0]],h,color,style)
  const step=fine>0?.14:fine<0?.5:.26,draw=(p,q)=>{const n=Math.max(2,Math.round(Math.hypot(q[0]-p[0],q[1]-p[1])/step));for(let i=0;i<=n;i++){const u=lerp(p[0],q[0],i/n),d=lerp(p[1],q[1],i/n);F.line([[u,v+.02,d],[u,v+h,d]],{color,w:style==='wood'?1.6:.9})}F.line([[p[0],v+h,p[1]],[q[0],v+h,q[1]]],{color,w:style==='wood'?3:2});F.line([[p[0],v+.12,p[1]],[q[0],v+.12,q[1]]],{color,w:1.2})}
  draw([a,d0],[a,d1]);draw([b,d0],[b,d1]);draw([a,d1],[b,d1])
 }
@@ -311,10 +320,13 @@ function flight(F,path,n,color,{width=.95,railing=true}={}){
  for(const i of order){
   const [u,d,v,a]=P(i),[u2,d2,v2,a2]=P(i+1),n1=[Math.cos(a),Math.sin(a)],n2=[Math.cos(a2),Math.sin(a2)],h=width/2
   const q=[[u-n1[0]*h,v2,d-n1[1]*h],[u+n1[0]*h,v2,d+n1[1]*h],[u2+n2[0]*h,v2,d2+n2[1]*h],[u2-n2[0]*h,v2,d2-n2[1]*h]].map(p=>F.at(...p))
-  F.view.poly(q,{fill:tint(mix(color,0xffffff,.25)),w:.9});F.line([[u-n1[0]*h,v2,d-n1[1]*h],[u+n1[0]*h,v2,d+n1[1]*h]],{color:mix(color,ink,.2),w:2})
+  F.view.poly(q,{fill:tint(mix(color,0xffffff,.25)),w:.9})
+  if(F.view.solid)F.view.poly([q[0],q[1],[q[1][0],q[1][1],q[1][2]-(v2-v)],[q[0][0],q[0][1],q[0][2]-(v2-v)]],{fill:tint(mix(color,0xffffff,.12)),raw:mix(color,0xffffff,.12)})
+  F.line([[u-n1[0]*h,v2,d-n1[1]*h],[u+n1[0]*h,v2,d+n1[1]*h]],{color:mix(color,ink,.2),w:2})
  }
  if(!railing)return
- for(let i=0;i<=n;i++){const [u,d,v,a]=P(i);for(const s of [0,1]){const k=(s?1:-1)*width/2;sides[s].push([u+Math.cos(a)*k,v+1,d+Math.sin(a)*k]);if(i%2===0)F.line([[u+Math.cos(a)*k,v,d+Math.sin(a)*k],[u+Math.cos(a)*k,v+1,d+Math.sin(a)*k]],{color:iron,w:.9})}}
+ for(let i=0;i<=n;i++){const [u,d,v,a]=P(i);for(const s of [0,1]){const k=(s?1:-1)*width/2;sides[s].push([u+Math.cos(a)*k,v+1,d+Math.sin(a)*k]);if(i%2===0&&!F.view.solid)F.line([[u+Math.cos(a)*k,v,d+Math.sin(a)*k],[u+Math.cos(a)*k,v+1,d+Math.sin(a)*k]],{color:iron,w:.9})}}
+ if(F.view.solid)for(const s of sides)F.view.railing(F,s.map(([u,v,d])=>[u,v-1,d]),1,iron,'iron',false)
  for(const s of sides){F.line(s,{color:iron,w:2.2});F.line(s.map(([u,v,d])=>[u,v-1.02,d]),{color:iron,w:2})}
 }
 export function steps(F,c,h){
@@ -325,6 +337,12 @@ export function steps(F,c,h){
 }
 function plexStair(F,h,c){
  const top=h.floors[1][0],n=14,kind=h.v.steps,z=.1,out=1.25
+ // On a shallow garden the flight runs along the house or turns sooner.
+ if(h.run&&kind!=='spiral'){
+  const side=c>h.w/2?-1:1,q=Math.max(.7,h.run-out)
+  if(kind==='straight')return flight(F,t=>[c+side*(.3+Math.min(3.1,h.w*.55)*(1-t)),out+.45,lerp(z,top,t),Math.PI/2],n,iron)
+  return flight(F,t=>{const a=(1-t)*Math.PI/2;return [c+side*(q*(1-Math.cos(a))+.7*(1-t)),out+q*Math.sin(a),lerp(z,top,t),-side*a]},n,iron)
+ }
  if(kind==='straight')flight(F,t=>[c,out+3.1*(1-t),lerp(z,top,t),0],n,iron)
  else if(kind==='curved')flight(F,t=>{const a=(1-t)*1.35;return [c+2.1*(1-Math.cos(a)),out+2.1*Math.sin(a),lerp(z,top,t),-a]},n,iron)
  else{F.box(c-.05,0,c+.05,top+1,out+.62,out+.72,iron,{w:.8});flight(F,t=>{const a=-Math.PI/2+(1-t)*5.2;return [c+.45*Math.cos(a),out+.67+.45*Math.sin(a),lerp(z,top,t),a]},n,iron,{width:.85})}
@@ -332,26 +350,27 @@ function plexStair(F,h,c){
 export function shopfront(F,a,b,v,top,h){
  const paint=h.style.id==='jp'||h.style.id==='hoian'?0x4a3022:h.door,n=Math.max(2,Math.round((b-a)/1.1)),asia=['jp','hokkaido','okinawa','hoian','huizhou','hanok','shophouse'].includes(h.style.id)
  F.box(a,v,b,top-.35,0,.08,paint);F.box(a-.05,top-.62,b+.05,top-.2,0,.16,mix(paint,0xffffff,.12))
- for(let i=0;i<n;i++){const p=a+.1+(b-a-.2)*i/n+.04,q=a+.1+(b-a-.2)*(i+1)/n-.04,door=i===(h.k%n);F.rect(p,v+(door?.1:.6),q,top-.75,door?mix(glass,paint,.25):glass,{d:.09,w:.9});if(!door)F.poly([[p+.1,v+.7],[q-.1,v+.7],[q-.2,v+1.05],[p+.2,v+1.1]],[0xd9a24a,0xc8604a,0x8fae6a][i%3],{d:.09,line:null})}
- const s=[0xb5443a,0x3f6b52,0x35607c,0xc9963c,0x7a4a5a][h.k%5],d=1.15,z=top-.62
+ for(let i=0;i<n;i++){const p=a+.1+(b-a-.2)*i/n+.04,q=a+.1+(b-a-.2)*(i+1)/n-.04,door=i===(h.k%n);F.rect(p,v+(door?.1:.6),q,top-.75,door?mix(glass,paint,.25):glass,{d:.09,w:.9,m:'glass'});if(!door)F.poly([[p+.1,v+.7],[q-.1,v+.7],[q-.2,v+1.05],[p+.2,v+1.1]],[0xd9a24a,0xc8604a,0x8fae6a][i%3],{d:.09,line:null})}
+ const s=h.awning??[0xb5443a,0x3f6b52,0x35607c,0xc9963c,0x7a4a5a][h.k%5],d=1.15,z=top-.62
  if(asia){for(let i=0;i<4;i++)F.rect(a+(b-a)*(i+.04)/4,z-.62,a+(b-a)*(i+.96)/4,z,s,{d:.2,w:.9});return}
  const N=Math.round((b-a)/.42);for(let i=0;i<N;i++){const p=lerp(a,b,i/N),q=lerp(a,b,(i+1)/N),l=[F.at(p,z-.55,d),F.at(q,z-.55,d),F.at(q,z,.1),F.at(p,z,.1)];F.view.poly(l,{fill:tint(i%2?0xf6efe0:s),w:.8});F.rect(p,z-.75,q,z-.55,i%2?0xf6efe0:s,{d,w:.7})}
 }
 function arcade(F,h,v0,v1){
  const n=h.bays,s=h.span,shape=['pointed','cusped','horseshoe'].includes(h.v.doorway)?h.v.doorway:'arched',lintel=h.has('columns')||h.has('posts')
  for(let i=0;i<n;i++){const c=.35+s*(i+.5),w=s*.76,top=v1-v0-.35
-  F.later(2,()=>F.poly(opening(lintel?'rect':shape,c,w,v0-h.lift+.02,top+h.lift),mix(h.wall,ink,.5),{w:1.2}))
-  F.later(3,()=>{F.rect(c-w*.32,v0-h.lift+.05,c+w*.32,v0+2,i===h.k%n?h.door:mix(glass,ink,.25),{w:.8,light:.6});if(h.surround!==undefined)F.line(opening(lintel?'rect':shape,c,w+.1,v0-h.lift+.02,top+h.lift+.05).slice(1),{color:tint(h.surround,F.light),w:.13*F.view.pixel})})}
+  const hollow=opening(lintel?'rect':shape,c,w,v0-h.lift+.02,top+h.lift),deep=F.view.hole?.(F,hollow,1.2,0,h.wall)??0
+  F.later(2,()=>F.poly(hollow,mix(h.wall,ink,.5),{d:-deep,w:1.2}))
+  F.later(3,()=>{F.shift=-deep;F.rect(c-w*.32,v0-h.lift+.05,c+w*.32,v0+2,i===h.k%n?h.door:mix(glass,ink,.25),{w:.8,light:.6,m:i===h.k%n?'planks':'glass'});F.shift=0;if(h.surround!==undefined)F.line(opening(lintel?'rect':shape,c,w+.1,v0-h.lift+.02,top+h.lift+.05).slice(1),{color:tint(h.surround,F.light),w:.13*F.view.pixel})})}
  for(let i=0;i<=n;i++){const c=Math.max(.35,Math.min(h.w-.35,.35+s*i));F.later(4,()=>{F.box(c-.22,0,c+.22,.35,0,.1,h.surround??stone,{w:.9});if(lintel)F.box(c-.15,.35,c+.15,v1-.35,0,.12,h.lace,{w:.9})})}
 }
 function street(view,h){
  const F=front(view,h),{w,H,floors,bays,has,v,k}=h;if(!F.visible)return
  const a0=.35,s=h.span,ctx=h,door=v.ground==='door'?(['neck','bell','spout'].includes(h.roof)||bays<3?k%2?bays-1:0:k%bays):k%bays,plex=has('crown')&&has('balcony')
- F.rect(0,0,w,H,h.wall)
- if(has('stonebase')||has('jetty')||has('rustic'))F.rect(0,0,w,floors[0][1],has('rustic')?mix(h.wall,ink,.12):stone,{w:.9})
+ F.rect(0,0,w,H,h.wall,{m:'wall'})
+ if(has('stonebase')||has('jetty')||has('rustic'))F.rect(0,0,w,floors[0][1],has('rustic')?mix(h.wall,ink,.12):stone,{w:.9,m:has('rustic')?'ashlar':'stone'})
  finish(F,.04,w-.04,has('stonebase')?floors[0][1]:.2,H-.05,ctx);if(has('stonebase')||has('jetty'))finish(F,.04,w-.04,.1,floors[0][1],{...ctx,kind:'stone',wall:stone,has:()=>false})
  if(has('rustic'))for(let z=.5;z<floors[0][1];z+=.45)F.line([[0,z],[w,z]],{color:mix(h.wall,ink,.35),w:1.2})
- F.rect(0,H-.55,w,H-.02,mix(h.wall,ink,.2),{line:null})
+ if(!view.solid)F.rect(0,H-.55,w,H-.02,mix(h.wall,ink,.2),{line:null})
  if(has('frame'))timbering(F,0,w,floors,{...ctx,bays,allTimber:h.villa&&!has('jetty')})
  if(has('posts')||has('frame')&&h.kind==='lime')for(let i=0;i<=bays;i++)F.beam([[Math.max(.08,Math.min(w-.08,a0+s*i)),0],[Math.max(.08,Math.min(w-.08,a0+s*i)),H]],h.trim,.17)
  if(has('quoins'))for(const u of [0,w-.5])for(let z=0,i=0;z<H-.3;z+=.36,i++)F.rect(u+(i%2&&u?.16:0),z,u+.5-(i%2&&!u?.16:0),z+.32,mix(h.surround??stone,0xffffff,.1),{d:.03,w:.7,merge:true})
@@ -416,7 +435,7 @@ function street(view,h){
  if(has('lace')&&!has('cornice')&&h.kind!=='brick'&&!h.across)for(let u=0;u<w-.05;u+=.24)F.poly([[u,z-.1],[u+.24,z-.1],[u+.12,z-.36]],h.lace,{d:h.overhang,w:.6,merge:true})
  // Life along the wall.
  if(has('sundial')&&k===0){F.poly(arc(w*.5,H-1.1,.48,.48,0,6.1,10),h.lace,{d:.03});F.line([[w*.5,H-1],[w*.5+.2,H-1.4]],{w:1.6})}
- if(has('vine')&&k%2===0||has('vine')&&h.villa){const u=k?w-.35:.35,p=[],n=9;for(let i=0;i<=n;i++)p.push([u-.24-.22*noise(i,k,1),i/n*H*.72]);for(let i=n;i>=0;i--)p.push([u+.24+.35*noise(i,k,2),i/n*H*.76]);F.poly(p,leaf,{d:.08,w:.8});for(let i=0;i<12;i++)F.poly(arc(u-.15+.5*noise(i,k,3),H*.1+H*.62*noise(i,k,4),.08,.08,0,5,4),h.bloom,{d:.09,line:null,merge:true})}
+ if(has('vine')&&k%2===0||has('vine')&&h.villa){const u=k?w-.35:.35,p=[],n=9;for(let i=0;i<=n;i++)p.push([u-.24-.22*noise(i,k,1),i/n*H*.72]);for(let i=n;i>=0;i--)p.push([u+.24+.35*noise(i,k,2),i/n*H*.76]);F.poly(p,leaf,{d:.08,w:.8,m:'foliage'});for(let i=0;i<12;i++)F.poly(arc(u-.15+.5*noise(i,k,3),H*.1+H*.62*noise(i,k,4),.08,.08,0,5,4),h.bloom,{d:.09,line:null,merge:true})}
  if(has('lantern'))for(const u of [w*.3,w*.7]){const z=floors[0][1]-.55;F.line([[u,z+.4,.6],[u,z+.2,.6]],{w:1});F.poly(arc(u,z,.2,.22,0,6,8),0xd2553c,{d:.6,w:.9})}
  if(has('anchors'))for(const [z] of floors.slice(1))for(const u of [.45,w-.45]){F.line([[u,z-.25],[u,z+.35]],{color:iron,w:2.4});F.line([[u-.12,z+.05],[u+.12,z+.05]],{color:iron,w:2})}
  if(has('laundry')&&k%2&&floors.length>2){const z=floors[2][0]+.1;F.line([[.4,z,.5],[w-.4,z-.08,.5]],{w:.9});for(let i=0;i<5;i++){const u=.6+(w-1.6)*i/5;F.rect(u,z-.75-.1*(i%2),u+.45,z-.04,[0xf6f0e2,0x8fb0c4,0xd98a6a,0xe5cf8f,0xf6f0e2][i],{d:.5,w:.8})}}
@@ -431,15 +450,16 @@ function street(view,h){
 function yard(view,h){
  const F=rear(view,h),{w,H,floors,bays,has,k}=h;if(!F.visible)return
  const s=h.span,plainWall=h.style.id==='plateau'?0xa8583e:h.kind==='ashlar'||has('tiledfront')||has('stucco')?mix(h.wall,0xcdbfa8,.45):h.wall
- F.rect(0,0,w,H,plainWall);finish(F,.04,w-.04,.15,H-.05,{...h,wall:plainWall,kind:h.kind==='ashlar'?'lime':h.style.id==='plateau'?'brick':h.kind,has:d=>false,fine:0})
- F.rect(0,H-.45,w,H-.02,mix(plainWall,ink,.2),{line:null})
+ F.rect(0,0,w,H,plainWall,{m:'wall'});finish(F,.04,w-.04,.15,H-.05,{...h,wall:plainWall,kind:h.kind==='ashlar'?'lime':h.style.id==='plateau'?'brick':h.kind,has:d=>false,fine:0})
+ if(!view.solid)F.rect(0,H-.45,w,H-.02,mix(plainWall,ink,.2),{line:null})
+ if(!h.rear)return
  if(has('frame'))timbering(F,0,w,floors,h)
  const plain=['horseshoe','pointed','ogee','cusped','qamariya','round','fanlight','french','arched'].includes(h.v.window)?'casement':h.v.window
  floors.forEach(([z0,z1],f)=>{for(let b=0;b<bays;b++){if(f===0&&b===(k+1)%bays){doorway(F,.35+s*(b+.5),z0,'glass',{...h,has:()=>false,fine:0});continue}if((b+f*2+k)%5===4)continue;pane(F,.35+s*(b+.5),z0+.9,(b+f)%3===2?'small':plain,{...h,has:d=>d==='shutters'&&has('shutters'),span:s,room:z1-z0-.7,garnish:false,fine:0},{k:b+f,scale:.9})}})
  F.flush();F.line([[w-.25,.2],[w-.25,H-.1]],{color:0x7d8488,w:.12*view.pixel})
  const wood=['montreal','plateau'].includes(h.style.id)||has('gallery')||['jp','hanok','istanbul','cartagena'].includes(h.style.id)
  if(wood&&floors.length>1){for(const [z] of floors.slice(1)){F.box(.3,z-.15,w*.62,z,0,1.5,0x9a8468);rail(F,.3,w*.62,z,0,1.5,timber,{style:'wood'})}for(const u of [.35,w*.62-.05])F.box(u-.06,0,u+.06,floors.at(-1)[0]+2.3,1.4,1.5,timber,{w:.8});F.box(.2,floors.at(-1)[0]+2.3,w*.62+.1,floors.at(-1)[0]+2.45,0,1.7,h.color)}
- else if(!h.villa){const a=k%2?w*.45:.1,b=k%2?w-.1:w*.55,d=2.8;F.box(a,0,b,2.3,0,d,mix(plainWall,0xffffff,.1));const flat=h.cover==='terrace'||h.cover==='gravel';if(!flat)slope(view,[F.at(a-.1,2.2,d+.2),F.at(b+.1,2.2,d+.2),F.at(b+.1,3.2,0),F.at(a-.1,3.2,0)],h.cover,h.color);F.rect(a+.5,.1,a+1.4,2.05,h.door,{d:d+.01});if(b-a>2.4)F.rect(b-1.1,.95,b-.3,1.8,glass,{d:d+.01})}
+ else if(!h.villa){const a=k%2?w*.45:.1,b=k%2?w-.1:w*.55,d=2.8;F.box(a,0,b,2.3,0,d,mix(plainWall,0xffffff,.1),{m:'wall'});const flat=h.cover==='terrace'||h.cover==='gravel';if(!flat)slope(view,[F.at(a-.1,2.2,d+.2),F.at(b+.1,2.2,d+.2),F.at(b+.1,3.2,0),F.at(a-.1,3.2,0)],h.cover,h.color);F.rect(a+.5,.1,a+1.4,2.05,h.door,{d:d+.01,m:'planks'});if(b-a>2.4)F.rect(b-1.1,.95,b-.3,1.8,glass,{d:d+.01,m:'glass'})}
  if(k%2===0){const z=floors[Math.min(1,floors.length-1)][0]+.3;F.line([[w*.66,z,.5],[w-.2,z,.5]],{w:.9});for(let i=0;i<3;i++)F.rect(w*.68+i*.42,z-.7,w*.68+i*.42+.34,z-.03,[0xf6f0e2,0x8fb0c4,0xd98a6a][i],{d:.5,w:.8})}
 }
 export function draw(view,h){

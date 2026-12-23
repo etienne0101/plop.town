@@ -44,11 +44,11 @@ Granite walls, narrow openings framed in larger blocks, steep slate roofs betwee
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#eee9d9` | `#455d60` | `#374451` | `#235998` | 2 | eaves | casement | panel | none | door |
-| **B** | `#bcaa8e` | `#546451` | `#434a57` | `#2f6d4e` | 2 | eaves | casement | dutch | none | shop |
-| **C** | `#f8f4e9` | `#235998` | `#414d5d` | `#235998` | 1 | eaves | casement | panel | none | door |
-| **D** | `#b1a99c` | `#824937` | `#363e4b` | `#824937` | 2 | eaves | casement | dutch | none | door |
-| **E** | `#a9a396` | `#305775` | `#3a4655` | `#455d60` | 2 | eaves | casement | panel | none | shop |
+| **A** | `#dbd4c3` | `#435b64` | `#384452` | `#29598f` | 2 | eaves | casement | panel | none | door |
+| **B** | `#c0b29a` | `#4d605a` | `#3f4855` | `#326954` | 2 | eaves | casement | dutch | none | shop |
+| **C** | `#e1dacc` | `#2c5989` | `#3e4958` | `#29598f` | 1 | eaves | casement | panel | none | door |
+| **D** | `#bab1a2` | `#6b4e49` | `#38414f` | `#744d42` | 2 | eaves | casement | dutch | none | door |
+| **E** | `#b5ae9f` | `#355772` | `#3a4654` | `#445d62` | 2 | eaves | casement | panel | none | shop |
 
 ## Where
 

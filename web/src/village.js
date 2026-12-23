@@ -17,7 +17,7 @@ import {designFor,tierFor} from './designs.js'
 import {landforms} from './landforms.js'
 import {escarpments} from './escarpment.js'
 import {scenery} from './scenery.js'
-import {beyondSquare,reliefShade} from './diorama.js'
+import {beyondSquare,reliefShade,openCorners} from './diorama.js'
 import {groundProfile} from './foundations.js'
 import {limestoneSites,ledges} from './limestone.js'
 import {marineTool,pierPoint,pierPlan,drawPier,marina,lightModel,waterfrontStyle,lighthouse} from './marina.js'
@@ -54,6 +54,7 @@ import {furnish} from './squares.js'
 import {gardenMaterial} from './gardens.js'
 import {approaches} from './traffic.js'
 import {life} from './life.js'
+import {houses,modelFor,FLOATS} from './houses.js'
 import {batches,tilesFor,releaseGroup,recycle,pickSectors} from './batches.js'
 import {landscapes} from './landmarks.js'
 import {isZone,zonePlan,zoneName,divisions,monumentSize} from './zones.js'
@@ -174,10 +175,10 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  const normals=new Int16Array(size*3),up=new T.Vector3()
  const pos=new Float32Array(size*3),colors=new Uint8Array(size*3),uv=new Uint16Array(size*2),lotId=new Uint16Array(size),index=[]
  const rand=i=>Math.abs(Math.sin(i*753.31)*973.71)%1
- function terrainVertex(i,x,z){
-  pos[i]=x;pos[i+1]=sample(x,z);pos[i+2]=z
+ function terrainVertex(i,x,z,into=pos,normal=normals,at=i){
+  into[at]=x;into[at+1]=sample(x,z);into[at+2]=z
   up.set(sample(x-.72,z)-sample(x+.72,z),1.44,sample(x,z-.72)-sample(x,z+.72)).setLength(32767)
-  up.toArray(normals,i)
+  up.toArray(normal,at)
  }
  const carved=preview?null:reliefShade(source)
  const shades=ids.map(i=>{
@@ -201,6 +202,23 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  for(const [name,data,n] of [['position',pos,3],['uv',uv,2],['color',colors,3],['lotIndex',lotId,1]])
   geometry.setAttribute(name,new T.BufferAttribute(data,n,name==='color'||name==='uv'))
  geometry.setAttribute('normal',new T.BufferAttribute(normals,3,true))
+ // The ground outside the lattice, up to the four corners of the model.
+ const patch=preview?[]:openCorners(grid.lots,grid.base),edging=patch.length?new T.BufferGeometry():null
+ if(edging){
+  const n=patch.length*4,p=new Float32Array(n*3),tone=new Uint8Array(n*3),up=new Int16Array(n*3),middle=new Uint16Array(n*2).fill(32768),plot=new Uint16Array(n),ice=frozen&&new Uint8Array(n),order=[]
+  patch.forEach(([x,z],k)=>{
+   for(const [j,[a,b]] of [[0,0],[1,0],[1,1],[0,1]].entries()){
+    const v=4*k+j,r=raster(x+a,z+b),c=shades[r],at=grid.nearest(x+a,z+b)
+    terrainVertex(0,x+a,z+b,p,up,3*v);p[3*v+1]-=.012
+    tone.set([255*c.r,255*c.g,255*c.b],3*v);plot[v]=at;if(ice)ice[v]=relief.ice[r]
+   }
+   order.push(4*k,4*k+2,4*k+1,4*k,4*k+3,4*k+2)
+  })
+  edging.setIndex(order)
+  edging.setAttribute('position',new T.BufferAttribute(p,3));edging.setAttribute('color',new T.BufferAttribute(tone,3,true))
+  edging.setAttribute('normal',new T.BufferAttribute(up,3,true));edging.setAttribute('uv',new T.BufferAttribute(middle,2,true));edging.setAttribute('lotIndex',new T.BufferAttribute(plot,1))
+  if(ice)edging.setAttribute('iceCover',new T.BufferAttribute(ice,1,true))
+ }
  const terrain=new T.MeshLambertMaterial({vertexColors:true})
  if(frozen)geometry.setAttribute('iceCover',new T.BufferAttribute(frozen,1,true))
  relief.framed=!preview
@@ -215,6 +233,11 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  }
  geometry.setIndex(null)
  scene.add(...ground)
+ if(edging){
+  const mesh=new T.Mesh(edging,terrain)
+  mesh.name='corners';mesh.receiveShadow=true
+  scene.add(mesh)
+ }
  const surroundings=!preview&&scenery(camp,scene,paint,source,shades,play?.scenery,draw)
  const sun=new T.DirectionalLight(0xffe2af,2.45)
  sun.position.set(-36,67,32)
@@ -244,6 +267,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  for(let k=CROWN;k<STONES;k++)if(!isWood(k))shapes[k].userData.surface=warp.leaves
  for(const k of [12,13,14,...shapes.keys()])if(k<15&&k>11||k>=STONES)shapes[k].userData.surface=warp.stone
  const objects=new T.Group(),ghosts=new T.Group(),forest=new T.Group()
+ const homes=houses(objects,warp)
  const buildings=new T.Group(),streets=new T.Group(),plots=new Map()
  const festival=new T.Group()
  objects.add(festival)
@@ -1302,11 +1326,20 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   updateForest(display)
   return true
  }
+ // A home in the form the shader reads.
+ function inhabit(h){
+  const m=modelFor(h,2),data=new Float32Array(FLOATS)
+  h.quad.forEach((p,k)=>data.set(p,2*k))
+  data.set([h.level,(h.top-h.level)/m.H,m.w,m.D,h.seed,m.H,h.tone,h.low],8)
+  return {i:h.i,x:h.x,z:h.z,key:h.key,style:h.style,k:h.k,options:h.options,data}
+ }
  function appendHomes(added){
+  const fresh=[]
   const group=new T.Group(),start=shell.length,offset=owners.length
   buildShell=true
-  const roof=architecture({...camp,cells:added},height,put,box,grid,i=>active=i,null,sample,bases,urban)
+  const roof=architecture({...camp,cells:added},height,put,box,grid,i=>active=i,null,sample,bases,urban,h=>fresh.push(inhabit(h)))
   buildShell=false
+  if(fresh.length)group.userData.homes=homes.append(fresh)
   if(roof){
    roof.setAttribute('roofFinish',new T.Float32BufferAttribute(new Float32Array(roof.attributes.position.count).fill(roofKind(Object.values(added)[0])),1))
    const mesh=new T.Mesh(roof,roofMat)
@@ -1331,6 +1364,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   buildShell=true
   // A building depends only on its own lots, the ring of lots around it
   // and the camp style. Unchanged buildings replay their cached parts.
+  const residents=[]
   const kinds=[],next=new Map(),theme=camp.style+'/'+camp.code+'/'+camp.center
   const roof=architecture(camp,height,put,box,grid,i=>active=i,(group,generate,positions,colors)=>{
    const ring=new Set()
@@ -1349,15 +1383,17 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     for(const v of cached.colors)colors.push(v)
     for(const v of cached.shell)shell.push(v)
     for(const v of cached.owners)owners.push(v)
+    for(const v of cached.homes)residents.push(v)
    }else{
-    const p=positions.length,s=shell.length,o=owners.length
+    const p=positions.length,s=shell.length,o=owners.length,q=residents.length
     real.record();generate()
-    cached={part:real.stop(),positions:positions.slice(p),colors:colors.slice(p),shell:shell.slice(s),owners:owners.slice(o)}
+    cached={part:real.stop(),positions:positions.slice(p),colors:colors.slice(p),shell:shell.slice(s),owners:owners.slice(o),homes:residents.slice(q)}
     real.replay(cached.part)
    }
    next.set(key,cached)
    for(let k=(positions.length-first)/3,kind=roofKind(cells[group[0]]);k>0;k--)kinds.push(kind)
-  },sample,bases,urban)
+  },sample,bases,urban,h=>residents.push(inhabit(h)))
+  homes.set(residents)
   roof?.setAttribute('roofFinish',new T.Float32BufferAttribute(kinds,1))
   buildingCache=next
   buildShell=false
@@ -1390,6 +1426,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   for(const [group,at] of rising){
    const t=reduce.matches||document.hidden?1:Math.max(0,Math.min(1,(now-at)/170))
    group.position.y=-.94*(1-t)**3
+   group.userData.homes?.lift(group.position.y)
    if(t===1||!group.parent)rising.delete(group)
   }
   draw()
@@ -1405,7 +1442,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    for(const [key] of slice)occupied.set(+key,'home')
    if(!reduce.matches&&entries.length>1){
     const group=extensions.at(-1)
-    group.position.y=-.94;rising.set(group,start+k*34)
+    group.position.y=-.94;group.userData.homes?.lift(-.94);rising.set(group,start+k*34)
    }
   }
   if(rising.size&&!growthFrame)growthFrame=requestAnimationFrame(rise)
@@ -1652,6 +1689,12 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    }
    forestWindow(distant)
    if(far!==distant||fine!==(camera.zoom>1.12)){far=distant;fine=camera.zoom>1.12;renderer.shadowMap.needsUpdate=true}
+   // Homes: the full model in the street, lighter ones from higher up.
+   {
+    const walk=windowView?.active,eye=walk?windowView.camera?.position??controls.target:controls.target
+    const reach=Math.hypot(camera.right,4/Math.max(.3,Math.cos(polar)))/camera.zoom
+    if(homes.look({x:eye.x,z:eye.z,reach,level:distant?2:camera.zoom>(light?1.25:.8)?0:camera.zoom>.34?1:2,walk}))renderer.shadowMap.needsUpdate=true
+   }
    if(renderer.shadowMap.needsUpdate)objects.traverse(mesh=>{
     const d=mesh.userData.detail
     if(d==='fabric')mesh.visible=!far
@@ -2806,11 +2849,11 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   window.removeEventListener('blur',clearKeys)
   window.removeEventListener('keydown',key)
   window.removeEventListener('keyup',key)
-  volumePreview.dispose();padPreview.dispose();outlinePreview.dispose();ro.disconnect();controls.dispose();guideMat.dispose();warp.dispose();depth.dispose();pickMaterial.dispose();for(const m of [...walls,...roofs])m.geometry.dispose();paint.dispose()
+  homes.dispose();volumePreview.dispose();padPreview.dispose();outlinePreview.dispose();ro.disconnect();controls.dispose();guideMat.dispose();warp.dispose();depth.dispose();pickMaterial.dispose();for(const m of [...walls,...roofs])m.geometry.dispose();paint.dispose()
   objects.children.forEach(releaseGroup);releaseGroup(ghosts);forest.children.forEach(releaseGroup)
   if(surroundings)surroundings.dispose()
   ground.forEach(m=>m.geometry.dispose())
-  for(const obj of [mat,lawn,futureLawn,ghostMat,roofMat,...shapes,geometry,terrain,border.geometry,border.material])obj.dispose()
+  for(const obj of [mat,lawn,futureLawn,ghostMat,roofMat,...shapes,geometry,...(edging?[edging]:[]),terrain,border.geometry,border.material])obj.dispose()
   cloth?.geometry.dispose();clothMat.dispose()
   yard?.geometry.dispose();yardMat.dispose();deckMat.dispose();deckGhost.dispose()
   sun.shadow.dispose();status.remove();names?.dispose();forms?.dispose();clearTimeout(yardTimer);cancelAnimationFrame(pocketFrame);trial=null;closeCourt();for(const m of pocketMeshes.values())m.geometry.dispose();squareRing?.geometry.dispose();squareRing?.material.dispose();courtLayer.remove();crossLayer.remove();yardMesh?.geometry.dispose()

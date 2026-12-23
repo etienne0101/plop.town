@@ -44,11 +44,11 @@ Rows of brown sandstone houses from the nineteenth century, with a high stoop to
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#7a4a3a` | `#3b2a24` | `#4f4a48` | `#3b2a24` | 4 | parapet | sash | double | stoop | door |
-| **B** | `#8a5a46` | `#2f3b36` | `#555050` | `#1f3b33` | 4 | parapet | arched | fan | stoop | door |
-| **C** | `#6b4034` | `#4a3a30` | `#4a4644` | `#5a2320` | 4 | parapet | sash | double | stoop | door |
-| **D** | `#a86a50` | `#e5d6b8` | `#585250` | `#23262b` | 4 | parapet | arched | fan | stoop | door |
-| **E** | `#c9b896` | `#3f3a34` | `#514c4a` | `#2c3f5c` | 4 | parapet | sash | double | stoop | door |
+| **A** | `#815240` | `#42332c` | `#4f4a49` | `#3a2b27` | 4 | parapet | sash | double | stoop | door |
+| **B** | `#8a5b47` | `#3a3e38` | `#534e4d` | `#233933` | 4 | parapet | arched | fan | stoop | door |
+| **C** | `#784d3d` | `#4c3d34` | `#4d4847` | `#522524` | 4 | parapet | sash | double | stoop | door |
+| **D** | `#9a644c` | `#b3a58e` | `#544f4d` | `#26282d` | 4 | parapet | arched | fan | stoop | door |
+| **E** | `#ac8f73` | `#453d36` | `#514c4a` | `#2e3c54` | 4 | parapet | sash | double | stoop | door |
 
 ## Where
 

@@ -2,7 +2,7 @@
 // styles can be compared page against page.
 import {Sheet,mix,ink,paper} from './sheet.mjs'
 import {View,tint} from './view.mjs'
-import {house,draw,block,world,pane,doorway,steps,opening,Face,profile} from './house.mjs'
+import {house,draw,block,world,pane,doorway,steps,opening,Face,profile} from '../../../web/src/houseModel.js'
 import {rgb} from './registry.mjs'
 const noise=(...v)=>{const s=Math.sin(v.reduce((a,x,i)=>a+x*(12.9898+i*41.37),4.1))*43758.5453;return s-Math.floor(s)}
 const W=2000,grass=0xa9bd7c,pavement=0xd9d0bd,road=0xbcb4a6,leaf=0x7f9a56
@@ -147,7 +147,7 @@ export function details(style){
  })
  return s
 }
-import {roofing,crowning} from './house.mjs'
+import {roofing,crowning} from '../../../web/src/houseModel.js'
 const roofOnly=(view,h)=>{const q={...h,has:d=>h.has(d)&&!['hoist','statues'].includes(d)};roofing(view,q);crowning(view,q)}
 // The house that stands alone in its garden or its fields.
 export function villa(style){
@@ -173,5 +173,5 @@ export function villa(style){
   person(v,X*.45-1.2,-5.2,0xb5564a,1)
  })
 }
-import {cone} from './house.mjs'
+import {cone} from '../../../web/src/houseModel.js'
 export const views={front,back,roof,above,closeup,section,details,house:villa}

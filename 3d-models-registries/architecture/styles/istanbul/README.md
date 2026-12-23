@@ -44,11 +44,11 @@ Dark or pastel wooden boards, projecting upper rooms on curved brackets, rows of
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#7a4c36` | `#4a2f22` | `#a8553a` | `#4a2f22` | 3 | hip | tall | double | step | door |
-| **B** | `#d9c9a0` | `#6b4a35` | `#ad5f42` | `#5c3b28` | 3 | eaves | sash | panel | none | shop |
-| **C** | `#a9504a` | `#f4ead6` | `#9c4c34` | `#f4ead6` | 3 | hip | tall | double | step | door |
-| **D** | `#8fa39a` | `#f4efe0` | `#b0644a` | `#35433f` | 3 | eaves | sash | panel | none | shop |
-| **E** | `#e9b98a` | `#5c3b28` | `#a5573c` | `#2f4a3c` | 3 | hip | tall | double | step | door |
+| **A** | `#81553e` | `#52372a` | `#a8553a` | `#4d3427` | 3 | hip | tall | double | step | door |
+| **B** | `#cbb691` | `#6d4e3a` | `#ac5d41` | `#5d3f2c` | 3 | eaves | sash | panel | none | shop |
+| **C** | `#a6584e` | `#e0d3c0` | `#9f4e36` | `#e6dcc9` | 3 | hip | tall | double | step | door |
+| **D** | `#92988c` | `#e0d8c8` | `#ae6147` | `#3a4641` | 3 | eaves | sash | panel | none | shop |
+| **E** | `#d8aa80` | `#61412f` | `#a6573c` | `#344c3e` | 3 | hip | tall | double | step | door |
 
 ## Where
 

@@ -44,11 +44,11 @@ Plain tiled roofs of flat and curved tiles, pale plaster, wooden shutters and ar
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e7bd8b` | `#4b6654` | `#b94c29` | `#4b6654` | 2 | eaves | casement | panel | none | arcade |
-| **B** | `#f0d9b0` | `#5b7787` | `#ad4a2c` | `#5b7787` | 3 | gable | casement | arched | none | shop |
-| **C** | `#d8a878` | `#7a4a35` | `#c25a35` | `#7a4a35` | 2 | eaves | casement | panel | none | door |
-| **D** | `#f4e6c8` | `#3f5d4a` | `#b35332` | `#6b3f28` | 3 | gable | casement | arched | none | arcade |
-| **E** | `#dfb795` | `#6f7f74` | `#a8482b` | `#3f5d4a` | 2 | eaves | casement | panel | none | shop |
+| **A** | `#e7bf90` | `#4e6656` | `#b84d2a` | `#4e6453` | 2 | eaves | casement | panel | none | arcade |
+| **B** | `#eccfa4` | `#597277` | `#b14c2c` | `#5b717b` | 3 | gable | casement | arched | none | shop |
+| **C** | `#dfb486` | `#6e5441` | `#bd5531` | `#744d3a` | 2 | eaves | casement | panel | none | door |
+| **D** | `#eed6b2` | `#46604f` | `#b4512f` | `#68442f` | 3 | gable | casement | arched | none | arcade |
+| **E** | `#e3bc95` | `#66776b` | `#ae4b2b` | `#455c4b` | 2 | eaves | casement | panel | none | shop |
 
 ## Where
 

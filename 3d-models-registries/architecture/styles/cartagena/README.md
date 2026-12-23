@@ -44,11 +44,11 @@ Saturated colours on thick walls, long wooden balconies overflowing with bougain
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e5a53c` | `#5c3b28` | `#b5603c` | `#4a2f22` | 2 | eaves | tall | arched | none | door |
-| **B** | `#c9584a` | `#f4ecd8` | `#a8553a` | `#4a2f22` | 2 | eaves | casement | double | none | shop |
-| **C** | `#3f7fa8` | `#f4ecd8` | `#b0603f` | `#5c3b28` | 2 | eaves | tall | arched | none | door |
-| **D** | `#f4ead6` | `#2f5a63` | `#ad5a3c` | `#2f5a63` | 2 | eaves | casement | double | none | shop |
-| **E** | `#d98a6a` | `#3f5d4a` | `#b96a48` | `#3b2a22` | 2 | eaves | tall | arched | none | door |
+| **A** | `#e0a344` | `#614331` | `#b5603c` | `#4a3023` | 2 | eaves | tall | arched | none | door |
+| **B** | `#ca674f` | `#e0d7c4` | `#aa573b` | `#4a3023` | 2 | eaves | casement | double | none | shop |
+| **C** | `#5e8599` | `#e0d7c4` | `#b1603f` | `#5a3b29` | 2 | eaves | tall | arched | none | door |
+| **D** | `#ecd9bc` | `#3b5d62` | `#ae5b3c` | `#31575e` | 2 | eaves | casement | double | none | shop |
+| **E** | `#d78e68` | `#48604d` | `#b86846` | `#3c2b23` | 2 | eaves | tall | arched | none | door |
 
 ## Where
 

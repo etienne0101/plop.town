@@ -44,11 +44,11 @@ Turmeric yellow walls stained by rain, dark wooden shop fronts, silk lanterns, m
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e5b04a` | `#5c3b28` | `#6b5a50` | `#4a2f22` | 2 | eaves | shutter | sliding | step | shop |
-| **B** | `#d99a3c` | `#3f5d4a` | `#5f524a` | `#3f5d4a` | 2 | eaves | lattice | double | step | arcade |
-| **C** | `#eec878` | `#4a2f22` | `#73625a` | `#5c3b28` | 1 | eaves | shutter | sliding | step | shop |
-| **D** | `#c98a48` | `#35607c` | `#645750` | `#35607c` | 2 | eaves | lattice | double | step | shop |
-| **E** | `#f0dcb0` | `#6b4632` | `#5a4f4a` | `#3b2a22` | 2 | eaves | shutter | sliding | step | arcade |
+| **A** | `#e4b051` | `#593e2d` | `#695950` | `#493327` | 2 | eaves | shutter | sliding | step | shop |
+| **B** | `#dea44a` | `#465443` | `#63554d` | `#405847` | 2 | eaves | lattice | double | step | arcade |
+| **C** | `#e9be6a` | `#4d3629` | `#6e5e56` | `#573d2c` | 1 | eaves | shutter | sliding | step | shop |
+| **D** | `#d59c50` | `#3f5664` | `#655750` | `#385a6f` | 2 | eaves | lattice | double | step | shop |
+| **E** | `#eac989` | `#634533` | `#60534d` | `#3d2f27` | 2 | eaves | shutter | sliding | step | arcade |
 
 ## Where
 

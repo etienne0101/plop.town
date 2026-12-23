@@ -44,11 +44,11 @@ Horizontal logs or clapboard, lace-like window surrounds painted white and blue,
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#ac7342` | `#ffd192` | `#59463b` | `#2d6796` | 2 | gable | casement | panel | step | door |
-| **B** | `#8f5c36` | `#f4efe4` | `#4f4138` | `#3f6b52` | 2 | eaves | casement | panel | step | shop |
-| **C** | `#6f8a6a` | `#f6f0e4` | `#5b4a40` | `#8a3a2e` | 1 | hip | casement | panel | step | door |
-| **D** | `#c79a5a` | `#2d6796` | `#614d41` | `#2d6796` | 2 | gable | casement | panel | step | shop |
-| **E** | `#7d93a3` | `#f6f0e4` | `#54463c` | `#6b4a30` | 2 | eaves | casement | panel | step | door |
+| **A** | `#a6774a` | `#f5d09c` | `#59463b` | `#34648b` | 2 | gable | casement | panel | step | door |
+| **B** | `#966a44` | `#eee4d2` | `#53443a` | `#426755` | 2 | eaves | casement | panel | step | shop |
+| **C** | `#858360` | `#efe5d2` | `#5a493e` | `#7e4038` | 1 | hip | casement | panel | step | door |
+| **D** | `#b58c57` | `#6a8a9f` | `#5d4a3f` | `#34648b` | 2 | gable | casement | panel | step | shop |
+| **E** | `#8c887f` | `#efe5d2` | `#56463c` | `#664d3a` | 2 | eaves | casement | panel | step | door |
 
 ## Where
 

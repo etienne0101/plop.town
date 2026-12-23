@@ -8,11 +8,11 @@
  "alternatives": [],
  "build": {"wall":"#dc916b","roof":"#55545b","trim":"#244c42","rise":0.26,"kind":"lime","gable":false,"terraced":true,"cover":"slate","details":["shutters","painted","cornice","laundry","balcony"]},
  "variants": [
-  {"wall":"#dc916b","trim":"#244c42","roof":"#55545b","door":"#244c42","storeys":5,"bays":2,"form":"hip","window":"casement","doorway":"arched","steps":"none","ground":"shop"},
-  {"wall":"#e7a96b","trim":"#2f5a46","roof":"#55545b","door":"#5c3b28","storeys":6,"bays":3,"form":"eaves","window":"casement","doorway":"panel","steps":"none","ground":"arcade"},
-  {"wall":"#e9c27a","trim":"#244c42","roof":"#55545b","door":"#244c42","storeys":5,"bays":2,"form":"hip","window":"casement","doorway":"arched","steps":"none","ground":"door"},
-  {"wall":"#d77a5c","trim":"#2a4f40","roof":"#55545b","door":"#5c3b28","storeys":6,"bays":3,"form":"eaves","window":"casement","doorway":"panel","steps":"none","ground":"shop"},
-  {"wall":"#efb69a","trim":"#355b4c","roof":"#55545b","door":"#244c42","storeys":5,"bays":2,"form":"hip","window":"casement","doorway":"arched","steps":"none","ground":"arcade"}
+  {"wall":"#dd936c","trim":"#254d42","roof":"#55545b","door":"#264b41","storeys":5,"bays":2,"form":"hip","window":"casement","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#e6a66c","trim":"#2e5846","roof":"#55545b","door":"#593c2a","storeys":6,"bays":3,"form":"eaves","window":"casement","doorway":"panel","steps":"none","ground":"arcade"},
+  {"wall":"#e7b978","trim":"#254d42","roof":"#55545b","door":"#264b41","storeys":5,"bays":2,"form":"hip","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#d98160","trim":"#2a4f40","roof":"#55545b","door":"#593c2a","storeys":6,"bays":3,"form":"eaves","window":"casement","doorway":"panel","steps":"none","ground":"shop"},
+  {"wall":"#ecb091","trim":"#33594b","roof":"#55545b","door":"#264b41","storeys":5,"bays":2,"form":"hip","window":"casement","doorway":"arched","steps":"none","ground":"arcade"}
  ],
  "paints": [
   ["#dc916b","#244c42"],

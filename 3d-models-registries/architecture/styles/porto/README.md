@@ -44,11 +44,11 @@ Narrow granite-framed fronts covered with glazed azulejo tiles in blue, green or
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#7fa3c4` | `#2f4a63` | `#b5603c` | `#7a2f2b` | 4 | eaves | french | double | none | shop |
-| **B** | `#e3c25e` | `#2f5a46` | `#a8553a` | `#2f5a46` | 5 | eaves | sash | glass | none | door |
-| **C** | `#8fb59a` | `#5c3b28` | `#b96a48` | `#5c3b28` | 4 | hip | french | double | none | shop |
-| **D** | `#e9e4d6` | `#2f5f8a` | `#ad5a3c` | `#2f5f8a` | 5 | eaves | sash | glass | none | shop |
-| **E** | `#c27a5c` | `#35433f` | `#a34f35` | `#23262b` | 4 | eaves | french | double | none | door |
+| **A** | `#87a5be` | `#304a61` | `#b45f3c` | `#75312d` | 4 | eaves | french | double | none | shop |
+| **B** | `#d5bd6e` | `#305849` | `#aa573b` | `#315846` | 5 | eaves | sash | glass | none | door |
+| **C** | `#93b39d` | `#563e30` | `#b76746` | `#5a3c2b` | 4 | hip | french | double | none | shop |
+| **D** | `#d9d8cc` | `#305c82` | `#ae5b3c` | `#315c83` | 5 | eaves | sash | glass | none | shop |
+| **E** | `#bb856d` | `#354443` | `#a65237` | `#26292d` | 4 | eaves | french | double | none | door |
 
 ## Where
 

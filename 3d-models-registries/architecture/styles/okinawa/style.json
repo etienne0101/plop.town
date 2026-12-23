@@ -8,11 +8,11 @@
  "alternatives": ["jp","hokkaido"],
  "build": {"wall":"#dccfb3","roof":"#bc5a3d","trim":"#5f4c3b","rise":0.21,"kind":"lime","gable":false,"terraced":false,"cover":"kawara","details":["posts","shisa","pentroof","coral"]},
  "variants": [
-  {"wall":"#dccfb3","trim":"#5f4c3b","roof":"#bc5a3d","door":"#5f4c3b","storeys":1,"bays":3,"form":"hip","window":"shoji","doorway":"sliding","steps":"none","ground":"door"},
-  {"wall":"#eee6d2","trim":"#4a3a2e","roof":"#b0503a","door":"#4a3a2e","storeys":1,"bays":3,"form":"hip","window":"casement","doorway":"sliding","steps":"none","ground":"shop"},
-  {"wall":"#c9b690","trim":"#6b5442","roof":"#c4684a","door":"#3b2f27","storeys":2,"bays":2,"form":"hip","window":"shoji","doorway":"sliding","steps":"none","ground":"door"},
-  {"wall":"#f3ecdb","trim":"#3f5d4a","roof":"#b8583c","door":"#3f5d4a","storeys":1,"bays":3,"form":"hip","window":"casement","doorway":"sliding","steps":"none","ground":"shop"},
-  {"wall":"#d3c3a0","trim":"#54432f","roof":"#a94c36","door":"#54432f","storeys":2,"bays":3,"form":"hip","window":"shoji","doorway":"sliding","steps":"none","ground":"door"}
+  {"wall":"#dccfb3","trim":"#5e4c3b","roof":"#bb5a3d","door":"#5d4b3a","storeys":1,"bays":3,"form":"hip","window":"shoji","doorway":"sliding","steps":"none","ground":"door"},
+  {"wall":"#eae1cc","trim":"#4c3d30","roof":"#b2523b","door":"#4a3b2f","storeys":1,"bays":3,"form":"hip","window":"casement","doorway":"sliding","steps":"none","ground":"shop"},
+  {"wall":"#cebc98","trim":"#685341","roof":"#c26547","door":"#3d3128","storeys":2,"bays":2,"form":"hip","window":"shoji","doorway":"sliding","steps":"none","ground":"door"},
+  {"wall":"#eee6d3","trim":"#435a47","roof":"#b8583c","door":"#405b48","storeys":1,"bays":3,"form":"hip","window":"casement","doorway":"sliding","steps":"none","ground":"shop"},
+  {"wall":"#d5c6a5","trim":"#554431","roof":"#ad4f38","door":"#534330","storeys":2,"bays":3,"form":"hip","window":"shoji","doorway":"sliding","steps":"none","ground":"door"}
  ],
  "paints": [
   ["#dccfb3","#5f4c3b","#bc5a3d"],

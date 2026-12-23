@@ -10,11 +10,11 @@
  "since": 2,
  "build": {"wall":"#d9a04a","roof":"#4f6b5c","trim":"#4a5a45","rise":0.44,"kind":"lime","gable":false,"terraced":true,"cover":"tin","details":["anchors","bands","cornice","dormers"]},
  "variants": [
-  {"wall":"#d9a04a","trim":"#4a5a45","roof":"#4f6b5c","door":"#2f5a46","storeys":4,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"shop"},
-  {"wall":"#b5553a","trim":"#f0e2c4","roof":"#5b5c60","door":"#23462f","storeys":5,"bays":2,"form":"bell","window":"casement","doorway":"double","steps":"step","ground":"door"},
-  {"wall":"#e5bfa0","trim":"#5c4a3a","roof":"#4a4f55","door":"#5c3b28","storeys":4,"bays":3,"form":"stepped","window":"casement","doorway":"arched","steps":"none","ground":"shop"},
-  {"wall":"#e9d9a8","trim":"#5b6a62","roof":"#6b6f73","door":"#2c3f5c","storeys":5,"bays":2,"form":"eaves","window":"casement","doorway":"double","steps":"step","ground":"door"},
-  {"wall":"#c97f4e","trim":"#3f4f45","roof":"#54605a","door":"#4a2f22","storeys":4,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"shop"}
+  {"wall":"#d8a04e","trim":"#4e5c48","roof":"#506a5c","door":"#305845","storeys":4,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#bc6542","trim":"#d8ceb2","roof":"#595e60","door":"#254630","storeys":5,"bays":2,"form":"bell","window":"casement","doorway":"double","steps":"step","ground":"door"},
+  {"wall":"#e2b891","trim":"#5d4f3f","roof":"#4c5457","door":"#593c2a","storeys":4,"bays":3,"form":"stepped","window":"casement","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#e5cc98","trim":"#5c6a60","roof":"#666d6e","door":"#2d3f59","storeys":5,"bays":2,"form":"eaves","window":"casement","doorway":"double","steps":"step","ground":"door"},
+  {"wall":"#cc8652","trim":"#455348","roof":"#54615b","door":"#483124","storeys":4,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"shop"}
  ],
  "paints": [
   ["#d9a04a","#4a5a45","#4f6b5c"],

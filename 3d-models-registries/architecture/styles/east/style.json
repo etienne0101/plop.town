@@ -8,11 +8,11 @@
  "alternatives": [],
  "build": {"wall":"#ac7342","roof":"#59463b","trim":"#ffd192","rise":0.48,"kind":"log","gable":false,"terraced":false,"cover":"shingle","details":["logs","carved","lace","shutters"]},
  "variants": [
-  {"wall":"#ac7342","trim":"#ffd192","roof":"#59463b","door":"#2d6796","storeys":2,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"door"},
-  {"wall":"#8f5c36","trim":"#f4efe4","roof":"#4f4138","door":"#3f6b52","storeys":2,"bays":3,"form":"eaves","window":"casement","doorway":"panel","steps":"step","ground":"shop"},
-  {"wall":"#6f8a6a","trim":"#f6f0e4","roof":"#5b4a40","door":"#8a3a2e","storeys":1,"bays":2,"form":"hip","window":"casement","doorway":"panel","steps":"step","ground":"door"},
-  {"wall":"#c79a5a","trim":"#2d6796","roof":"#614d41","door":"#2d6796","storeys":2,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"shop"},
-  {"wall":"#7d93a3","trim":"#f6f0e4","roof":"#54463c","door":"#6b4a30","storeys":2,"bays":3,"form":"eaves","window":"casement","doorway":"panel","steps":"step","ground":"door"}
+  {"wall":"#a6774a","trim":"#f5d09c","roof":"#59463b","door":"#34648b","storeys":2,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#966a44","trim":"#eee4d2","roof":"#53443a","door":"#426755","storeys":2,"bays":3,"form":"eaves","window":"casement","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#858360","trim":"#efe5d2","roof":"#5a493e","door":"#7e4038","storeys":1,"bays":2,"form":"hip","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#b58c57","trim":"#6a8a9f","roof":"#5d4a3f","door":"#34648b","storeys":2,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#8c887f","trim":"#efe5d2","roof":"#56463c","door":"#664d3a","storeys":2,"bays":3,"form":"eaves","window":"casement","doorway":"panel","steps":"step","ground":"door"}
  ],
  "paints": [
   ["#ac7342","#ffd192","#59463b"],

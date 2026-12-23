@@ -44,11 +44,11 @@ A stone farmhouse with a wide central doorway of large voussoirs, a low gable fa
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#d6ab7d` | `#635439` | `#b55b32` | `#635439` | 3 | gable | casement | arched | none | door |
-| **B** | `#e5c79a` | `#3f5d4a` | `#ad5736` | `#3f5d4a` | 3 | eaves | arched | arched | none | shop |
-| **C** | `#c99c70` | `#4f3f2c` | `#bd6540` | `#4f3325` | 4 | gable | casement | arched | none | arcade |
-| **D** | `#eed8b0` | `#55674f` | `#a8512f` | `#5c3b28` | 3 | eaves | arched | arched | none | door |
-| **E** | `#d8a884` | `#6b4a35` | `#b8603a` | `#2f5a46` | 3 | gable | casement | arched | none | shop |
+| **A** | `#d8ae81` | `#61543a` | `#b55b33` | `#5e5239` | 3 | gable | casement | arched | none | door |
+| **B** | `#e0be91` | `#495a45` | `#b05936` | `#425946` | 3 | eaves | arched | arched | none | shop |
+| **C** | `#d1a67a` | `#534631` | `#b9603b` | `#4e3829` | 4 | gable | casement | arched | none | arcade |
+| **D** | `#e5c79d` | `#576048` | `#ad5632` | `#593e2b` | 3 | eaves | arched | arched | none | door |
+| **E** | `#d9ac85` | `#664d37` | `#b65e38` | `#355743` | 3 | gable | casement | arched | none | shop |
 
 ## Where
 

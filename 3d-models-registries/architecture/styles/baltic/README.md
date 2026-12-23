@@ -44,11 +44,11 @@ Red brick merchants' houses with stepped gables, blind pointed niches, glazed br
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#a55036` | `#31524b` | `#793e2b` | `#31524b` | 4 | stepped | pointed | pointed | step | door |
-| **B** | `#8f412e` | `#e8d8b8` | `#6b3626` | `#2c4f6b` | 5 | gable | cross | arched | step | shop |
-| **C** | `#b5623f` | `#35433f` | `#84452f` | `#7a3528` | 4 | spout | pointed | pointed | step | door |
-| **D** | `#9a4a38` | `#f0e6d0` | `#70392a` | `#23262b` | 5 | stepped | cross | arched | step | shop |
-| **E** | `#c27a52` | `#3b5148` | `#7d412d` | `#31524b` | 4 | gable | pointed | pointed | step | door |
+| **A** | `#a55238` | `#415d54` | `#793e2b` | `#334f4a` | 4 | stepped | pointed | pointed | step | door |
+| **B** | `#994a33` | `#bab69c` | `#713928` | `#2f4d63` | 5 | gable | cross | arched | step | shop |
+| **C** | `#ae5c3d` | `#44534c` | `#7f412d` | `#6d382e` | 4 | spout | pointed | pointed | step | door |
+| **D** | `#9f4f39` | `#bfbfac` | `#743b2a` | `#282c30` | 5 | stepped | cross | arched | step | shop |
+| **E** | `#b56947` | `#475c52` | `#7b3f2c` | `#334f4a` | 4 | gable | pointed | pointed | step | door |
 
 ## Where
 

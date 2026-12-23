@@ -8,11 +8,11 @@
  "alternatives": [],
  "build": {"wall":"#dbc29a","roof":"#89503b","trim":"#56402b","rise":0.34,"kind":"stone","gable":false,"terraced":false,"cover":"tile","details":["quoins","shutters","chimneys","vine"]},
  "variants": [
-  {"wall":"#dbc29a","trim":"#56402b","roof":"#89503b","door":"#56402b","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"panel","steps":"step","ground":"door"},
-  {"wall":"#e8d6b2","trim":"#3f5d4a","roof":"#7f4a37","door":"#3f5d4a","storeys":3,"bays":3,"form":"hip","window":"casement","doorway":"arched","steps":"step","ground":"shop"},
-  {"wall":"#c9ad84","trim":"#5f4a35","roof":"#945a42","door":"#6b3f28","storeys":2,"bays":2,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"door"},
-  {"wall":"#efe2c6","trim":"#4a5a63","roof":"#84503d","door":"#35506e","storeys":3,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"step","ground":"shop"},
-  {"wall":"#d3b48c","trim":"#6b4632","roof":"#8d543e","door":"#4f3325","storeys":2,"bays":2,"form":"hip","window":"casement","doorway":"panel","steps":"step","ground":"door"}
+  {"wall":"#dbc39c","trim":"#56432f","roof":"#89503b","door":"#54412f","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#e3cea9","trim":"#465644","roof":"#844d39","door":"#425847","storeys":3,"bays":3,"form":"hip","window":"casement","doorway":"arched","steps":"step","ground":"shop"},
+  {"wall":"#d2b790","trim":"#5c4936","roof":"#8f563f","door":"#65402c","storeys":2,"bays":2,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#e6d4b4","trim":"#4e5454","roof":"#86503d","door":"#3a4e64","storeys":3,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"step","ground":"shop"},
+  {"wall":"#d7bb94","trim":"#644734","roof":"#8b533d","door":"#4f372a","storeys":2,"bays":2,"form":"hip","window":"casement","doorway":"panel","steps":"step","ground":"door"}
  ],
  "paints": [
   ["#dbc29a","#56402b","#89503b"],

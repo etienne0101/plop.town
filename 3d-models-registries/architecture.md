@@ -95,11 +95,11 @@ Dressed limestone fronts from the renovation of Paris after 1853. One cornice li
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#decbb0` | `#344345` | `#465469` | `#2f4a3c` | 6 | mansard | french | double | none | shop |
-| **B** | `#e6d6bd` | `#3a4a44` | `#515c6b` | `#5a2f28` | 5 | mansard | french | arched | none | door |
-| **C** | `#d3c0a2` | `#2c3a44` | `#3f4b5c` | `#274463` | 6 | mansard | french | glass | none | shop |
-| **D** | `#e9dcc6` | `#4a4238` | `#596573` | `#3b2a22` | 7 | mansard | french | double | none | door |
-| **E** | `#cdb795` | `#2f4038` | `#4a5562` | `#1f3b33` | 6 | mansard | french | arched | none | arcade |
+| **A** | `#decbb0` | `#354344` | `#475569` | `#30473b` | 6 | mansard | french | double | none | shop |
+| **B** | `#e2d1b7` | `#394743` | `#4d596a` | `#53312b` | 5 | mansard | french | arched | none | door |
+| **C** | `#d8c4a8` | `#2f3d43` | `#445061` | `#2a425a` | 6 | mansard | french | glass | none | shop |
+| **D** | `#e4d4bc` | `#43423b` | `#525e6e` | `#3a2d27` | 7 | mansard | french | double | none | door |
+| **E** | `#d4c0a1` | `#31413b` | `#4a5565` | `#233b34` | 6 | mansard | french | arched | none | arcade |
 
 **Where:** Paris, Hauts-de-Seine, Seine-Saint-Denis, Val-de-Marne.
 
@@ -121,11 +121,11 @@ White tuffeau limestone from the banks of the Loire, blue slate roofs, tall dorm
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e9d8b3` | `#52675d` | `#435365` | `#52675d` | 2 | eaves | casement | panel | step | door |
-| **B** | `#f0e3c6` | `#5b7787` | `#4a5768` | `#5b7787` | 3 | hip | cross | arched | step | shop |
-| **C** | `#dfcba2` | `#7c3b34` | `#3c4a5b` | `#7c3b34` | 2 | eaves | casement | panel | step | door |
-| **D** | `#f3ead4` | `#6f7f74` | `#4f5b6a` | `#3f5d4a` | 3 | eaves | cross | arched | step | shop |
-| **E** | `#e3d0a8` | `#4d5b63` | `#414e60` | `#59402c` | 2 | hip | casement | panel | step | door |
+| **A** | `#e9d8b4` | `#55665e` | `#435365` | `#54645a` | 2 | eaves | casement | panel | step | door |
+| **B** | `#eddebf` | `#5b717a` | `#475566` | `#5b717c` | 3 | hip | cross | arched | step | shop |
+| **C** | `#e4d1ab` | `#714943` | `#404e5f` | `#75413a` | 2 | eaves | casement | panel | step | door |
+| **D** | `#eee2c6` | `#68766e` | `#4a5767` | `#445c4b` | 3 | eaves | cross | arched | step | shop |
+| **E** | `#e6d4ae` | `#525e62` | `#425062` | `#594533` | 2 | hip | casement | panel | step | door |
 
 **Where:** French Guiana, Ardennes, Meuse, Meurthe-et-Moselle, Moselle, Hautes-Pyrénées, Ariège, Territoire de Belfort, Ain, Landes, Gironde, Charente-Maritime, Vendée, Loire-Atlantique, Martinique, Guadeloupe, Réunion, Mayotte, Gers, Haute-Vienne, Corrèze, Aveyron, Lot, Indre-et-Loire, Indre, Loir-et-Cher, Creuse, Mayenne, Sarthe, Haute-Marne, Marne, Dordogne, Rhône, Vosges, Loire, Puy-de-Dôme, Allier, Loiret, Maine-et-Loire, Aube and 19 more on the map.
 
@@ -147,11 +147,11 @@ Granite walls, narrow openings framed in larger blocks, steep slate roofs betwee
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#eee9d9` | `#455d60` | `#374451` | `#235998` | 2 | eaves | casement | panel | none | door |
-| **B** | `#bcaa8e` | `#546451` | `#434a57` | `#2f6d4e` | 2 | eaves | casement | dutch | none | shop |
-| **C** | `#f8f4e9` | `#235998` | `#414d5d` | `#235998` | 1 | eaves | casement | panel | none | door |
-| **D** | `#b1a99c` | `#824937` | `#363e4b` | `#824937` | 2 | eaves | casement | dutch | none | door |
-| **E** | `#a9a396` | `#305775` | `#3a4655` | `#455d60` | 2 | eaves | casement | panel | none | shop |
+| **A** | `#dbd4c3` | `#435b64` | `#384452` | `#29598f` | 2 | eaves | casement | panel | none | door |
+| **B** | `#c0b29a` | `#4d605a` | `#3f4855` | `#326954` | 2 | eaves | casement | dutch | none | shop |
+| **C** | `#e1dacc` | `#2c5989` | `#3e4958` | `#29598f` | 1 | eaves | casement | panel | none | door |
+| **D** | `#bab1a2` | `#6b4e49` | `#38414f` | `#744d42` | 2 | eaves | casement | dutch | none | door |
+| **E** | `#b5ae9f` | `#355772` | `#3a4654` | `#445d62` | 2 | eaves | casement | panel | none | shop |
 
 **Where:** Ourense, Pontevedra, Scottish Borders, Northumberland, Dumfries and Galloway, Limavady Borough Council, Borough of Coleraine, Moyle District Council, Clackmannanshire, Stirling, Falkirk, West Lothian, Midlothian, East Lothian, North Tyneside, South Ayrshire, North Ayrshire, Inverclyde, Renfrewshire, West Dunbartonshire, Argyll and Bute, Highland, Moray, Aberdeenshire, Angus, Perth and Kinross, Fife, A Coruña, Lugo, Asturias, Morbihan, Finistère, Côtes-d'Armor, Ille-et-Vilaine, Outer Hebrides, Orkney Islands, Shetland Islands, North Lanarkshire, East Dunbartonshire, East Renfrewshire and 4 more on the map.
 
@@ -173,11 +173,11 @@ Close vertical studs over a stone plinth, plaster panels, small-paned windows an
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#edddbb` | `#57382e` | `#535759` | `#57382e` | 3 | eaves | cross | panel | step | shop |
-| **B** | `#f3e8cf` | `#4a3026` | `#4b5054` | `#3f5d4a` | 3 | gable | casement | dutch | step | door |
-| **C** | `#e2c8a0` | `#633f30` | `#7b4a38` | `#6b2f28` | 4 | eaves | cross | panel | step | door |
-| **D** | `#f6efdc` | `#3f4a44` | `#575b5e` | `#2f4f6b` | 3 | hip | casement | dutch | step | shop |
-| **E** | `#d9bf98` | `#4f342a` | `#4f5558` | `#57382e` | 2 | eaves | cross | panel | step | door |
+| **A** | `#ecdcbb` | `#56392e` | `#555657` | `#553a31` | 3 | eaves | cross | panel | step | shop |
+| **B** | `#efe2c6` | `#4d3329` | `#505254` | `#425848` | 3 | gable | casement | dutch | step | door |
+| **C** | `#e6d1ac` | `#5e3d30` | `#6b4f45` | `#65332d` | 4 | eaves | cross | panel | step | door |
+| **D** | `#f1e6cd` | `#46453d` | `#57585a` | `#354c62` | 3 | hip | casement | dutch | step | shop |
+| **E** | `#e1cca7` | `#50362c` | `#535557` | `#553a31` | 2 | eaves | cross | panel | step | door |
 
 **Where:** Manche, Calvados, Eure, Seine-Maritime, Orne.
 
@@ -199,11 +199,11 @@ Bright limewashed panels between dark oak posts, carved corner beams, steep roof
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#f2c68a` | `#59352a` | `#ad5236` | `#59352a` | 3 | gable | cross | arched | step | shop |
-| **B** | `#e9b06a` | `#5a3524` | `#ad5236` | `#355f4c` | 4 | eaves | casement | panel | step | door |
-| **C** | `#d98f78` | `#4f2f26` | `#ad5236` | `#59352a` | 3 | gable | cross | arched | step | shop |
-| **D** | `#9fb6c0` | `#4a3428` | `#ad5236` | `#355f4c` | 4 | gable | casement | panel | step | door |
-| **E** | `#f3e6cb` | `#5b382b` | `#ad5236` | `#59352a` | 3 | eaves | cross | arched | step | shop |
+| **A** | `#ecc38e` | `#58352a` | `#ad5236` | `#56382d` | 3 | gable | cross | arched | step | shop |
+| **B** | `#e7b77c` | `#593526` | `#ad5236` | `#395a48` | 4 | eaves | casement | panel | step | door |
+| **C** | `#dea584` | `#523127` | `#ad5236` | `#56382d` | 3 | gable | cross | arched | step | shop |
+| **D** | `#bebaab` | `#4e3428` | `#ad5236` | `#395a48` | 4 | gable | casement | panel | step | door |
+| **E** | `#ecd4b1` | `#5a372a` | `#ad5236` | `#56382d` | 3 | eaves | cross | arched | step | shop |
 
 **Where:** Bas-Rhin, Haut-Rhin.
 
@@ -225,11 +225,11 @@ White limewash, exposed posts painted oxblood or green, a wide low roof shared b
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#fff3dc` | `#842f29` | `#a34f31` | `#842f29` | 3 | gable | casement | arched | none | door |
-| **B** | `#ffedcf` | `#2f5a46` | `#a8583a` | `#2f5a46` | 3 | gable | casement | panel | none | shop |
-| **C** | `#fdf4e4` | `#9a3a2e` | `#9a4a30` | `#7a2f2b` | 2 | gable | casement | arched | none | arcade |
-| **D** | `#faf0dc` | `#2c4f6b` | `#b05f40` | `#2c4f6b` | 3 | gable | casement | panel | none | door |
-| **E** | `#f4e4c4` | `#6b3a2a` | `#a14c32` | `#4f3325` | 3 | gable | casement | arched | none | shop |
+| **A** | `#fef1d8` | `#7d332d` | `#a35032` | `#7a322d` | 3 | gable | casement | arched | none | door |
+| **B** | `#feedd1` | `#454f40` | `#a65537` | `#375544` | 3 | gable | casement | panel | none | shop |
+| **C** | `#fdf1dc` | `#8b3a30` | `#9e4d32` | `#73322e` | 2 | gable | casement | arched | none | arcade |
+| **D** | `#fbefd8` | `#434859` | `#ab593b` | `#344c61` | 3 | gable | casement | panel | none | door |
+| **E** | `#f8e8cb` | `#6c3a2e` | `#a24e33` | `#50352a` | 3 | gable | casement | arched | none | shop |
 
 **Where:** Pyrénées-Atlantiques, Navarre, Gipuzkoa, Biscay, Álava.
 
@@ -251,11 +251,11 @@ Ochre limewash, louvred shutters, low roofs of canal tiles over a génoise corni
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#eac187` | `#51756b` | `#c66a42` | `#51756b` | 3 | eaves | casement | panel | none | shop |
-| **B** | `#e2a873` | `#6f8f8a` | `#c66a42` | `#5b7fa0` | 4 | eaves | casement | arched | none | door |
-| **C** | `#f0d3a4` | `#7d9aa8` | `#c66a42` | `#7a4a35` | 3 | eaves | casement | panel | none | door |
-| **D** | `#d99a78` | `#5c7a64` | `#c66a42` | `#51756b` | 4 | eaves | casement | arched | none | shop |
-| **E** | `#ecc9a0` | `#8b7f9c` | `#c66a42` | `#5b7fa0` | 3 | eaves | casement | panel | none | door |
+| **A** | `#e9bf88` | `#577870` | `#c66a42` | `#53746d` | 3 | eaves | casement | panel | none | shop |
+| **B** | `#e5b17d` | `#6b8a85` | `#c66a42` | `#5b7c97` | 4 | eaves | casement | arched | none | door |
+| **C** | `#ecc998` | `#749199` | `#c66a42` | `#745242` | 3 | eaves | casement | panel | none | door |
+| **D** | `#e0a980` | `#5e7c6c` | `#c66a42` | `#53746d` | 4 | eaves | casement | arched | none | shop |
+| **E** | `#eac396` | `#7d7f91` | `#c66a42` | `#5b7c97` | 3 | eaves | casement | panel | none | door |
 
 **Where:** Alpes-Maritimes, Alpes-de-Haute-Provence, Pyrénées-Orientales, Salerno, Naples, Var, Bouches-du-Rhône, Gard, Hérault, Aude, Castellón, Valencia, Alicante, Murcia, Free Municipal Consortium of Trapani, Messina, Palermo, Free Municipal Consortium of Agrigento, Free Municipal Consortium of Syracuse, Catania, Balearic Islands, Haute-Corse, Corse-du-Sud, Drôme, Vaucluse, Ardèche.
 
@@ -277,11 +277,11 @@ A masonry base for the animals, storeys of squared logs above, a wide shallow ro
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#ad7045` | `#513126` | `#6d5242` | `#7d2f2b` | 3 | gable | casement | panel | step | door |
-| **B** | `#9a5f3a` | `#3f2a20` | `#5f4a3e` | `#2f5a46` | 3 | gable | casement | panel | step | shop |
-| **C** | `#c08a5a` | `#5b3a28` | `#77604c` | `#513126` | 2 | gable | casement | panel | step | door |
-| **D** | `#7d4c33` | `#d9b587` | `#584439` | `#8a3a2e` | 3 | gable | casement | panel | step | shop |
-| **E** | `#b98052` | `#4a3026` | `#6a5546` | `#35523f` | 2 | gable | casement | panel | step | door |
+| **A** | `#ab7045` | `#56362a` | `#6b5242` | `#76332d` | 3 | gable | casement | panel | step | door |
+| **B** | `#a1663f` | `#4a3226` | `#644d40` | `#385542` | 3 | gable | casement | panel | step | shop |
+| **C** | `#b67e51` | `#5c3c2b` | `#715948` | `#533429` | 2 | gable | casement | panel | step | door |
+| **D** | `#915c3c` | `#b08e6a` | `#604a3d` | `#803b2f` | 3 | gable | casement | panel | step | shop |
+| **E** | `#b2784d` | `#51362a` | `#6a5344` | `#3c4f3d` | 2 | gable | casement | panel | step | door |
 
 **Where:** Province of Aosta, Switzerland, Verbano-Cusio-Ossola, Sondrio, South Tyrol, Liechtenstein, Hautes-Alpes, Savoie, Haute-Savoie, Belluno, Andorra, Doubs, Jura, Trentino, Isère.
 
@@ -303,11 +303,11 @@ Rows of small brick houses for miners and weavers, with limestone bands, glazed 
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#b36245` | `#f6dfae` | `#554942` | `#35523f` | 2 | eaves | sash | panel | step | door |
-| **B** | `#a3553c` | `#efe2c2` | `#4a4340` | `#7a3528` | 3 | gable | casement | glass | step | door |
-| **C** | `#c07a55` | `#f3ead6` | `#8c4a34` | `#2c4f6b` | 2 | eaves | sash | panel | step | shop |
-| **D** | `#8f4a38` | `#e8d5a8` | `#51464a` | `#23262b` | 2 | eaves | casement | glass | step | door |
-| **E** | `#b87058` | `#f6efdc` | `#5b4d46` | `#d9a531` | 2 | gable | sash | panel | step | door |
+| **A** | `#b16246` | `#f5e0b2` | `#574942` | `#3d523e` | 2 | eaves | sash | panel | step | door |
+| **B** | `#a85b41` | `#f0e2bf` | `#514540` | `#743b2c` | 3 | gable | casement | glass | step | door |
+| **C** | `#b86f4f` | `#f3e7cd` | `#76493a` | `#365061` | 2 | eaves | sash | panel | step | shop |
+| **D** | `#9d553f` | `#ecd9ae` | `#554746` | `#2f2f2e` | 2 | eaves | casement | glass | step | door |
+| **E** | `#b46a50` | `#f5ead1` | `#5b4b44` | `#c09433` | 2 | gable | sash | panel | step | door |
 
 **Where:** Belgium, Aisne, Brandenburg, Somme, Pas-de-Calais, Berlin.
 
@@ -329,11 +329,11 @@ Tall and narrow brick houses that turn a stepped or scrolled gable to the square
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#934f38` | `#eedbb1` | `#bb643b` | `#2f5a46` | 3 | stepped | cross | panel | step | shop |
-| **B** | `#b76341` | `#f2e3c2` | `#a9573a` | `#6c3326` | 4 | bell | sash | arched | step | door |
-| **C** | `#8d4232` | `#e6d2a6` | `#9c4f38` | `#2c4f6b` | 3 | stepped | cross | panel | step | shop |
-| **D** | `#d8b98a` | `#7a3b2c` | `#b5603c` | `#35523f` | 4 | spout | sash | arched | step | shop |
-| **E** | `#7f3f33` | `#f0e2c4` | `#ad5c3a` | `#23262b` | 3 | neck | cross | panel | step | door |
+| **A** | `#98543c` | `#e9d5ad` | `#b7623b` | `#315645` | 3 | stepped | cross | panel | step | shop |
+| **B** | `#ac5e41` | `#ecdab8` | `#ae5b3a` | `#62362b` | 4 | bell | sash | arched | step | door |
+| **C** | `#954c39` | `#e4cfa5` | `#a65639` | `#2f4d62` | 3 | stepped | cross | panel | step | shop |
+| **D** | `#be8e6a` | `#9c6b54` | `#b4603b` | `#364f3f` | 4 | spout | sash | arched | step | shop |
+| **E** | `#8d4b3a` | `#ebd9b9` | `#b05d3a` | `#272c2f` | 3 | neck | cross | panel | step | door |
 
 **Where:** Nord, Netherlands.
 
@@ -355,11 +355,11 @@ Warm brick or yellow render, a long two-storey range with a tall arcade and hay 
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#c6855c` | `#405646` | `#a44a30` | `#405646` | 2 | eaves | casement | arched | none | arcade |
-| **B** | `#e0b06e` | `#3f5d4a` | `#ad5638` | `#5c3b28` | 3 | hip | casement | panel | none | door |
-| **C** | `#d59a72` | `#5c3b28` | `#9c4630` | `#5c3b28` | 2 | eaves | casement | arched | none | shop |
-| **D** | `#e8c78c` | `#4a5f50` | `#b0603f` | `#385346` | 3 | hip | casement | panel | none | arcade |
-| **E** | `#b9744e` | `#35483b` | `#94422d` | `#4f3325` | 2 | eaves | casement | arched | none | door |
+| **A** | `#c98b60` | `#415545` | `#a44b31` | `#435242` | 2 | eaves | casement | arched | none | arcade |
+| **B** | `#d7a36a` | `#405a48` | `#a85235` | `#593d2a` | 3 | hip | casement | panel | none | door |
+| **C** | `#d1976c` | `#544331` | `#9f4931` | `#593d2a` | 2 | eaves | casement | arched | none | shop |
+| **D** | `#dcb07a` | `#485b4c` | `#aa5739` | `#3c5042` | 3 | hip | casement | panel | none | arcade |
+| **E** | `#c28258` | `#3a4c3e` | `#9b462f` | `#4f3628` | 2 | eaves | casement | arched | none | door |
 
 **Where:** Varese, Turin, Haute-Garonne, Venice, Padua, Rovigo, Ferrara, Ravenna, Bergamo, Brescia, Cremona, Mantua, Milan, Monza and Brianza, Lodi, Pavia, Novara, Vicenza, Verona, Treviso, Piacenza, Parma, Reggio Emilia, Modena, Bologna, Tarn-et-Garonne, Tarn.
 
@@ -381,11 +381,11 @@ Rubble stone or pale ochre plaster, quiet façades with green shutters, a low hi
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#d7b183` | `#385346` | `#b96038` | `#5c3b28` | 3 | hip | casement | arched | none | door |
-| **B** | `#e6c793` | `#41584a` | `#ac5735` | `#385346` | 4 | eaves | arched | panel | none | shop |
-| **C** | `#c79c70` | `#4d5b45` | `#b5653f` | `#4f3325` | 3 | hip | casement | arched | none | arcade |
-| **D** | `#ecd3a6` | `#33503f` | `#a85133` | `#6b3f28` | 4 | eaves | arched | panel | none | door |
-| **E** | `#dba679` | `#46604f` | `#bf6b45` | `#385346` | 3 | hip | casement | arched | none | shop |
+| **A** | `#d8b284` | `#3a5446` | `#b76038` | `#593d2a` | 3 | hip | casement | arched | none | door |
+| **B** | `#e1be8d` | `#405749` | `#b05b37` | `#3c5042` | 4 | eaves | arched | panel | none | shop |
+| **C** | `#d0a779` | `#485946` | `#b5623c` | `#4f3628` | 3 | hip | casement | arched | none | arcade |
+| **D** | `#e4c597` | `#365242` | `#ae5736` | `#65402a` | 4 | eaves | arched | panel | none | door |
+| **E** | `#dbac7e` | `#435d4c` | `#ba6640` | `#3c5042` | 3 | hip | casement | arched | none | shop |
 
 **Where:** Como, Cuneo, San Marino, Rimini, Pesaro and Urbino, Udine, Monaco, Gorizia, Trieste, Forlì-Cesena, Ancona, Macerata, Fermo, Ascoli Piceno, Teramo, Pescara, Chieti, Province of Campobasso, Province of Matera, Cosenza, Crotone, Catanzaro, Reggio Calabria, Vibo Valentia, Province of Potenza, Caserta, Grosseto, Livorno, Pisa, Lucca, Massa-Carrara, Free Municipal Consortium of Caltanissetta, Free Municipal Consortium of Ragusa, Carbonia-Iglesias, Sassari, Nuoro, Olbia-Tempio, Oristano, Medio Campidano, Cagliari and 21 more on the map.
 
@@ -407,11 +407,11 @@ Tall fishermen's houses in ochre, salmon and terracotta, with window frames and 
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#dc916b` | `#244c42` | `#55545b` | `#244c42` | 5 | hip | casement | arched | none | shop |
-| **B** | `#e7a96b` | `#2f5a46` | `#55545b` | `#5c3b28` | 6 | eaves | casement | panel | none | arcade |
-| **C** | `#e9c27a` | `#244c42` | `#55545b` | `#244c42` | 5 | hip | casement | arched | none | door |
-| **D** | `#d77a5c` | `#2a4f40` | `#55545b` | `#5c3b28` | 6 | eaves | casement | panel | none | shop |
-| **E** | `#efb69a` | `#355b4c` | `#55545b` | `#244c42` | 5 | hip | casement | arched | none | arcade |
+| **A** | `#dd936c` | `#254d42` | `#55545b` | `#264b41` | 5 | hip | casement | arched | none | shop |
+| **B** | `#e6a66c` | `#2e5846` | `#55545b` | `#593c2a` | 6 | eaves | casement | panel | none | arcade |
+| **C** | `#e7b978` | `#254d42` | `#55545b` | `#264b41` | 5 | hip | casement | arched | none | door |
+| **D** | `#d98160` | `#2a4f40` | `#55545b` | `#593c2a` | 6 | eaves | casement | panel | none | shop |
+| **E** | `#ecb091` | `#33594b` | `#55545b` | `#264b41` | 5 | hip | casement | arched | none | arcade |
 
 **Where:** Imperia, La Spezia, Genoa, Savona.
 
@@ -433,11 +433,11 @@ Thick limewashed walls, flat or vaulted roofs used as terraces, outside stairs, 
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#fff3d8` | `#416779` | `#d6ba8a` | `#416779` | 2 | flat | casement | arched | side | door |
-| **B** | `#fffaf0` | `#3f7a6a` | `#cdb489` | `#3f7a6a` | 2 | flat | casement | glass | step | arcade |
-| **C** | `#f6e6c2` | `#5c3b28` | `#c9ab7a` | `#5c3b28` | 3 | eaves | casement | arched | side | shop |
-| **D** | `#fdf1dc` | `#2f5f8a` | `#d9c096` | `#2f5f8a` | 2 | flat | casement | glass | step | door |
-| **E** | `#f3dcae` | `#51756b` | `#d0b283` | `#7a4a35` | 2 | flat | casement | arched | side | arcade |
+| **A** | `#fef1d6` | `#426675` | `#d5b98a` | `#446573` | 2 | flat | casement | arched | side | door |
+| **B** | `#fef5e3` | `#41736b` | `#d0b589` | `#427467` | 2 | flat | casement | glass | step | arcade |
+| **C** | `#f9eaca` | `#544940` | `#ceb081` | `#594133` | 3 | eaves | casement | arched | side | shop |
+| **D** | `#fdf0d8` | `#366181` | `#d6bc90` | `#355e81` | 2 | flat | casement | glass | step | door |
+| **E** | `#f7e5bf` | `#4d706c` | `#d1b486` | `#714d3d` | 2 | flat | casement | arched | side | arcade |
 
 **Where:** Foggia, Barletta-Andria-Trani, Bari, Brindisi, Province of Lecce, Taranto.
 
@@ -459,11 +459,11 @@ A stone farmhouse with a wide central doorway of large voussoirs, a low gable fa
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#d6ab7d` | `#635439` | `#b55b32` | `#635439` | 3 | gable | casement | arched | none | door |
-| **B** | `#e5c79a` | `#3f5d4a` | `#ad5736` | `#3f5d4a` | 3 | eaves | arched | arched | none | shop |
-| **C** | `#c99c70` | `#4f3f2c` | `#bd6540` | `#4f3325` | 4 | gable | casement | arched | none | arcade |
-| **D** | `#eed8b0` | `#55674f` | `#a8512f` | `#5c3b28` | 3 | eaves | arched | arched | none | door |
-| **E** | `#d8a884` | `#6b4a35` | `#b8603a` | `#2f5a46` | 3 | gable | casement | arched | none | shop |
+| **A** | `#d8ae81` | `#61543a` | `#b55b33` | `#5e5239` | 3 | gable | casement | arched | none | door |
+| **B** | `#e0be91` | `#495a45` | `#b05936` | `#425946` | 3 | eaves | arched | arched | none | shop |
+| **C** | `#d1a67a` | `#534631` | `#b9603b` | `#4e3829` | 4 | gable | casement | arched | none | arcade |
+| **D** | `#e5c79d` | `#576048` | `#ad5632` | `#593e2b` | 3 | eaves | arched | arched | none | door |
+| **E** | `#d9ac85` | `#664d37` | `#b65e38` | `#355743` | 3 | gable | casement | arched | none | shop |
 
 **Where:** Lleida, Girona, Barcelona, Tarragona.
 
@@ -485,11 +485,11 @@ Adobe, brick and timber behind plain ochre plaster, wrought iron window cages, w
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#c79a68` | `#513b31` | `#974625` | `#513b31` | 3 | eaves | casement | arched | none | arcade |
-| **B** | `#d9b07a` | `#4a3a2e` | `#a04c2a` | `#6b3f28` | 3 | eaves | casement | double | none | shop |
-| **C** | `#b98458` | `#5f4433` | `#8c4024` | `#4f3325` | 4 | eaves | casement | arched | none | door |
-| **D** | `#e3c594` | `#3f4f45` | `#a9553a` | `#3f5d4a` | 3 | eaves | casement | double | none | arcade |
-| **E** | `#d0986c` | `#5c3b28` | `#96492c` | `#513b31` | 3 | eaves | casement | arched | none | shop |
+| **A** | `#c99c6b` | `#513c31` | `#984727` | `#513c31` | 3 | eaves | casement | arched | none | arcade |
+| **B** | `#d3a875` | `#4c3c2f` | `#9d4a2a` | `#663f2a` | 3 | eaves | casement | double | none | shop |
+| **C** | `#c29062` | `#5a4233` | `#924426` | `#503628` | 4 | eaves | casement | arched | none | door |
+| **D** | `#d9b483` | `#454a3f` | `#a24f32` | `#435745` | 3 | eaves | casement | double | none | arcade |
+| **E** | `#ce9b6d` | `#583c2b` | `#97492b` | `#513c31` | 3 | eaves | casement | arched | none | shop |
 
 **Where:** Huesca, Badajoz, Cáceres, Salamanca, Zamora, Cantabria, Santa Cruz de Tenerife, Las Palmas, Zaragoza, La Rioja, Albacete, Teruel, Cuenca, Toledo, León, Soria, Burgos, Ávila, Palencia, Ciudad Real, Guadalajara, Madrid, Segovia, Valladolid.
 
@@ -511,11 +511,11 @@ Whitewash renewed every spring, iron grilles full of flower pots, glazed tile da
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#fff5e3` | `#306153` | `#bf6144` | `#306153` | 2 | eaves | casement | arched | none | door |
-| **B** | `#fff8ea` | `#2f5f8a` | `#bf6144` | `#5c3b28` | 3 | flat | arched | double | none | shop |
-| **C** | `#fdf3df` | `#5c3b28` | `#bf6144` | `#2f5f8a` | 2 | eaves | casement | arched | none | door |
-| **D** | `#f6dfae` | `#306153` | `#bf6144` | `#306153` | 3 | flat | arched | double | none | shop |
-| **E** | `#fff5e3` | `#8a3a2e` | `#bf6144` | `#5c3b28` | 2 | eaves | casement | arched | none | door |
+| **A** | `#fff4e0` | `#355e52` | `#bf6144` | `#335e52` | 2 | eaves | casement | arched | none | door |
+| **B** | `#fff6e4` | `#355c76` | `#bf6144` | `#573f2f` | 3 | flat | arched | double | none | shop |
+| **C** | `#fdf3de` | `#534436` | `#bf6144` | `#335c7e` | 2 | eaves | casement | arched | none | door |
+| **D** | `#fae8c3` | `#355e52` | `#bf6144` | `#335e52` | 3 | flat | arched | double | none | shop |
+| **E** | `#fff4e0` | `#714439` | `#bf6144` | `#573f2f` | 2 | eaves | casement | arched | none | door |
 
 **Where:** Ceuta, Melilla, Portugal, Cádiz, Huelva, Almería, Granada, Málaga, Seville, Córdoba, Jaén.
 
@@ -537,11 +537,11 @@ Rendered lower storeys with painted scenes and frames, carved wooden balconies a
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#ffe7c3` | `#66412c` | `#9b5039` | `#35523f` | 3 | gable | casement | arched | step | door |
-| **B** | `#fff3df` | `#5a3a28` | `#8c4a36` | `#66412c` | 3 | gable | casement | double | step | shop |
-| **C** | `#f3d7a4` | `#4f3426` | `#9f573f` | `#7d2f2b` | 3 | gable | casement | arched | step | door |
-| **D** | `#f6ead2` | `#35523f` | `#7b5140` | `#35523f` | 3 | gable | casement | double | step | shop |
-| **E** | `#efcfae` | `#6b4632` | `#94503b` | `#513126` | 3 | gable | casement | arched | step | door |
+| **A** | `#fde6c3` | `#63412d` | `#985039` | `#3b4f3c` | 3 | gable | casement | arched | step | door |
+| **B** | `#fdecd2` | `#5b3c2a` | `#904d38` | `#62412d` | 3 | gable | casement | double | step | shop |
+| **C** | `#f7ddb2` | `#533829` | `#9a543d` | `#74332c` | 3 | gable | casement | arched | step | door |
+| **D** | `#f8e7cb` | `#424c39` | `#87513d` | `#3b4f3c` | 3 | gable | casement | double | step | shop |
+| **E** | `#f4d8b7` | `#664431` | `#94503b` | `#513428` | 3 | gable | casement | arched | step | door |
 
 **Where:** Bavaria, Austria.
 
@@ -563,11 +563,11 @@ Timber frames filled with pale plaster or slate, jettied storeys, crossed braces
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#f4e8cd` | `#48332c` | `#78483e` | `#48332c` | 3 | gable | cross | panel | step | shop |
-| **B** | `#f0dcb2` | `#54342a` | `#78483e` | `#2f5a46` | 4 | eaves | casement | arched | step | door |
-| **C** | `#f7efdf` | `#3b2f2b` | `#78483e` | `#7a3528` | 3 | gable | cross | panel | step | shop |
-| **D** | `#e9c9a0` | `#4c3027` | `#78483e` | `#48332c` | 4 | gable | casement | arched | step | door |
-| **E** | `#dfe0cf` | `#43352e` | `#78483e` | `#2f5a46` | 3 | eaves | cross | panel | step | shop |
+| **A** | `#f2e6ca` | `#48332c` | `#78483e` | `#48362e` | 3 | gable | cross | panel | step | shop |
+| **B** | `#f0dfbb` | `#50332a` | `#78483e` | `#345543` | 4 | eaves | casement | arched | step | door |
+| **C** | `#f4ead4` | `#3f302b` | `#78483e` | `#70382b` | 3 | gable | cross | panel | step | shop |
+| **D** | `#ecd5b2` | `#4b3128` | `#78483e` | `#48362e` | 4 | gable | casement | arched | step | door |
+| **E** | `#e7e1cb` | `#45342d` | `#78483e` | `#345543` | 3 | eaves | cross | panel | step | shop |
 
 **Where:** Rhineland-Palatinate, Luxembourg, Saarland, North Rhine-Westphalia, Baden-Württemberg, Hesse, Thuringia.
 
@@ -589,11 +589,11 @@ Red brick merchants' houses with stepped gables, blind pointed niches, glazed br
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#a55036` | `#31524b` | `#793e2b` | `#31524b` | 4 | stepped | pointed | pointed | step | door |
-| **B** | `#8f412e` | `#e8d8b8` | `#6b3626` | `#2c4f6b` | 5 | gable | cross | arched | step | shop |
-| **C** | `#b5623f` | `#35433f` | `#84452f` | `#7a3528` | 4 | spout | pointed | pointed | step | door |
-| **D** | `#9a4a38` | `#f0e6d0` | `#70392a` | `#23262b` | 5 | stepped | cross | arched | step | shop |
-| **E** | `#c27a52` | `#3b5148` | `#7d412d` | `#31524b` | 4 | gable | pointed | pointed | step | door |
+| **A** | `#a55238` | `#415d54` | `#793e2b` | `#334f4a` | 4 | stepped | pointed | pointed | step | door |
+| **B** | `#994a33` | `#bab69c` | `#713928` | `#2f4d63` | 5 | gable | cross | arched | step | shop |
+| **C** | `#ae5c3d` | `#44534c` | `#7f412d` | `#6d382e` | 4 | spout | pointed | pointed | step | door |
+| **D** | `#9f4f39` | `#bfbfac` | `#743b2a` | `#282c30` | 5 | stepped | cross | arched | step | shop |
+| **E** | `#b56947` | `#475c52` | `#7b3f2c` | `#334f4a` | 4 | gable | pointed | pointed | step | door |
 
 **Where:** Schleswig-Holstein, Lower Saxony, Mecklenburg-Vorpommern, Bremen, Hamburg.
 
@@ -615,11 +615,11 @@ Boards painted with the red pigment of the Falun copper mine, white corner board
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#973e2f` | `#f9ecd2` | `#453f3a` | `#3f6b52` | 2 | eaves | casement | panel | step | door |
-| **B** | `#cd9c4b` | `#f7ecd6` | `#453f3a` | `#2c5a7a` | 2 | gable | casement | double | step | shop |
-| **C** | `#efe9dc` | `#55676b` | `#453f3a` | `#e0c070` | 2 | eaves | casement | panel | step | door |
-| **D** | `#7c909b` | `#f4efe4` | `#453f3a` | `#3f6b52` | 2 | gable | casement | double | step | shop |
-| **E** | `#4f6b58` | `#f2ead6` | `#453f3a` | `#2c5a7a` | 2 | eaves | casement | panel | step | door |
+| **A** | `#984838` | `#f5e9d1` | `#453f3a` | `#416c54` | 2 | eaves | casement | panel | step | door |
+| **B** | `#c2924e` | `#f4e9d4` | `#453f3a` | `#305d78` | 2 | gable | casement | double | step | shop |
+| **C** | `#ddcebf` | `#6c7a7b` | `#453f3a` | `#d3b96f` | 2 | eaves | casement | panel | step | door |
+| **D** | `#83888c` | `#f1ece0` | `#453f3a` | `#416c54` | 2 | gable | casement | double | step | shop |
+| **E** | `#606b58` | `#f0e8d4` | `#453f3a` | `#305d78` | 2 | eaves | casement | panel | step | door |
 
 **Where:** Norway, Sweden, Finland, Denmark, Iceland, Faroe Islands.
 
@@ -641,11 +641,11 @@ Horizontal logs or clapboard, lace-like window surrounds painted white and blue,
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#ac7342` | `#ffd192` | `#59463b` | `#2d6796` | 2 | gable | casement | panel | step | door |
-| **B** | `#8f5c36` | `#f4efe4` | `#4f4138` | `#3f6b52` | 2 | eaves | casement | panel | step | shop |
-| **C** | `#6f8a6a` | `#f6f0e4` | `#5b4a40` | `#8a3a2e` | 1 | hip | casement | panel | step | door |
-| **D** | `#c79a5a` | `#2d6796` | `#614d41` | `#2d6796` | 2 | gable | casement | panel | step | shop |
-| **E** | `#7d93a3` | `#f6f0e4` | `#54463c` | `#6b4a30` | 2 | eaves | casement | panel | step | door |
+| **A** | `#a6774a` | `#f5d09c` | `#59463b` | `#34648b` | 2 | gable | casement | panel | step | door |
+| **B** | `#966a44` | `#eee4d2` | `#53443a` | `#426755` | 2 | eaves | casement | panel | step | shop |
+| **C** | `#858360` | `#efe5d2` | `#5a493e` | `#7e4038` | 1 | hip | casement | panel | step | door |
+| **D** | `#b58c57` | `#6a8a9f` | `#5d4a3f` | `#34648b` | 2 | gable | casement | panel | step | shop |
+| **E** | `#8c887f` | `#efe5d2` | `#56463c` | `#664d3a` | 2 | eaves | casement | panel | step | door |
 
 **Where:** Ukraine, Belarus, Lithuania, Russia, Estonia, Latvia, Poland.
 
@@ -667,11 +667,11 @@ Pastel plaster gables with white stucco scrolls, one after another around a vill
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#f0d3a1` | `#526951` | `#aa5134` | `#526951` | 1 | bell | casement | arched | none | door |
-| **B** | `#f3e0a6` | `#6b5138` | `#aa5134` | `#6b4a30` | 1 | gable | casement | arched | none | door |
-| **C** | `#d9e0c0` | `#59664a` | `#aa5134` | `#526951` | 2 | bell | casement | arched | none | door |
-| **D** | `#f0c9b4` | `#5b6a55` | `#aa5134` | `#6b4a30` | 2 | bell | casement | arched | none | door |
-| **E** | `#cfdde0` | `#546270` | `#aa5134` | `#526951` | 2 | gable | casement | arched | none | door |
+| **A** | `#edd4a7` | `#546851` | `#aa5134` | `#54674e` | 1 | bell | casement | arched | none | door |
+| **B** | `#eedcaa` | `#645841` | `#aa5134` | `#684e34` | 1 | gable | casement | arched | none | door |
+| **C** | `#e0dcb8` | `#58664d` | `#aa5134` | `#54674e` | 2 | bell | casement | arched | none | door |
+| **D** | `#edcfb2` | `#5a6854` | `#aa5134` | `#684e34` | 2 | bell | casement | arched | none | door |
+| **E** | `#dbdaca` | `#556366` | `#aa5134` | `#54674e` | 2 | gable | casement | arched | none | door |
 
 **Where:** Czechia, Saxony, North Macedonia, Albania, Kosovo, Romania, Hungary, Slovakia, Serbia, Croatia, Slovenia, Bulgaria, Montenegro, Bosnia & Herzegovina, Moldova, Saxony-Anhalt.
 
@@ -693,11 +693,11 @@ White cubes piled along stepped lanes, rounded edges, blue or green joinery, fla
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#fff7ea` | `#315e87` | `#aa5736` | `#315e87` | 2 | flat | casement | panel | side | door |
-| **B** | `#fdf6e8` | `#2b5a86` | `#aa5736` | `#2e74a8` | 2 | barrel | arched | arched | straight | shop |
-| **C** | `#fbf4e6` | `#2e74a8` | `#aa5736` | `#3d8f99` | 3 | flat | casement | panel | side | door |
-| **D** | `#fff7ea` | `#3d8f99` | `#aa5736` | `#315e87` | 2 | flat | arched | arched | straight | shop |
-| **E** | `#faf2e4` | `#4f7a4c` | `#aa5736` | `#2e74a8` | 2 | barrel | casement | panel | side | door |
+| **A** | `#fff7ea` | `#326087` | `#aa5736` | `#316089` | 2 | flat | casement | panel | side | door |
+| **B** | `#fdf6e8` | `#2d5c86` | `#aa5736` | `#2e74a6` | 2 | barrel | arched | arched | straight | shop |
+| **C** | `#fcf4e7` | `#2f72a2` | `#aa5736` | `#3c8c99` | 3 | flat | casement | panel | side | door |
+| **D** | `#fff7ea` | `#3c8996` | `#aa5736` | `#316089` | 2 | flat | arched | arched | straight | shop |
+| **E** | `#fbf3e5` | `#4b7756` | `#aa5736` | `#2e74a6` | 2 | barrel | casement | panel | side | door |
 
 **Where:** Cyprus, Türkiye, Greece, Malta.
 
@@ -719,11 +719,11 @@ Regular brick fronts with tall sash windows, white reveals, a panelled door unde
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#a4614b` | `#f6dfb1` | `#484956` | `#23262b` | 4 | eaves | sash | fan | stoop | door |
-| **B** | `#c4a06a` | `#f6f0e2` | `#4f505b` | `#2c4f8c` | 4 | parapet | sash | fan | step | door |
-| **C** | `#e9dfc9` | `#3a3f45` | `#474a55` | `#a8302c` | 3 | mansard | sash | fan | stoop | shop |
-| **D** | `#8f5443` | `#f2e9d6` | `#3f424e` | `#2f5e3f` | 4 | eaves | sash | fan | step | door |
-| **E** | `#b58a5e` | `#f4ecd8` | `#50525c` | `#5b3a6e` | 3 | parapet | sash | fan | stoop | door |
+| **A** | `#a96d54` | `#eedab2` | `#484956` | `#2c2b32` | 4 | eaves | sash | fan | stoop | door |
+| **B** | `#bb8f65` | `#eee6d2` | `#4c4d59` | `#334c80` | 4 | parapet | sash | fan | step | door |
+| **C** | `#cfb299` | `#72706a` | `#484a55` | `#963333` | 3 | mansard | sash | fan | stoop | shop |
+| **D** | `#9d6650` | `#ece1ca` | `#444652` | `#355842` | 4 | eaves | sash | fan | step | door |
+| **E** | `#b2835e` | `#ede3cc` | `#4d4e59` | `#583b68` | 3 | parapet | sash | fan | stoop | door |
 
 **Where:** Derry, Strabane, Fermanagh District Council, Dungannon and South Tyrone Borough Council, Armagh City and District Council, Newry and Mourne, Flintshire, Cheshire West and Chester, Wrexham County Borough, Shropshire, GB-POW, Herefordshire, Monmouthshire, Gloucestershire, Cumbria, Larne Borough Council, Carrickfergus Borough Council, Newtownabbey Borough Council, Belfast, North Down, Ards, Down District Council, South Tyneside, Sunderland, County Durham, Hartlepool, Redcar and Cleveland, North Yorkshire, East Riding of Yorkshire, City of Kingston upon Hull, North Lincolnshire, North East Lincolnshire, Lincolnshire, Norfolk, Suffolk, Essex, Southend-on-Sea, Thurrock, Kent, Medway and 152 more on the map.
 
@@ -745,11 +745,11 @@ Low limewashed stone, small deep windows, a half door painted in a strong colour
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#f6e8ce` | `#355846` | `#98703f` | `#a8302c` | 1 | thatch | sash | dutch | none | door |
-| **B** | `#fdf6e6` | `#2c4f8c` | `#a27a48` | `#2c4f8c` | 1 | thatch | casement | panel | none | shop |
-| **C** | `#e8c9a0` | `#6b4a30` | `#8f6a3c` | `#2f5e3f` | 2 | eaves | sash | dutch | none | door |
-| **D** | `#f3dfb0` | `#7a3528` | `#9d7544` | `#d9a531` | 1 | thatch | casement | panel | none | door |
-| **E** | `#dfe4d8` | `#35506e` | `#94703f` | `#5b3a6e` | 1 | thatch | sash | dutch | none | shop |
+| **A** | `#f4e6cc` | `#3a5548` | `#98703f` | `#9d3833` | 1 | thatch | sash | dutch | none | door |
+| **B** | `#f8eed9` | `#344f77` | `#9e7644` | `#3a5180` | 1 | thatch | casement | panel | none | shop |
+| **C** | `#ecd5b2` | `#5e4c3a` | `#936d3e` | `#3c5d43` | 2 | eaves | sash | dutch | none | door |
+| **D** | `#f3e1bb` | `#673e34` | `#9b7342` | `#c49637` | 1 | thatch | casement | panel | none | door |
+| **E** | `#e8e4d1` | `#3a5063` | `#96703f` | `#5f4068` | 1 | thatch | sash | dutch | none | shop |
 
 **Where:** Ireland.
 
@@ -771,11 +771,11 @@ Fieldstone under thick mortar, a steep roof with curved overhanging eaves agains
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#c9b9a0` | `#7b3025` | `#64757b` | `#7b3025` | 2 | flared | casement | panel | straight | door |
-| **B** | `#f1ebdd` | `#2f5a46` | `#8a3a2e` | `#2f5a46` | 2 | flared | casement | double | step | shop |
-| **C** | `#b8a88f` | `#2d4f7a` | `#5c6c73` | `#2d4f7a` | 2 | mansard | casement | panel | straight | door |
-| **D** | `#e4d8c2` | `#4a4f55` | `#7d8a8e` | `#a8433a` | 3 | flared | casement | double | step | shop |
-| **E** | `#d3c3a6` | `#6b4a30` | `#54646b` | `#4f3325` | 2 | flared | casement | panel | straight | door |
+| **A** | `#ccbda4` | `#72352c` | `#667176` | `#75342b` | 2 | flared | casement | panel | straight | door |
+| **B** | `#e2d9c6` | `#405142` | `#7b514c` | `#385545` | 2 | flared | casement | double | step | shop |
+| **C** | `#c3b49b` | `#3f4a64` | `#626c72` | `#374d6e` | 2 | mansard | casement | panel | straight | door |
+| **D** | `#dbceb7` | `#524a4c` | `#747d81` | `#99433b` | 3 | flared | casement | double | step | shop |
+| **E** | `#d2c3a8` | `#684733` | `#5d686e` | `#52362b` | 2 | flared | casement | panel | straight | door |
 
 **Where:** Quebec.
 
@@ -797,11 +797,11 @@ Three stacked flats in brown or orange brick, each with its own front door. Iron
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#a95a3a` | `#f1ece0` | `#5b5c60` | `#a3312c` | 3 | flat | sash | glass | spiral | door |
-| **B** | `#96503a` | `#2d6796` | `#55575c` | `#2d6796` | 3 | flat | sash | panel | straight | door |
-| **C** | `#b66f4a` | `#2f6d4e` | `#606166` | `#2f6d4e` | 3 | flat | sash | glass | curved | door |
-| **D** | `#7f4637` | `#c89a35` | `#4f5156` | `#c89a35` | 2 | flat | sash | panel | spiral | shop |
-| **E** | `#c19468` | `#8a2f4d` | `#5a5b60` | `#6a4886` | 3 | flat | sash | glass | straight | door |
+| **A** | `#a85d3d` | `#dbd6ca` | `#5a5c60` | `#993b36` | 3 | flat | sash | glass | spiral | door |
+| **B** | `#9d573d` | `#5a7e99` | `#57595d` | `#3b668a` | 3 | flat | sash | panel | straight | door |
+| **C** | `#af6846` | `#5b8269` | `#5d5e63` | `#3c6b51` | 3 | flat | sash | glass | curved | door |
+| **D** | `#91523c` | `#c0a059` | `#54565a` | `#b68e3d` | 2 | flat | sash | panel | spiral | shop |
+| **E** | `#b57d56` | `#975969` | `#5a5b60` | `#6b4d7d` | 3 | flat | sash | glass | straight | door |
 
 **Where:** Greater Montréal.
 
@@ -823,11 +823,11 @@ Rough-faced grey limestone in front of a brick body, a slate mansard with colour
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#bab6ab` | `#2d6796` | `#4b535d` | `#2d6796` | 3 | mansard | sash | glass | curved | door |
-| **B** | `#aaa79f` | `#a3312c` | `#565b66` | `#a3312c` | 3 | tower | arched | double | straight | door |
-| **C** | `#c6bfb0` | `#6a4886` | `#43505a` | `#6a4886` | 3 | mansard | sash | glass | spiral | door |
-| **D** | `#a19e98` | `#2f6d4e` | `#4f5560` | `#2f6d4e` | 3 | mansard | arched | double | curved | door |
-| **E** | `#bdb7aa` | `#c89a35` | `#495160` | `#35506e` | 3 | tower | sash | glass | straight | door |
+| **A** | `#b9b4aa` | `#3a668a` | `#4b535d` | `#35638c` | 3 | mansard | sash | glass | curved | door |
+| **B** | `#b0aca3` | `#894244` | `#525862` | `#933838` | 3 | tower | arched | double | straight | door |
+| **C** | `#bfb9ac` | `#635180` | `#47525c` | `#654a80` | 3 | mansard | sash | glass | spiral | door |
+| **D** | `#aba79f` | `#3c6a5a` | `#4e555f` | `#366853` | 3 | mansard | arched | double | curved | door |
+| **E** | `#bab5a9` | `#a1874a` | `#4a525f` | `#3b516d` | 3 | tower | sash | glass | straight | door |
 
 **Where:** Greater Montréal.
 
@@ -849,11 +849,11 @@ Painted horizontal boards, white corner posts, a front porch with turned columns
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e8d6a9` | `#345d58` | `#49535c` | `#8a3a2e` | 2 | gable | sash | panel | step | door |
-| **B** | `#f0e9da` | `#3a4a55` | `#49535c` | `#345d58` | 2 | eaves | sash | glass | stoop | shop |
-| **C** | `#b9c8c0` | `#f6efe0` | `#49535c` | `#2d4f7a` | 2 | cross | sash | panel | step | door |
-| **D** | `#d9b79a` | `#f4ecdc` | `#49535c` | `#8a3a2e` | 2 | gable | sash | glass | stoop | shop |
-| **E** | `#9fb0bd` | `#f6f0e4` | `#49535c` | `#345d58` | 2 | eaves | sash | panel | step | door |
+| **A** | `#e1d2ad` | `#4c6e69` | `#49535c` | `#7f3e34` | 2 | gable | sash | panel | step | door |
+| **B** | `#e6ddc8` | `#506167` | `#49535c` | `#3b5a56` | 2 | eaves | sash | glass | stoop | shop |
+| **C** | `#c7cbba` | `#cccfc3` | `#49535c` | `#354e71` | 2 | cross | sash | panel | step | door |
+| **D** | `#d9c1a5` | `#cbcdc0` | `#49535c` | `#7f3e34` | 2 | gable | sash | glass | stoop | shop |
+| **E** | `#b9beb8` | `#cccfc5` | `#49535c` | `#3b5a56` | 2 | eaves | sash | panel | step | door |
 
 **Where:** Ontario, Ohio, Pennsylvania, New York, Texas, North Carolina, Virginia, District of Columbia, Maryland, Delaware, New Jersey, Connecticut, Hawaii, Utah, Missouri, Illinois, Kentucky, Arkansas, Tennessee, West Virginia, Indiana.
 
@@ -875,11 +875,11 @@ Round logs notched at the corners, a stone chimney, a deep covered porch and a s
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#9a613d` | `#583727` | `#54463b` | `#2f5a46` | 1 | gable | sash | panel | step | door |
-| **B** | `#b07a4c` | `#4f3325` | `#4a5250` | `#7a3528` | 2 | eaves | casement | panel | step | shop |
-| **C** | `#7c4c33` | `#d9b587` | `#5f4836` | `#4f3325` | 2 | gable | sash | panel | step | door |
-| **D** | `#8d8272` | `#eadcc0` | `#4c5348` | `#2f5a46` | 1 | eaves | casement | panel | step | shop |
-| **E** | `#a9683d` | `#3b332d` | `#5a3f33` | `#7a3528` | 2 | gable | sash | panel | step | door |
+| **A** | `#9a6340` | `#614231` | `#54473c` | `#365542` | 1 | gable | sash | panel | step | door |
+| **B** | `#a67148` | `#5b4030` | `#4e4e47` | `#72382a` | 2 | eaves | casement | panel | step | shop |
+| **C** | `#89583b` | `#b79671` | `#5a4839` | `#503628` | 2 | gable | sash | panel | step | door |
+| **D** | `#92755d` | `#c2b097` | `#504e43` | `#365542` | 1 | eaves | casement | panel | step | shop |
+| **E** | `#a26740` | `#4e4035` | `#574338` | `#72382a` | 2 | gable | sash | panel | step | door |
 
 **Where:** Idaho, Montana, Minnesota, Michigan, Vermont, New Hampshire, Yukon, Nunavut, Northwest Territories, Greenland, Wyoming, Colorado, Wisconsin.
 
@@ -901,11 +901,11 @@ Stained cedar, heavy exposed posts, wide glazed gables open on the forest and th
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#b5774a` | `#4a3527` | `#39434a` | `#c98d55` | 2 | gable | tall | glass | step | door |
-| **B** | `#8a5636` | `#2f2a26` | `#46584c` | `#2d6170` | 2 | shed | sash | panel | step | shop |
-| **C** | `#a39482` | `#e9e0cf` | `#3c4247` | `#8a3a2e` | 3 | gable | tall | glass | step | door |
-| **D** | `#5f6f62` | `#d9b587` | `#6b4b34` | `#c98d55` | 2 | gable | sash | panel | step | shop |
-| **E** | `#3d4b54` | `#c98d55` | `#2f363b` | `#2d6170` | 2 | shed | tall | glass | step | door |
+| **A** | `#a7744e` | `#5a4433` | `#3c4448` | `#ba8656` | 2 | gable | tall | glass | step | door |
+| **B** | `#8f6243` | `#483d33` | `#434f49` | `#3d636b` | 2 | shed | sash | panel | step | shop |
+| **C** | `#9d846c` | `#c4b5a3` | `#3e4346` | `#884437` | 3 | gable | tall | glass | step | door |
+| **D** | `#776f5b` | `#b99973` | `#58483c` | `#ba8656` | 2 | gable | sash | panel | step | shop |
+| **E** | `#655c53` | `#ae7e52` | `#373d40` | `#3d636b` | 2 | shed | tall | glass | step | door |
 
 **Where:** Washington, British Columbia, Alaska, Oregon.
 
@@ -927,11 +927,11 @@ Close rows of wooden houses painted in vivid colours above the harbour, white tr
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#648396` | `#ffedcb` | `#444651` | `#d9a531` | 3 | gable | sash | panel | straight | door |
-| **B** | `#8a8a83` | `#f5f1e6` | `#444651` | `#a8433a` | 2 | mansard | sash | panel | step | shop |
-| **C** | `#9c7a5c` | `#f4ecda` | `#444651` | `#2f5b7c` | 3 | eaves | sash | panel | straight | door |
-| **D** | `#a8433a` | `#f6eedc` | `#444651` | `#d9a531` | 2 | gable | sash | panel | step | shop |
-| **E** | `#e3b640` | `#f8f2e2` | `#444651` | `#a8433a` | 3 | mansard | sash | panel | straight | door |
+| **A** | `#748288` | `#feedce` | `#444651` | `#ce9a35` | 3 | gable | sash | panel | straight | door |
+| **B** | `#89867e` | `#f7f0e0` | `#444651` | `#a74c3c` | 2 | mansard | sash | panel | step | shop |
+| **C** | `#937d68` | `#f6edd8` | `#444651` | `#465f71` | 3 | eaves | sash | panel | straight | door |
+| **D** | `#995f55` | `#f8eeda` | `#444651` | `#ce9a35` | 2 | gable | sash | panel | step | shop |
+| **E** | `#ba9e59` | `#f9f1de` | `#444651` | `#a74c3c` | 3 | mansard | sash | panel | straight | door |
 
 **Where:** Maine, New Brunswick, Rhode Island, Massachusetts, Newfoundland and Labrador, Nova Scotia, Prince Edward Island.
 
@@ -953,11 +953,11 @@ A plain frame house with a long porch, a red barn beside it, a windmill and rows
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e6d7b7` | `#664735` | `#87412f` | `#664735` | 2 | gable | sash | panel | step | door |
-| **B** | `#f6f0e0` | `#35506e` | `#6b6f73` | `#35506e` | 2 | eaves | sash | panel | step | shop |
-| **C** | `#9c4632` | `#f4ecd8` | `#5f4a40` | `#f4ecd8` | 1 | gambrel | sash | panel | step | door |
-| **D** | `#d9c48e` | `#4a5f45` | `#7a4434` | `#7a3528` | 2 | gable | sash | panel | step | shop |
-| **E** | `#b9c4b8` | `#f4efe0` | `#6f5a4c` | `#2f5a46` | 2 | eaves | sash | panel | step | door |
+| **A** | `#e0ceb0` | `#6e5646` | `#814635` | `#684e3e` | 2 | gable | sash | panel | step | door |
+| **B** | `#e8dcc6` | `#4e5c6b` | `#725f5b` | `#41556c` | 2 | eaves | sash | panel | step | shop |
+| **C** | `#b77f67` | `#cdc3b2` | `#6b4a3f` | `#dad2c0` | 1 | gambrel | sash | panel | step | door |
+| **D** | `#d9c499` | `#5c6650` | `#7a4738` | `#784034` | 2 | gable | sash | panel | step | shop |
+| **E** | `#c7c4b0` | `#cdc5b7` | `#745345` | `#3d5d4c` | 2 | eaves | sash | panel | step | door |
 
 **Where:** Alberta, Saskatchewan, North Dakota, Manitoba, South Dakota, Nebraska, Kansas, Oklahoma, Iowa.
 
@@ -979,11 +979,11 @@ Thick earthen walls with soft edges, projecting roof beams, deep-set turquoise d
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#d5a277` | `#684034` | `#9c4832` | `#2b7c84` | 1 | flat | casement | panel | none | door |
-| **B** | `#c98a63` | `#2b7c84` | `#9c4832` | `#5c3b28` | 2 | flat | casement | double | side | arcade |
-| **C** | `#e0b78c` | `#5c3b28` | `#9c4832` | `#3f6fa0` | 2 | eaves | casement | arched | none | shop |
-| **D** | `#e8a27c` | `#3f6fa0` | `#9c4832` | `#2b7c84` | 1 | flat | casement | panel | side | door |
-| **E** | `#f0d2a0` | `#7a3f2c` | `#9c4832` | `#5c3b28` | 2 | flat | casement | double | none | arcade |
+| **A** | `#d7a479` | `#64443b` | `#9c4832` | `#30767e` | 1 | flat | casement | panel | none | door |
+| **B** | `#d1976e` | `#3c6c70` | `#9c4832` | `#574234` | 2 | flat | casement | double | side | arcade |
+| **C** | `#ddb085` | `#5c4133` | `#9c4832` | `#406c94` | 2 | eaves | casement | arched | none | shop |
+| **D** | `#e2a47c` | `#496382` | `#9c4832` | `#30767e` | 1 | flat | casement | panel | side | door |
+| **E** | `#e6bf90` | `#704335` | `#9c4832` | `#574234` | 2 | flat | casement | double | none | arcade |
 
 **Where:** Argentina, Uruguay, Paraguay, Arizona, Mexico, California, New Mexico, Nevada.
 
@@ -1005,11 +1005,11 @@ Pastel stucco fronts, tall shuttered doors, and iron galleries that cover the pa
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#f1c989` | `#306458` | `#666660` | `#306458` | 2 | eaves | french | double | none | shop |
-| **B** | `#e79a80` | `#f4ecd8` | `#666660` | `#a8433a` | 3 | flat | french | glass | step | door |
-| **C** | `#8fc0b4` | `#f6eedb` | `#666660` | `#3f6fa0` | 2 | hip | french | double | none | arcade |
-| **D** | `#f0dc9a` | `#3f6fa0` | `#666660` | `#306458` | 3 | eaves | french | glass | step | shop |
-| **E** | `#e9b7b0` | `#4a6a5a` | `#666660` | `#a8433a` | 2 | flat | french | double | none | door |
+| **A** | `#eec78b` | `#396a5f` | `#666660` | `#356358` | 2 | eaves | french | double | none | shop |
+| **B** | `#e6a384` | `#dcdbc9` | `#666660` | `#a1453d` | 3 | flat | french | glass | step | door |
+| **C** | `#a1c0ad` | `#deddcc` | `#666660` | `#436d99` | 2 | hip | french | double | none | arcade |
+| **D** | `#edd699` | `#45739b` | `#666660` | `#356358` | 3 | eaves | french | glass | step | shop |
+| **E** | `#e8b9aa` | `#4e6f60` | `#666660` | `#a1453d` | 2 | flat | french | double | none | door |
 
 **Where:** Suriname, Guyana, Costa Rica, Nicaragua, Brazil, Haiti, Dominican Republic, El Salvador, Guatemala, Honduras, Colombia, Belize, Panama, Venezuela, Bahamas, Louisiana, Mississippi, Alabama, Florida, Georgia, South Carolina, Trinidad & Tobago, Grenada, St. Vincent & Grenadines, Barbados, St. Lucia, Dominica, Antigua & Barbuda, St. Kitts & Nevis, Puerto Rico, Jamaica.
 
@@ -1031,11 +1031,11 @@ Large Inca or colonial stone courses at street level, white plaster above, carve
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#c4a27b` | `#3f6fa0` | `#98432f` | `#3f6fa0` | 2 | eaves | casement | arched | none | door |
-| **B** | `#f4ead2` | `#3f6fa0` | `#a24b33` | `#3f6fa0` | 2 | eaves | arched | double | step | shop |
-| **C** | `#f2e6cc` | `#3f6b52` | `#8f3f2c` | `#3f6b52` | 3 | eaves | casement | arched | none | arcade |
-| **D** | `#d9b48a` | `#795738` | `#9d4a34` | `#5c3b28` | 2 | eaves | arched | double | step | door |
-| **E** | `#e9d3a8` | `#8a3a2e` | `#93432e` | `#8a3a2e` | 2 | eaves | casement | arched | none | shop |
+| **A** | `#c8a881` | `#456c93` | `#98432f` | `#416d9a` | 2 | eaves | casement | arched | none | door |
+| **B** | `#ede0c5` | `#456c93` | `#a04932` | `#416d9a` | 2 | eaves | arched | double | step | shop |
+| **C** | `#ecddc0` | `#456952` | `#91402d` | `#416954` | 3 | eaves | casement | arched | none | arcade |
+| **D** | `#d8b68d` | `#76583c` | `#9c4933` | `#5b3e2e` | 2 | eaves | arched | double | step | door |
+| **E** | `#e5cea4` | `#844034` | `#94432e` | `#853d33` | 2 | eaves | casement | arched | none | shop |
 
 **Where:** Chile, Bolivia, Peru, Ecuador.
 
@@ -1057,11 +1057,11 @@ A narrow wooden town house, latticed at street level, with clay walls, a low upp
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#ece4d2` | `#3e2c22` | `#4b5158` | `#3e2c22` | 2 | eaves | lattice | sliding | none | shop |
-| **B** | `#d8c4a0` | `#33251d` | `#454b52` | `#4a3426` | 2 | eaves | shoji | sliding | none | door |
-| **C** | `#b89a72` | `#2b211b` | `#50565c` | `#33251d` | 2 | eaves | lattice | sliding | none | shop |
-| **D** | `#f3eee0` | `#5a3f2e` | `#41474e` | `#5a3f2e` | 3 | eaves | shoji | sliding | none | shop |
-| **E** | `#c9b48f` | `#47332a` | `#565b60` | `#2f2620` | 2 | eaves | lattice | sliding | none | door |
+| **A** | `#e7dcc7` | `#3e2c22` | `#4b5158` | `#3f2d22` | 2 | eaves | lattice | sliding | none | shop |
+| **B** | `#dccbac` | `#37281f` | `#484e54` | `#483326` | 2 | eaves | shoji | sliding | none | door |
+| **C** | `#cab492` | `#32251e` | `#4e545a` | `#36271e` | 2 | eaves | lattice | sliding | none | shop |
+| **D** | `#eae2cf` | `#51392a` | `#464c52` | `#553c2c` | 3 | eaves | shoji | sliding | none | shop |
+| **E** | `#d3c2a2` | `#443128` | `#51565c` | `#332821` | 2 | eaves | lattice | sliding | none | door |
 
 **Where:** Japan.
 
@@ -1083,11 +1083,11 @@ Pale boards or cladding under steep folded-metal roofs painted blue, red or gree
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e2dccd` | `#4f5b63` | `#3d6d8a` | `#6b4a3a` | 2 | gable | casement | panel | step | door |
-| **B** | `#f1ecdf` | `#3b4a55` | `#a4423a` | `#4f5b63` | 2 | gambrel | sash | glass | step | shop |
-| **C** | `#c9d3d3` | `#f4efe4` | `#4f7a5c` | `#35607c` | 2 | eaves | casement | panel | step | door |
-| **D** | `#d9c9a8` | `#5b4a3a` | `#35607c` | `#7a3528` | 2 | gable | sash | glass | step | shop |
-| **E** | `#b9c0b4` | `#f4efe4` | `#6b4a3a` | `#2f5a46` | 2 | gambrel | casement | panel | step | door |
+| **A** | `#dfdacb` | `#5c656b` | `#46687e` | `#664b3e` | 2 | gable | casement | panel | step | door |
+| **B** | `#e7e3d5` | `#4f5a62` | `#7e5152` | `#50595f` | 2 | gambrel | sash | glass | step | shop |
+| **C** | `#d1d5ce` | `#c9c8c1` | `#4f7065` | `#3b5d73` | 2 | eaves | casement | panel | step | door |
+| **D** | `#dacfb6` | `#645a50` | `#416177` | `#723b30` | 2 | gable | sash | glass | step | shop |
+| **E** | `#c8cabd` | `#c9c8c1` | `#5f5552` | `#365848` | 2 | gambrel | casement | panel | step | door |
 
 **Where:** Japan.
 
@@ -1109,11 +1109,11 @@ Low wooden houses with red clay tiles set in white plaster, a lion guardian on t
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#dccfb3` | `#5f4c3b` | `#bc5a3d` | `#5f4c3b` | 1 | hip | shoji | sliding | none | door |
-| **B** | `#eee6d2` | `#4a3a2e` | `#b0503a` | `#4a3a2e` | 1 | hip | casement | sliding | none | shop |
-| **C** | `#c9b690` | `#6b5442` | `#c4684a` | `#3b2f27` | 2 | hip | shoji | sliding | none | door |
-| **D** | `#f3ecdb` | `#3f5d4a` | `#b8583c` | `#3f5d4a` | 1 | hip | casement | sliding | none | shop |
-| **E** | `#d3c3a0` | `#54432f` | `#a94c36` | `#54432f` | 2 | hip | shoji | sliding | none | door |
+| **A** | `#dccfb3` | `#5e4c3b` | `#bb5a3d` | `#5d4b3a` | 1 | hip | shoji | sliding | none | door |
+| **B** | `#eae1cc` | `#4c3d30` | `#b2523b` | `#4a3b2f` | 1 | hip | casement | sliding | none | shop |
+| **C** | `#cebc98` | `#685341` | `#c26547` | `#3d3128` | 2 | hip | shoji | sliding | none | door |
+| **D** | `#eee6d3` | `#435a47` | `#b8583c` | `#405b48` | 1 | hip | casement | sliding | none | shop |
+| **E** | `#d5c6a5` | `#554431` | `#ad4f38` | `#534330` | 2 | hip | shoji | sliding | none | door |
 
 **Where:** Japan.
 
@@ -1135,11 +1135,11 @@ Tall and narrow timber warehouses side by side on the quay, in red, ochre and wh
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#783e2c` | `#f1d5a0` | `#546340` | `#3f6b52` | 3 | gable | casement | panel | step | door |
-| **B** | `#cd9c4b` | `#f7ecd6` | `#9a4a33` | `#2c5a7a` | 3 | gable | sash | double | step | shop |
-| **C** | `#f3ecdf` | `#7a4a35` | `#8f4a34` | `#7a3528` | 3 | gable | casement | panel | step | door |
-| **D** | `#93402e` | `#fbf1dc` | `#5a5f58` | `#e0c070` | 3 | gable | sash | double | step | shop |
-| **E** | `#b5623f` | `#f4efe4` | `#a0523a` | `#2f5a46` | 3 | gable | casement | panel | step | door |
+| **A** | `#804632` | `#efd4a1` | `#5a6140` | `#436b52` | 3 | gable | casement | panel | step | door |
+| **B** | `#c28f4a` | `#f4e7cf` | `#904e36` | `#325c76` | 3 | gable | sash | double | step | shop |
+| **C** | `#e0cebe` | `#8c6048` | `#884e36` | `#783a2c` | 3 | gable | casement | panel | step | door |
+| **D** | `#954834` | `#f7ebd4` | `#5e5e52` | `#d4b76d` | 3 | gable | sash | double | step | shop |
+| **E** | `#af6241` | `#f2eada` | `#95543b` | `#345c47` | 3 | gable | casement | panel | step | door |
 
 **Where:** Bergen, Stavanger, Trondheim.
 
@@ -1161,11 +1161,11 @@ Blind lime walls on the lane, a horseshoe doorway in glazed tiles, lattice windo
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#f7e2bb` | `#235767` | `#c9a97c` | `#235767` | 2 | crenel | horseshoe | horseshoe | none | door |
-| **B** | `#fbf3e0` | `#2f6aa0` | `#d8c4a0` | `#2f6aa0` | 3 | flat | lattice | horseshoe | step | shop |
-| **C** | `#d99a72` | `#6d3a23` | `#b98a62` | `#6d3a23` | 2 | crenel | horseshoe | horseshoe | none | arcade |
-| **D** | `#e8b98c` | `#2f7d6a` | `#a06a44` | `#2f7d6a` | 3 | flat | lattice | horseshoe | step | door |
-| **E** | `#c9785a` | `#1f4f57` | `#7a4a35` | `#1f4f57` | 2 | crenel | horseshoe | horseshoe | none | shop |
+| **A** | `#f2d7b1` | `#275866` | `#a79772` | `#275866` | 2 | crenel | horseshoe | horseshoe | none | door |
+| **B** | `#f5e1c5` | `#2f648c` | `#afa685` | `#306793` | 3 | flat | lattice | horseshoe | step | shop |
+| **C** | `#e2b089` | `#584439` | `#9e8663` | `#624130` | 2 | crenel | horseshoe | horseshoe | none | arcade |
+| **D** | `#eac197` | `#2f7168` | `#907553` | `#307668` | 3 | flat | lattice | horseshoe | step | door |
+| **E** | `#d99d7c` | `#24525b` | `#7b634b` | `#245159` | 2 | crenel | horseshoe | horseshoe | none | shop |
 
 **Where:** Morocco, United Arab Emirates, Tunisia, Iraq, Saudi Arabia, Algeria, Jordan, Egypt.
 
@@ -1187,11 +1187,11 @@ Rounded earthen rooms joined by low walls, geometric patterns in black, white an
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#c47a4c` | `#603322` | `#b38746` | `#603322` | 1 | flat | slot | panel | none | door |
-| **B** | `#a9603c` | `#f0e2c4` | `#a67c3e` | `#3b2a22` | 1 | thatch | casement | arched | side | door |
-| **C** | `#d99a66` | `#3b2a22` | `#ba9150` | `#4a2f22` | 2 | flat | slot | panel | none | door |
-| **D** | `#b5704a` | `#e8d8b4` | `#9f7639` | `#7a3322` | 1 | flat | casement | arched | side | door |
-| **E** | `#8f4f36` | `#d9c49a` | `#ae8443` | `#3b2a22` | 1 | thatch | slot | panel | none | door |
+| **A** | `#c0784b` | `#6f4634` | `#b18645` | `#5d3222` | 1 | flat | slot | panel | none | door |
+| **B** | `#b16942` | `#ceba9f` | `#aa8041` | `#402b22` | 1 | thatch | casement | arched | side | door |
+| **C** | `#cc8959` | `#564034` | `#b58c4b` | `#4c2f22` | 2 | flat | slot | panel | none | door |
+| **D** | `#b8724a` | `#c9b494` | `#a67d3e` | `#723222` | 1 | flat | casement | arched | side | door |
+| **E** | `#a3603f` | `#bfa683` | `#ae8443` | `#402b22` | 1 | thatch | slot | panel | none | door |
 
 **Where:** African savannas.
 
@@ -1213,11 +1213,11 @@ Plain tiled roofs of flat and curved tiles, pale plaster, wooden shutters and ar
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e7bd8b` | `#4b6654` | `#b94c29` | `#4b6654` | 2 | eaves | casement | panel | none | arcade |
-| **B** | `#f0d9b0` | `#5b7787` | `#ad4a2c` | `#5b7787` | 3 | gable | casement | arched | none | shop |
-| **C** | `#d8a878` | `#7a4a35` | `#c25a35` | `#7a4a35` | 2 | eaves | casement | panel | none | door |
-| **D** | `#f4e6c8` | `#3f5d4a` | `#b35332` | `#6b3f28` | 3 | gable | casement | arched | none | arcade |
-| **E** | `#dfb795` | `#6f7f74` | `#a8482b` | `#3f5d4a` | 2 | eaves | casement | panel | none | shop |
+| **A** | `#e7bf90` | `#4e6656` | `#b84d2a` | `#4e6453` | 2 | eaves | casement | panel | none | arcade |
+| **B** | `#eccfa4` | `#597277` | `#b14c2c` | `#5b717b` | 3 | gable | casement | arched | none | shop |
+| **C** | `#dfb486` | `#6e5441` | `#bd5531` | `#744d3a` | 2 | eaves | casement | panel | none | door |
+| **D** | `#eed6b2` | `#46604f` | `#b4512f` | `#68442f` | 3 | gable | casement | arched | none | arcade |
+| **E** | `#e3bc95` | `#66776b` | `#ae4b2b` | `#455c4b` | 2 | eaves | casement | panel | none | shop |
 
 **Where:** Agen, Auch, Villeneuve-sur-Lot.
 
@@ -1239,11 +1239,11 @@ A neutral village house used when no regional reference applies: rubble stone, o
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#dbc29a` | `#56402b` | `#89503b` | `#56402b` | 2 | eaves | casement | panel | step | door |
-| **B** | `#e8d6b2` | `#3f5d4a` | `#7f4a37` | `#3f5d4a` | 3 | hip | casement | arched | step | shop |
-| **C** | `#c9ad84` | `#5f4a35` | `#945a42` | `#6b3f28` | 2 | gable | casement | panel | step | door |
-| **D** | `#efe2c6` | `#4a5a63` | `#84503d` | `#35506e` | 3 | eaves | casement | arched | step | shop |
-| **E** | `#d3b48c` | `#6b4632` | `#8d543e` | `#4f3325` | 2 | hip | casement | panel | step | door |
+| **A** | `#dbc39c` | `#56432f` | `#89503b` | `#54412f` | 2 | eaves | casement | panel | step | door |
+| **B** | `#e3cea9` | `#465644` | `#844d39` | `#425847` | 3 | hip | casement | arched | step | shop |
+| **C** | `#d2b790` | `#5c4936` | `#8f563f` | `#65402c` | 2 | gable | casement | panel | step | door |
+| **D** | `#e6d4b4` | `#4e5454` | `#86503d` | `#3a4e64` | 3 | eaves | casement | arched | step | shop |
+| **E** | `#d7bb94` | `#644734` | `#8b533d` | `#4f372a` | 2 | hip | casement | panel | step | door |
 
 **Where:** Indonesia, Bhutan, Georgia, Armenia, Iran, Bangladesh, Nepal, Sri Lanka.
 
@@ -1265,11 +1265,11 @@ Narrow granite-framed fronts covered with glazed azulejo tiles in blue, green or
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#7fa3c4` | `#2f4a63` | `#b5603c` | `#7a2f2b` | 4 | eaves | french | double | none | shop |
-| **B** | `#e3c25e` | `#2f5a46` | `#a8553a` | `#2f5a46` | 5 | eaves | sash | glass | none | door |
-| **C** | `#8fb59a` | `#5c3b28` | `#b96a48` | `#5c3b28` | 4 | hip | french | double | none | shop |
-| **D** | `#e9e4d6` | `#2f5f8a` | `#ad5a3c` | `#2f5f8a` | 5 | eaves | sash | glass | none | shop |
-| **E** | `#c27a5c` | `#35433f` | `#a34f35` | `#23262b` | 4 | eaves | french | double | none | door |
+| **A** | `#87a5be` | `#304a61` | `#b45f3c` | `#75312d` | 4 | eaves | french | double | none | shop |
+| **B** | `#d5bd6e` | `#305849` | `#aa573b` | `#315846` | 5 | eaves | sash | glass | none | door |
+| **C** | `#93b39d` | `#563e30` | `#b76746` | `#5a3c2b` | 4 | hip | french | double | none | shop |
+| **D** | `#d9d8cc` | `#305c82` | `#ae5b3c` | `#315c83` | 5 | eaves | sash | glass | none | shop |
+| **E** | `#bb856d` | `#354443` | `#a65237` | `#26292d` | 4 | eaves | french | double | none | door |
 
 **Where:** Porto, Aveiro, Coimbra, Lisbon.
 
@@ -1291,11 +1291,11 @@ Very narrow brick houses on piles, leaning slightly forward, with neck and bell 
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#5f3a30` | `#f6f0e2` | `#8c4a34` | `#1f3b33` | 4 | neck | sash | fan | stoop | door |
-| **B** | `#8a4a38` | `#f3ead6` | `#7d4231` | `#2c3f5c` | 5 | bell | sash | double | step | shop |
-| **C** | `#3f3a3a` | `#f6f0e2` | `#6b3b2c` | `#23462f` | 4 | spout | sash | fan | stoop | door |
-| **D** | `#a8674a` | `#efe4cc` | `#91503a` | `#5a2320` | 5 | neck | sash | double | step | door |
-| **E** | `#d8cbb0` | `#33403c` | `#7a4433` | `#1f2f3b` | 4 | stepped | sash | fan | stoop | shop |
+| **A** | `#6a4539` | `#eee8da` | `#894934` | `#223a34` | 4 | neck | sash | fan | stoop | door |
+| **B** | `#824e3d` | `#ece4d2` | `#814432` | `#2c3d55` | 5 | bell | sash | double | step | shop |
+| **C** | `#59453e` | `#eee8da` | `#77402f` | `#254331` | 4 | spout | sash | fan | stoop | door |
+| **D** | `#925e47` | `#e9e0cb` | `#8c4c37` | `#512725` | 5 | neck | sash | double | step | door |
+| **E** | `#ad957f` | `#6c746c` | `#7f4533` | `#22313a` | 4 | stepped | sash | fan | stoop | shop |
 
 **Where:** Amsterdam, Haarlem, Leiden, Delft, Utrecht.
 
@@ -1317,11 +1317,11 @@ Tall eclectic row houses in pale and coloured brick, with sweeping iron bay wind
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e3d3b3` | `#2f5a46` | `#4b535d` | `#2f5a46` | 3 | mansard | arched | glass | step | door |
-| **B** | `#b5674a` | `#f0e2c4` | `#515866` | `#5c3b28` | 4 | gable | tall | double | stoop | shop |
-| **C** | `#d9c49a` | `#6b3f28` | `#475061` | `#6b3f28` | 3 | eaves | round | glass | step | door |
-| **D** | `#c9d0c0` | `#7a4a35` | `#565c68` | `#2c5a5c` | 4 | mansard | arched | double | stoop | door |
-| **E** | `#9c5140` | `#e9d8b0` | `#444c59` | `#3b4a2f` | 3 | gable | tall | glass | step | shop |
+| **A** | `#dac5a6` | `#44634d` | `#4b535e` | `#345744` | 3 | mansard | arched | glass | step | door |
+| **B** | `#c18a6d` | `#c4bda1` | `#4f5663` | `#583e2c` | 4 | gable | tall | double | stoop | shop |
+| **C** | `#d5bd99` | `#6c513a` | `#495260` | `#64412c` | 3 | eaves | round | glass | step | door |
+| **D** | `#ccc3ae` | `#765842` | `#525864` | `#315755` | 4 | mansard | arched | double | stoop | door |
+| **E** | `#b37e67` | `#bfb694` | `#48505c` | `#3d4a31` | 3 | gable | tall | glass | step | shop |
 
 **Where:** Brussels.
 
@@ -1343,11 +1343,11 @@ Five-storey rental palaces from the late nineteenth century, with rusticated gro
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#eed79a` | `#5c6b5a` | `#9a5a44` | `#3f2f26` | 5 | eaves | sash | arched | none | shop |
-| **B** | `#e9e1cf` | `#4a5560` | `#8c4f3d` | `#2f4a3c` | 5 | parapet | casement | double | none | door |
-| **C** | `#d8c4a8` | `#6b4a35` | `#945440` | `#4a2f22` | 5 | eaves | sash | arched | none | shop |
-| **D** | `#c7d0bf` | `#5b5247` | `#9d5e48` | `#35433f` | 5 | eaves | casement | double | none | shop |
-| **E** | `#e3b99a` | `#4f5b50` | `#8a4c3a` | `#5a2f28` | 5 | parapet | sash | arched | none | door |
+| **A** | `#ead5a0` | `#5b6758` | `#985943` | `#3f3128` | 5 | eaves | sash | arched | none | shop |
+| **B** | `#e7dabd` | `#4f595c` | `#90533f` | `#334639` | 5 | parapet | casement | double | none | door |
+| **C** | `#decaa8` | `#65513f` | `#955541` | `#483125` | 5 | eaves | sash | arched | none | shop |
+| **D** | `#d4d1b4` | `#5b574b` | `#9a5b45` | `#37413c` | 5 | eaves | casement | double | none | shop |
+| **E** | `#e4c4a0` | `#535d51` | `#8f513e` | `#553129` | 5 | parapet | sash | arched | none | door |
 
 **Where:** Vienna, Salzburg, Budapest.
 
@@ -1369,11 +1369,11 @@ Medieval plots behind Baroque and Renaissance fronts, curved gables, house signs
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#ecd39a` | `#6b4a35` | `#b0553a` | `#4a2f22` | 3 | bell | casement | arched | none | arcade |
-| **B** | `#d9e0c8` | `#55624a` | `#a54c33` | `#2f4a3c` | 4 | eaves | cross | arched | none | shop |
-| **C** | `#f0c7ae` | `#7a3f34` | `#b85f42` | `#5a2f28` | 3 | gable | casement | arched | none | door |
-| **D** | `#f3ead6` | `#3f4f5c` | `#a9503a` | `#35506e` | 4 | bell | cross | arched | none | arcade |
-| **E** | `#cfd9de` | `#4a4f55` | `#9f4a34` | `#3b2a22` | 3 | eaves | casement | arched | none | shop |
+| **A** | `#ead5a4` | `#684b39` | `#af543a` | `#483126` | 3 | bell | casement | arched | none | arcade |
+| **B** | `#e0dcbe` | `#595b47` | `#a94f36` | `#33473b` | 4 | eaves | cross | arched | none | shop |
+| **C** | `#ecceaf` | `#724438` | `#b35a3e` | `#55312b` | 3 | gable | casement | arched | none | door |
+| **D** | `#eee1c5` | `#4a4e53` | `#ab513a` | `#374c63` | 4 | bell | cross | arched | none | arcade |
+| **E** | `#dad8ca` | `#524e4e` | `#a54e36` | `#3c2d26` | 3 | eaves | casement | arched | none | shop |
 
 **Where:** Prague, Český Krumlov, Bratislava.
 
@@ -1395,11 +1395,11 @@ Tall and very narrow coloured fronts with scrolled gables and statues on top, la
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#d98f6a` | `#f3e6c8` | `#a8482f` | `#2f4a3c` | 4 | bell | sash | arched | stoop | door |
-| **B** | `#8fa6a0` | `#f6efdc` | `#9c4430` | `#5a2f28` | 5 | stepped | cross | double | stoop | shop |
-| **C** | `#e9cf8e` | `#5c3b28` | `#b05238` | `#2c3f5c` | 4 | neck | sash | arched | stoop | door |
-| **D** | `#a85a48` | `#efe0bc` | `#94402c` | `#23262b` | 5 | gable | cross | double | stoop | door |
-| **E** | `#c3cfa8` | `#4a5a45` | `#a54b34` | `#4a2f22` | 4 | bell | sash | arched | stoop | shop |
+| **A** | `#d29470` | `#e6dabd` | `#a7482f` | `#31463b` | 4 | bell | sash | arched | stoop | door |
+| **B** | `#a9a18e` | `#e8dfca` | `#a04630` | `#54302b` | 5 | stepped | cross | double | stoop | shop |
+| **C** | `#dbb884` | `#826853` | `#ab4e34` | `#2f3d54` | 4 | neck | sash | arched | stoop | door |
+| **D** | `#b7775e` | `#e4d6b5` | `#9c442e` | `#28292d` | 5 | gable | cross | double | stoop | door |
+| **E** | `#c6b892` | `#767d66` | `#a54a32` | `#473026` | 4 | bell | sash | arched | stoop | shop |
 
 **Where:** Gdańsk, Wrocław, Poznań, Warsaw.
 
@@ -1421,11 +1421,11 @@ Ochre, rust and rose plaster on tall medieval plots, iron wall anchors, small-pa
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#d9a04a` | `#4a5a45` | `#4f6b5c` | `#2f5a46` | 4 | eaves | casement | arched | none | shop |
-| **B** | `#b5553a` | `#f0e2c4` | `#5b5c60` | `#23462f` | 5 | bell | casement | double | step | door |
-| **C** | `#e5bfa0` | `#5c4a3a` | `#4a4f55` | `#5c3b28` | 4 | stepped | casement | arched | none | shop |
-| **D** | `#e9d9a8` | `#5b6a62` | `#6b6f73` | `#2c3f5c` | 5 | eaves | casement | double | step | door |
-| **E** | `#c97f4e` | `#3f4f45` | `#54605a` | `#4a2f22` | 4 | eaves | casement | arched | none | shop |
+| **A** | `#d8a04e` | `#4e5c48` | `#506a5c` | `#305845` | 4 | eaves | casement | arched | none | shop |
+| **B** | `#bc6542` | `#d8ceb2` | `#595e60` | `#254630` | 5 | bell | casement | double | step | door |
+| **C** | `#e2b891` | `#5d4f3f` | `#4c5457` | `#593c2a` | 4 | stepped | casement | arched | none | shop |
+| **D** | `#e5cc98` | `#5c6a60` | `#666d6e` | `#2d3f59` | 5 | eaves | casement | double | step | door |
+| **E** | `#cc8652` | `#455348` | `#54615b` | `#483124` | 4 | eaves | casement | arched | none | shop |
 
 **Where:** Stockholm, Copenhagen.
 
@@ -1447,11 +1447,11 @@ Pink and red plaster over brick, pointed ogee windows grouped in the middle of t
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#c9705a` | `#f3ead6` | `#b05c3c` | `#2f4a3c` | 3 | hip | ogee | pointed | step | door |
-| **B** | `#e3a27a` | `#f3ead6` | `#a8553a` | `#35433f` | 4 | eaves | ogee | arched | step | arcade |
-| **C** | `#e9c998` | `#efe6d2` | `#b8664a` | `#5c3b28` | 3 | hip | arched | pointed | step | shop |
-| **D** | `#b55a48` | `#efe0c4` | `#a04c34` | `#23463c` | 4 | eaves | ogee | arched | step | door |
-| **E** | `#f0dcc0` | `#4a5f50` | `#b36042` | `#2c4f6b` | 3 | hip | ogee | pointed | step | arcade |
+| **A** | `#cb765f` | `#f0e7d3` | `#b05c3c` | `#304a3d` | 3 | hip | ogee | pointed | step | door |
+| **B** | `#df9d78` | `#f0e7d3` | `#a9563b` | `#35433f` | 4 | eaves | ogee | arched | step | arcade |
+| **C** | `#e4bb8f` | `#ece4d0` | `#b66447` | `#583c2b` | 3 | hip | arched | pointed | step | shop |
+| **D** | `#bb6551` | `#ecdfc4` | `#a34f36` | `#25463d` | 4 | eaves | ogee | arched | step | door |
+| **E** | `#e9caae` | `#627363` | `#b25f41` | `#2d4e67` | 3 | hip | ogee | pointed | step | arcade |
 
 **Where:** Venice, Chioggia.
 
@@ -1473,11 +1473,11 @@ Burnt orange, ochre and rose plaster, travertine frames, heavy portals, a deep c
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#d98a54` | `#5a4a3a` | `#b5633f` | `#4a3426` | 4 | eaves | casement | arched | none | shop |
-| **B** | `#e5a96a` | `#4a5a45` | `#a9573a` | `#35433f` | 5 | hip | arched | arched | none | door |
-| **C** | `#cf7a5a` | `#6b5a45` | `#b96a48` | `#5c3b28` | 4 | flat | casement | arched | none | arcade |
-| **D** | `#ecc58c` | `#5c4a38` | `#ad5c3e` | `#3f5d4a` | 5 | eaves | arched | arched | none | shop |
-| **E** | `#d9a088` | `#51503f` | `#a35036` | `#3b2a22` | 4 | hip | casement | arched | none | door |
+| **A** | `#da8f5b` | `#5a4c3b` | `#b3613f` | `#493628` | 4 | eaves | casement | arched | none | shop |
+| **B** | `#e0a067` | `#4f5642` | `#ad5b3c` | `#38423c` | 5 | hip | arched | arched | none | door |
+| **C** | `#d4865e` | `#655642` | `#b56544` | `#573c2a` | 4 | flat | casement | arched | none | arcade |
+| **D** | `#e4af7a` | `#5b4c3a` | `#af5d3e` | `#405745` | 5 | eaves | arched | arched | none | shop |
+| **E** | `#da9b78` | `#54503e` | `#a9573a` | `#3d2e25` | 4 | hip | casement | arched | none | door |
 
 **Where:** Latina, Rome, Viterbo.
 
@@ -1499,11 +1499,11 @@ Chamfered blocks of the Eixample with sgraffito walls, floral ironwork, glazed g
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e5c998` | `#6b4a35` | `#8c7a5a` | `#4a2f22` | 6 | crest | french | double | none | shop |
-| **B** | `#d9a98a` | `#4a5f50` | `#7a6f5a` | `#2f4a3c` | 5 | parapet | arched | glass | none | door |
-| **C** | `#c9cfb0` | `#7a4a35` | `#8a7d62` | `#5c3b28` | 6 | crest | tall | double | none | arcade |
-| **D** | `#f0e0bc` | `#35506e` | `#80745a` | `#2c4f6b` | 5 | crest | french | glass | none | shop |
-| **E** | `#cf8f6a` | `#51503f` | `#857658` | `#3b2a22` | 6 | parapet | arched | double | none | door |
+| **A** | `#e2c698` | `#674b39` | `#8a795a` | `#483226` | 6 | crest | french | double | none | shop |
+| **B** | `#dcb490` | `#51594b` | `#80735a` | `#32473b` | 5 | parapet | arched | glass | none | door |
+| **C** | `#d3c9a5` | `#714b39` | `#897b5f` | `#563b2b` | 6 | crest | tall | double | none | arcade |
+| **D** | `#e8d2ac` | `#434f5e` | `#83765a` | `#304b60` | 5 | crest | french | glass | none | shop |
+| **E** | `#d6a67f` | `#564f3f` | `#867759` | `#3c2e26` | 6 | parapet | arched | double | none | door |
 
 **Where:** Barcelona.
 
@@ -1525,11 +1525,11 @@ Dark or pastel wooden boards, projecting upper rooms on curved brackets, rows of
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#7a4c36` | `#4a2f22` | `#a8553a` | `#4a2f22` | 3 | hip | tall | double | step | door |
-| **B** | `#d9c9a0` | `#6b4a35` | `#ad5f42` | `#5c3b28` | 3 | eaves | sash | panel | none | shop |
-| **C** | `#a9504a` | `#f4ead6` | `#9c4c34` | `#f4ead6` | 3 | hip | tall | double | step | door |
-| **D** | `#8fa39a` | `#f4efe0` | `#b0644a` | `#35433f` | 3 | eaves | sash | panel | none | shop |
-| **E** | `#e9b98a` | `#5c3b28` | `#a5573c` | `#2f4a3c` | 3 | hip | tall | double | step | door |
+| **A** | `#81553e` | `#52372a` | `#a8553a` | `#4d3427` | 3 | hip | tall | double | step | door |
+| **B** | `#cbb691` | `#6d4e3a` | `#ac5d41` | `#5d3f2c` | 3 | eaves | sash | panel | none | shop |
+| **C** | `#a6584e` | `#e0d3c0` | `#9f4e36` | `#e6dcc9` | 3 | hip | tall | double | step | door |
+| **D** | `#92988c` | `#e0d8c8` | `#ae6147` | `#3a4641` | 3 | eaves | sash | panel | none | shop |
+| **E** | `#d8aa80` | `#61412f` | `#a6573c` | `#344c3e` | 3 | hip | tall | double | step | door |
 
 **Where:** Istanbul, Bursa, Safranbolu.
 
@@ -1551,11 +1551,11 @@ Four and five storeys of honey or grey sandstone, shared stairs, large sash wind
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#b5a68a` | `#3f4a4f` | `#474c55` | `#2c3f5c` | 4 | eaves | sash | fan | stoop | door |
-| **B** | `#c9b48c` | `#4a4238` | `#50545d` | `#5a2320` | 4 | stepped | sash | panel | none | shop |
-| **C** | `#9c9484` | `#2f3b44` | `#3f444d` | `#1f3b33` | 5 | eaves | sash | fan | stoop | door |
-| **D** | `#d3bf98` | `#55504a` | `#4b505a` | `#23262b` | 4 | eaves | sash | panel | none | shop |
-| **E** | `#a89a86` | `#3a4a44` | `#444953` | `#a8433a` | 5 | stepped | sash | fan | stoop | door |
+| **A** | `#b5a68a` | `#3f494d` | `#474c55` | `#323d55` | 4 | eaves | sash | fan | stoop | door |
+| **B** | `#c0ae8c` | `#47443e` | `#4c505a` | `#572625` | 4 | stepped | sash | panel | none | shop |
+| **C** | `#a89d87` | `#353f46` | `#434851` | `#283a34` | 5 | eaves | sash | fan | stoop | door |
+| **D** | `#c6b492` | `#4e4d4a` | `#494e58` | `#2b292d` | 4 | eaves | sash | panel | none | shop |
+| **E** | `#aea088` | `#3c4946` | `#454a54` | `#954039` | 5 | stepped | sash | fan | stoop | door |
 
 **Where:** City of Edinburgh, Aberdeen City, Dundee City, Glasgow City.
 
@@ -1577,11 +1577,11 @@ Rows of brown sandstone houses from the nineteenth century, with a high stoop to
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#7a4a3a` | `#3b2a24` | `#4f4a48` | `#3b2a24` | 4 | parapet | sash | double | stoop | door |
-| **B** | `#8a5a46` | `#2f3b36` | `#555050` | `#1f3b33` | 4 | parapet | arched | fan | stoop | door |
-| **C** | `#6b4034` | `#4a3a30` | `#4a4644` | `#5a2320` | 4 | parapet | sash | double | stoop | door |
-| **D** | `#a86a50` | `#e5d6b8` | `#585250` | `#23262b` | 4 | parapet | arched | fan | stoop | door |
-| **E** | `#c9b896` | `#3f3a34` | `#514c4a` | `#2c3f5c` | 4 | parapet | sash | double | stoop | door |
+| **A** | `#815240` | `#42332c` | `#4f4a49` | `#3a2b27` | 4 | parapet | sash | double | stoop | door |
+| **B** | `#8a5b47` | `#3a3e38` | `#534e4d` | `#233933` | 4 | parapet | arched | fan | stoop | door |
+| **C** | `#784d3d` | `#4c3d34` | `#4d4847` | `#522524` | 4 | parapet | sash | double | stoop | door |
+| **D** | `#9a644c` | `#b3a58e` | `#544f4d` | `#26282d` | 4 | parapet | arched | fan | stoop | door |
+| **E** | `#ac8f73` | `#453d36` | `#514c4a` | `#2e3c54` | 4 | parapet | sash | double | stoop | door |
 
 **Where:** New York, Boston.
 
@@ -1603,11 +1603,11 @@ Redwood Victorian and Edwardian row houses in several pastel colours, with stack
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#9fb9c9` | `#f6f0e2` | `#5b6068` | `#7a2f3b` | 3 | gable | sash | double | stoop | door |
-| **B** | `#e9c9a8` | `#f4ecd8` | `#6b5a50` | `#2f4a63` | 3 | crown | arched | glass | straight | door |
-| **C** | `#a9b99a` | `#f4efe0` | `#565b5e` | `#5a2f28` | 3 | gable | sash | double | stoop | door |
-| **D** | `#d9a3a0` | `#f6efe2` | `#5f5a60` | `#35506e` | 3 | gable | arched | glass | straight | door |
-| **E** | `#e5d38c` | `#f6f0e0` | `#62605c` | `#2f5a46` | 3 | crown | sash | double | stoop | door |
+| **A** | `#a4b9c4` | `#f6f0e2` | `#5b6066` | `#75313d` | 3 | gable | sash | double | stoop | door |
+| **B** | `#dec6aa` | `#f4ecd9` | `#685b54` | `#314961` | 3 | crown | arched | glass | straight | door |
+| **C** | `#acb9a0` | `#f4efe0` | `#585c5f` | `#58312c` | 3 | gable | sash | double | stoop | door |
+| **D** | `#d2a8a4` | `#f6efe2` | `#5f5b60` | `#374f6b` | 3 | gable | arched | glass | straight | door |
+| **E** | `#dbce95` | `#f6f0e0` | `#61605d` | `#315847` | 3 | crown | sash | double | stoop | door |
 
 **Where:** San Francisco.
 
@@ -1629,11 +1629,11 @@ High pastel storeys, columned arcades along the boulevards, tall louvred doors w
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e5b98a` | `#35607c` | `#b08a62` | `#35607c` | 3 | parapet | french | double | none | arcade |
-| **B** | `#9fc4c0` | `#f4ecd8` | `#a8906c` | `#2f5a63` | 4 | flat | fanlight | arched | none | shop |
-| **C** | `#f0d88f` | `#4a6a5a` | `#b59668` | `#4a6a5a` | 3 | parapet | french | double | none | arcade |
-| **D** | `#e09a8c` | `#f6eedb` | `#ac8a66` | `#7a3f34` | 4 | flat | fanlight | arched | none | arcade |
-| **E** | `#c3cfe0` | `#5b6f8a` | `#a58c6a` | `#3f6fa0` | 3 | parapet | french | double | none | shop |
+| **A** | `#e2ba8e` | `#3e667f` | `#b08a63` | `#37607a` | 3 | parapet | french | double | none | arcade |
+| **B** | `#acc2b8` | `#dddbcc` | `#a98f6b` | `#315a64` | 4 | flat | fanlight | arched | none | shop |
+| **C** | `#ebd292` | `#4f6e63` | `#b39468` | `#4a695b` | 3 | parapet | french | double | none | arcade |
+| **D** | `#dea28f` | `#dfddcf` | `#ac8a66` | `#754239` | 4 | flat | fanlight | arched | none | arcade |
+| **E** | `#c8cbd1` | `#5d738b` | `#a78c69` | `#406d9b` | 3 | parapet | french | double | none | shop |
 
 **Where:** Cuba.
 
@@ -1655,11 +1655,11 @@ Saturated colours on thick walls, long wooden balconies overflowing with bougain
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e5a53c` | `#5c3b28` | `#b5603c` | `#4a2f22` | 2 | eaves | tall | arched | none | door |
-| **B** | `#c9584a` | `#f4ecd8` | `#a8553a` | `#4a2f22` | 2 | eaves | casement | double | none | shop |
-| **C** | `#3f7fa8` | `#f4ecd8` | `#b0603f` | `#5c3b28` | 2 | eaves | tall | arched | none | door |
-| **D** | `#f4ead6` | `#2f5a63` | `#ad5a3c` | `#2f5a63` | 2 | eaves | casement | double | none | shop |
-| **E** | `#d98a6a` | `#3f5d4a` | `#b96a48` | `#3b2a22` | 2 | eaves | tall | arched | none | door |
+| **A** | `#e0a344` | `#614331` | `#b5603c` | `#4a3023` | 2 | eaves | tall | arched | none | door |
+| **B** | `#ca674f` | `#e0d7c4` | `#aa573b` | `#4a3023` | 2 | eaves | casement | double | none | shop |
+| **C** | `#5e8599` | `#e0d7c4` | `#b1603f` | `#5a3b29` | 2 | eaves | tall | arched | none | door |
+| **D** | `#ecd9bc` | `#3b5d62` | `#ae5b3c` | `#31575e` | 2 | eaves | casement | double | none | shop |
+| **E** | `#d78e68` | `#48604d` | `#b86846` | `#3c2b23` | 2 | eaves | tall | arched | none | door |
 
 **Where:** Cartagena, Santa Marta, Mompox, Coro.
 
@@ -1681,11 +1681,11 @@ Long houses with rooms in a row along a side patio, Italianate stucco fronts wit
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e9dcc0` | `#3f4f45` | `#a08a6a` | `#2f4a3c` | 2 | parapet | french | double | step | door |
-| **B** | `#d9b08a` | `#4a3a30` | `#9c8566` | `#4a2f22` | 2 | parapet | french | glass | step | shop |
-| **C** | `#e5cf8f` | `#35506e` | `#a38d6c` | `#35506e` | 3 | parapet | french | double | step | door |
-| **D** | `#c9d0c4` | `#5c3b28` | `#97836a` | `#5c3b28` | 2 | parapet | french | glass | step | shop |
-| **E** | `#e0a08a` | `#3a4a44` | `#9f8868` | `#23262b` | 2 | parapet | french | double | step | door |
+| **A** | `#e7d8bc` | `#3f4e45` | `#a08a6a` | `#30493c` | 2 | parapet | french | double | step | door |
+| **B** | `#dbb692` | `#493d33` | `#9d8667` | `#493024` | 2 | parapet | french | glass | step | shop |
+| **C** | `#e4ce96` | `#374f67` | `#a28c6b` | `#364e69` | 3 | parapet | french | double | step | door |
+| **D** | `#cecfbf` | `#583d2d` | `#99846a` | `#593b2a` | 2 | parapet | french | glass | step | shop |
+| **E** | `#e0aa92` | `#3b4a44` | `#9f8868` | `#25282c` | 2 | parapet | french | double | step | door |
 
 **Where:** Buenos Aires, La Plata, Montevideo, Rosario.
 
@@ -1707,11 +1707,11 @@ Tall family towers of stone and fired brick, with bands of white gypsum patterns
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#b5784f` | `#f6efdc` | `#a88a62` | `#5c3b28` | 6 | crenel | qamariya | arched | none | door |
-| **B** | `#a3623f` | `#faf4e4` | `#9c7f5a` | `#2f5f6b` | 7 | crenel | qamariya | arched | none | shop |
-| **C** | `#c99468` | `#f6efdc` | `#b09468` | `#4a2f22` | 6 | crenel | lattice | arched | none | door |
-| **D** | `#8f5638` | `#f4ecd8` | `#94785a` | `#2f5a46` | 7 | crenel | qamariya | arched | none | shop |
-| **E** | `#bf8a5a` | `#fdf6e8` | `#a58a60` | `#3f6fa0` | 6 | crenel | qamariya | arched | none | door |
+| **A** | `#b4784f` | `#f6efdd` | `#a78962` | `#573f31` | 6 | crenel | qamariya | arched | none | door |
+| **B** | `#aa6b46` | `#f9f3e2` | `#a0835d` | `#335c66` | 7 | crenel | qamariya | arched | none | shop |
+| **C** | `#bf875c` | `#f6efdd` | `#ab8f65` | `#48362c` | 6 | crenel | lattice | arched | none | door |
+| **D** | `#9f6542` | `#f5edda` | `#9c7f5d` | `#335848` | 7 | crenel | qamariya | arched | none | shop |
+| **E** | `#b98155` | `#fbf4e5` | `#a58960` | `#3f6990` | 6 | crenel | qamariya | arched | none | door |
 
 **Where:** Sana'a, Shibam.
 
@@ -1733,11 +1733,11 @@ Golden sandstone merchants' mansions with projecting jharokha balconies, scallop
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#d9a862` | `#8a5a34` | `#c29a62` | `#5c3b28` | 3 | chhatri | cusped | cusped | stoop | door |
-| **B** | `#e5bf8a` | `#7a4a35` | `#caa570` | `#2f5a63` | 4 | parapet | lattice | cusped | step | shop |
-| **C** | `#cf8a72` | `#f4e6cc` | `#b98f6a` | `#4a2f22` | 3 | crenel | cusped | cusped | stoop | arcade |
-| **D** | `#e9d3a2` | `#9c5a3a` | `#c7a878` | `#35506e` | 4 | chhatri | lattice | cusped | step | door |
-| **E** | `#c9925a` | `#6b4028` | `#b58e5c` | `#6b2f28` | 3 | parapet | cusped | cusped | stoop | shop |
+| **A** | `#d9a865` | `#8b5c37` | `#c29a63` | `#5a3c2a` | 3 | chhatri | cusped | cusped | stoop | door |
+| **B** | `#e2ba84` | `#7e4f38` | `#c8a36e` | `#325860` | 4 | parapet | lattice | cusped | step | shop |
+| **C** | `#d19171` | `#e4d1b6` | `#bb9169` | `#4a3125` | 3 | crenel | cusped | cusped | stoop | arcade |
+| **D** | `#e5ca97` | `#9b5c3c` | `#c6a574` | `#374f6a` | 4 | chhatri | lattice | cusped | step | door |
+| **E** | `#cd975f` | `#72462d` | `#b8915e` | `#68312a` | 3 | parapet | cusped | cusped | stoop | shop |
 
 **Where:** India, Pakistan.
 
@@ -1759,11 +1759,11 @@ Joined shops with family rooms above, a covered five-foot way along the street, 
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#a9cfc4` | `#f6f0e0` | `#b0603f` | `#2f5a63` | 2 | eaves | shutter | double | none | arcade |
-| **B** | `#f0b9b0` | `#f6efe0` | `#a8553a` | `#7a3f34` | 2 | parapet | french | sliding | none | arcade |
-| **C** | `#f0d98f` | `#4a6a5a` | `#b5663f` | `#3f5d4a` | 3 | eaves | shutter | double | none | arcade |
-| **D** | `#b9c9e5` | `#f6f2e6` | `#ad5a3c` | `#35506e` | 2 | parapet | french | sliding | none | arcade |
-| **E** | `#e9a27a` | `#f4ecd8` | `#a3523a` | `#23462f` | 2 | eaves | shutter | double | none | arcade |
+| **A** | `#afcdc1` | `#f3eddd` | `#b05f3f` | `#315961` | 2 | eaves | shutter | double | none | arcade |
+| **B** | `#e6bcb1` | `#f3eddd` | `#a9573b` | `#744136` | 2 | parapet | french | sliding | none | arcade |
+| **C** | `#e6d598` | `#637d6d` | `#b3643f` | `#3f5c4a` | 3 | eaves | shutter | double | none | arcade |
+| **D** | `#bbc9db` | `#f3efe2` | `#ad5b3c` | `#36506b` | 2 | parapet | french | sliding | none | arcade |
+| **E** | `#e1aa87` | `#f1ead7` | `#a5543b` | `#264732` | 2 | eaves | shutter | double | none | arcade |
 
 **Where:** Malaysia, Phuket.
 
@@ -1785,11 +1785,11 @@ Turmeric yellow walls stained by rain, dark wooden shop fronts, silk lanterns, m
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e5b04a` | `#5c3b28` | `#6b5a50` | `#4a2f22` | 2 | eaves | shutter | sliding | step | shop |
-| **B** | `#d99a3c` | `#3f5d4a` | `#5f524a` | `#3f5d4a` | 2 | eaves | lattice | double | step | arcade |
-| **C** | `#eec878` | `#4a2f22` | `#73625a` | `#5c3b28` | 1 | eaves | shutter | sliding | step | shop |
-| **D** | `#c98a48` | `#35607c` | `#645750` | `#35607c` | 2 | eaves | lattice | double | step | shop |
-| **E** | `#f0dcb0` | `#6b4632` | `#5a4f4a` | `#3b2a22` | 2 | eaves | shutter | sliding | step | arcade |
+| **A** | `#e4b051` | `#593e2d` | `#695950` | `#493327` | 2 | eaves | shutter | sliding | step | shop |
+| **B** | `#dea44a` | `#465443` | `#63554d` | `#405847` | 2 | eaves | lattice | double | step | arcade |
+| **C** | `#e9be6a` | `#4d3629` | `#6e5e56` | `#573d2c` | 1 | eaves | shutter | sliding | step | shop |
+| **D** | `#d59c50` | `#3f5664` | `#655750` | `#385a6f` | 2 | eaves | lattice | double | step | shop |
+| **E** | `#eac989` | `#634533` | `#60534d` | `#3d2f27` | 2 | eaves | shutter | sliding | step | arcade |
 
 **Where:** Vietnam, Cambodia, Laos, Thailand, Myanmar (Burma).
 
@@ -1811,11 +1811,11 @@ White walls and dark tiles mirrored in village ponds, horse-head fire gables tha
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#f6f2e6` | `#3b3a3a` | `#3f4348` | `#3b2a22` | 2 | horsehead | small | moon | step | door |
-| **B** | `#e9e4d6` | `#4a3a30` | `#474b50` | `#5a2320` | 2 | horsehead | lattice | panel | step | shop |
-| **C** | `#dcd6c6` | `#33302e` | `#3a3e43` | `#2f2620` | 2 | horsehead | small | moon | step | door |
-| **D** | `#f3eddc` | `#5c3b28` | `#4c5054` | `#5c3b28` | 2 | horsehead | lattice | panel | step | shop |
-| **E** | `#cfcabb` | `#2f3436` | `#43474c` | `#23262b` | 2 | horsehead | small | moon | step | door |
+| **A** | `#f2eee1` | `#3c3938` | `#404449` | `#3c2a22` | 2 | horsehead | small | moon | step | door |
+| **B** | `#eae6d8` | `#463932` | `#44484d` | `#552421` | 2 | horsehead | lattice | panel | step | shop |
+| **C** | `#e3decf` | `#373330` | `#3d4146` | `#332721` | 2 | horsehead | small | moon | step | door |
+| **D** | `#f0ebdb` | `#523a2c` | `#474b50` | `#573827` | 2 | horsehead | lattice | panel | step | shop |
+| **E** | `#dcd8c9` | `#343536` | `#42464b` | `#29272a` | 2 | horsehead | small | moon | step | door |
 
 **Where:** China.
 
@@ -1837,11 +1837,11 @@ Low timber houses with heated floors, curved tiled eaves, paper-covered lattice 
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#f0e8d6` | `#5c3b28` | `#4b5054` | `#5c3b28` | 1 | curved | lattice | lattice | step | door |
-| **B** | `#e3d3b3` | `#4a2f22` | `#43484d` | `#6b4632` | 1 | curved | shoji | lattice | step | shop |
-| **C** | `#d8cdb8` | `#6b4632` | `#50555a` | `#4a2f22` | 1 | curved | lattice | lattice | step | door |
-| **D** | `#f4eee0` | `#3f5d4a` | `#474c51` | `#3f5d4a` | 1 | curved | shoji | lattice | step | shop |
-| **E** | `#cfbc98` | `#51382a` | `#3d4247` | `#3b2a22` | 1 | curved | lattice | lattice | step | door |
+| **A** | `#ece4d0` | `#5a3c2a` | `#4a4f53` | `#593c29` | 1 | curved | lattice | lattice | step | door |
+| **B** | `#e5d8bc` | `#4e3426` | `#464b4f` | `#654431` | 1 | curved | shoji | lattice | step | shop |
+| **C** | `#dfd5bf` | `#644430` | `#4d5256` | `#4b3224` | 1 | curved | lattice | lattice | step | door |
+| **D** | `#efe7d5` | `#475340` | `#484d51` | `#425744` | 1 | curved | shoji | lattice | step | shop |
+| **E** | `#dacbae` | `#533a2b` | `#42474c` | `#3f2e24` | 1 | curved | lattice | lattice | step | door |
 
 **Where:** South Korea.
 

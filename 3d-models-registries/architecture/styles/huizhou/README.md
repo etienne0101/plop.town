@@ -44,11 +44,11 @@ White walls and dark tiles mirrored in village ponds, horse-head fire gables tha
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#f6f2e6` | `#3b3a3a` | `#3f4348` | `#3b2a22` | 2 | horsehead | small | moon | step | door |
-| **B** | `#e9e4d6` | `#4a3a30` | `#474b50` | `#5a2320` | 2 | horsehead | lattice | panel | step | shop |
-| **C** | `#dcd6c6` | `#33302e` | `#3a3e43` | `#2f2620` | 2 | horsehead | small | moon | step | door |
-| **D** | `#f3eddc` | `#5c3b28` | `#4c5054` | `#5c3b28` | 2 | horsehead | lattice | panel | step | shop |
-| **E** | `#cfcabb` | `#2f3436` | `#43474c` | `#23262b` | 2 | horsehead | small | moon | step | door |
+| **A** | `#f2eee1` | `#3c3938` | `#404449` | `#3c2a22` | 2 | horsehead | small | moon | step | door |
+| **B** | `#eae6d8` | `#463932` | `#44484d` | `#552421` | 2 | horsehead | lattice | panel | step | shop |
+| **C** | `#e3decf` | `#373330` | `#3d4146` | `#332721` | 2 | horsehead | small | moon | step | door |
+| **D** | `#f0ebdb` | `#523a2c` | `#474b50` | `#573827` | 2 | horsehead | lattice | panel | step | shop |
+| **E** | `#dcd8c9` | `#343536` | `#42464b` | `#29272a` | 2 | horsehead | small | moon | step | door |
 
 ## Where
 

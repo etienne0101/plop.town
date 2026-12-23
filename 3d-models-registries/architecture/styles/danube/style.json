@@ -8,11 +8,11 @@
  "alternatives": [],
  "build": {"wall":"#f0d3a1","roof":"#aa5134","trim":"#526951","rise":0.44,"kind":"lime","gable":true,"terraced":true,"cover":"tile","details":["stucco","niches","shutters","painted"]},
  "variants": [
-  {"wall":"#f0d3a1","trim":"#526951","roof":"#aa5134","door":"#526951","storeys":1,"bays":2,"form":"bell","window":"casement","doorway":"arched","steps":"none","ground":"door"},
-  {"wall":"#f3e0a6","trim":"#6b5138","roof":"#aa5134","door":"#6b4a30","storeys":1,"bays":2,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"door"},
-  {"wall":"#d9e0c0","trim":"#59664a","roof":"#aa5134","door":"#526951","storeys":2,"bays":2,"form":"bell","window":"casement","doorway":"arched","steps":"none","ground":"door"},
-  {"wall":"#f0c9b4","trim":"#5b6a55","roof":"#aa5134","door":"#6b4a30","storeys":2,"bays":2,"form":"bell","window":"casement","doorway":"arched","steps":"none","ground":"door"},
-  {"wall":"#cfdde0","trim":"#546270","roof":"#aa5134","door":"#526951","storeys":2,"bays":2,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"door"}
+  {"wall":"#edd4a7","trim":"#546851","roof":"#aa5134","door":"#54674e","storeys":1,"bays":2,"form":"bell","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#eedcaa","trim":"#645841","roof":"#aa5134","door":"#684e34","storeys":1,"bays":2,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#e0dcb8","trim":"#58664d","roof":"#aa5134","door":"#54674e","storeys":2,"bays":2,"form":"bell","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#edcfb2","trim":"#5a6854","roof":"#aa5134","door":"#684e34","storeys":2,"bays":2,"form":"bell","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#dbdaca","trim":"#556366","roof":"#aa5134","door":"#54674e","storeys":2,"bays":2,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"door"}
  ],
  "paints": [
   ["#f0d3a1","#526951"],

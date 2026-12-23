@@ -20,7 +20,7 @@ test('the game reads exactly what the architecture registry says',()=>{
  }
 })
 test('every style has its plates, map and fiche, drawn from its current data',()=>{
- const done=json(root+'architecture/build.json'),engine=digest(...['lib/house.mjs','lib/plates.mjs','lib/view.mjs','lib/sheet.mjs','draw.mjs'].map(f=>read(root+'scripts/'+f)))
+ const done=json(root+'architecture/build.json'),engine=digest(...['../../web/src/houseModel.js','lib/plates.mjs','lib/view.mjs','lib/sheet.mjs','draw.mjs'].map(f=>read(root+'scripts/'+f)))
  for(const s of list){
   for(const f of ['front.svg','back.svg','roof.svg','above.svg','closeup.svg','section.svg','details.svg','house.svg','plate.pdf','README.md',s.id+'.geojson'])assert.ok(existsSync(folder(s.id)+f),s.id+' '+f)
   assert.equal(done[s.id],digest(engine,read(folder(s.id)+'style.json')),s.id+' is out of date: run build.mjs')

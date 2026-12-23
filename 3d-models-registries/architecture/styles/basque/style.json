@@ -8,11 +8,11 @@
  "alternatives": ["catalan","castile"],
  "build": {"wall":"#ffedcf","roof":"#a34f31","trim":"#842f29","rise":0.32,"kind":"frame","gable":true,"terraced":false,"cover":"pantile","details":["frame","shutters","balcony","lintel"]},
  "variants": [
-  {"wall":"#fff3dc","trim":"#842f29","roof":"#a34f31","door":"#842f29","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"door"},
-  {"wall":"#ffedcf","trim":"#2f5a46","roof":"#a8583a","door":"#2f5a46","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"none","ground":"shop"},
-  {"wall":"#fdf4e4","trim":"#9a3a2e","roof":"#9a4a30","door":"#7a2f2b","storeys":2,"bays":3,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"arcade"},
-  {"wall":"#faf0dc","trim":"#2c4f6b","roof":"#b05f40","door":"#2c4f6b","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"none","ground":"door"},
-  {"wall":"#f4e4c4","trim":"#6b3a2a","roof":"#a14c32","door":"#4f3325","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"shop"}
+  {"wall":"#fef1d8","trim":"#7d332d","roof":"#a35032","door":"#7a322d","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#feedd1","trim":"#454f40","roof":"#a65537","door":"#375544","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"none","ground":"shop"},
+  {"wall":"#fdf1dc","trim":"#8b3a30","roof":"#9e4d32","door":"#73322e","storeys":2,"bays":3,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"arcade"},
+  {"wall":"#fbefd8","trim":"#434859","roof":"#ab593b","door":"#344c61","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"none","ground":"door"},
+  {"wall":"#f8e8cb","trim":"#6c3a2e","roof":"#a24e33","door":"#50352a","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"shop"}
  ],
  "paints": [
   ["#fff3dc","#842f29"],

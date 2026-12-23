@@ -44,11 +44,11 @@ Low limewashed stone, small deep windows, a half door painted in a strong colour
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#f6e8ce` | `#355846` | `#98703f` | `#a8302c` | 1 | thatch | sash | dutch | none | door |
-| **B** | `#fdf6e6` | `#2c4f8c` | `#a27a48` | `#2c4f8c` | 1 | thatch | casement | panel | none | shop |
-| **C** | `#e8c9a0` | `#6b4a30` | `#8f6a3c` | `#2f5e3f` | 2 | eaves | sash | dutch | none | door |
-| **D** | `#f3dfb0` | `#7a3528` | `#9d7544` | `#d9a531` | 1 | thatch | casement | panel | none | door |
-| **E** | `#dfe4d8` | `#35506e` | `#94703f` | `#5b3a6e` | 1 | thatch | sash | dutch | none | shop |
+| **A** | `#f4e6cc` | `#3a5548` | `#98703f` | `#9d3833` | 1 | thatch | sash | dutch | none | door |
+| **B** | `#f8eed9` | `#344f77` | `#9e7644` | `#3a5180` | 1 | thatch | casement | panel | none | shop |
+| **C** | `#ecd5b2` | `#5e4c3a` | `#936d3e` | `#3c5d43` | 2 | eaves | sash | dutch | none | door |
+| **D** | `#f3e1bb` | `#673e34` | `#9b7342` | `#c49637` | 1 | thatch | casement | panel | none | door |
+| **E** | `#e8e4d1` | `#3a5063` | `#96703f` | `#5f4068` | 1 | thatch | sash | dutch | none | shop |
 
 ## Where
 

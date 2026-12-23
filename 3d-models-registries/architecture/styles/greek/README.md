@@ -44,11 +44,11 @@ White cubes piled along stepped lanes, rounded edges, blue or green joinery, fla
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#fff7ea` | `#315e87` | `#aa5736` | `#315e87` | 2 | flat | casement | panel | side | door |
-| **B** | `#fdf6e8` | `#2b5a86` | `#aa5736` | `#2e74a8` | 2 | barrel | arched | arched | straight | shop |
-| **C** | `#fbf4e6` | `#2e74a8` | `#aa5736` | `#3d8f99` | 3 | flat | casement | panel | side | door |
-| **D** | `#fff7ea` | `#3d8f99` | `#aa5736` | `#315e87` | 2 | flat | arched | arched | straight | shop |
-| **E** | `#faf2e4` | `#4f7a4c` | `#aa5736` | `#2e74a8` | 2 | barrel | casement | panel | side | door |
+| **A** | `#fff7ea` | `#326087` | `#aa5736` | `#316089` | 2 | flat | casement | panel | side | door |
+| **B** | `#fdf6e8` | `#2d5c86` | `#aa5736` | `#2e74a6` | 2 | barrel | arched | arched | straight | shop |
+| **C** | `#fcf4e7` | `#2f72a2` | `#aa5736` | `#3c8c99` | 3 | flat | casement | panel | side | door |
+| **D** | `#fff7ea` | `#3c8996` | `#aa5736` | `#316089` | 2 | flat | arched | arched | straight | shop |
+| **E** | `#fbf3e5` | `#4b7756` | `#aa5736` | `#2e74a6` | 2 | barrel | casement | panel | side | door |
 
 ## Where
 

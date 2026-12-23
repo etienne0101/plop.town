@@ -44,11 +44,11 @@ Whitewash renewed every spring, iron grilles full of flower pots, glazed tile da
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#fff5e3` | `#306153` | `#bf6144` | `#306153` | 2 | eaves | casement | arched | none | door |
-| **B** | `#fff8ea` | `#2f5f8a` | `#bf6144` | `#5c3b28` | 3 | flat | arched | double | none | shop |
-| **C** | `#fdf3df` | `#5c3b28` | `#bf6144` | `#2f5f8a` | 2 | eaves | casement | arched | none | door |
-| **D** | `#f6dfae` | `#306153` | `#bf6144` | `#306153` | 3 | flat | arched | double | none | shop |
-| **E** | `#fff5e3` | `#8a3a2e` | `#bf6144` | `#5c3b28` | 2 | eaves | casement | arched | none | door |
+| **A** | `#fff4e0` | `#355e52` | `#bf6144` | `#335e52` | 2 | eaves | casement | arched | none | door |
+| **B** | `#fff6e4` | `#355c76` | `#bf6144` | `#573f2f` | 3 | flat | arched | double | none | shop |
+| **C** | `#fdf3de` | `#534436` | `#bf6144` | `#335c7e` | 2 | eaves | casement | arched | none | door |
+| **D** | `#fae8c3` | `#355e52` | `#bf6144` | `#335e52` | 3 | flat | arched | double | none | shop |
+| **E** | `#fff4e0` | `#714439` | `#bf6144` | `#573f2f` | 2 | eaves | casement | arched | none | door |
 
 ## Where
 

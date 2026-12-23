@@ -44,11 +44,11 @@ Rough-faced grey limestone in front of a brick body, a slate mansard with colour
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#bab6ab` | `#2d6796` | `#4b535d` | `#2d6796` | 3 | mansard | sash | glass | curved | door |
-| **B** | `#aaa79f` | `#a3312c` | `#565b66` | `#a3312c` | 3 | tower | arched | double | straight | door |
-| **C** | `#c6bfb0` | `#6a4886` | `#43505a` | `#6a4886` | 3 | mansard | sash | glass | spiral | door |
-| **D** | `#a19e98` | `#2f6d4e` | `#4f5560` | `#2f6d4e` | 3 | mansard | arched | double | curved | door |
-| **E** | `#bdb7aa` | `#c89a35` | `#495160` | `#35506e` | 3 | tower | sash | glass | straight | door |
+| **A** | `#b9b4aa` | `#3a668a` | `#4b535d` | `#35638c` | 3 | mansard | sash | glass | curved | door |
+| **B** | `#b0aca3` | `#894244` | `#525862` | `#933838` | 3 | tower | arched | double | straight | door |
+| **C** | `#bfb9ac` | `#635180` | `#47525c` | `#654a80` | 3 | mansard | sash | glass | spiral | door |
+| **D** | `#aba79f` | `#3c6a5a` | `#4e555f` | `#366853` | 3 | mansard | arched | double | curved | door |
+| **E** | `#bab5a9` | `#a1874a` | `#4a525f` | `#3b516d` | 3 | tower | sash | glass | straight | door |
 
 ## Reference photographs
 

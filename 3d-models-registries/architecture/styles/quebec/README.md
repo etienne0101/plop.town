@@ -44,11 +44,11 @@ Fieldstone under thick mortar, a steep roof with curved overhanging eaves agains
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#c9b9a0` | `#7b3025` | `#64757b` | `#7b3025` | 2 | flared | casement | panel | straight | door |
-| **B** | `#f1ebdd` | `#2f5a46` | `#8a3a2e` | `#2f5a46` | 2 | flared | casement | double | step | shop |
-| **C** | `#b8a88f` | `#2d4f7a` | `#5c6c73` | `#2d4f7a` | 2 | mansard | casement | panel | straight | door |
-| **D** | `#e4d8c2` | `#4a4f55` | `#7d8a8e` | `#a8433a` | 3 | flared | casement | double | step | shop |
-| **E** | `#d3c3a6` | `#6b4a30` | `#54646b` | `#4f3325` | 2 | flared | casement | panel | straight | door |
+| **A** | `#ccbda4` | `#72352c` | `#667176` | `#75342b` | 2 | flared | casement | panel | straight | door |
+| **B** | `#e2d9c6` | `#405142` | `#7b514c` | `#385545` | 2 | flared | casement | double | step | shop |
+| **C** | `#c3b49b` | `#3f4a64` | `#626c72` | `#374d6e` | 2 | mansard | casement | panel | straight | door |
+| **D** | `#dbceb7` | `#524a4c` | `#747d81` | `#99433b` | 3 | flared | casement | double | step | shop |
+| **E** | `#d2c3a8` | `#684733` | `#5d686e` | `#52362b` | 2 | flared | casement | panel | straight | door |
 
 ## Where
 

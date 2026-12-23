@@ -44,11 +44,11 @@ Pastel plaster gables with white stucco scrolls, one after another around a vill
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#f0d3a1` | `#526951` | `#aa5134` | `#526951` | 1 | bell | casement | arched | none | door |
-| **B** | `#f3e0a6` | `#6b5138` | `#aa5134` | `#6b4a30` | 1 | gable | casement | arched | none | door |
-| **C** | `#d9e0c0` | `#59664a` | `#aa5134` | `#526951` | 2 | bell | casement | arched | none | door |
-| **D** | `#f0c9b4` | `#5b6a55` | `#aa5134` | `#6b4a30` | 2 | bell | casement | arched | none | door |
-| **E** | `#cfdde0` | `#546270` | `#aa5134` | `#526951` | 2 | gable | casement | arched | none | door |
+| **A** | `#edd4a7` | `#546851` | `#aa5134` | `#54674e` | 1 | bell | casement | arched | none | door |
+| **B** | `#eedcaa` | `#645841` | `#aa5134` | `#684e34` | 1 | gable | casement | arched | none | door |
+| **C** | `#e0dcb8` | `#58664d` | `#aa5134` | `#54674e` | 2 | bell | casement | arched | none | door |
+| **D** | `#edcfb2` | `#5a6854` | `#aa5134` | `#684e34` | 2 | bell | casement | arched | none | door |
+| **E** | `#dbdaca` | `#556366` | `#aa5134` | `#54674e` | 2 | gable | casement | arched | none | door |
 
 ## Where
 

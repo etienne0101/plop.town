@@ -44,11 +44,11 @@ Medieval plots behind Baroque and Renaissance fronts, curved gables, house signs
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#ecd39a` | `#6b4a35` | `#b0553a` | `#4a2f22` | 3 | bell | casement | arched | none | arcade |
-| **B** | `#d9e0c8` | `#55624a` | `#a54c33` | `#2f4a3c` | 4 | eaves | cross | arched | none | shop |
-| **C** | `#f0c7ae` | `#7a3f34` | `#b85f42` | `#5a2f28` | 3 | gable | casement | arched | none | door |
-| **D** | `#f3ead6` | `#3f4f5c` | `#a9503a` | `#35506e` | 4 | bell | cross | arched | none | arcade |
-| **E** | `#cfd9de` | `#4a4f55` | `#9f4a34` | `#3b2a22` | 3 | eaves | casement | arched | none | shop |
+| **A** | `#ead5a4` | `#684b39` | `#af543a` | `#483126` | 3 | bell | casement | arched | none | arcade |
+| **B** | `#e0dcbe` | `#595b47` | `#a94f36` | `#33473b` | 4 | eaves | cross | arched | none | shop |
+| **C** | `#ecceaf` | `#724438` | `#b35a3e` | `#55312b` | 3 | gable | casement | arched | none | door |
+| **D** | `#eee1c5` | `#4a4e53` | `#ab513a` | `#374c63` | 4 | bell | cross | arched | none | arcade |
+| **E** | `#dad8ca` | `#524e4e` | `#a54e36` | `#3c2d26` | 3 | eaves | casement | arched | none | shop |
 
 ## Where
 

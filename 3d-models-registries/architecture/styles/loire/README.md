@@ -44,11 +44,11 @@ White tuffeau limestone from the banks of the Loire, blue slate roofs, tall dorm
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#e9d8b3` | `#52675d` | `#435365` | `#52675d` | 2 | eaves | casement | panel | step | door |
-| **B** | `#f0e3c6` | `#5b7787` | `#4a5768` | `#5b7787` | 3 | hip | cross | arched | step | shop |
-| **C** | `#dfcba2` | `#7c3b34` | `#3c4a5b` | `#7c3b34` | 2 | eaves | casement | panel | step | door |
-| **D** | `#f3ead4` | `#6f7f74` | `#4f5b6a` | `#3f5d4a` | 3 | eaves | cross | arched | step | shop |
-| **E** | `#e3d0a8` | `#4d5b63` | `#414e60` | `#59402c` | 2 | hip | casement | panel | step | door |
+| **A** | `#e9d8b4` | `#55665e` | `#435365` | `#54645a` | 2 | eaves | casement | panel | step | door |
+| **B** | `#eddebf` | `#5b717a` | `#475566` | `#5b717c` | 3 | hip | cross | arched | step | shop |
+| **C** | `#e4d1ab` | `#714943` | `#404e5f` | `#75413a` | 2 | eaves | casement | panel | step | door |
+| **D** | `#eee2c6` | `#68766e` | `#4a5767` | `#445c4b` | 3 | eaves | cross | arched | step | shop |
+| **E** | `#e6d4ae` | `#525e62` | `#425062` | `#594533` | 2 | hip | casement | panel | step | door |
 
 ## Where
 

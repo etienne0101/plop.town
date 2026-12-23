@@ -44,11 +44,11 @@ Very narrow brick houses on piles, leaning slightly forward, with neck and bell 
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#5f3a30` | `#f6f0e2` | `#8c4a34` | `#1f3b33` | 4 | neck | sash | fan | stoop | door |
-| **B** | `#8a4a38` | `#f3ead6` | `#7d4231` | `#2c3f5c` | 5 | bell | sash | double | step | shop |
-| **C** | `#3f3a3a` | `#f6f0e2` | `#6b3b2c` | `#23462f` | 4 | spout | sash | fan | stoop | door |
-| **D** | `#a8674a` | `#efe4cc` | `#91503a` | `#5a2320` | 5 | neck | sash | double | step | door |
-| **E** | `#d8cbb0` | `#33403c` | `#7a4433` | `#1f2f3b` | 4 | stepped | sash | fan | stoop | shop |
+| **A** | `#6a4539` | `#eee8da` | `#894934` | `#223a34` | 4 | neck | sash | fan | stoop | door |
+| **B** | `#824e3d` | `#ece4d2` | `#814432` | `#2c3d55` | 5 | bell | sash | double | step | shop |
+| **C** | `#59453e` | `#eee8da` | `#77402f` | `#254331` | 4 | spout | sash | fan | stoop | door |
+| **D** | `#925e47` | `#e9e0cb` | `#8c4c37` | `#512725` | 5 | neck | sash | double | step | door |
+| **E** | `#ad957f` | `#6c746c` | `#7f4533` | `#22313a` | 4 | stepped | sash | fan | stoop | shop |
 
 ## Where
 

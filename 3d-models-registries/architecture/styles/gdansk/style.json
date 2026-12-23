@@ -10,11 +10,11 @@
  "since": 2,
  "build": {"wall":"#d98f6a","roof":"#a8482f","trim":"#f3e6c8","rise":0.6,"kind":"lime","gable":true,"terraced":true,"cover":"tile","details":["stucco","bands","statues","hoist"]},
  "variants": [
-  {"wall":"#d98f6a","trim":"#f3e6c8","roof":"#a8482f","door":"#2f4a3c","storeys":4,"bays":3,"form":"bell","window":"sash","doorway":"arched","steps":"stoop","ground":"door"},
-  {"wall":"#8fa6a0","trim":"#f6efdc","roof":"#9c4430","door":"#5a2f28","storeys":5,"bays":2,"form":"stepped","window":"cross","doorway":"double","steps":"stoop","ground":"shop"},
-  {"wall":"#e9cf8e","trim":"#5c3b28","roof":"#b05238","door":"#2c3f5c","storeys":4,"bays":3,"form":"neck","window":"sash","doorway":"arched","steps":"stoop","ground":"door"},
-  {"wall":"#a85a48","trim":"#efe0bc","roof":"#94402c","door":"#23262b","storeys":5,"bays":2,"form":"gable","window":"cross","doorway":"double","steps":"stoop","ground":"door"},
-  {"wall":"#c3cfa8","trim":"#4a5a45","roof":"#a54b34","door":"#4a2f22","storeys":4,"bays":3,"form":"bell","window":"sash","doorway":"arched","steps":"stoop","ground":"shop"}
+  {"wall":"#d29470","trim":"#e6dabd","roof":"#a7482f","door":"#31463b","storeys":4,"bays":3,"form":"bell","window":"sash","doorway":"arched","steps":"stoop","ground":"door"},
+  {"wall":"#a9a18e","trim":"#e8dfca","roof":"#a04630","door":"#54302b","storeys":5,"bays":2,"form":"stepped","window":"cross","doorway":"double","steps":"stoop","ground":"shop"},
+  {"wall":"#dbb884","trim":"#826853","roof":"#ab4e34","door":"#2f3d54","storeys":4,"bays":3,"form":"neck","window":"sash","doorway":"arched","steps":"stoop","ground":"door"},
+  {"wall":"#b7775e","trim":"#e4d6b5","roof":"#9c442e","door":"#28292d","storeys":5,"bays":2,"form":"gable","window":"cross","doorway":"double","steps":"stoop","ground":"door"},
+  {"wall":"#c6b892","trim":"#767d66","roof":"#a54a32","door":"#473026","storeys":4,"bays":3,"form":"bell","window":"sash","doorway":"arched","steps":"stoop","ground":"shop"}
  ],
  "paints": [
   ["#d98f6a","#f3e6c8","#a8482f"],

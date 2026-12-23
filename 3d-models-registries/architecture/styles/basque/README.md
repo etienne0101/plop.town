@@ -44,11 +44,11 @@ White limewash, exposed posts painted oxblood or green, a wide low roof shared b
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#fff3dc` | `#842f29` | `#a34f31` | `#842f29` | 3 | gable | casement | arched | none | door |
-| **B** | `#ffedcf` | `#2f5a46` | `#a8583a` | `#2f5a46` | 3 | gable | casement | panel | none | shop |
-| **C** | `#fdf4e4` | `#9a3a2e` | `#9a4a30` | `#7a2f2b` | 2 | gable | casement | arched | none | arcade |
-| **D** | `#faf0dc` | `#2c4f6b` | `#b05f40` | `#2c4f6b` | 3 | gable | casement | panel | none | door |
-| **E** | `#f4e4c4` | `#6b3a2a` | `#a14c32` | `#4f3325` | 3 | gable | casement | arched | none | shop |
+| **A** | `#fef1d8` | `#7d332d` | `#a35032` | `#7a322d` | 3 | gable | casement | arched | none | door |
+| **B** | `#feedd1` | `#454f40` | `#a65537` | `#375544` | 3 | gable | casement | panel | none | shop |
+| **C** | `#fdf1dc` | `#8b3a30` | `#9e4d32` | `#73322e` | 2 | gable | casement | arched | none | arcade |
+| **D** | `#fbefd8` | `#434859` | `#ab593b` | `#344c61` | 3 | gable | casement | panel | none | door |
+| **E** | `#f8e8cb` | `#6c3a2e` | `#a24e33` | `#50352a` | 3 | gable | casement | arched | none | shop |
 
 ## Where
 
