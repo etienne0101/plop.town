@@ -306,6 +306,19 @@ export function canalDraft(c,grid,raw,t,ctx){
    if(ctx.shore(e.x,e.z)<-.05){line=end?[...line,e]:[e,...line];break}
   }
  }
+ // On a slanting bank, go on until both quays stand in the water.
+ for(const end of [0,1]){
+  const p=end?line.at(-1):line[0],q=end?line.at(-2):line[1]
+  if(!q||ctx.shore(p.x,p.z)>.03)continue
+  const t=heading(q,p)
+  for(let d=0;d<r+.7;d+=.125){
+   const e=move(p,t,d)
+   if(ctx.shore(e.x,e.z)>.03)break
+   if([r,-r].some(o=>{const side=move(e,t+Math.PI/2,o);return ctx.shore(side.x,side.z)>0}))continue
+   if(d)line=end?[...line,e]:[e,...line]
+   break
+  }
+ }
  if(pathLength(line)<.6)return {...none,error:'Slide to draw',hint:true}
  line=resample(line)
  if(line.some(p=>Math.max(Math.abs(p.x),Math.abs(p.z))>70.5))return {...none,path:line,error:'No room here'}

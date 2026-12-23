@@ -159,14 +159,16 @@ export function canalView({objects,paint,grid,camp,river,ground,put,real,plant,t
   const data=dug.image.data.fill(255),cell=span/W
   for(const run of runs){
    const ps=run.points,{half}=run.spec,r=reachOf(run.k),lip=run.spec.boats?r:r-.02,far=r+.55
+   // The works stop square where they open into other water.
+   const mouths=[[run.from!=='spring',ps[0],ps[1]],[!!run.to,ps.at(-1),ps.at(-2)]].filter(m=>m[0]).map(([,p,q])=>({p,x:p.x-q.x,z:p.z-q.z}))
    for(let i=1;i<ps.length;i++){
     const a=ps[i-1],b=ps[i],dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz
-    const first=i===1&&run.from!=='spring',last=i===ps.length-1&&run.to
+    const ends=mouths.filter(m=>distance(m.p,a)<far*1.5)
     const at=v=>(v+span/2)/cell-.5
     for(let q=Math.max(0,Math.floor(at(Math.min(a.z,b.z)-far)));q<=Math.min(W-1,Math.ceil(at(Math.max(a.z,b.z)+far)));q++)
      for(let p=Math.max(0,Math.floor(at(Math.min(a.x,b.x)-far)));p<=Math.min(W-1,Math.ceil(at(Math.max(a.x,b.x)+far)));p++){
       const x=(p+.5)*cell-span/2,z=(q+.5)*cell-span/2,t=((x-a.x)*dx+(z-a.z)*dz)/l2
-      if(first&&t<0||last&&t>1)continue
+      if(ends.some(m=>(x-m.p.x)*m.x+(z-m.p.z)*m.z>0))continue
       const u=Math.max(0,Math.min(1,t)),d=Math.hypot(x-a.x-u*dx,z-a.z-u*dz),k=2*(q*W+p)
       const e=Math.max(0,Math.min(255,Math.round(255*(.5+d-lip)))),g=Math.max(0,Math.min(255,Math.round(255*(.5+d-half))))
       if(e<data[k])data[k]=e
