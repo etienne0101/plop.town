@@ -105,6 +105,12 @@ export function facadeModules(corners,dx,dz){
   return mod
  })
 }
+// A sloped piece narrowed by k along a face that the shader then widens
+// by about 1/k: the width and roll that keep its real length and slope.
+export function narrowed(w,roll,k){
+ if(k===1)return [w,roll]
+ return [w*Math.hypot(k*Math.cos(roll),Math.sin(roll)),Math.atan2(Math.sin(roll),k*Math.cos(roll))]
+}
 export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sample=null,bases=new Map(),urban=null){
  const {cells}=camp
  const design=designFor(camp)
@@ -328,7 +334,8 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
      const b=mod.from+(a+.5)*mod.span
      // Openings keep their real width in a half module too.
      const scale=mod.span*(mod.half&&w<.5?2:1)
-     place(shape,x+dx*out+b*dz,py,z+dz*out-b*dx,angle===face?w*scale:w,t,depth,color,angle,roll)
+     const [width,slope]=angle!==face?[w,roll]:roll?narrowed(w,roll,scale):[w*scale,roll]
+     place(shape,x+dx*out+b*dz,py,z+dz*out-b*dx,width,t,depth,color,angle,slope)
     }
     const at=(shape,a,y,w,t,depth,color,out)=>put(shape,x+dx*out+a*dz,y,z+dz*out-a*dx,w,t,depth,color,face)
     const doorHere=!mod||mod.door,half=!!mod?.half
@@ -706,7 +713,10 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
     }
     box(c,top,z+.53,1.075*k,.081,.193,ivory)
     put(4,c,top+.074,z+.427,1.07*k,.359,.39,wall)
-    for(const s of [-1,1])put(0,c+s*.262*k,top+.242,z+.637,.675*k,.048,.068,ivory,0,-s*.591)
+    for(const s of [-1,1]){
+     const [w,roll]=narrowed(.675,-s*.591,k)
+     put(0,c+s*.262*k,top+.242,z+.637,w,.048,.068,ivory,0,roll)
+    }
     put(7,c,top+.122,z+.633,.184*k,.184,.203,trim)
     put(5,c,top+.148,z+.621,.125*k,.125,.072,0xb9883e)
    }

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {C,ids} from '../src/land.js'
-import {architecture,facadePaint,facadePaints,facadeModules} from '../src/architecture.js'
+import {architecture,facadePaint,facadePaints,facadeModules,narrowed} from '../src/architecture.js'
 
 const rgb=hex=>[(hex>>16&255)/255,(hex>>8&255)/255,(hex&255)/255]
 
@@ -77,5 +77,14 @@ test('manors, schools and libraries repeat their bays on a long lot',async()=>{
   const real=panes(stretched).map(p=>p[4]*stretched.length)
   assert.ok(panes(stretched).length>panes(plain).length)
   for(const w of real)assert.ok(w<=widest*1.05,`${id} window ${w.toFixed(3)} wider than ${widest}`)
+ }
+})
+
+test('sloped pieces on a facade module keep their real slope once widened',()=>{
+ assert.deepEqual(narrowed(.675,-.591,1),[.675,-.591])
+ for(const k of [.5,.667,.333])for(const roll of [-.591,.51,1.13]){
+  const [w,r]=narrowed(.675,roll,k)
+  assert.ok(Math.abs(Math.atan2(w*Math.sin(r),w*Math.cos(r)/k)-roll)<1e-9)
+  assert.ok(Math.abs(Math.hypot(w*Math.cos(r)/k,w*Math.sin(r))-.675)<1e-9)
  }
 })
