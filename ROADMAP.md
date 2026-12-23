@@ -8,6 +8,7 @@ _Regional styles, buildings, colours, materials and visual detail._
 
 - Extend workshop components to monument ornaments, gardens, harbour structures and street furniture.
 - Better neighbouring styles in the workshop for Scandinavia, Eastern Europe, Greece, Britain and the Andes.
+- Real-size bays on long shop, monument, manor and corner facades, basements and roofs. *Requested by a player.*
 - Wildflowers and young birches on Nordic turf roofs. *Later.*
 - Deep snow resting on steep thatched roofs in Japanese mountain villages. *Later.*
 - Fanlights above Georgian front doors. *Later.*
@@ -48,6 +49,8 @@ _Optional online features for saving and sharing towns._
 
 | Date | Area | Change | Commit |
 |---|---|---|---|
+| 2026-12-23 | Play and interface | Towns redraw after a graphics reset, with a reload button if the view stays stuck. *Requested by a player.* | a566369 |
+| 2026-12-23 | Architecture and look | Long plots repeat windows and doors at real size, with half bays, instead of stretching them. *Requested by a player.* | be88958 |
 | 2026-12-22 | Town life | Walkers furl their umbrellas under porches and covered galleries. | 0e7ef48 |
 | 2026-12-22 | Architecture and look | Steep thatched farmhouses in Japanese mountain villages. | ceb6107 |
 | 2026-12-22 | Play and interface | Construction menus with drawings in the style of your town, folding onto the tool you choose. *Requested by a player.* | dd89610 |
