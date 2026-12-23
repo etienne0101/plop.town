@@ -3,7 +3,7 @@ import {attachFree} from './footprints.js'
 import {contourGrid} from './contours.js'
 // Finite implementation of the construction described in the Sylves tutorial.
 // Doubled axial coordinates identify triangle midpoints across chunk seams.
-import {C,M,N,X,Y,dirs,territory,basementSite} from './land.js'
+import {C,M,N,X,Y,dirs,surfaceHeight,territory,basementSite} from './land.js'
 import {centres} from './parcels.js'
 
 const side=2.29, root=Math.sqrt(3)/2, radius=4
@@ -143,9 +143,14 @@ export function bilinear(f,u,v){
 export function raster(x,z){
  return C+Math.round(Math.max(-M,Math.min(M,x)))+N*Math.round(Math.max(-M,Math.min(M,z)))
 }
-export const sample=(field,x,z)=>{
+export const sample=(field,x,z,site)=>{
  const u=Math.max(0,Math.min(N-1.001,x+M)),v=Math.max(0,Math.min(N-1.001,z+M))
  const i=Math.floor(u)+N*Math.floor(v),a=u%1,b=v%1
+ // Portal checks need just four heights, even on a full town reload.
+ if(site){
+  const y=j=>surfaceHeight(field,site,j)
+  return (y(i)*(1-a)+y(i+1)*a)*(1-b)+(y(i+N)*(1-a)+y(i+N+1)*a)*b
+ }
  return (field[i]*(1-a)+field[i+1]*a)*(1-b)+(field[i+N]*(1-a)+field[i+N+1]*a)*b
 }
 export function townMesh(camp,legacy=false){
@@ -271,6 +276,7 @@ function assemble(camp,faces,hubs,twist,adapt){
  }
  grid.base=lots.length
  index.settle()
+ grid.surface=(x,z)=>sample(field.h,x,z,site)
  grid.wet=(x,z)=>field.water[raster(x,z)]
  grid.syncFree=(c,added)=>{const keys=attachFree(grid,c,raster,added);index.synced();return keys}
  if(camp.free)grid.syncFree(camp)

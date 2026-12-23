@@ -149,9 +149,25 @@ export function attachFree(grid,c,raster,added){
    const end=edges.get(other+e.q.id+':'+e.p.id)
    if(!end||end.b!==-1||end.s%2||!isStreet(c.cells[end.a].id))continue
    if(lots[end.a].neighbors[end.s]>=0)continue
+   // A demolished bore can end underneath an unrelated surface road.
+   const bore=c.cells[i].tunnel?i:end.a
+   const side=bore===i?s:end.s,at=mix(e.p,e.q)
+   if(grid.surface(at.x,at.z)>portalHeight(bore,side,at)+.025)continue
    l.neighbors[s]=end.a
    lots[end.a].neighbors[end.s]=i
   }
+ }
+ function portalHeight(i,side,at){
+  const p=c.cells[i].point
+  if(!p)return Infinity
+  if(Number.isFinite(p.halfRise))return p.deck+(side===0?p.halfRise:-p.halfRise)
+  // Older saves only stored the centre elevation. Follow the axis around
+  // bends, allowing the maximum climb if no second bay survives.
+  const l=lots[i],back=c.cells[l.neighbors[2-side]],span=distance(p,at)
+  if(!back?.tunnel||!back.point)return p.deck+.55*span
+  const e=l.edges[2-side],joint=mix(e.p,e.q)
+  const run=distance(p,joint)+distance(joint,back.point)
+  return run?p.deck+(p.deck-back.point.deck)*span/run:p.deck
  }
  if(added){
   for(const i of keys)grid.space.insert(i,c.cells[i])
