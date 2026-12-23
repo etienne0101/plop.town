@@ -8,7 +8,7 @@
 
 | | Building | |
 |---|---|---|
-| <img src="home.svg" width="200" alt="House"> | **House**<br>Maison<br>`home` | The common house. It takes the style of the town and grows up to seven levels.<br>Shown in: [Breton granite](../architecture.md#breton) |
+| <img src="home.svg" width="200" alt="House"> | **House**<br>Maison<br>`home` | The common house. It takes the style of the town and grows up to seven levels.<br>Shown in: [Breton granite and longères](../architecture.md#breton) |
 | <img src="manor.svg" width="200" alt="Manor"> | **Manor**<br>Manoir<br>`manor` | A large house behind its gate, with turrets, stables and a formal garden.<br>Shown in: [Limestone and slate](../architecture.md#loire)<br>[Manor house](https://en.wikipedia.org/wiki/Manor_house) |
 | <img src="castle.svg" width="200" alt="Castle"> | **Castle**<br>Château<br>`castle` | Four towers, a gallery and a courtyard. The style changes its roofs and openings.<br>Shown in: [Limestone and slate](../architecture.md#loire)<br>[Château](https://en.wikipedia.org/wiki/Ch%C3%A2teau) |
 | <img src="fortress.svg" width="200" alt="Fortress"> | **Fortress**<br>Forteresse<br>`fortress` | Ramparts, bastions, towers and gates that can be combined freely.<br>Shown in: [Castilian earth](../architecture.md#castile)<br>[Fortification](https://en.wikipedia.org/wiki/Fortification) |

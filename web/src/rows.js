@@ -24,10 +24,18 @@ export function rowCorners(ring){
  return [0,1,2,3].every(k=>out[k]&&side(k)>.38)?out:null
 }
 const turn=[[1,0],[0,1],[-1,0],[0,-1]]
+// Some plates suit small houses, others tall ones: those come up more often at
+// their own height, and still turn up now and then at the other.
+const fits=(v,c)=>!v.levels?1:(v.levels==='low')===((c?.h??1)<3)?3:1
+function draw(plate,c,r,skip=-1){
+ const weights=plate.variants.map((v,k)=>k===skip?0:fits(v,c)),sum=weights.reduce((a,b)=>a+b)
+ let left=r*sum;const k=weights.findIndex(w=>(left-=w)<0);return k<0?weights.length-1:k
+}
 // Neighbouring homes never share the same plate.
-export function plateIndex(i,grid,cells){
- const own=Math.floor(chance(i)*5),l=grid.lots[i]
- return l.neighbors.some(j=>j>=0&&j<i&&cells[j]?.id==='home'&&Math.floor(chance(j)*5)===own)?(own+1+Math.floor(chance(i,3)*3))%5:own
+export function plateIndex(i,grid,cells,plate){
+ const mixed=plate?.variants.some(v=>v.levels),pick=j=>mixed?draw(plate,cells[j],chance(j)):Math.floor(chance(j)*5),own=pick(i)
+ if(!grid.lots[i].neighbors.some(j=>j>=0&&j<i&&cells[j]?.id==='home'&&pick(j)===own))return own
+ return mixed?draw(plate,cells[i],chance(i,3),own):(own+1+Math.floor(chance(i,3)*3))%5
 }
 export const rowable=(c,ring)=>c.porch==null&&clearance(c)===0&&(!ring||!!rowCorners(ring))
 
@@ -60,19 +68,21 @@ export function rows({group,cells,grid,terrain,sample,style,camp,house,put,selec
   // One unit of the town is about six metres of a house.
   const level=Math.min(base,door+.012),tall=top-level
   const storeys=Math.max(c.h,Math.min(9,Math.round((tall/.163-3.25)/2.86)+1))
-  const p=plateIndex(i,grid,cells),v=plate.variants[p]
+  const p=plateIndex(i,grid,cells,plate),v=plate.variants[p]
   const wide=width>1.55?Math.round(width):1,bays=wide>1?Math.min(9,Math.round(v.bays*width/1.1)):width<.72?Math.max(1,v.bays-1):Math.min(3,v.bays)
   const size=wide>1?Math.round(width*6.1*2)/2:Math.min(6.9,Math.max(5.1,bays*1.85+.9)),depth=Math.max(4,Math.min(12,Math.round(deep*6.4)))
   const form=c.h>5&&['gable','gambrel','thatch','curved','cone','cross','shed','horsehead','barrel','chhatri'].includes(v.form)?'flat':v.form==='tower'&&c.h<2?'mansard':v.form
   const sides=[!taller(left),!taller(right)],rear=!taller(behind)
   const open=shop&&!shop.discreet&&street!=null,variant={...v,bays,...(open?{door:shop.color}:{}),ground:open?'shop':v.ground==='shop'?'door':v.ground,steps:storeys>c.h&&v.steps==='stoop'?'step':v.steps}
-  const options={variant,width:size,depth,reach:Math.min(10,Math.max(depth,8.6)),storeys,sides,rear,villa:alone&&c.h<=3&&!shop,...(open?{awning:shop.color}:{}),...(form!==v.form?{form}:{})}
+  // Two low homes side by side often share one long roof.
+  const party=!(c.h<2&&cells[right]?.id==='home'&&cells[right].h===c.h&&cells[right].porch==null&&chance(i,29)<.6)
+  const options={variant,...(plate.build.details.includes('gablestack')?{party}:{}),width:size,depth,reach:Math.min(10,Math.max(depth,8.6)),storeys,sides,rear,villa:alone&&c.h<=3&&!shop,...(open?{awning:shop.color}:{}),...(form!==v.form?{form}:{})}
   if(options.villa)options.form=plate.form
   select(i)
   // The outline used to point at the house and to tell it apart.
   put(-1,i,low,top)
   house({i,x:lot.x,z:lot.z,style:{id:plate.id},k:p,options,quad,level,low,top,seed:chance(i,11),tone:chance(i,17),
-   key:[plate.id,p,size,depth,storeys,+sides[0],+sides[1],+rear,+options.villa,bays,options.form??v.form,variant.steps,open?shop.color:''].join()})
+   key:[plate.id,p,size,depth,storeys,+sides[0],+sides[1],+rear,+options.villa,bays,options.form??v.form,variant.steps,open?shop.color:'',options.party===false?'long':''].join()})
   if(open)sign?.(i,dx,dz,level+2.98*(tall/(3.25+2.86*(storeys-1))),shop)
  }
  return rest

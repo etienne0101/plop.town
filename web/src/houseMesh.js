@@ -208,5 +208,5 @@ export function houseMesh(style,k,options,level){
  view.roof=code[roofs[h.cover]??'tile'];view.trim=h.trim;view.thick=.08;view.sag=0;view.fresh=true
  view.gutters=!['thatch','sod','terrace','gravel','shingle','zinc'].includes(h.cover)&&!['log'].includes(h.kind)
  draw(view,h)
- return {...view.finish(),w:h.w,D:h.D,H:h.H,R:h.R}
+ return {...view.finish(),w:h.wide,D:h.D,H:h.H,R:h.R}
 }

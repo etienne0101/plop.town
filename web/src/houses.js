@@ -120,8 +120,11 @@ const colourGLSL=`
    else if(kind==17){vec2 t=floor(at/.2),f=fract(at/.2)-.5;float ring=abs(length(f)-.3),star=abs(abs(f.x)+abs(f.y)-.42);c=mix(c,vec3(.03,.12,.3),fair*.7*max(smoothstep(.09,.04,ring),smoothstep(.07,.02,star)));c*=1.+near*.1*(bit(t)-.5);}
    else c*=1.+.11*(cloud(at*vec2(.7,.5)+seed*23.)-.5)+.07*near*(cloud(at*5.)-.5);
    // Rain marks under sills and eaves, splashes above the pavement.
+   // Fresh limewash stays bright: it is renewed before the rain can mark it.
+   float fresh=kind==2?smoothstep(.62,.8,min(vTone.r,min(vTone.g,vTone.b))):0.;
+   c=mix(c,vec3(1.24,1.23,1.19),.6*fresh);
    float streak=cloud(vec2(at.x*3.1+seed*9.,at.y*.22));
-   c*=1.-.14*smoothstep(.56,.9,streak)*(kind==2?1.:.5);
+   c*=1.-.14*smoothstep(.56,.9,streak)*(kind==2?1.-.65*fresh:.5);
    c*=1.-.2*exp(-max(0.,vPlate.z)*1.9)-.27*exp(-max(0.,vMood.y-vPlate.z)*2.1);
   }else if(kind==8||kind==9){
    c*=1.+.16*(fract(seed*7.7)-.5);

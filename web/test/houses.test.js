@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {plates} from '../../3d-models-registries/scripts/compile.mjs'
 import {houseStyles} from '../src/houseStyles.js'
 import {houseMesh} from '../src/houseMesh.js'
-import {rowCorners} from '../src/rows.js'
+import {rowCorners,plateIndex} from '../src/rows.js'
 import {openCorners} from '../src/diorama.js'
 import {shape,ids,X,Y,N} from '../src/land.js'
 import {townMesh} from '../src/mesh.js'
@@ -26,6 +26,29 @@ for(const part of [0,1,2,3])test('Every plate makes a sound mesh, near and far, 
   }
   assert.ok(sizes[1]<=sizes[0],style.id+' '+k+' is lighter from afar')
  }
+})
+test('Low Breton homes are mostly limewashed, tall ones mostly granite, and both live side by side',()=>{
+ const plate=houseStyles.breton,grid={lots:Array.from({length:2000},(_,i)=>({neighbors:[i-1,i+1<2000?i+1:-1]}))}
+ for(const h of [1,2,4]){
+  const cells=Object.fromEntries(grid.lots.map((_,i)=>[i,{id:'home',h}])),picks=grid.lots.map((_,i)=>plateIndex(i,grid,cells,plate))
+  const white=picks.filter(k=>plate.variants[k].kind==='lime').length/picks.length
+  assert.ok(h<3?white>.6&&white<.95:white>.1&&white<.5,h+' levels: '+white)
+  assert.equal(new Set(picks).size,5)
+ }
+ // Styles without a preference keep the houses they had in older saves.
+ const cells=Object.fromEntries(grid.lots.map((_,i)=>[i,{id:'home',h:2}]))
+ for(let i=0;i<200;i++)assert.equal(plateIndex(i,grid,cells,houseStyles.loire),plateIndex(i,grid,cells))
+})
+test('A longere shows a broad chimney on its gable and a lower wing',()=>{
+ const plate=houseStyles.breton,reach=(m,x0,x1)=>{let z=0;for(let i=0;i<m.position.length;i+=4)if(m.position[i]>=x0*1000&&m.position[i]<=x1*1000)z=Math.max(z,m.position[i+2]);return z/1000}
+ for(const level of [0,1,2]){
+  const m=houseMesh(plate,0,{width:14,depth:6,storeys:1,villa:true},level)
+  assert.equal(m.w,14)
+  assert.ok(reach(m,0,1)>m.H+m.R+1,'the chimney stands clear of the ridge')
+  assert.ok(reach(m,11.5,14)<m.H+m.R-.5,'the wing stays below the house')
+ }
+ const long=houseMesh(plate,0,{width:6.5,depth:8,storeys:1,sides:[true,false],party:false},1)
+ assert.ok(reach(long,5.5,6.5)<long.H+long.R+.3,'two low homes share one roof')
 })
 test('Corner plots keep four walls or stay a garden',()=>{
  const square=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]]

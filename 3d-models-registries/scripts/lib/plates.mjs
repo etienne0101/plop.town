@@ -8,7 +8,7 @@ const noise=(...v)=>{const s=Math.sin(v.reduce((a,x,i)=>a+x*(12.9898+i*41.37),4.
 const W=2000,grass=0xa9bd7c,pavement=0xd9d0bd,road=0xbcb4a6,leaf=0x7f9a56
 const garden=s=>s.build.details.includes('garden')?4.4:['thatch','red','prairie','westcoast','cabin','okinawa','cottage','alpine'].includes(s.id)?2.4:0
 export function terrace(style,fine=0){
- let x=0;const row=style.variants.map((_,k)=>{const h=house(style,k,{x,fine});x+=h.w;return h})
+ let x=0;const gables=style.build.details.includes('gablestack'),row=style.variants.map((_,k)=>{const h=house(style,k,{x,fine,...(gables?{sides:[k===0,k===4]}:{})});x+=h.w;return h})
  return {row,W:x,top:Math.max(...row.map(h=>h.H+h.R+(h.across||h.R?1.2:1.9)+(h.roof==='tower'?1.4:0))),front:garden(style)}
 }
 // A tree, a passer-by: flat silhouettes turned to the camera.
@@ -87,18 +87,27 @@ export function closeup(style,k=style.build.details.includes('garden')?2:0){
 }
 // The cut runs from the street to the yard through the first house.
 export function section(style,k=style.build.details.includes('garden')?2:0){
- const h=house(style,k,{fine:1}),D=h.D,F=garden(style),a=-F-3.4,b=D+7,tall=h.H+h.R+2.2,k1=(W-40)/(b-a),low=1.5,H=Math.round((tall+low)*k1),s=new Sheet(W,H),X=y=>20+(y-a)*k1,Z=z=>(tall-z)*k1
+ const h=house(style,k,{fine:1}),D=h.D,F=garden(style),a=-F-3.4,b=D+7,tall=h.H+h.R+(h.ends?2.7:2.2),k1=(W-40)/(b-a),low=1.5,H=Math.round((tall+low)*k1),s=new Sheet(W,H),X=y=>20+(y-a)*k1,Z=z=>(tall-z)*k1
  const cut=mix(ink,0x7a4a3c,.35),P=p=>p.map(([y,z])=>[X(y),Z(z)]),poly=(p,fill,o={})=>s.poly(P(p),{fill,w:1.4,...o}),line=(p,o={})=>s.line(P(p),{w:1.2,...o}),rect=(y0,z0,y1,z1,fill,o)=>poly([[y0,z0],[y1,z0],[y1,z1],[y0,z1]],fill,o)
  const {H:e,R,roof:form,floors}=h,m=D/2,o=h.overhang
  const line2=form==='mansard'||form==='tower'?[[0,e],[1,e+R*.76],[m,e+R],[D-1,e+R*.76],[D,e]]:h.across?[[0,e],[0,e+R],[D,e+R],[D,e]]:form==='shed'?[[-o,e],[D,e+R]]:['flat','parapet','crenel','crest','chhatri'].includes(form)?[[0,e],[D,e]]:form==='barrel'?[[0,e],[0,e+h.w*.36],[D,e+h.w*.36],[D,e]]:form==='cone'?[[.6,e],[3.6,e+4.4],[6.6,e],[8.2,e+2.6],[9.8,e]]:form==='flared'?[[-o*2,e-.1],[.5,e+.45],[m,e+R],[D-.5,e+.45],[D+o*2,e-.1]]:[[-o,e-o*.5],[m,e+R],[D+o,e-o*.5]]
  const rooms=mix(paper,0xf0dcb8,.35),attic=mix(paper,h.color,.14)
  rect(a,-low,b,0,mix(0xb59a78,paper,.35),{stroke:null});for(let i=0;i<70;i++){const y=a+(b-a)*noise(i,3),z=-.15-1.2*noise(i,5);line([[y,z],[y+.22,z-.16]],{stroke:mix(0xb59a78,ink,.35),w:1.1})}
+ // Beyond the cut stands the gable, with its flue from the hearth to the stack.
+ const q=Math.min(1.1,Math.max(.68,D*.125)),stackTop=e+R+(h.has('raking')?1.25:1.45),mason=h.has('granitestack')?h.surround:h.wall,masonry=mix(mason,paper,.1)
+ if(h.ends){
+  if(h.has('raking'))poly([[-o-.05,e-.2],[-o-.05,e+.2],[m-q-.4,e+R+.28-R/m*(q+.4)],[m-q-.1,e+R+.5-R/m*q],[m-q,e+R+.9-R/m*q],[m-q*.93,stackTop],[m+q*.93,stackTop],[m+q,e+R+.9-R/m*q],[m+q+.1,e+R+.5-R/m*q],[m+q+.4,e+R+.28-R/m*(q+.4)],[D+o+.05,e+.2],[D+o+.05,e-.2]],masonry)
+  else poly([[m-q,e+R*.7],[m-q*.93,stackTop],[m+q*.93,stackTop],[m+q,e+R*.7]],masonry)
+  rect(m-q-.08,stackTop,m+q+.08,stackTop+.14,h.has('granitestack')?masonry:0x73767a);for(const u of [-.45,.15])rect(m+u,stackTop+.14,m+u+.3,stackTop+.58,0xb9694a)
+ }
  poly([[0,e],...line2.filter(([y])=>y>=-2),[D,e]],attic,{stroke:null})
+ if(h.ends)poly([[m-q*1.15,e],[m+q*1.15,e],[m+q,e+R-R/m*q],[m,e+R],[m-q,e+R-R/m*q]],masonry,{w:.9})
  if(h.villa!==true&&!['okinawa','hanok','savanna','greek'].includes(style.id))rect(.25,-1.35,D*.6,-.2,mix(rooms,ink,.2))
  // Rooms, floors and what people do in them.
  const spine=D*.55
  floors.forEach(([z0,z1],f)=>{
   rect(.3,z0,D-.3,z1,f%2?mix(rooms,0xdfe6e0,.4):rooms,{stroke:null})
+  if(h.ends){rect(m-q*1.15,z0,m+q*1.15,z1-.2,masonry,{w:.9});if(!f){const y=m-q*.35;rect(y-.62,z0,y+.62,z0+1.25,mix(ink,0x5a3a2c,.3),{w:.9});rect(y-.85,z0+1.25,y+.85,z0+1.5,h.surround,{w:.9});for(const [u,t,c] of [[-.2,.42,0xd9602f],[.12,.55,0xe8963c],[-.02,.3,0xf4cf6a]])poly([[y+u-.13,z0+.12],[y+u+.13,z0+.12],[y+u+.02,z0+.12+t]],c,{stroke:null});rect(y-.36,z0+.03,y+.36,z0+.13,0x5b3d28,{w:.7})}}
   rect(0,z0-.22,D,z0,cut,{w:.8});rect(spine-.07,z0,spine+.07,z1-.22,mix(cut,paper,.35),{w:.8});rect(spine-.09,z0,spine+.09,z0+2.05,mix(rooms,h.door,.55),{w:.9})
   const chair=(y,c)=>{rect(y,z0+.42,y+.45,z0+.5,c);line([[y+.03,z0],[y+.03,z0+.95]],{w:2});line([[y+.42,z0],[y+.42,z0+.45]],{w:2})}
   if(f===0&&h.v.ground==='shop'){rect(.6,z0,2.6,z0+.95,0x9a6a48);for(let i=0;i<4;i++)rect(3.4+i*.55,z0+.4+(i%2)*.5,3.85+i*.55,z0+.75+(i%2)*.5,[0xc8604a,0xd9a24a,0x8fae6a,0x6f8fa8][i],{w:.8});rect(3.3,z0+1.9,spine-.4,z0+2,timberColor)}

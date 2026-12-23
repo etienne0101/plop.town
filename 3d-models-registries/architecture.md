@@ -12,7 +12,7 @@ Every style and every region of Plop Town on one page: 68 styles, 679 regions, 4
 |---|---|---|---|
 | <a href="#paris"><img src="architecture/styles/paris/front.svg" width="220" alt=""></a> | **[Haussmannian](#paris)**<br>Haussmannien | bands, pediments, keystones, dormers | Paris, Hauts-de-Seine, Seine-Saint-Denis, Val-de-Marne |
 | <a href="#loire"><img src="architecture/styles/loire/front.svg" width="220" alt=""></a> | **[Limestone and slate](#loire)**<br>Tuffeau et ardoise | quoins, dormers, keystones, cornice | French Guiana, Ardennes, Meuse, Meurthe-et-Moselle, Moselle and 54 more |
-| <a href="#breton"><img src="architecture/styles/breton/front.svg" width="220" alt=""></a> | **[Breton granite](#breton)**<br>Granit breton | quoins, chimneys, dormers, shutters | Ourense, Pontevedra, Scottish Borders, Northumberland, Dumfries and Galloway and 39 more |
+| <a href="#breton"><img src="architecture/styles/breton/front.svg" width="220" alt=""></a> | **[Breton granite and longères](#breton)**<br>Granit et longères bretonnes | chimneys, gablestack, dressed, quoins | Ourense, Pontevedra, Scottish Borders, Northumberland, Dumfries and Galloway and 39 more |
 | <a href="#normand"><img src="architecture/styles/normand/front.svg" width="220" alt=""></a> | **[Norman timber frame](#normand)**<br>Pans de bois normands | frame, jetty, dormers, chimneys | Manche, Calvados, Eure, Seine-Maritime, Orne |
 | <a href="#alsace"><img src="architecture/styles/alsace/front.svg" width="220" alt=""></a> | **[Alsatian timber frame](#alsace)**<br>Colombages alsaciens | frame, jetty, dormers, oriel | Bas-Rhin, Haut-Rhin |
 | <a href="#basque"><img src="architecture/styles/basque/front.svg" width="220" alt=""></a> | **[Basque house](#basque)**<br>Maison basque | frame, shutters, balcony, lintel | Pyrénées-Atlantiques, Navarre, Gipuzkoa, Biscay, Álava |
@@ -135,23 +135,23 @@ White tuffeau limestone from the banks of the Loire, blue slate roofs, tall dorm
 
 <a id="breton"></a>
 
-### Breton granite
+### Breton granite and white longères
 
-*Breton granite · Granit breton* · `breton`
+*Breton granite and longères · Granit et longères bretonnes* · `breton`
 
-Granite walls, narrow openings framed in larger blocks, steep slate roofs between two gable chimneys and blue or green shutters. Coastal houses are often whitewashed.
+Two ways of building stand side by side. Longères and small houses are limewashed, with granite only at the corners and around the openings, and a gable that climbs above the slates into a broad chimney. Taller town houses keep their granite walls. Steep slate roofs, stone dormers with pointed tops and blue or green shutters belong to both.
 
-![Breton granite, street front](architecture/styles/breton/front.svg)
+![Breton granite and white longères, street front](architecture/styles/breton/front.svg)
 
-[Fiche](architecture/styles/breton/README.md) · [PDF plate](architecture/styles/breton/plate.pdf) · [GeoJSON map](architecture/styles/breton/breton.geojson) · [Yard side](architecture/styles/breton/back.svg) · [Roofs](architecture/styles/breton/roof.svg) · [From the roof](architecture/styles/breton/above.svg) · [Close-up](architecture/styles/breton/closeup.svg) · [Section](architecture/styles/breton/section.svg) · [Details](architecture/styles/breton/details.svg) · [Longère](architecture/styles/breton/house.svg)
+[Fiche](architecture/styles/breton/README.md) · [PDF plate](architecture/styles/breton/plate.pdf) · [GeoJSON map](architecture/styles/breton/breton.geojson) · [Yard side](architecture/styles/breton/back.svg) · [Roofs](architecture/styles/breton/roof.svg) · [From the roof](architecture/styles/breton/above.svg) · [Close-up](architecture/styles/breton/closeup.svg) · [Section](architecture/styles/breton/section.svg) · [Details](architecture/styles/breton/details.svg) · [White longère](architecture/styles/breton/house.svg)
 
 | | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **A** | `#dbd4c3` | `#435b64` | `#384452` | `#29598f` | 2 | eaves | casement | panel | none | door |
-| **B** | `#c0b29a` | `#4d605a` | `#3f4855` | `#326954` | 2 | eaves | casement | dutch | none | shop |
-| **C** | `#e1dacc` | `#2c5989` | `#3e4958` | `#29598f` | 1 | eaves | casement | panel | none | door |
-| **D** | `#bab1a2` | `#6b4e49` | `#38414f` | `#744d42` | 2 | eaves | casement | dutch | none | door |
-| **E** | `#b5ae9f` | `#355772` | `#3a4654` | `#445d62` | 2 | eaves | casement | panel | none | shop |
+| **A** | `#f6f2e8` lime | `#2b62a8` | `#3f4957` | `#2a5b9c` | 1 | eaves | casement | dutch | none | door |
+| **B** | `#c3b69f` | `#4d605a` | `#3f4855` | `#326954` | 2 | eaves | casement | dutch | none | shop |
+| **C** | `#f0eadc` lime | `#2d475d` | `#434c59` | `#26415a` | 1 | eaves | casement | arched | none | door |
+| **D** | `#b9afa0` | `#355772` | `#38414f` | `#445d62` | 2 | eaves | casement | arched | none | door |
+| **E** | `#efe9dd` lime | `#5f8a8c` | `#3a4654` | `#4d7578` | 2 | eaves | casement | panel | none | shop |
 
 **Where:** Ourense, Pontevedra, Scottish Borders, Northumberland, Dumfries and Galloway, Limavady Borough Council, Borough of Coleraine, Moyle District Council, Clackmannanshire, Stirling, Falkirk, West Lothian, Midlothian, East Lothian, North Tyneside, South Ayrshire, North Ayrshire, Inverclyde, Renfrewshire, West Dunbartonshire, Argyll and Bute, Highland, Moray, Aberdeenshire, Angus, Perth and Kinross, Fife, A Coruña, Lugo, Asturias, Morbihan, Finistère, Côtes-d'Armor, Ille-et-Vilaine, Outer Hebrides, Orkney Islands, Shetland Islands, North Lanarkshire, East Dunbartonshire, East Renfrewshire and 4 more on the map.
 
@@ -285,7 +285,7 @@ A masonry base for the animals, storeys of squared logs above, a wide shallow ro
 
 **Where:** Province of Aosta, Switzerland, Verbano-Cusio-Ossola, Sondrio, South Tyrol, Liechtenstein, Hautes-Alpes, Savoie, Haute-Savoie, Belluno, Andorra, Doubs, Jura, Trentino, Isère.
 
-**Also offered there:** [Bavarian farmhouse](#bavaria), [Breton granite](#breton).
+**Also offered there:** [Bavarian farmhouse](#bavaria), [Breton granite and longères](#breton).
 
 **References:** [Chalet](https://en.wikipedia.org/wiki/Chalet) · [Chalets in Switzerland](https://commons.wikimedia.org/wiki/Category:Chalets_in_Switzerland) · [Chalets](https://commons.wikimedia.org/wiki/Category:Chalets)
 
@@ -1559,7 +1559,7 @@ Four and five storeys of honey or grey sandstone, shared stairs, large sash wind
 
 **Where:** City of Edinburgh, Aberdeen City, Dundee City, Glasgow City.
 
-**Also offered there:** [Breton granite](#breton), [Georgian brick](#england).
+**Also offered there:** [Breton granite and longères](#breton), [Georgian brick](#england).
 
 **References:** [New Town, Edinburgh](https://en.wikipedia.org/wiki/New_Town%2C_Edinburgh) · [Facades in the United Kingdom](https://commons.wikimedia.org/wiki/Category:Facades_in_the_United_Kingdom)
 
@@ -1878,7 +1878,7 @@ Each region has a default style, other styles that suit it, a climate and its tr
 ### Andorra
 
 - **Architecture:** [Alpine chalet](#alpine)
-- **Also:** [Bavarian farmhouse](#bavaria), [Breton granite](#breton)
+- **Also:** [Bavarian farmhouse](#bavaria), [Breton granite and longères](#breton)
 - **Climate:** [Temperate forest](#climate-temperate)
 - **Vegetation:** oak, beech, maple, lime, chestnut
 
@@ -2240,16 +2240,16 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | Corrèze `FR-19` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Corse-du-Sud `FR-2A` | [Ochre plaster and clay tile](#provence) | [Tuscan stone](#tuscan), [Andalusian house](#south) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Côte-d’Or `FR-21` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Côtes-d'Armor `FR-22` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Côtes-d'Armor `FR-22` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Creuse `FR-23` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Deux-Sèvres `FR-79` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Dordogne `FR-24` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Doubs `FR-25` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Doubs `FR-25` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite and longères](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Drôme `FR-26` | [Ochre plaster and clay tile](#provence) | [Tuscan stone](#tuscan), [Andalusian house](#south) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Essonne `FR-91` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Eure `FR-27` | [Norman timber frame](#normand) | [Haussmannian](#paris), [Limestone and slate](#loire) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Eure-et-Loir `FR-28` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Finistère `FR-29` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Finistère `FR-29` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | French Guiana `FR-GF` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Tropical rainforest](#climate-rainforest) | fig tree, mahogany, rubber |
 | Gard `FR-30` | [Ochre plaster and clay tile](#provence) | [Tuscan stone](#tuscan), [Andalusian house](#south) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Gers `FR-32` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
@@ -2261,17 +2261,17 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | Haute-Loire `FR-43` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Haute-Marne `FR-52` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Haute-Saône `FR-70` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Haute-Savoie `FR-74` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Haute-Savoie `FR-74` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite and longères](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Haute-Vienne `FR-87` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Hautes-Alpes `FR-05` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Hautes-Alpes `FR-05` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite and longères](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Hautes-Pyrénées `FR-65` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Hauts-de-Seine `FR-92` | [Haussmannian](#paris) | [Limestone and slate](#loire), [Flemish gable](#flamand) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Hérault `FR-34` | [Ochre plaster and clay tile](#provence) | [Tuscan stone](#tuscan), [Andalusian house](#south) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
-| Ille-et-Vilaine `FR-35` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Ille-et-Vilaine `FR-35` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Indre `FR-36` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Indre-et-Loire `FR-37` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Isère `FR-38` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Jura `FR-39` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Isère `FR-38` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite and longères](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Jura `FR-39` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite and longères](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Landes `FR-40` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Loir-et-Cher `FR-41` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Loire `FR-42` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
@@ -2288,7 +2288,7 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | Mayotte `FR-YT` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Wooded savanna](#climate-savanna) | thorn acacia, acacia, baobab |
 | Meurthe-et-Moselle `FR-54` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Meuse `FR-55` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Morbihan `FR-56` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Morbihan `FR-56` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Moselle `FR-57` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Nièvre `FR-58` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Nord `FR-59` | [Flemish gable](#flamand) | [Northern brick](#brique), [Haussmannian](#paris) | [Temperate forest](#climate-temperate) | oak, beech, maple |
@@ -2303,7 +2303,7 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | Rhône `FR-69` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Saône-et-Loire `FR-71` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Sarthe `FR-72` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Savoie `FR-73` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Savoie `FR-73` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite and longères](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Seine-et-Marne `FR-77` | [Limestone and slate](#loire) | [Norman timber frame](#normand), [Ochre plaster and clay tile](#provence) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Seine-Maritime `FR-76` | [Norman timber frame](#normand) | [Haussmannian](#paris), [Limestone and slate](#loire) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Seine-Saint-Denis `FR-93` | [Haussmannian](#paris) | [Limestone and slate](#loire), [Flemish gable](#flamand) | [Temperate forest](#climate-temperate) | oak, beech, maple |
@@ -2499,7 +2499,7 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | Avellino `IT-AV` | [Tuscan stone](#tuscan) | [Po Valley farmhouse](#po), [Ligurian facade](#ligure) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Bari `IT-BA` | [Apulian limewash](#apulia) | [Ochre plaster and clay tile](#provence), [Alpine chalet](#alpine) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Barletta-Andria-Trani `IT-BT` | [Apulian limewash](#apulia) | [Ochre plaster and clay tile](#provence), [Alpine chalet](#alpine) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
-| Belluno `IT-BL` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Belluno `IT-BL` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite and longères](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Benevento `IT-BN` | [Tuscan stone](#tuscan) | [Po Valley farmhouse](#po), [Ligurian facade](#ligure) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Bergamo `IT-BG` | [Po Valley farmhouse](#po) | [Tuscan stone](#tuscan), [Alpine chalet](#alpine) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Biella `IT-BI` | [Tuscan stone](#tuscan) | [Po Valley farmhouse](#po), [Ligurian facade](#ligure) | [Temperate forest](#climate-temperate) | oak, beech, maple |
@@ -2565,7 +2565,7 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | Pistoia `IT-PT` | [Tuscan stone](#tuscan) | [Po Valley farmhouse](#po), [Ligurian facade](#ligure) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Pordenone `IT-PN` | [Tuscan stone](#tuscan) | [Po Valley farmhouse](#po), [Ligurian facade](#ligure) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Prato `IT-PO` | [Tuscan stone](#tuscan) | [Po Valley farmhouse](#po), [Ligurian facade](#ligure) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
-| Province of Aosta `IT-AO` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Province of Aosta `IT-AO` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite and longères](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Province of Campobasso `IT-CB` | [Tuscan stone](#tuscan) | [Po Valley farmhouse](#po), [Ligurian facade](#ligure) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Province of Isernia `IT-IS` | [Tuscan stone](#tuscan) | [Po Valley farmhouse](#po), [Ligurian facade](#ligure) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Province of Lecce `IT-LE` | [Apulian limewash](#apulia) | [Ochre plaster and clay tile](#provence), [Alpine chalet](#alpine) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
@@ -2584,18 +2584,18 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | Sassari `IT-SS` | [Tuscan stone](#tuscan) | [Po Valley farmhouse](#po), [Ligurian facade](#ligure) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Savona `IT-SV` | [Ligurian facade](#ligure) | [Ochre plaster and clay tile](#provence), [Alpine chalet](#alpine) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Siena `IT-SI` | [Tuscan stone](#tuscan) | [Po Valley farmhouse](#po), [Ligurian facade](#ligure) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
-| Sondrio `IT-SO` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| South Tyrol `IT-BZ` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Sondrio `IT-SO` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite and longères](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| South Tyrol `IT-BZ` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite and longères](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Taranto `IT-TA` | [Apulian limewash](#apulia) | [Ochre plaster and clay tile](#provence), [Alpine chalet](#alpine) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Teramo `IT-TE` | [Tuscan stone](#tuscan) | [Po Valley farmhouse](#po), [Ligurian facade](#ligure) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
-| Trentino `IT-TN` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Trentino `IT-TN` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite and longères](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Treviso `IT-TV` | [Po Valley farmhouse](#po) | [Tuscan stone](#tuscan), [Alpine chalet](#alpine) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Trieste `IT-TS` | [Tuscan stone](#tuscan) | [Po Valley farmhouse](#po), [Ligurian facade](#ligure) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Turin `IT-TO` | [Po Valley farmhouse](#po) | [Tuscan stone](#tuscan), [Alpine chalet](#alpine) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Udine `IT-UD` | [Tuscan stone](#tuscan) | [Po Valley farmhouse](#po), [Ligurian facade](#ligure) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Varese `IT-VA` | [Po Valley farmhouse](#po) | [Tuscan stone](#tuscan), [Alpine chalet](#alpine) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Venice `IT-VE` | [Po Valley farmhouse](#po) | [Tuscan stone](#tuscan), [Alpine chalet](#alpine) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Verbano-Cusio-Ossola `IT-VB` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Verbano-Cusio-Ossola `IT-VB` | [Alpine chalet](#alpine) | [Bavarian farmhouse](#bavaria), [Breton granite and longères](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Vercelli `IT-VC` | [Tuscan stone](#tuscan) | [Po Valley farmhouse](#po), [Ligurian facade](#ligure) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Verona `IT-VR` | [Po Valley farmhouse](#po) | [Tuscan stone](#tuscan), [Alpine chalet](#alpine) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Vibo Valentia `IT-VV` | [Tuscan stone](#tuscan) | [Po Valley farmhouse](#po), [Ligurian facade](#ligure) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
@@ -2661,7 +2661,7 @@ Each region has a default style, other styles that suit it, a climate and its tr
 ### Liechtenstein
 
 - **Architecture:** [Alpine chalet](#alpine)
-- **Also:** [Bavarian farmhouse](#bavaria), [Breton granite](#breton)
+- **Also:** [Bavarian farmhouse](#bavaria), [Breton granite and longères](#breton)
 - **Climate:** [Temperate forest](#climate-temperate)
 - **Vegetation:** oak, beech, maple, lime, chestnut
 
@@ -2955,16 +2955,16 @@ Each region has a default style, other styles that suit it, a climate and its tr
 
 | Region | Architecture | Also | Climate | Vegetation |
 |---|---|---|---|---|
-| A Coruña `ES-C` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| A Coruña `ES-C` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Álava `ES-VI` | [Basque house](#basque) | [Catalan farmhouse](#catalan), [Castilian earth](#castile) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Albacete `ES-AB` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Alicante `ES-A` | [Ochre plaster and clay tile](#provence) | [Tuscan stone](#tuscan), [Andalusian house](#south) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Almería `ES-AL` | [Andalusian house](#south) | [Castilian earth](#castile), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
-| Asturias `ES-O` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Asturias `ES-O` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Ávila `ES-AV` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Badajoz `ES-BA` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Balearic Islands `ES-PM` | [Ochre plaster and clay tile](#provence) | [Tuscan stone](#tuscan), [Andalusian house](#south) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
-| Barcelona `ES-B` | [Catalan farmhouse](#catalan) | [Breton granite](#breton), [Basque house](#basque) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
+| Barcelona `ES-B` | [Catalan farmhouse](#catalan) | [Breton granite and longères](#breton), [Basque house](#basque) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Biscay `ES-BI` | [Basque house](#basque) | [Catalan farmhouse](#catalan), [Castilian earth](#castile) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Burgos `ES-BU` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Cáceres `ES-CC` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
@@ -2976,7 +2976,7 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | Córdoba `ES-CO` | [Andalusian house](#south) | [Castilian earth](#castile), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Cuenca `ES-CU` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Gipuzkoa `ES-SS` | [Basque house](#basque) | [Catalan farmhouse](#catalan), [Castilian earth](#castile) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Girona `ES-GI` | [Catalan farmhouse](#catalan) | [Breton granite](#breton), [Basque house](#basque) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
+| Girona `ES-GI` | [Catalan farmhouse](#catalan) | [Breton granite and longères](#breton), [Basque house](#basque) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Granada `ES-GR` | [Andalusian house](#south) | [Castilian earth](#castile), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Guadalajara `ES-GU` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Huelva `ES-H` | [Andalusian house](#south) | [Castilian earth](#castile), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
@@ -2985,22 +2985,22 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | La Rioja `ES-LO` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Las Palmas `ES-GC` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan) | [Hot desert](#climate-desert) | creosote, acacia, ghaf tree |
 | León `ES-LE` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Lleida `ES-L` | [Catalan farmhouse](#catalan) | [Breton granite](#breton), [Basque house](#basque) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
-| Lugo `ES-LU` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Lleida `ES-L` | [Catalan farmhouse](#catalan) | [Breton granite and longères](#breton), [Basque house](#basque) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
+| Lugo `ES-LU` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Madrid `ES-M` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Málaga `ES-MA` | [Andalusian house](#south) | [Castilian earth](#castile), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Melilla `ES-ML` | [Andalusian house](#south) | [Castilian earth](#castile), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Murcia `ES-MU` | [Ochre plaster and clay tile](#provence) | [Tuscan stone](#tuscan), [Andalusian house](#south) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Navarre `ES-NA` | [Basque house](#basque) | [Catalan farmhouse](#catalan), [Castilian earth](#castile) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Ourense `ES-OR` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
+| Ourense `ES-OR` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Palencia `ES-P` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
-| Pontevedra `ES-PO` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
+| Pontevedra `ES-PO` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Salamanca `ES-SA` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Santa Cruz de Tenerife `ES-TF` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan) | [Hot desert](#climate-desert) | creosote, acacia, ghaf tree |
 | Segovia `ES-SG` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Seville `ES-SE` | [Andalusian house](#south) | [Castilian earth](#castile), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Soria `ES-SO` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
-| Tarragona `ES-T` | [Catalan farmhouse](#catalan) | [Breton granite](#breton), [Basque house](#basque) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
+| Tarragona `ES-T` | [Catalan farmhouse](#catalan) | [Breton granite and longères](#breton), [Basque house](#basque) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Teruel `ES-TE` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Toledo `ES-TO` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Valencia `ES-V` | [Ochre plaster and clay tile](#provence) | [Tuscan stone](#tuscan), [Andalusian house](#south) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
@@ -3069,7 +3069,7 @@ Each region has a default style, other styles that suit it, a climate and its tr
 ### Switzerland
 
 - **Architecture:** [Alpine chalet](#alpine)
-- **Also:** [Bavarian farmhouse](#bavaria), [Breton granite](#breton)
+- **Also:** [Bavarian farmhouse](#bavaria), [Breton granite and longères](#breton)
 - **Climate:** [Temperate forest](#climate-temperate)
 - **Vegetation:** oak, beech, maple, lime, chestnut
 
@@ -3137,15 +3137,15 @@ Each region has a default style, other styles that suit it, a climate and its tr
 
 | Region | Architecture | Also | Climate | Vegetation |
 |---|---|---|---|---|
-| Aberdeen City `GB-ABE` | [Scottish stone tenement](#edinburgh) | [Breton granite](#breton), [Georgian brick](#england) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| Aberdeenshire `GB-ABD` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| Angus `GB-ANS` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Aberdeen City `GB-ABE` | [Scottish stone tenement](#edinburgh) | [Breton granite and longères](#breton), [Georgian brick](#england) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Aberdeenshire `GB-ABD` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Angus `GB-ANS` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Antrim `GB-ANT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Ards `GB-ARD` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Argyll and Bute `GB-AGB` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Argyll and Bute `GB-AGB` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Armagh City and District Council `GB-ARM` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Ballymena Borough `GB-BLA` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Ballymoney `GB-BLY` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Ballymoney `GB-BLY` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Banbridge `GB-BNB` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Barnsley `GB-BNS` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Bath and North East Somerset `GB-BAS` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
@@ -3155,7 +3155,7 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | Blackpool `GB-BPL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Bolton `GB-BOL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Borough of Bedford `GB-BDF` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Borough of Coleraine `GB-CLR` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Borough of Coleraine `GB-CLR` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Bournemouth `GB-BMH` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Bracknell Forest `GB-BRC` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Bradford `GB-BRD` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
@@ -3176,7 +3176,7 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | Cheshire West and Chester `GB-CHW` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | City of Bristol `GB-BST` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | City of Derby `GB-DER` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| City of Edinburgh `GB-EDH` | [Scottish stone tenement](#edinburgh) | [Breton granite](#breton), [Georgian brick](#england) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| City of Edinburgh `GB-EDH` | [Scottish stone tenement](#edinburgh) | [Breton granite and longères](#breton), [Georgian brick](#england) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | City of Kingston upon Hull `GB-KHL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | City of Leicester `GB-LCE` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | City of London `GB-LND` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
@@ -3190,7 +3190,7 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | City of Westminster `GB-WSM` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | City of Wolverhampton `GB-WLV` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | City of York `GB-YOR` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Clackmannanshire `GB-CLK` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Clackmannanshire `GB-CLK` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Conwy County Borough `GB-CWY` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Cookstown District Council `GB-CKT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Cornwall `GB-CON` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
@@ -3207,24 +3207,24 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | Dorset `GB-DOR` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Down District Council `GB-DOW` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Dudley `GB-DUD` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Dumfries and Galloway `GB-DGY` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| Dundee City `GB-DND` | [Scottish stone tenement](#edinburgh) | [Breton granite](#breton), [Georgian brick](#england) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Dumfries and Galloway `GB-DGY` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Dundee City `GB-DND` | [Scottish stone tenement](#edinburgh) | [Breton granite and longères](#breton), [Georgian brick](#england) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Dungannon and South Tyrone Borough Council `GB-DGN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| East Ayrshire `GB-EAY` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| East Dunbartonshire `GB-EDU` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| East Lothian `GB-ELN` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| East Renfrewshire `GB-ERW` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| East Ayrshire `GB-EAY` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| East Dunbartonshire `GB-EDU` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| East Lothian `GB-ELN` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| East Renfrewshire `GB-ERW` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | East Riding of Yorkshire `GB-ERY` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | East Sussex `GB-ESX` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Essex `GB-ESS` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Falkirk `GB-FAL` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Falkirk `GB-FAL` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Fermanagh District Council `GB-FER` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Fife `GB-FIF` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Fife `GB-FIF` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Flintshire `GB-FLN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Gateshead `GB-GAT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | GB-BGW `GB-BGW` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | GB-POW `GB-POW` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Glasgow City `GB-GLG` | [Scottish stone tenement](#edinburgh) | [Breton granite](#breton), [Georgian brick](#england) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Glasgow City `GB-GLG` | [Scottish stone tenement](#edinburgh) | [Breton granite and longères](#breton), [Georgian brick](#england) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Gloucestershire `GB-GLS` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Gwynedd `GB-GWN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Halton `GB-HAL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
@@ -3232,8 +3232,8 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | Hartlepool `GB-HPL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Herefordshire `GB-HEF` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Hertfordshire `GB-HRT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Highland `GB-HLD` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| Inverclyde `GB-IVC` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Highland `GB-HLD` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Inverclyde `GB-IVC` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Isle of Anglesey `GB-AGY` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Isle of Wight `GB-IOW` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Kent `GB-KEN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
@@ -3243,7 +3243,7 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | Larne Borough Council `GB-LRN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Leeds `GB-LDS` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Leicestershire `GB-LEC` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Limavady Borough Council `GB-LMV` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Limavady Borough Council `GB-LMV` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Lincolnshire `GB-LIN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Lisburn `GB-LSB` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Liverpool `GB-LIV` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
@@ -3281,38 +3281,38 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | Medway `GB-MDW` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Merthyr Tydfil County Borough `GB-MTY` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Middlesbrough `GB-MDB` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Midlothian `GB-MLN` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Midlothian `GB-MLN` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Monmouthshire `GB-MON` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Moray `GB-MRY` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| Moyle District Council `GB-MYL` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Moray `GB-MRY` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Moyle District Council `GB-MYL` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Neath Port Talbot `GB-NTL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Newcastle upon Tyne `GB-NET` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Newcastle upon Tyne `GB-NET` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Newport `GB-NWP` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Newry and Mourne `GB-NYM` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Newtownabbey Borough Council `GB-NTA` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Norfolk `GB-NFK` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| North Ayrshire `GB-NAY` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| North Ayrshire `GB-NAY` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | North Down `GB-NDN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | North East Lincolnshire `GB-NEL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| North Lanarkshire `GB-NLK` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| North Lanarkshire `GB-NLK` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | North Lincolnshire `GB-NLN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | North Somerset `GB-NSM` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| North Tyneside `GB-NTY` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| North Tyneside `GB-NTY` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | North Yorkshire `GB-NYK` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Northamptonshire `GB-NTH` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Northumberland `GB-NBL` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Northumberland `GB-NBL` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Nottinghamshire `GB-NTT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Oldham `GB-OLD` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Omagh District Council `GB-OMH` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Orkney Islands `GB-ORK` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| Outer Hebrides `GB-ELS` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Orkney Islands `GB-ORK` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Outer Hebrides `GB-ELS` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Oxfordshire `GB-OXF` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Pembrokeshire `GB-PEM` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Perth and Kinross `GB-PKN` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Perth and Kinross `GB-PKN` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Poole `GB-POL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Reading `GB-RDG` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Redcar and Cleveland `GB-RCC` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Renfrewshire `GB-RFW` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Renfrewshire `GB-RFW` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Rhondda Cynon Taf `GB-RCT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Rochdale `GB-RCH` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Rotherham `GB-ROT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
@@ -3322,22 +3322,22 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | Rutland `GB-RUT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Salford `GB-SLF` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Sandwell `GB-SAW` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Scottish Borders `GB-SCB` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Scottish Borders `GB-SCB` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Sefton `GB-SFT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Sheffield `GB-SHF` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Shetland Islands `GB-ZET` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Shetland Islands `GB-ZET` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Shropshire `GB-SHR` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Slough `GB-SLG` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Solihull `GB-SOL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Somerset `GB-SOM` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| South Ayrshire `GB-SAY` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| South Ayrshire `GB-SAY` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | South Gloucestershire `GB-SGC` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| South Lanarkshire `GB-SLK` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| South Lanarkshire `GB-SLK` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | South Tyneside `GB-STY` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Southend-on-Sea `GB-SOS` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | St Helens `GB-SHN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Staffordshire `GB-STS` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Stirling `GB-STG` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Stirling `GB-STG` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Stockport `GB-SKP` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Stockton-on-Tees `GB-STT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Strabane `GB-STB` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
@@ -3358,8 +3358,8 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | Warrington `GB-WRT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Warwickshire `GB-WAR` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | West Berkshire `GB-WBK` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| West Dunbartonshire `GB-WDU` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| West Lothian `GB-WLN` | [Breton granite](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| West Dunbartonshire `GB-WDU` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| West Lothian `GB-WLN` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | West Sussex `GB-WSX` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Wigan `GB-WGN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Wiltshire `GB-WIL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |

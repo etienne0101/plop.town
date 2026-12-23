@@ -63,9 +63,11 @@ export function check(style){
  need(style.text?.length>40,'text is too short')
  need(style.variants?.length===5,'exactly five variants')
  for(const v of style.variants??[])for(const k of ['wall','trim','roof','door'])need(colour.test(v[k]),`variant ${k} is not a colour`)
+ const kinds=['ashlar','stone','brick','board','log','frame','lime','balcony','quebec']
+ for(const v of style.variants??[]){need(!v.kind||kinds.includes(v.kind),'unknown variant kind');need(!v.levels||['low','tall'].includes(v.levels),'variant levels is low or tall');need(!v.details||Array.isArray(v.details),'variant details is a list')}
  for(const p of style.paints??[])need(p.length>1&&p.every(c=>colour.test(c)),'paint is [wall, trim, roof?]')
  for(const k of ['wall','roof','trim'])need(colour.test(style.build?.[k]),`build.${k} is not a colour`)
- need(['ashlar','stone','brick','board','log','frame','lime','balcony','quebec'].includes(style.build?.kind),'unknown build.kind')
+ need(kinds.includes(style.build?.kind),'unknown build.kind')
  for(const c of style.where.cities)need(c.km>0&&c.km<=60&&Math.abs(c.lon)<=180&&Math.abs(c.lat)<=85,`city ${c.name} is out of range`)
  return bad
 }

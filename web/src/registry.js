@@ -4,7 +4,7 @@
 export const palette={
  paris:{name:"Haussmannien",wall:0xdecbb0,roof:0x465469,trim:0x344345,rise:0.42,kind:"ashlar",gable:false,terraced:true},
  loire:{name:"Tuffeau et ardoise",wall:0xe9d8b3,roof:0x435365,trim:0x52675d,rise:0.46,kind:"stone",gable:false},
- breton:{name:"Granit breton",wall:0xb7ad99,roof:0x374452,trim:0x305775,rise:0.48,kind:"stone",gable:true},
+ breton:{name:"Granit et longères bretonnes",wall:0xb7ad99,roof:0x374452,trim:0x305775,rise:0.54,kind:"stone",gable:true},
  normand:{name:"Pans de bois normands",wall:0xedddbb,roof:0x535759,trim:0x57382e,rise:0.51,kind:"frame",gable:false,terraced:true,turned:[0,1,0,0,0]},
  alsace:{name:"Colombages alsaciens",wall:0xf2c68a,roof:0xad5236,trim:0x59352a,rise:0.56,kind:"frame",gable:true,terraced:true,turned:[1,0,1,1,0]},
  basque:{name:"Maison basque",wall:0xffedcf,roof:0xa34f31,trim:0x842f29,rise:0.32,kind:"frame",gable:true},

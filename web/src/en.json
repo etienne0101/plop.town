@@ -494,7 +494,6 @@
  "Parc naturel": "Nature park",
  "Réserve naturelle": "Nature reserve",
  "Tuffeau et ardoise": "Limestone and slate",
- "Granit breton": "Breton granite",
  "Pans de bois normands": "Norman timber frame",
  "Colombages alsaciens": "Alsatian timber frame",
  "Maison basque": "Basque house",
@@ -1055,5 +1054,6 @@
  "Petit canal d’irrigation": "Small irrigation canal",
  "Petit canal navigable": "Small navigable canal",
  "Canal navigable moyen": "Medium navigable canal",
- "Grand canal navigable": "Large navigable canal"
+ "Grand canal navigable": "Large navigable canal",
+ "Granit et longères bretonnes": "Breton granite and longères"
 }
