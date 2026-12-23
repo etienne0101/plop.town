@@ -357,6 +357,37 @@
       "by": "player",
       "text": "Streets of any kind join in clean bends and crossings, and a stroke that does not fit is offered a nearby way.",
       "fr": "Toutes les rues se raccordent en virages et carrefours nets, et un tracé impossible reçoit une proposition voisine."
+    },
+    {
+      "id": "context-recovery",
+      "category": "play",
+      "status": "done",
+      "done": "2026-12-23",
+      "commit": "a566369",
+      "asked": "2026-12-23",
+      "by": "player",
+      "text": "Towns redraw after a graphics reset, with a reload button if the view stays stuck.",
+      "fr": "Les villes se redessinent après une réinitialisation graphique, avec un bouton pour recharger si l’affichage reste bloqué."
+    },
+    {
+      "id": "long-facades",
+      "category": "look",
+      "status": "done",
+      "done": "2026-12-23",
+      "commit": "be88958",
+      "asked": "2026-12-22",
+      "by": "player",
+      "text": "Long plots repeat windows and doors at real size, with half bays, instead of stretching them.",
+      "fr": "Les parcelles allongées répètent fenêtres et portes à leur vraie taille, avec des demi-travées, au lieu de les étirer."
+    },
+    {
+      "id": "long-facades-more",
+      "category": "look",
+      "status": "todo",
+      "asked": "2026-12-22",
+      "by": "player",
+      "text": "Real-size bays on long shop, monument, manor and corner facades, basements and roofs.",
+      "fr": "Des travées à vraie taille aussi pour les longues façades de commerces, monuments, manoirs et angles, les soubassements et les toits."
     }
   ]
 }
