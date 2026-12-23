@@ -1,21 +1,23 @@
 import {corners,distance,heading,mix,move,simplify,overlaps} from './stroke.js'
-import {X,Y} from './land.js'
+import {X,Y,N,M} from './land.js'
 import {centre} from './footprints.js'
 
 // Ditches and canals a player digs. One rule: water only runs down. A
 // waterway takes the level of the river, lake or canal it starts from, cuts
 // into rises, follows the ground down, and steps through a lock where boats
-// must pass. Out of reach of any water, a spring feeds its upper end.
+// must pass. Out of reach of any water, a spring feeds its upper end. The sea
+// feeds nothing: it only receives, at its own level. Where the coast is low, a
+// navigable canal lets it in and lies still.
 //
 // Sizes are town units, 12.5 m each. `half` is half the width of the water,
 // `side` the quay or verge beside it, `free` the height of that edge above the
 // water, `cut` and `fill` how far the works may leave the natural ground.
 export const waterways={
- ditch:{half:.09,side:.17,free:.05,fill:0,cut:.36,turn:.3,depth:.25,pace:.75},
- leat:{half:.16,side:.17,free:.07,fill:.03,cut:.45,turn:.5,depth:.4,pace:.6},
- smallCanal:{half:.34,side:.27,free:.1,fill:.16,cut:.65,turn:.9,depth:.62,pace:.26,boats:true},
- canal:{half:.56,side:.36,free:.13,fill:.2,cut:.8,turn:1.4,depth:.8,pace:.24,boats:true},
- grandCanal:{half:.92,side:.48,free:.16,fill:.24,cut:.95,turn:2,depth:1,pace:.22,boats:true}
+ ditch:{half:.09,side:.17,free:.05,fill:0,cut:.2,turn:.3,depth:.25,pace:.75},
+ leat:{half:.16,side:.17,free:.07,fill:.03,cut:.28,turn:.5,depth:.4,pace:.6},
+ smallCanal:{half:.34,side:.27,free:.1,fill:.12,cut:.42,turn:.9,depth:.62,pace:.26,boats:true},
+ canal:{half:.56,side:.36,free:.13,fill:.15,cut:.5,turn:1.4,depth:.8,pace:.24,boats:true},
+ grandCanal:{half:.92,side:.48,free:.16,fill:.18,cut:.58,turn:2,depth:1,pace:.22,boats:true}
 }
 export const isWaterway=id=>Object.hasOwn(waterways,id)
 export const navigable=id=>!!waterways[id]?.boats
@@ -140,11 +142,11 @@ function survey(ps,kind,ground){
 // Water levels from the upper end down. `from` is the level supplied there,
 // `to` the level of the water it runs into, if any.
 export function descend(kind,want,from,to){
- const {fill,cut,boats}=waterways[kind],n=want.length,level=new Float64Array(n),bad=[],locks=[]
+ const {fill,cut,boats}=waterways[kind],n=want.length,level=new Float64Array(n),bad=[],deep=new Set(),locks=[]
  const high=Float64Array.from(want,v=>v+fill),floor=to??-Infinity
  const room=Math.max(1,Math.ceil(chamber(kind)*1.7/step))
  // Leave space for the last lock before the river or the lower canal.
- if(to!=null)for(let i=Math.max(0,n-1-room);i<n;i++)high[i]=Math.min(high[i],Math.max(to,high[i]-9))
+ if(boats&&to!=null)for(let i=Math.max(0,n-1-room);i<n;i++)high[i]=Math.min(high[i],Math.max(to,high[i]-9))
  const ahead=(i,L)=>{
   // One step for the next stretch: as low as the coming ground asks, as long
   // as the cutting stays within reason.
@@ -166,15 +168,16 @@ export function descend(kind,want,from,to){
    }
   }else if(i)L=Math.max(floor,Math.min(L-.0006,high[i]))
   level[i]=L
-  if(want[i]-L>cut||high[i]<L-(boats?.34:.06))bad.push(i)
+  if(want[i]-L>cut){bad.push(i);deep.add(i)}
+  else if(high[i]<L-(boats?.14:.06))bad.push(i)
  }
  if(!boats){
   // Ease the bed without ever letting it climb.
   const near=level.slice()
-  for(let pass=0;pass<2;pass++)for(let i=1;i<n-1;i++)near[i]=Math.min(near[i-1],Math.max(near[i+1],(near[i-1]+2*level[i]+near[i+1])/4),high[i])
+  for(let pass=0;pass<2;pass++)for(let i=1;i<n-1;i++)near[i]=Math.min(near[i-1],Math.max(floor,Math.min(high[i],Math.max(near[i+1],(near[i-1]+2*level[i]+near[i+1])/4))))
   level.set(near)
  }
- return {level,bad,locks}
+ return {level,bad,deep,locks}
 }
 
 // The water a point can draw from: the survey first, then other waterways.
@@ -182,26 +185,31 @@ function supply(p,ctx,skip){
  if(ctx.shore(p.x,p.z)<=.03)return {type:ctx.wild?.(p.x,p.z)??'river',level:ctx.top(p.x,p.z)}
  for(const run of ctx.runs??[]){
   if(run.key===skip)continue
-  for(let i=0;i<run.points.length;i++)if(distance(run.points[i],p)<step*.8)return {type:'canal',level:run.level[i],run}
+  // A canal level with the sea carries sea water.
+  for(let i=0;i<run.points.length;i++)if(distance(run.points[i],p)<step*.8)return {type:run.still?'sea':'canal',level:run.level[i],run}
  }
  return null
 }
+// How far the ground may stand above the sea for a canal to stay at its level.
+const seaCut=k=>waterways[k].cut*.35
 // One waterway with its levels, its points listed from upstream to downstream.
 export function solve({key,k,points:ps},ctx){
- const {want,across}=survey(ps,k,ctx.ground),n=ps.length,a=supply(ps[0],ctx,key),b=supply(ps[n-1],ctx,key)
+ const {want,across}=survey(ps,k,ctx.ground),n=ps.length,a=supply(ps[0],ctx,key),b=supply(ps[n-1],ctx,key),salt=s=>s?.type==='sea',sea=salt(a)?a:salt(b)?b:null
  const tries=[]
  const attempt=(flip,from,to)=>{
   const w=flip?want.slice().reverse():want,r=descend(k,w,from?.level,to?.level)
   tries.push({...r,flip,from,to,score:r.bad.length+(from||to?0:.5)})
  }
  // A supplied end feeds the canal as long as the ground lets it. Failing
- // that, the water comes from the free end and runs into the river.
- if(a&&b)attempt(b.level>a.level,b.level>a.level?b:a,b.level>a.level?a:b)
+ // that, the water comes from the free end and runs into the river. The sea
+ // is always the lower end.
+ if(a&&b){const up=salt(a)!==salt(b)?salt(a):b.level>a.level;attempt(up,up?b:a,up?a:b)}
+ else if(sea)attempt(!!a,waterways[k].boats&&want.every(v=>v-sea.level<=seaCut(k))?{type:'basin',level:sea.level}:null,sea)
  else if(a||b){attempt(!a,a??b,null);attempt(!!a,null,a??b)}
  else{const up=want[n-1]>want[0];attempt(up,null,null);attempt(!up,null,null)}
  const best=tries.reduce((p,q)=>q.score<p.score?q:p)
  const points=best.flip?ps.slice().reverse():ps
- const bad=best.bad.slice();if(best.flip)across.reverse()
+ const bad=best.bad.slice(),from=best.from?.type??'spring';if(best.flip)across.reverse()
  across.forEach((v,i)=>{if(v>.85&&!bad.includes(i))bad.push(i)})
  const s=new Float64Array(n);for(let i=1;i<n;i++)s[i]=s[i-1]+distance(points[i-1],points[i])
  // Height of the quay or of the lip of the ditch. A lock chamber keeps the
@@ -213,7 +221,7 @@ export function solve({key,k,points:ps},ctx){
    brink[i]=Math.max(brink[i],lock.from+free-(lock.from-lock.to)*Math.max(0,(s[i]-s[lock.i]-long)/.45))
   lock.length=Math.min(long,s[n-1]-s[lock.i]-.05)
  }
- return {key,k,points,s,level:best.level,brink,bad,locks:best.locks,from:best.from?.type??'spring',to:best.to?.type??null,
+ return {key,k,points,s,level:best.level,brink,bad,deep:best.deep,locks:best.locks,from,still:from==='basin'||from==='sea',free:from==='spring'||from==='basin',to:best.to?.type??null,
   source:best.from?.run,mouth:best.to?.run,spec:waterways[k]}
 }
 export function waterworks(c,ctx){
@@ -323,8 +331,25 @@ export function canalDraft(c,grid,raw,t,ctx){
  line=resample(line)
  if(line.some(p=>Math.max(Math.abs(p.x),Math.abs(p.z))>70.5))return {...none,path:line,error:'No room here'}
  if(tightest(line)<spec.half*1.05)return {...none,path:line,error:'Bend too tight'}
- const key=nextKey(c),run=solve({key,k:id,points:line},ctx),good=[],bad=[],every=2
- let error='',obstacle=''
+ const key=nextKey(c),good=[],bad=[],every=2
+ let run=solve({key,k:id,points:line},ctx),error='',obstacle='',reason=''
+ // Where the ground refuses, dig as far as the water can go.
+ if(run.bad.length&&(run.free||!run.to)){
+  const n=line.length,end=supply(line[n-1],ctx,key)&&!supply(line[0],ctx,key),deep=run.bad.some(i=>run.deep.has(i))
+  for(let k=23;k>3;k--){
+   const m=Math.round(n*k/24)
+   if(m<9)break
+   const part=end?line.slice(-m):line.slice(0,m),short=solve({key,k:id,points:part},ctx)
+   if(short.bad.length)continue
+   const left=end?line.slice(0,n-m+1):line.slice(m-1)
+   for(let i=every;i<left.length;i+=every){
+    const p=left[i-every],q=left[i],t=heading(p,q)+Math.PI/2
+    bad.push([move(p,t,-r),move(q,t,-r),move(q,t,r),move(p,t,r)])
+   }
+   line=part;run=short;reason=deep?'Stops where the ground is too high':'Stops before the steep slope'
+   break
+  }
+ }
  const refused=new Set(run.bad.map(i=>Math.floor(i/every)))
  const at=(i,o)=>{const ps=run.points,a=heading(ps[Math.max(0,i-1)],ps[Math.min(ps.length-1,i+1)])+Math.PI/2;return move(ps[i],a,o)}
  for(let i=0,j=0;i<run.points.length-1;i+=every,j++){
@@ -336,14 +361,25 @@ export function canalDraft(c,grid,raw,t,ctx){
    if(!across){clash='full';obstacle=o.road?'Street in way':o.cell.id==='wall'?'Wall in way':['pasture','garden'].includes(o.cell.id)?'Field in way':'Building in way'}
    return false
   })
-  if(clash){bad.push(q);error||=clash==='steep'?'Water cannot climb here':''}
+  if(clash){bad.push(q);error||=clash==='steep'?refusal(run):''}
   else good.push(q)
  }
  if(obstacle)error=obstacle
  for(let i=0;i<line.length&&!error;i++)for(let j=i+Math.ceil(4*r/step);j<line.length;j++)if(distance(line[i],line[j])<2*r){error='No room here';break}
  if(Object.keys(c.canals??{}).length>=waterwayLimit)error='No room here'
- return {path:run.points,good,bad,remove:new Set(),patch:{},error,run,count:Math.max(1,Math.ceil(run.s.at(-1))),
+ return {path:run.points,good,bad,remove:new Set(),patch:{},error,reason,run,profile:profile(run,ctx.ground),count:Math.max(1,Math.ceil(run.s.at(-1))),
   canal:{key,value:{k:id,p:flat(line)}},feed:run.from,locks:run.locks.length}
+}
+// Why the ground says no, and what to try instead.
+function refusal(run){
+ const end=run.s.at(-1)
+ if(run.to==='sea'&&run.bad.every(i=>run.s[i]>end-3||run.from==='sea'&&run.s[i]<3))return 'Cliff on this shore: start from a beach'
+ return run.bad.some(i=>run.deep.has(i))?'Water cannot climb here':run.spec.boats?'Too steep for locks: try a ditch':'Too steep'
+}
+// The canal seen from the side: ground and water from the upper end down.
+export function profile(run,ground,n=48){
+ const last=run.points.length-1
+ return Array.from({length:n+1},(_,k)=>{const i=Math.round(last*k/n),j=Math.round(last*(k-1)/n),p=run.points[i];return {s:run.s[i]/run.s[last],ground:ground(p.x,p.z),water:run.level[i],lock:run.locks.some(l=>l.i>=j&&l.i<i)}})
 }
 export const nextKey=c=>String(Math.max(0,...Object.keys(c.canals??{}).map(Number))+1)
 
@@ -358,12 +394,15 @@ export function fillIn(c,key){
  return true
 }
 
-// Fields within this distance of the water give a richer harvest.
+// Fields within this distance of fresh water give a richer harvest. Boats let
+// the sea into a canal that reaches it. A ditch only runs out into it.
 export const irrigationReach=4
+const onSea=(c,p)=>c.field?.ground?.[Math.round(Math.max(-M,Math.min(M,p.x))+M)+N*Math.round(Math.max(-M,Math.min(M,p.z))+M)]===9
+const brackish=(c,run)=>{const a=onSea(c,run.points[0]),b=onSea(c,run.points.at(-1));return navigable(run.k)?a||b:a&&b}
 export const irrigated=(c,p)=>{
  const table=waterTable(c)
  if(!table?.runs.length)return false
- for(const run of table.runs)for(let i=0;i<run.points.length;i+=2)if(distance(run.points[i],p)<irrigationReach)return true
+ for(const run of table.runs)if(!(run.salt??=brackish(c,run)))for(let i=0;i<run.points.length;i+=2)if(distance(run.points[i],p)<irrigationReach)return true
  return false
 }
 export const irrigatedLots=(c,lots)=>!c.canals?0:lots.reduce((n,i)=>{

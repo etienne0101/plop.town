@@ -7,21 +7,23 @@ import {draft,commitFree} from '../src/drawing.js'
 import {edits} from '../src/history.js'
 import {district,portionsPerLot} from '../src/provisions.js'
 import {riverbed} from '../src/rivers.js'
+import {sidePaths} from '../src/sideView.js'
 import {validShores} from '../src/shores.js'
 import {canalDraft,dig,fillIn,waterworks,waterTable,waterBridges,archway,validCanals,waterways,reachOf,navigable,irrigated} from '../src/waterways.js'
 
 const pt=(x,z)=>({x,z})
 const stroke=(...ps)=>ps.flatMap((p,i)=>i?Array.from({length:21},(_,k)=>pt(ps[i-1].x+(p.x-ps[i-1].x)*k/20,ps[i-1].z+(p.z-ps[i-1].z)*k/20)):[])
-// A town on a plane that falls towards the east, with or without a river.
-function town({fall=0,river=false}={}){
- const h=Float32Array.from(ids,i=>100-fall*X(i)*S),water=Uint8Array.from(ids,i=>+(river&&X(i)>=20&&X(i)<=23))
- const field={h,water,cover:new Uint8Array(N*N),ground:new Uint8Array(N*N)},game=initial()
+// A town on a plane that falls towards the east, with or without a river, or
+// down to the sea in the east. `plain` is the height of the ground instead.
+function town({fall=0,river=false,sea=false,plain=x=>100-fall*x*S}={}){
+ const h=Float32Array.from(ids,i=>sea&&X(i)>=20?0:plain(X(i))),water=Uint8Array.from(ids,i=>+(sea?X(i)>=20:river&&X(i)>=20&&X(i)<=23))
+ const field={h,water,cover:new Uint8Array(N*N),ground:Uint8Array.from(water,v=>sea&&v?9:0)},game=initial()
  const c={name:'Water',style:'loire',center:[2,47],site:shape(field,game.rules),field,stock:Array(5).fill(5000),pop:6,gridVersion:3,cells:{}}
  game.camps=[c]
- const base=h[c.site.anchor],bed=riverbed(field,base),ground=(x,z)=>bed.bank((100-fall*x*S-base)/S,x,z)
- const ctx={ground,shore:bed.shore,top:bed.top,runs:[]},grid=townMesh(c);grid.syncFree(c)
+ const base=h[c.site.anchor],bed=riverbed(field,base),ground=(x,z)=>bed.bank(((sea&&x>=20?0:plain(x))-base)/S,x,z)
+ const ctx={ground,shore:bed.shore,top:bed.top,wild:bed.wild,runs:[]},grid=townMesh(c);grid.syncFree(c)
  const plan=(k,...ps)=>canalDraft(c,grid,stroke(...ps),{id:k},{...ctx,runs:waterworks(c,ctx)})
- return {c,game,grid,ctx,ground,plan,build(k,...ps){const d=plan(k,...ps);assert.equal(d.error,'',k);dig(c,d);return d}}
+ return {c,game,grid,ctx,base,ground,plan,build(k,...ps){const d=plan(k,...ps);assert.equal(d.error,'',k);dig(c,d);return d}}
 }
 const falls=run=>run.level.every((v,i)=>!i||v<=run.level[i-1]+1e-6)
 
@@ -51,6 +53,42 @@ test('A canal draws from the river it touches, and a branch from the canal',()=>
  assert.equal(branch.feed,'canal')
  const [main,side]=waterworks(t.c,t.ctx)
  assert.ok(side.level[0]<=main.level[0]+1e-6&&falls(side))
+})
+test('The sea feeds nothing: water runs down to it',()=>{
+ const t=town({sea:true,plain:x=>Math.max(1,(20-x)*.6)}),metres=v=>v*S+t.base
+ for(const k of Object.keys(waterways))for(const ps of [[pt(21.5,0),pt(2,0)],[pt(2,0),pt(21.5,0)]]){
+  const d=t.plan(k,...ps),L=d.run.level
+  assert.equal(d.error,'',k);assert.equal(d.feed,'spring');assert.equal(d.run.to,'sea');assert.ok(falls(d.run),k)
+  assert.ok(Math.abs(metres(L.at(-1)))<.1,k+' ends level with the sea')
+  assert.ok(metres(L[0])>4,k+' starts on the hill');assert.ok(Math.min(...L)*S+t.base>-.1,k+' stays above the sea')
+  // The water keeps close to the ground all the way, never at its foot.
+  for(const [i,p] of d.run.points.entries()){
+   const depth=t.ground(p.x,p.z)-L[i]
+   assert.ok(depth<waterways[k].cut+waterways[k].free+.02&&depth>-.3,k+' '+depth)
+  }
+ }
+})
+test('A low coast lets the sea in, level and still',()=>{
+ const t=town({sea:true,plain:()=>2}),d=t.build('canal',pt(21.5,0),pt(6,0))
+ assert.equal(d.feed,'basin');assert.ok(d.run.still&&!d.locks)
+ assert.ok(d.run.level.every(v=>Math.abs(v*S+t.base)<.1))
+ assert.ok(!irrigated(t.c,pt(10,1)),'sea water does not help the fields')
+ // Fresh water cannot come out of it either.
+ const ditch=t.plan('ditch',pt(10,0),pt(10,12))
+ assert.equal(ditch.error,'');assert.equal(ditch.feed,'spring');assert.ok(ditch.run.points[0].z>ditch.run.points.at(-1).z)
+ fillIn(t.c,'1');t.build('ditch',pt(21.5,0),pt(6,0));assert.ok(irrigated(t.c,pt(10,1)))
+})
+test('A canal stops where the ground refuses, and a cliff is named',()=>{
+ const wall=town({sea:true,plain:x=>x<4?60:Math.max(1,(20-x)*.35)}),d=wall.plan('canal',pt(21.5,0),pt(-6,0))
+ assert.equal(d.error,'');assert.match(d.reason,/^Stops/);assert.ok(d.bad.length&&d.good.length)
+ assert.ok(Math.min(...d.run.points.map(p=>p.x))>2&&d.run.to==='sea')
+ const cliff=town({sea:true,plain:()=>30}).plan('canal',pt(21.5,0),pt(2,0))
+ assert.match(cliff.error,/^Cliff/)
+})
+test('The side view shows locks as steps and both altitudes',()=>{
+ const t=town({fall:.05}),d=t.plan('canal',pt(-12,0),pt(12,0)),{ground,water}=sidePaths(d.profile,v=>v*S+t.base)
+ assert.equal(d.profile.length,49);assert.ok(d.profile[0].water>d.profile.at(-1).water)
+ assert.equal(water.split('H').length-1,d.locks);assert.ok(!/NaN|undefined/.test(ground+water))
 })
 test('Quays and banks of a river are never left behind on a slanting shore',()=>{
  const t=town({river:true}),d=t.plan('grandCanal',pt(2,-12),pt(21,6)),ps=d.run.points,end=d.run.from==='river'?0:ps.length-1

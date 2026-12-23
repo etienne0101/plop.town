@@ -1,5 +1,6 @@
 import {canalView} from './canals.js'
 import {canalDraft,isWaterway} from './waterways.js'
+import {sideView} from './sideView.js'
 import {borders,contact} from './plotFit.js'
 import {drawApron,shore} from './shoreBuilding.js'
 import {draft,farmAccess,detached,setback} from './drawing.js'
@@ -167,6 +168,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  controls.mouseButtons={LEFT:T.MOUSE.PAN,MIDDLE:T.MOUSE.PAN,RIGHT:T.MOUSE.ROTATE}
  const source=field.h.map((v,i)=>((mask[i]?average(field.h,i)*.68+v*.32:v)-field.h[anchor])/12.5)
  const river=riverbed(field,field.h[anchor])
+ const asMetres=v=>v*12.5+field.h[anchor]
  const relief=preview?{}:escarpments(source,field,mask,scape)
  river.settle(source)
  // The natural ground, then the same with the humps of canal bridges.
@@ -2205,7 +2207,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   if(ghosts.children.length)resetPlan()
   paint.hover.set(-1,-1,-1,-1);paint.cursor.z=0
   if(isStreet(t.id))t={...t,blocked:excluded??=neighbours(camp,play.game.camps).blocked}
-  const d=isWaterway(t.id)?canalDraft(camp,grid,raw,t,{ground:terra,shore:river.shore,top:river.top,runs:canals?.runs}):draft(play.game,camp,grid,raw,t,sample,anchor)
+  const d=isWaterway(t.id)?canalDraft(camp,grid,raw,t,{ground:terra,shore:river.shore,top:river.top,wild:river.wild,runs:canals?.runs}):draft(play.game,camp,grid,raw,t,sample,anchor)
   if(d.canal){
    d.quote=t.quote({count:d.count,error:d.error})
    d.error=d.quote.error
@@ -2214,7 +2216,12 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   if(error)play?.resourceHint?.(error)
   const message=d.offshore?'Build within 50 m of the shore':d.hint||'canal' in d&&!error?.startsWith('Il manque')?error:error?(error.startsWith('Il manque')?'Need more supplies':['Too steep','Too narrow','Bridges too close','On water'].includes(error)?error:error.startsWith('Gardes requis')?'Guards needed':d.obstacle??'No room here'):d.work?.kind?({stone:'Stone bridge',wood:'Wooden bridge',double:'Double bridge'})[d.work.kind]:d.under?'Tunnel?':d.reason
   const idle=raw.length===1&&!strokeState&&!pins.length
-  status.textContent=idle&&error&&!d.hint&&!d.offshore?'':(message?label(message)+'  ':'')+(d.quote?t.price(d.quote):'')+(d.canal&&!error?' · '+label(d.feed==='spring'?'Fed by a spring':d.feed==='canal'?'Fed by the canal':d.feed==='river'?'Fed by the river':'Fed by the lake')+(d.locks?' · '+d.locks+' '+label(d.locks>1?'locks':'lock'):''):'')
+  status.textContent=idle&&error&&!d.hint&&!d.offshore?'':(message?label(message)+'  ':'')+(d.quote?t.price(d.quote):'')+(d.canal&&!error?' · '+label(d.run.still?'Level with the sea':d.feed==='spring'?'Fed by a spring':d.feed==='canal'?'Fed by the canal':d.feed==='river'?'Fed by the river':'Fed by the lake')+(d.locks?' · '+d.locks+' '+label(d.locks>1?'locks':'lock'):''):'')
+  if(d.profile&&!error){
+   // Upstream stands on the side where the player sees it.
+   const a=d.run.points[0],b=d.run.points.at(-1),e=camera.matrixWorld.elements
+   status.append(sideView(d.profile,asMetres,(b.x-a.x)*e[0]+(b.z-a.z)*e[2]<0))
+  }
   status.classList.toggle('invalid',!!error&&!d.hint)
   if(d.work?.patch&&!error){
    active=-1;target=ghost
@@ -2251,7 +2258,9 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   const t={...tool(),alt:e.altKey}
   const box=canvas.getBoundingClientRect(),y=e.clientY-box.top
   status.style.left=Math.max(106,Math.min(box.width-106,e.clientX-box.left))+'px'
-  status.style.top=(y<130?y+46:y-(s.touch?82:58))+'px'
+  // Canals show their side view above the pointer: leave it some room.
+  const tall=isWaterway(t.id)?58:0
+  status.style.top=(y<130+tall?y+46:y-tall-(s.touch?82:58))+'px'
   status.style.bottom='auto'
   if(s.touch)t.magnet=Math.min(1.9,28*8/(canvas.clientHeight*camera.zoom))
   if(t.id!==s.id){refresh();return}

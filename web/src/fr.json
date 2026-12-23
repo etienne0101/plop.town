@@ -508,6 +508,11 @@
  "Field in way": "Un champ gêne",
  "Reach the far bank": "Va jusqu’à l’autre rive",
  "{w} m wide": "{w} m de large",
- "Water runs downhill. Locks step over the slopes.": "L’eau descend toujours. Les écluses franchissent les pentes.",
+ "Water always runs down, as far as the sea. Locks step over the slopes.": "L’eau descend toujours, jusqu’à la mer. Les écluses franchissent les pentes.",
+ "Level with the sea": "Au niveau de la mer",
+ "Cliff on this shore: start from a beach": "Falaise sur cette côte : pars d’une plage",
+ "Too steep for locks: try a ditch": "Trop raide pour des écluses : essaie une rigole",
+ "Stops where the ground is too high": "S’arrête là où le terrain est trop haut",
+ "Stops before the steep slope": "S’arrête avant la pente trop raide",
  "Fields within 50 m yield a quarter more.": "Les champs à moins de 50 m donnent un quart de récolte en plus."
 }

@@ -160,7 +160,7 @@ export function canalView({objects,paint,grid,camp,river,ground,put,real,plant,t
   for(const run of runs){
    const ps=run.points,{half}=run.spec,r=reachOf(run.k),lip=run.spec.boats?r:r-.02,far=r+.55
    // The works stop square where they open into other water.
-   const mouths=[[run.from!=='spring',ps[0],ps[1]],[!!run.to,ps.at(-1),ps.at(-2)]].filter(m=>m[0]).map(([,p,q])=>({p,x:p.x-q.x,z:p.z-q.z}))
+   const mouths=[[!run.free,ps[0],ps[1]],[!!run.to,ps.at(-1),ps.at(-2)]].filter(m=>m[0]).map(([,p,q])=>({p,x:p.x-q.x,z:p.z-q.z}))
    for(let i=1;i<ps.length;i++){
     const a=ps[i-1],b=ps[i],dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz
     const ends=mouths.filter(m=>distance(m.p,a)<far*1.5)
@@ -214,7 +214,7 @@ export function canalView({objects,paint,grid,camp,river,ground,put,real,plant,t
   }
   const turnAt=(i,from,to,L,Tq,base)=>{for(let k=0;k<7;k++){const a=from+(to-from)*k/7;add(ps[i],a,L,Tq,base+(k-7)*.12,i,true)}}
   const first=dir(0),last=dir(n-1)
-  if(run.from==='spring')turnAt(0,first+Math.PI,first+side*Math.PI/2+(side<0?2*Math.PI:0),level[0],brink[0],0)
+  if(run.free)turnAt(0,first+Math.PI,first+side*Math.PI/2+(side<0?2*Math.PI:0),level[0],brink[0],0)
   for(let i=0;i<n;i++)add(ps[i],dir(i)+side*Math.PI/2,level[i],brink[i],s[i],i)
   if(!run.to)for(let k=1;k<=7;k++)add(ps[n-1],last+side*Math.PI/2*(1-k/7),level[n-1],brink[n-1],s[n-1]+k*.12,n-1,true)
   return out
@@ -260,7 +260,7 @@ export function canalView({objects,paint,grid,camp,river,ground,put,real,plant,t
     }
    }
    // The nose of a quay standing in the river.
-   for(const [q,open,way] of [[list[0],run.from!=='spring',-1],[list.at(-1),!!run.to,1]]){
+   for(const [q,open,way] of [[list[0],!run.free,-1],[list.at(-1),!!run.to,1]]){
     if(!open||!spec.boats)continue
     const e=q.at(half-.018),f=q.at(r+.045),n=[way*g*q.nz,0,-way*g*q.nx],y=q.T+.014
     quad([[e.x,q.L-.12,e.z],[f.x,q.L-.12,f.z],[f.x,y+.008,f.z],[e.x,y,e.z]],[n,n,n,n],[T3,T3,T3,T3],[[0,-.12,wallCode],[side,-.12,wallCode],[side,q.T-q.L,wallCode],[0,q.T-q.L,wallCode]])
@@ -275,7 +275,7 @@ export function canalView({objects,paint,grid,camp,river,ground,put,real,plant,t
    for(const g of [1,-1]){
     const all=banksOf(run,g)
     // The surface runs a little past an open mouth and dissolves there.
-    for(const [open,at,way] of [[run.from!=='spring',0,-1],[!!run.to,all.length-1,1]])if(open){
+    for(const [open,at,way] of [[!run.free,0,-1],[!!run.to,all.length-1,1]])if(open){
      const q=all[at],c={x:q.p.x+way*g*q.nz*.24,z:q.p.z-way*g*q.nx*.24},e={...q,p:c,at:d=>({x:c.x+q.nx*d,z:c.z+q.nz*d}),fade:0}
      if(at)all.push(e);else all.unshift(e)
     }
@@ -284,7 +284,7 @@ export function canalView({objects,paint,grid,camp,river,ground,put,real,plant,t
      const slope=spec.boats?0:Math.max(0,a.L-b.L)/Math.max(.05,Math.abs(b.s-a.s)),after=run.locks.some(l=>b.i>l.i&&b.i<l.i+4)
      const base=position.length/3
      for(const [q,L] of [[a,La],[b,Lb]])for(const o of [0,half*.5,half+.012]){
-      const e=q.at(o),i=q.i,t=heading(ps[Math.max(0,i-1)],ps[Math.min(n-1,i+1)]),v=q.cap?0:spec.pace*(1-.35*(o/half)**2)*(1+Math.min(1.4,slope*5))
+      const e=q.at(o),i=q.i,t=heading(ps[Math.max(0,i-1)],ps[Math.min(n-1,i+1)]),v=q.cap||run.still?0:spec.pace*(1-.35*(o/half)**2)*(1+Math.min(1.4,slope*5))
       position.push(e.x,L-sink,e.z);normal.push(0,1,0);body.push(half-o,spec.depth,q.fade??1)
       moving.push(v*Math.cos(t),v*Math.sin(t),after?.2*(1-Math.abs(o/half)*.4):slope,(half-o)*(q.fade??1)+(q.fade===0?-.01:0));lift.push(e.x,L+.009,e.z)
      }
@@ -467,7 +467,7 @@ export function canalView({objects,paint,grid,camp,river,ground,put,real,plant,t
  function refresh(cells){
   const same=known===camp.canals
   if(same&&!runs.length)return null
-  const next=same?runs:waterworks(camp,{ground,shore:river.shore,top:river.top}),over=waterBridges(grid,cells,next),sign=signOf(over)
+  const next=same?runs:waterworks(camp,{ground,shore:river.shore,top:river.top,wild:river.wild}),over=waterBridges(grid,cells,next),sign=signOf(over)
   if(same&&sign===signature)return null
   const before=[...runs.flatMap(r=>r.points),...bridges]
   runs=next;bridges=over;signature=sign;known=camp.canals

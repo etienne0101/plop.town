@@ -225,6 +225,7 @@ export function riverbed(field,base){
   },
   shore:wet?(x,z)=>readShore(c.distance,x,z):()=>9,
   top:(x,z)=>read(surface,x,z),
+  wild:(x,z)=>['river','sea','lake','river'][c.kind[Math.round(Math.max(0,Math.min(N-1,x+M)))+N*Math.round(Math.max(0,Math.min(N-1,z+M)))]],
   // Ground height next to the water, from the surveyed height there.
   bank(y,x,z){
    if(!wet)return y

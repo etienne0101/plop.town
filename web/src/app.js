@@ -262,7 +262,7 @@ function toolCard(c,look){
  const duty=['wall','fortress'].includes(selected)?garrison(c.cells):null
  return '<div class="pick"><div class="pick-title">'+btn('list',icon('prev',16)+'<span>'+categories[tab]+'</span>','change','aria-label="'+label('All tools')+' · '+categories[tab]+'" title="'+label('All tools')+'"')+toolButton('nav',label('Close tools'),'close')+'</div>'+
   '<div class="pick-item">'+picture(c,look)+'<div><strong>'+esc(name)+'</strong>'+(width?'<small>'+width+'</small>':'')+
-  (duty?'<small>'+icon('people',14)+duty.needed+' / '+duty.available+'</small>':'')+'</div></div>'+(isWaterway(selected)?'<p class="tool-note">'+label(navigable(selected)?'Water runs downhill. Locks step over the slopes.':'Fields within 50 m yield a quarter more.')+'</p>':'')+needs(c,selected==='bridge'?bridgeTypes[bridgeKind].cost:b.cost)+'</div>'
+  (duty?'<small>'+icon('people',14)+duty.needed+' / '+duty.available+'</small>':'')+'</div></div>'+(isWaterway(selected)?'<p class="tool-note">'+label(navigable(selected)?'Water always runs down, as far as the sea. Locks step over the slopes.':'Fields within 50 m yield a quarter more.')+'</p>':'')+needs(c,selected==='bridge'?bridgeTypes[bridgeKind].cost:b.cost)+'</div>'
 }
 function toolList(c,look){
  const local=tab==='monument'?matching(c):[],keys=toolsFor(tab,c,g.catalog)

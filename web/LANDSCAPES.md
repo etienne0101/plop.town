@@ -20,9 +20,11 @@ Checked on tiles of the Seine at Les Andelys, the Loire, the Rhône, the Ardèch
 
 ## Canals
 
-[Waterways](src/waterways.js) hold the rules and [canals](src/canals.js) the picture. Five sizes go from an irrigation ditch 2 m wide to a navigable canal 23 m wide. One rule explains them all: water only runs down. A canal takes the level of the river, lake or canal it touches. Out of reach of any water, a spring feeds its upper end. It follows the ground, cuts into rises, and is refused with a reason where the cutting would be too deep.
+[Waterways](src/waterways.js) hold the rules and [canals](src/canals.js) the picture. Five sizes go from an irrigation ditch 2 m wide to a navigable canal 23 m wide. One rule explains them all: water only runs down. A canal takes the level of the river, lake or canal it touches. Out of reach of any water, a spring feeds its upper end. It keeps close to the ground, cuts no more than 2.5 to 7 m into rises, and stands level with the lower bank at most, give or take a metre or two beside a lock.
 
-Ditches slope with the land. Navigable canals stay level between locks. Streets of the free plan cross both on a bridge, high enough for a boat on navigable ones, and may not stop over the water. Fields within 50 m of any waterway yield a quarter more.
+The sea feeds nothing. A canal drawn from the coast starts at a spring inland and comes down to sea level, through locks if boats use it. Where the coast is low enough, a navigable canal lets the sea in and lies still. Where the ground refuses, the stroke is dug as far as the water can go and the rest shows in red. The [side view](src/sideView.js) beside the pointer draws the ground, the water and the altitude of both ends in metres.
+
+Ditches slope with the land. Navigable canals stay level between locks. Streets of the free plan cross both on a bridge, high enough for a boat on navigable ones, and may not stop over the water. Fields within 50 m of fresh water yield a quarter more. A navigable canal open to the sea is brackish and does not count.
 
 Quays use local materials: brick around the North Sea, stone elsewhere. Lamps, bollards, benches, ladders, plane trees and moored barges stand on them. Verges carry tussocks, reeds and flowers from the biome. Moored boats, moving boats and tussocks are capped for a whole town. A town keeps `canals={"1":{k:"canal",p:[x,z,...]}}`, a list replaced at each edit because its lookup tables live as long as it does.
 
