@@ -141,6 +141,15 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  renderer.shadowMap.type=T.PCFShadowMap
  const canvas=renderer.domElement
  root.append(canvas)
+ // Three keeps the scene through a lost GPU context, but this view only
+ // draws on demand and caches shadows and the town backdrop: redraw them
+ // all once the browser restores the context.
+ function restored(){
+  renderer.shadowMap.needsUpdate=true
+  activity?.restore()
+  draw()
+ }
+ canvas.addEventListener('webglcontextrestored',restored)
  const controls=new OrbitControls(camera,canvas)
  controls.touches.ONE=T.TOUCH.PAN
  controls.touches.TWO=T.TOUCH.DOLLY_ROTATE
@@ -2724,6 +2733,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   cloth?.geometry.dispose();clothMat.dispose()
   yard?.geometry.dispose();yardMat.dispose();deckMat.dispose();deckGhost.dispose()
   sun.shadow.dispose();status.remove();names?.dispose();forms?.dispose();clearTimeout(yardTimer);cancelAnimationFrame(pocketFrame);trial=null;closeCourt();for(const m of pocketMeshes.values())m.geometry.dispose();squareRing?.geometry.dispose();squareRing?.material.dispose();courtLayer.remove();crossLayer.remove();yardMesh?.geometry.dispose()
+  canvas.removeEventListener('webglcontextrestored',restored)
   renderer.dispose();renderer.forceContextLoss();canvas.remove()
  }}
 }

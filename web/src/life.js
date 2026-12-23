@@ -897,6 +897,8 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  return {
   muffle:sound?.muffle,
   lens(next,frame){camera=next||orbit;renderFrame=frame;stale=true;sound?.muffle(!!next)},
+  // After the GPU drops and restores the context, the cached town is empty.
+  restore(){stale=true;previous=-1;if(!frame)frame=requestAnimationFrame(tick)},
   connections,population,show,climate,snapshot,setPace,plop:sound?.plop,paused:()=>paused,
   recordDay(){
    // A placement may still be waiting for a new travel plan. Measure

@@ -430,6 +430,36 @@ function arrayText(v){
  return text
 }
 let saving=0,unexported=false,reloading=false
+// A tab can lose its GPU context or hit a script error that leaves the
+// view stuck. Offer a reload in place instead of a frozen page.
+const rescueTimers=new WeakMap()
+let rescueShown=false,errorOffered=false
+function offerReload(){
+ if(rescueShown||reloading)return
+ rescueShown=true
+ const box=document.createElement('div')
+ box.className='rescue';box.setAttribute('role','alert')
+ box.innerHTML='<p>'+(english?'The view stopped responding. Reloading keeps your towns.':'L’affichage ne répond plus. Recharger garde tes cités.')+'</p>'+
+  '<button type="button" class="gold">'+(english?'Reload':'Recharger')+'</button>'+
+  '<button type="button" class="close" aria-label="'+(english?'Close':'Fermer')+'">'+icon('close',16)+'</button>'
+ const [reload,close]=box.querySelectorAll('button')
+ reload.onclick=()=>{
+  if(saveNow()){remember();reloading=true;location.reload()}
+  else say(english?'Storage is full. Export your town before reloading.':'Stockage saturé. Exporte ta cité avant de recharger.')
+ }
+ close.onclick=()=>{box.remove();rescueShown=false}
+ document.body.append(box)
+}
+function awaitRestore(canvas){
+ clearTimeout(rescueTimers.get(canvas))
+ // Background tabs may only get their context back once shown again.
+ // A view closed meanwhile no longer needs its context.
+ rescueTimers.set(canvas,setTimeout(()=>!canvas.isConnected?0:document.hidden?awaitRestore(canvas):offerReload(),6000))
+}
+document.addEventListener('webglcontextlost',e=>{if(e.target.isConnected)awaitRestore(e.target)},true)
+document.addEventListener('webglcontextrestored',e=>clearTimeout(rescueTimers.get(e.target)),true)
+// Offer it once per visit for a script error, which may not have broken the view.
+addEventListener('error',e=>{if(!errorOffered&&e.filename?.startsWith(location.origin+'/')){errorOffered=true;offerReload()}})
 function serialize(){
   flushDays()
   const parts=[]
