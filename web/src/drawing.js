@@ -570,6 +570,8 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
    if(wall&&o.cell.id==='wall'&&sharedPost(q,o))return false
    if(t.rework&&yielding(o,road))return false
    if(!road||!o.road)return true
+   // A surface street can cross a buried road even at a shallow angle.
+   if(o.cell.tunnel&&!under&&sample(o.l.x,o.l.z)>o.cell.point?.deck+.025)return false
    // Opposing spokes can share the centre even with slight pointer
    // jitter. Parallel segments on the same side still conflict.
    if(net?.meets.some(m=>m?.kind==='hub'&&distance(p,m.at)<1.15&&distance(o.l,m.at)<1.15&&

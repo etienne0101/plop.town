@@ -161,6 +161,9 @@ export function attachFree(grid,c,raster,added){
     return
    }
    if(road){
+    // Portal edges already connect through neighbors. A plan-view overlap
+    // between a surface street and a tunnel is not a junction.
+    if(!!cell.tunnel!==!!o.cell.tunnel)return
     if(!l.neighbors.includes(o.l.i)&&(overlaps(l.corners,o.q)||Math.min(distance(a,project(a,o.a,o.b)),distance(b,project(b,o.a,o.b)))<.075)){
      l.links??=[];l.links.push(o.l.i)
      if(added&&o.l.free&&!added[o.l.i])(o.l.links??=[]).push(i)

@@ -193,6 +193,40 @@ test('A street through a ridge becomes a tunnel between two portals',()=>{
  assert.ok(!house.snap)
 })
 
+test('A street drawn across a tunnel keeps the same line and paving as on an empty ridge',()=>{
+ for(const z of [1.4,1]){
+  const {c,grid,game}=town()
+  const ridge=x=>Math.min(1.6,Math.max(0,4.2-Math.abs(x)*.8))
+  const stroke=line(pt(-2,-z),pt(2,z),40)
+  const across=()=>draft(game,c,grid,stroke,{id:'roman'},ridge)
+  const before=across()
+  assert.equal(before.error,'')
+  const tunnel=draft(game,c,grid,line(pt(-9,0),pt(9,0),60),{id:'roman'},ridge)
+  assert.equal(tunnel.error,'')
+  assert.ok(Object.values(tunnel.patch).some(cell=>cell.tunnel))
+  commitFree(c,tunnel)
+  grid.syncFree(c,tunnel.lots)
+  const after=across()
+  assert.equal(after.error,'')
+  assert.equal(after.remove.size,0)
+  assert.deepEqual(after.path,before.path)
+  assert.deepEqual(after.good,before.good)
+  commitFree(c,after)
+  grid.syncFree(c,after.lots)
+  for(const added of [true,false]){
+   if(!added)grid.syncFree(c)
+   assert.equal(crossings(grid,c.cells).length,0)
+   for(const i of Object.keys(after.patch)){
+    const lot=grid.lots[i]
+    assert.ok(!lot.links?.some(j=>c.cells[j].tunnel))
+   }
+   // The shared ends between the bore and its approaches still connect.
+   assert.ok(Object.keys(tunnel.patch).some(i=>c.cells[i].tunnel&&
+    grid.lots[i].neighbors.some(j=>c.cells[j]&&!c.cells[j].tunnel)))
+  }
+ }
+})
+
 test('Streets are judged on their climb: along a contour a slope is fine',()=>{
  const {c,grid,game}=town()
  const slope=(x,z)=>.3*x
