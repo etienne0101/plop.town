@@ -1,0 +1,29 @@
+{
+ "id": "prague",
+ "name": {"en":"Prague burgher house","fr":"Maison bourgeoise de Prague"},
+ "title": "Prague burgher house",
+ "text": "Medieval plots behind Baroque and Renaissance fronts, curved gables, house signs above the doors, arcades on the squares and steep red roofs with small dormers.",
+ "references": {"commons":["Facades in Prague"],"wikipedia":"Malá Strana"},
+ "where": {"regions":[],"countries":[],"cities":[{"name":"Prague","lon":14.42,"lat":50.09,"km":26},{"name":"Český Krumlov","lon":14.32,"lat":48.81,"km":8},{"name":"Bratislava","lon":17.11,"lat":48.14,"km":14}]},
+ "alternatives": ["danube","fachwerk"],
+ "like": "danube",
+ "since": 2,
+ "build": {"wall":"#ecd39a","roof":"#b0553a","trim":"#6b4a35","rise":0.52,"kind":"lime","gable":true,"terraced":true,"cover":"tile","details":["stucco","dormers","signs","cornice","pediments"]},
+ "variants": [
+  {"wall":"#ecd39a","trim":"#6b4a35","roof":"#b0553a","door":"#4a2f22","storeys":3,"bays":3,"form":"bell","window":"casement","doorway":"arched","steps":"none","ground":"arcade"},
+  {"wall":"#d9e0c8","trim":"#55624a","roof":"#a54c33","door":"#2f4a3c","storeys":4,"bays":3,"form":"eaves","window":"cross","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#f0c7ae","trim":"#7a3f34","roof":"#b85f42","door":"#5a2f28","storeys":3,"bays":2,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#f3ead6","trim":"#3f4f5c","roof":"#a9503a","door":"#35506e","storeys":4,"bays":3,"form":"bell","window":"cross","doorway":"arched","steps":"none","ground":"arcade"},
+  {"wall":"#cfd9de","trim":"#4a4f55","roof":"#9f4a34","door":"#3b2a22","storeys":3,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"shop"}
+ ],
+ "paints": [
+  ["#ecd39a","#6b4a35","#b0553a"],
+  ["#d9e0c8","#55624a","#a54c33"],
+  ["#f0c7ae","#7a3f34","#b85f42"],
+  ["#f3ead6","#3f4f5c","#a9503a"],
+  ["#cfd9de","#4a4f55","#9f4a34"]
+ ],
+ "doors": ["#4a2f22","#2f4a3c","#5a2f28"],
+ "traits": {"painted":0.5,"eave":"#f6efdc","lintel":"#f6efdc","shutter":null},
+ "house": {"title":"Garden house","width":12,"depth":9,"storeys":2,"form":"mansard","features":["stucco","dormers","garden"]}
+}

@@ -1,4 +1,4 @@
-import {rimField,rimTexture,wirelandGLSL,wireMaterial} from './wireland.js'
+import {wirelandGLSL,wireMaterial} from './wireland.js'
 import {extraLots} from './footprints.js'
 import {surfaceUniforms,surfaceGLSL} from './surface.js'
 import {shoreline} from './coast.js'
@@ -168,8 +168,6 @@ export function paving(camp,material,grid,scape,relief={},shades){
  function clear(){
   if(showing){pixels.set(saved);linkPixels.set(linkSaved);links.needsUpdate=texture.needsUpdate=true;showing=false}
  }
- const beyond=rimField(camp.site.mask)
- const rim=rimTexture(beyond)
  const framed={value:relief.framed??false}
  // Up to four cuttings can touch a square of the survey.
  const cutCells=new Uint8Array(145*145*4),cutBoxes=new Float32Array(255*8),bored={value:0}
@@ -205,11 +203,11 @@ export function paving(camp,material,grid,scape,relief={},shades){
  const lamps=new Uint8Array(rows*256*2)
  const pools=new T.DataTexture(lamps,256,rows,T.RGFormat)
  pools.needsUpdate=true
- const paint={coast,near:scape.near,carve,beyond:i=>beyond[i],rimField:beyond,shore,wideShore:{value:shore},frost:{value:0},snow:{value:0},wet:{value:0},sheen:{value:0},night:{value:0},
+ const paint={tones:surfaceUniforms(camp,scape),coast,near:scape.near,carve,cast:{value:new T.Vector3()},shore,wideShore:{value:shore},frost:{value:0},snow:{value:0},wet:{value:0},sheen:{value:0},night:{value:0},
   resetLights(){lamps.fill(0);pools.needsUpdate=true},
   lamp(i,x,z){lamps[2*i]=Math.round(128+240*x);lamps[2*i+1]=Math.round(128+240*z)}
  }
- if(relief.framed)paint.wire=wireMaterial(paint,rim,shore)
+ if(relief.framed)paint.wire=wireMaterial(paint,shore)
  material.onBeforeCompile=shader=>{
   if(relief.rocky)shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
    // Perturb the shared normals with continuous cuts in the bedrock.
@@ -219,7 +217,7 @@ export function paving(camp,material,grid,scape,relief={},shades){
    vec3 gradient=dFdx(rockDepth)*tx+dFdy(rockDepth)*ty;
    normal=normalize(max(abs(det),1.e-10)*normal-sign(det)*gradient);
   `)
-  Object.assign(shader.uniforms,surfaceUniforms(camp,scape))
+  Object.assign(shader.uniforms,paint.tones)
   shader.uniforms.frost=paint.frost
   weatherUniforms(shader,paint)
   shader.uniforms.night=paint.night
@@ -234,7 +232,7 @@ export function paving(camp,material,grid,scape,relief={},shades){
      }
     }`)
   shader.uniforms.wideShore=paint.wideShore
-  shader.uniforms.rim={value:rim};shader.uniforms.framed=framed;Object.assign(shader.uniforms,cutUniforms)
+  shader.uniforms.framed=framed;Object.assign(shader.uniforms,cutUniforms)
   shader.uniforms.earth={value:earth}
   shader.uniforms.shore={value:shore};shader.uniforms.seaColor={value:new T.Color(waterColor)}
   shader.uniforms.thematic=thematic
@@ -512,7 +510,7 @@ export function paving(camp,material,grid,scape,relief={},shades){
    .replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n if(bored>0&&carved(worldPoint.xz)||framed&&beyond(worldPoint.xz))discard;')
    .replace('#include <dithering_fragment>',glossOut)
  }
- return Object.assign(paint,{texture,hover,tint,cursor,repaint,home,clear,mark,density,dispose(){earth.dispose();rim.dispose();paint.wire?.dispose();boreCells.dispose();boreBoxes.dispose();cutDepth?.dispose();pools.dispose();shore.dispose();texture.dispose();volume.dispose();links.dispose()}})
+ return Object.assign(paint,{texture,hover,tint,cursor,repaint,home,clear,mark,density,dispose(){earth.dispose();paint.wire?.dispose();boreCells.dispose();boreBoxes.dispose();cutDepth?.dispose();pools.dispose();shore.dispose();texture.dispose();volume.dispose();links.dispose()}})
 }
 
 // Two RGBA texels describe the four shared corners of each plot.
@@ -530,18 +528,19 @@ export function warpInstances(mat,depth,grid,ghost,lots){
   corners[8*l.i+2*j]=v.x;corners[8*l.i+2*j+1]=v.z
  })
  const warp={dark:{value:0},frost:{value:0},snow:{value:0},wet:{value:0},sheen:{value:0}}
- const masonry=mat.clone(),glazing=mat.clone(),leaves=mat.clone()
+ const masonry=mat.clone(),glazing=mat.clone(),leaves=mat.clone(),stone=mat.clone()
+ stone.vertexColors=true
  leaves.side=glazing.side=T.DoubleSide
  let sheet,sprigs
  const delta=new T.DataTexture(corners,512,rows,T.RGBAFormat,T.FloatType)
  delta.needsUpdate=true
- for(const m of [mat,depth,ghost,masonry,glazing,leaves])m.onBeforeCompile=shader=>{
-  if(m===mat||m===masonry||m===glazing||m===leaves)softenBuildingShadows(shader)
+ for(const m of [mat,depth,ghost,masonry,glazing,leaves,stone])m.onBeforeCompile=shader=>{
+  if(m!==depth&&m!==ghost)softenBuildingShadows(shader)
   shader.uniforms.warpMap={value:delta}
   shader.uniforms.landUse={value:lots}
   if(m!==depth)shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+liquidGLSL)
-  if(m===leaves)leafy(shader,warp,sprigs??=leafSheet())
-  if(m===mat||m===masonry){
+  if(m===leaves)leafy(shader,warp,sprigs??=leafSheet(256,()=>warp.onLeaves?.()))
+  if(m===mat||m===masonry||m===stone){
    weatherUniforms(shader,warp)
    shader.vertexShader='uniform float snow; varying vec2 cap; varying vec3 standing;\n'+shader.vertexShader
    shader.fragmentShader=weatheredGLSL+'varying vec2 cap; varying vec3 standing;\n'+shader.fragmentShader.replace('#include <dithering_fragment>',glossOut)
@@ -564,7 +563,7 @@ export function warpInstances(mat,depth,grid,ghost,lots){
     vec2 shift=mix(mix(ab.xy,ab.zw,f.x),mix(cd.zw,cd.xy,f.x),f.y)-p;
     transformed+=inverse(mat3(instanceMatrix))*vec3(shift.x,0.,shift.y);
    }
-   ${m===mat||m===masonry?`
+   ${m===mat||m===masonry||m===stone?`
    // Snow has thickness: ledges, rails, benches and awnings carry a cap in
    // proportion to their size. Whole storeys keep their height.
    vec3 span=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
@@ -575,7 +574,7 @@ export function warpInstances(mat,depth,grid,ghost,lots){
     cap.y=span.y/(span.y+lift);
    }`:''}
   `)
-  if(m===mat||m===masonry){
+  if(m===mat||m===masonry||m===stone){
    shader.uniforms.frost=warp.frost
    shader.fragmentShader='uniform float frost;\n'+shader.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
     float exposureY=transformDirectionByInverseViewMatrix(normal,viewMatrix).y;
@@ -721,9 +720,10 @@ export function warpInstances(mat,depth,grid,ghost,lots){
  masonry.customProgramCacheKey=()=>'monument'
  glazing.customProgramCacheKey=()=>'sash'
  leaves.customProgramCacheKey=()=>'leaves'
+ stone.customProgramCacheKey=()=>'stone'
  function reshape(l){
   l.corners.forEach((v,j)=>{corners[8*l.i+2*j]=v.x;corners[8*l.i+2*j+1]=v.z})
   delta.needsUpdate=true
  }
- return Object.assign(warp,{masonry,glazing,leaves,reshape,dispose(){delta.dispose();leaves.dispose();sprigs?.dispose();glazing.dispose();sheet?.dispose();masonry.dispose()}})
+ return Object.assign(warp,{masonry,glazing,leaves,stone,reshape,dispose(){delta.dispose();leaves.dispose();stone.dispose();sprigs?.dispose();glazing.dispose();sheet?.dispose();masonry.dispose()}})
 }

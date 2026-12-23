@@ -1,0 +1,29 @@
+{
+ "id": "hoian",
+ "name": {"en":"Hội An merchant house","fr":"Maison marchande de Hội An"},
+ "title": "Hội An merchant house",
+ "text": "Turmeric yellow walls stained by rain, dark wooden shop fronts, silk lanterns, moss on the yin and yang tiles and a courtyard between street and river.",
+ "references": {"commons":["Facades in Vietnam"],"wikipedia":"Hội An"},
+ "where": {"regions":[],"countries":["VN","LA","KH","TH","MM"],"cities":[]},
+ "alternatives": ["huizhou","shophouse"],
+ "like": "okinawa",
+ "since": 2,
+ "build": {"wall":"#e5b04a","roof":"#6b5a50","trim":"#5c3b28","rise":0.36,"kind":"lime","gable":false,"terraced":true,"cover":"kawara","details":["lantern","shutters","vine","pentroof","signs"]},
+ "variants": [
+  {"wall":"#e5b04a","trim":"#5c3b28","roof":"#6b5a50","door":"#4a2f22","storeys":2,"bays":3,"form":"eaves","window":"shutter","doorway":"sliding","steps":"step","ground":"shop"},
+  {"wall":"#d99a3c","trim":"#3f5d4a","roof":"#5f524a","door":"#3f5d4a","storeys":2,"bays":3,"form":"eaves","window":"lattice","doorway":"double","steps":"step","ground":"arcade"},
+  {"wall":"#eec878","trim":"#4a2f22","roof":"#73625a","door":"#5c3b28","storeys":1,"bays":2,"form":"eaves","window":"shutter","doorway":"sliding","steps":"step","ground":"shop"},
+  {"wall":"#c98a48","trim":"#35607c","roof":"#645750","door":"#35607c","storeys":2,"bays":3,"form":"eaves","window":"lattice","doorway":"double","steps":"step","ground":"shop"},
+  {"wall":"#f0dcb0","trim":"#6b4632","roof":"#5a4f4a","door":"#3b2a22","storeys":2,"bays":3,"form":"eaves","window":"shutter","doorway":"sliding","steps":"step","ground":"arcade"}
+ ],
+ "paints": [
+  ["#e5b04a","#5c3b28","#6b5a50"],
+  ["#d99a3c","#3f5d4a","#5f524a"],
+  ["#eec878","#4a2f22","#73625a"],
+  ["#c98a48","#35607c","#645750"],
+  ["#f0dcb0","#6b4632","#5a4f4a"]
+ ],
+ "doors": ["#4a2f22","#3f5d4a","#35607c"],
+ "traits": {"lantern":0.9,"lattice":true,"shutter":"LOUVRE","eave":"#d9b46a","vine":[0.5,["#c22f80","#a8347e","#d8486a"]]},
+ "house": {"title":"Garden house","width":15,"depth":11,"storeys":1,"form":"curved","features":["posts","court","garden"]}
+}

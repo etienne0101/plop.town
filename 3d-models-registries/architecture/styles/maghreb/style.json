@@ -1,0 +1,27 @@
+{
+ "id": "maghreb",
+ "name": {"en":"Limewash and horseshoe arches","fr":"Chaux et arcs outrepassés"},
+ "title": "Medina house and riad",
+ "text": "Blind lime walls on the lane, a horseshoe doorway in glazed tiles, lattice windows, flat roofs for the evening, and a courtyard with orange trees inside.",
+ "references": {"commons":["Riads in Morocco"],"wikipedia":"Riad (architecture)"},
+ "where": {"regions":[],"countries":["MA","DZ","TN","LY","EG","SA","AE","OM","JO"],"cities":[]},
+ "alternatives": ["south","savanna"],
+ "build": {"wall":"#f7e2bb","roof":"#307765","trim":"#235767","rise":0.15,"kind":"lime","gable":false,"terraced":false,"cover":"terrace","details":["tiles","oriel","lantern","whitewash","parapet"]},
+ "variants": [
+  {"wall":"#f7e2bb","trim":"#235767","roof":"#c9a97c","door":"#235767","storeys":2,"bays":2,"form":"crenel","window":"horseshoe","doorway":"horseshoe","steps":"none","ground":"door"},
+  {"wall":"#fbf3e0","trim":"#2f6aa0","roof":"#d8c4a0","door":"#2f6aa0","storeys":3,"bays":2,"form":"flat","window":"lattice","doorway":"horseshoe","steps":"step","ground":"shop"},
+  {"wall":"#d99a72","trim":"#6d3a23","roof":"#b98a62","door":"#6d3a23","storeys":2,"bays":2,"form":"crenel","window":"horseshoe","doorway":"horseshoe","steps":"none","ground":"arcade"},
+  {"wall":"#e8b98c","trim":"#2f7d6a","roof":"#a06a44","door":"#2f7d6a","storeys":3,"bays":2,"form":"flat","window":"lattice","doorway":"horseshoe","steps":"step","ground":"door"},
+  {"wall":"#c9785a","trim":"#1f4f57","roof":"#7a4a35","door":"#1f4f57","storeys":2,"bays":2,"form":"crenel","window":"horseshoe","doorway":"horseshoe","steps":"none","ground":"shop"}
+ ],
+ "paints": [
+  ["#f7e2bb","#235767","#307765"],
+  ["#fbf3e0","#2f6aa0","#2f7d6a"],
+  ["#d99a72","#6d3a23","#8a5a3a"],
+  ["#e8b98c","#2f7d6a","#a06a44"],
+  ["#c9785a","#1f4f57","#7a4a35"]
+ ],
+ "doors": ["#235767","#2f7d6a","#6d3a23"],
+ "traits": {"oriel":0.45,"tiles":[0.75,["#2f6aa0","#1f7a6a","#3c8a8f"]],"vine":[0.25,["#c22f80","#a8347e","#d8486a"]]},
+ "house": {"title":"Riad","width":18,"depth":18,"storeys":2,"form":"flat","features":["court","arcade","tiles"]}
+}

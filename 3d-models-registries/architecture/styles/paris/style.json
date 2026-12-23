@@ -1,0 +1,27 @@
+{
+ "id": "paris",
+ "name": {"en":"Haussmannian","fr":"Haussmannien"},
+ "title": "Haussmannian apartment house",
+ "text": "Dressed limestone fronts from the renovation of Paris after 1853. One cornice line runs along the whole street, balconies mark the second and fifth floors, and a zinc mansard hides the servants' rooms.",
+ "references": {"commons":["Haussmannian architecture in Paris","Facades in Paris"],"wikipedia":"Haussmann's renovation of Paris"},
+ "where": {"regions":["FR-75","FR-92","FR-93","FR-94"],"countries":[],"cities":[]},
+ "alternatives": ["loire","flamand"],
+ "build": {"wall":"#decbb0","roof":"#465469","trim":"#344345","rise":0.42,"kind":"ashlar","gable":false,"terraced":true,"cover":"zinc","details":["bands","pediments","keystones","dormers","cornice","balcony"]},
+ "variants": [
+  {"wall":"#decbb0","trim":"#344345","roof":"#465469","door":"#2f4a3c","storeys":6,"bays":3,"form":"mansard","window":"french","doorway":"double","steps":"none","ground":"shop"},
+  {"wall":"#e6d6bd","trim":"#3a4a44","roof":"#515c6b","door":"#5a2f28","storeys":5,"bays":4,"form":"mansard","window":"french","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#d3c0a2","trim":"#2c3a44","roof":"#3f4b5c","door":"#274463","storeys":6,"bays":3,"form":"mansard","window":"french","doorway":"glass","steps":"none","ground":"shop"},
+  {"wall":"#e9dcc6","trim":"#4a4238","roof":"#596573","door":"#3b2a22","storeys":7,"bays":4,"form":"mansard","window":"french","doorway":"double","steps":"none","ground":"door"},
+  {"wall":"#cdb795","trim":"#2f4038","roof":"#4a5562","door":"#1f3b33","storeys":6,"bays":3,"form":"mansard","window":"french","doorway":"arched","steps":"none","ground":"arcade"}
+ ],
+ "paints": [
+  ["#decbb0","#344345","#465469"],
+  ["#e6d6bd","#3a4a44","#515c6b"],
+  ["#d3c0a2","#2c3a44","#3f4b5c"],
+  ["#e9dcc6","#4a4238","#596573"],
+  ["#cdb795","#2f4038","#4a5562"]
+ ],
+ "doors": ["#2f4a3c","#5a2f28","#274463","#3b2a22","#1f3b33"],
+ "traits": {},
+ "house": {"title":"Hôtel particulier","width":12,"depth":9,"storeys":2,"form":"mansard","features":["court","dormers"]}
+}

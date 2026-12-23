@@ -1,0 +1,27 @@
+{
+ "id": "tuscan",
+ "name": {"en":"Tuscan stone","fr":"Pierre de Toscane"},
+ "title": "Tuscan stone house",
+ "text": "Rubble stone or pale ochre plaster, quiet façades with green shutters, a low hipped roof with broad eaves, and a square dovecote tower on many farms.",
+ "references": {"commons":["Farmhouses in Tuscany","Houses in Tuscany"],"wikipedia":"Rustic architecture"},
+ "where": {"regions":["IT-*"],"countries":["SM","VA","MC"],"cities":[]},
+ "alternatives": ["po","ligure"],
+ "build": {"wall":"#d7b183","roof":"#b96038","trim":"#385346","rise":0.25,"kind":"stone","gable":false,"terraced":false,"cover":"pantile","details":["quoins","shutters","cornice","tower"]},
+ "variants": [
+  {"wall":"#d7b183","trim":"#385346","roof":"#b96038","door":"#5c3b28","storeys":3,"bays":2,"form":"hip","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#e6c793","trim":"#41584a","roof":"#ac5735","door":"#385346","storeys":4,"bays":3,"form":"eaves","window":"arched","doorway":"panel","steps":"none","ground":"shop"},
+  {"wall":"#c79c70","trim":"#4d5b45","roof":"#b5653f","door":"#4f3325","storeys":3,"bays":2,"form":"hip","window":"casement","doorway":"arched","steps":"none","ground":"arcade"},
+  {"wall":"#ecd3a6","trim":"#33503f","roof":"#a85133","door":"#6b3f28","storeys":4,"bays":3,"form":"eaves","window":"arched","doorway":"panel","steps":"none","ground":"door"},
+  {"wall":"#dba679","trim":"#46604f","roof":"#bf6b45","door":"#385346","storeys":3,"bays":2,"form":"hip","window":"casement","doorway":"arched","steps":"none","ground":"shop"}
+ ],
+ "paints": [
+  ["#d7b183","#385346","#b96038"],
+  ["#e6c793","#41584a","#ac5735"],
+  ["#c79c70","#4d5b45","#b5653f"],
+  ["#ecd3a6","#33503f","#a85133"],
+  ["#dba679","#46604f","#bf6b45"]
+ ],
+ "doors": ["#5c3b28","#385346"],
+ "traits": {"shutter":"LOUVRE","eave":"#cbb48e","lintel":"#d9c6a2","vine":[0.3,["#8fa04a"]],"box":[0.35,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Casa colonica","width":14,"depth":12,"storeys":2,"form":"hip","features":["tower","arcade","annex"]}
+}

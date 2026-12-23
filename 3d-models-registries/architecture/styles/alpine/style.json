@@ -1,0 +1,27 @@
+{
+ "id": "alpine",
+ "name": {"en":"Alpine chalet","fr":"Chalet alpin"},
+ "title": "Alpine chalet",
+ "text": "A masonry base for the animals, storeys of squared logs above, a wide shallow roof loaded with stones or shingles, and carved balconies facing the sun.",
+ "references": {"commons":["Chalets in Switzerland","Chalets"],"wikipedia":"Chalet"},
+ "where": {"regions":["FR-05","FR-38","FR-73","FR-74","FR-39","FR-25","IT-AO","IT-BZ","IT-TN","IT-SO","IT-BL","IT-VB"],"countries":["CH","LI","AD"],"cities":[]},
+ "alternatives": ["bavaria","breton"],
+ "build": {"wall":"#ad7045","roof":"#6d5242","trim":"#513126","rise":0.32,"kind":"log","gable":true,"terraced":false,"cover":"shingle","details":["logs","balcony","shutters","lace","stonebase"]},
+ "variants": [
+  {"wall":"#ad7045","trim":"#513126","roof":"#6d5242","door":"#7d2f2b","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#9a5f3a","trim":"#3f2a20","roof":"#5f4a3e","door":"#2f5a46","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#c08a5a","trim":"#5b3a28","roof":"#77604c","door":"#513126","storeys":2,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#7d4c33","trim":"#d9b587","roof":"#584439","door":"#8a3a2e","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#b98052","trim":"#4a3026","roof":"#6a5546","door":"#35523f","storeys":2,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"door"}
+ ],
+ "paints": [
+  ["#ad7045","#513126","#6d5242"],
+  ["#9a5f3a","#3f2a20","#5f4a3e"],
+  ["#c08a5a","#5b3a28","#77604c"],
+  ["#7d4c33","#d9b587","#584439"],
+  ["#b98052","#4a3026","#6a5546"]
+ ],
+ "doors": ["#513126","#7d2f2b"],
+ "traits": {"balcony":{"share":0.75,"code":"LATTICE","color":"#7a5236","wide":true,"flowers":["#d2353c","#e0526a","#f0a3b5"]},"shutter":"LOUVRE","box":[0.6,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Chalet","width":12,"depth":11,"storeys":3,"form":"gable","features":["balcony","stonebase"]}
+}

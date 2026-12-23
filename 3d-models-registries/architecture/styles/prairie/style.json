@@ -1,0 +1,27 @@
+{
+ "id": "prairie",
+ "name": {"en":"Prairie farmhouse","fr":"Ferme des Prairies"},
+ "title": "Prairie farmstead",
+ "text": "A plain frame house with a long porch, a red barn beside it, a windmill and rows of trees planted against the wind.",
+ "references": {"commons":["Farmhouses in the United States"],"wikipedia":"I-house"},
+ "where": {"regions":["CA-SK","CA-AB","CA-MB","US-ND","US-SD","US-NE","US-IA","US-KS","US-OK"],"countries":[],"cities":[]},
+ "alternatives": ["cabin","cottage"],
+ "build": {"wall":"#e6d7b7","roof":"#87412f","trim":"#664735","rise":0.42,"kind":"board","gable":true,"terraced":false,"cover":"shingle","details":["boards","porch","corners","falsefront"]},
+ "variants": [
+  {"wall":"#e6d7b7","trim":"#664735","roof":"#87412f","door":"#664735","storeys":2,"bays":3,"form":"gable","window":"sash","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#f6f0e0","trim":"#35506e","roof":"#6b6f73","door":"#35506e","storeys":2,"bays":3,"form":"eaves","window":"sash","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#9c4632","trim":"#f4ecd8","roof":"#5f4a40","door":"#f4ecd8","storeys":1,"bays":2,"form":"gambrel","window":"sash","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#d9c48e","trim":"#4a5f45","roof":"#7a4434","door":"#7a3528","storeys":2,"bays":3,"form":"gable","window":"sash","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#b9c4b8","trim":"#f4efe0","roof":"#6f5a4c","door":"#2f5a46","storeys":2,"bays":3,"form":"eaves","window":"sash","doorway":"panel","steps":"step","ground":"door"}
+ ],
+ "paints": [
+  ["#e6d7b7","#664735","#87412f"],
+  ["#f6f0e0","#35506e","#6b6f73"],
+  ["#9c4632","#f4ecd8","#5f4a40"],
+  ["#d9c48e","#4a5f45","#7a4434"],
+  ["#b9c4b8","#f4efe0","#6f5a4c"]
+ ],
+ "doors": ["#664735","#7a3528"],
+ "traits": {"porch":0.7,"eave":"lace","bed":[0.3,["#e8b83a","#d98a9c"]]},
+ "house": {"title":"Farm and barn","width":12,"depth":8,"storeys":2,"form":"gambrel","features":["porch","annex","silo"]}
+}

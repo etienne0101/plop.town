@@ -28,17 +28,29 @@ Smooth play comes first: building, moving and turning the view must not lag, eve
 
 | Metric | December 23, 2026 | CI ceiling |
 |---|---:|---:|
-| All local build files | 5.94 MB | 30 MB |
-| All files compressed individually with gzip | 2.64 MB | 10 MB |
-| JavaScript gzip | 0.99 MB | 3 MB |
+| All local build files | 6.34 MB | 30 MB |
+| All files compressed individually with gzip | 2.92 MB | 10 MB |
+| JavaScript gzip | 1.10 MB | 3 MB |
 | Largest optional sound clip | 0.13 MB | 0.5 MB |
 | Building parts | 41,042 | 200,000 |
 | Additional geometry vertices | 7,692 | 60,000 |
-| Dense town model, Node heap and buffers | 56 MB | 250 MB |
+| Dense town model, Node heap and buffers | 57 MB | 250 MB |
 
 A PR may raise a ceiling when a feature needs it. Say why in the description. Do not remove detail, compress readable code or turn an idea down to save kilobytes. Keep the globe and the towns behind lazy imports, since a player waits for the first load. Large optional files load when they are needed.
 
 The build includes deferred modules and excludes remote tiles. It does not measure first load. The geometry check takes each maximum across all palettes on a flat 21 × 21 district with streets, homes and cafés. The memory check runs each town in a fresh Node process, collects garbage and measures the increase in heap plus ArrayBuffers while retaining terrain, mesh, simulation and packed architectural data. It excludes the browser, WebGL and GPU memory. See [historical browser data](web/PERFORMANCES.md).
+
+## Adding or correcting a regional style
+
+Styles, buildings, trees and rocks live in [the 3D models registries](3d-models-registries/README.md). Change the data, never the generated drawings or `web/src/registry.js`:
+
+```sh
+cd 3d-models-registries
+node scripts/style.mjs set porto variants.0.door=#1f3b33
+node scripts/build.mjs
+```
+
+The build redraws only what changed. `npm test` fails when the game and the registry disagree. Link references on Wikimedia Commons or Wikipedia rather than copying them, and only add photographs you took or may publish.
 
 ## Building in a large town
 

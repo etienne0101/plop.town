@@ -1,0 +1,27 @@
+{
+ "id": "baltic",
+ "name": {"en":"Hanseatic brick","fr":"Brique hanséatique"},
+ "title": "Hanseatic brick",
+ "text": "Red brick merchants' houses with stepped gables, blind pointed niches, glazed bricks and tall lofts for grain and salt.",
+ "references": {"commons":["Brick Gothic houses in Germany","Brick Gothic"],"wikipedia":"Brick Gothic"},
+ "where": {"regions":["DE-HH","DE-HB","DE-SH","DE-NI","DE-MV"],"countries":[],"cities":[]},
+ "alternatives": ["fachwerk","flamand"],
+ "build": {"wall":"#a55036","roof":"#793e2b","trim":"#31524b","rise":0.55,"kind":"brick","gable":true,"terraced":true,"cover":"pantile","details":["niches","brickart","bands","hoist"]},
+ "variants": [
+  {"wall":"#a55036","trim":"#31524b","roof":"#793e2b","door":"#31524b","storeys":4,"bays":2,"form":"stepped","window":"pointed","doorway":"pointed","steps":"step","ground":"door"},
+  {"wall":"#8f412e","trim":"#e8d8b8","roof":"#6b3626","door":"#2c4f6b","storeys":5,"bays":2,"form":"gable","window":"cross","doorway":"arched","steps":"step","ground":"shop"},
+  {"wall":"#b5623f","trim":"#35433f","roof":"#84452f","door":"#7a3528","storeys":4,"bays":3,"form":"spout","window":"pointed","doorway":"pointed","steps":"step","ground":"door"},
+  {"wall":"#9a4a38","trim":"#f0e6d0","roof":"#70392a","door":"#23262b","storeys":5,"bays":2,"form":"stepped","window":"cross","doorway":"arched","steps":"step","ground":"shop"},
+  {"wall":"#c27a52","trim":"#3b5148","roof":"#7d412d","door":"#31524b","storeys":4,"bays":2,"form":"gable","window":"pointed","doorway":"pointed","steps":"step","ground":"door"}
+ ],
+ "paints": [
+  ["#a55036","#31524b","#793e2b"],
+  ["#8f412e","#e8d8b8","#6b3626"],
+  ["#b5623f","#35433f","#84452f"],
+  ["#9a4a38","#f0e6d0","#70392a"],
+  ["#c27a52","#3b5148","#7d412d"]
+ ],
+ "doors": ["#31524b","#2c4f6b","#7a3528"],
+ "traits": {"lintel":"#7d3f2f","eave":"#a55036","box":[0.25,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Brick manor","width":14,"depth":9,"storeys":2,"form":"stepped","features":["niches","annex"]}
+}

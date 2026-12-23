@@ -1,0 +1,29 @@
+{
+ "id": "hanok",
+ "name": {"en":"Korean hanok","fr":"Hanok coréen"},
+ "title": "Korean hanok",
+ "text": "Low timber houses with heated floors, curved tiled eaves, paper-covered lattice doors, stone walls and a courtyard kept almost empty.",
+ "references": {"commons":["Hanok","Bukchon Hanok Village"],"wikipedia":"Hanok"},
+ "where": {"regions":[],"countries":["KR"],"cities":[]},
+ "alternatives": ["jp","huizhou"],
+ "like": "jp",
+ "since": 2,
+ "build": {"wall":"#f0e8d6","roof":"#4b5054","trim":"#5c3b28","rise":0.4,"kind":"frame","gable":false,"terraced":false,"cover":"kawara","details":["posts","lattice","stonebase","curvedeaves"]},
+ "variants": [
+  {"wall":"#f0e8d6","trim":"#5c3b28","roof":"#4b5054","door":"#5c3b28","storeys":1,"bays":3,"form":"curved","window":"lattice","doorway":"lattice","steps":"step","ground":"door"},
+  {"wall":"#e3d3b3","trim":"#4a2f22","roof":"#43484d","door":"#6b4632","storeys":1,"bays":3,"form":"curved","window":"shoji","doorway":"lattice","steps":"step","ground":"shop"},
+  {"wall":"#d8cdb8","trim":"#6b4632","roof":"#50555a","door":"#4a2f22","storeys":1,"bays":3,"form":"curved","window":"lattice","doorway":"lattice","steps":"step","ground":"door"},
+  {"wall":"#f4eee0","trim":"#3f5d4a","roof":"#474c51","door":"#3f5d4a","storeys":1,"bays":3,"form":"curved","window":"shoji","doorway":"lattice","steps":"step","ground":"shop"},
+  {"wall":"#cfbc98","trim":"#51382a","roof":"#3d4247","door":"#3b2a22","storeys":1,"bays":3,"form":"curved","window":"lattice","doorway":"lattice","steps":"step","ground":"door"}
+ ],
+ "paints": [
+  ["#f0e8d6","#5c3b28","#4b5054"],
+  ["#e3d3b3","#4a2f22","#43484d"],
+  ["#d8cdb8","#6b4632","#50555a"],
+  ["#f4eee0","#3f5d4a","#474c51"],
+  ["#cfbc98","#51382a","#3d4247"]
+ ],
+ "doors": ["#5c3b28","#4a2f22","#3f5d4a"],
+ "traits": {"lattice":true,"lantern":0.25,"bed":[0.3,["#7d8fcf","#b981c4","#d998b0"]],"eave":"#6b4632","tiles":[0.85,["#8a867c"]]},
+ "house": {"title":"Hanok","width":16,"depth":12,"storeys":1,"form":"curved","features":["court","posts","stonebase"]}
+}

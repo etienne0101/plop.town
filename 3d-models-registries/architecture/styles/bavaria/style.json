@@ -1,0 +1,27 @@
+{
+ "id": "bavaria",
+ "name": {"en":"Bavarian farmhouse","fr":"Ferme bavaroise"},
+ "title": "Bavarian painted farmhouse",
+ "text": "Rendered lower storeys with painted scenes and frames, carved wooden balconies across the whole gable, and a low shingled roof weighted with stones.",
+ "references": {"commons":["Lüftlmalerei","Farmhouses in Bavaria"],"wikipedia":"Lüftlmalerei"},
+ "where": {"regions":["DE-BY"],"countries":["AT"],"cities":[]},
+ "alternatives": ["fachwerk","alpine"],
+ "build": {"wall":"#ffe7c3","roof":"#9b5039","trim":"#66412c","rise":0.31,"kind":"balcony","gable":true,"terraced":false,"cover":"shingle","details":["painted","balcony","shutters","flowers","lace"]},
+ "variants": [
+  {"wall":"#ffe7c3","trim":"#66412c","roof":"#9b5039","door":"#35523f","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"arched","steps":"step","ground":"door"},
+  {"wall":"#fff3df","trim":"#5a3a28","roof":"#8c4a36","door":"#66412c","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"double","steps":"step","ground":"shop"},
+  {"wall":"#f3d7a4","trim":"#4f3426","roof":"#9f573f","door":"#7d2f2b","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"arched","steps":"step","ground":"door"},
+  {"wall":"#f6ead2","trim":"#35523f","roof":"#7b5140","door":"#35523f","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"double","steps":"step","ground":"shop"},
+  {"wall":"#efcfae","trim":"#6b4632","roof":"#94503b","door":"#513126","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"arched","steps":"step","ground":"door"}
+ ],
+ "paints": [
+  ["#ffe7c3","#66412c","#9b5039"],
+  ["#fff3df","#5a3a28","#8c4a36"],
+  ["#f3d7a4","#4f3426","#9f573f"],
+  ["#f6ead2","#35523f","#7b5140"],
+  ["#efcfae","#6b4632","#94503b"]
+ ],
+ "doors": ["#66412c","#35523f"],
+ "traits": {"balcony":{"share":0.7,"code":"LATTICE","color":"#6b4a30","wide":true,"flowers":["#d2353c","#e0526a","#f0a3b5"]},"painted":0.6,"shutter":"LOUVRE","box":[0.6,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Bauernhaus","width":14,"depth":16,"storeys":3,"form":"gable","features":["balcony","painted"]}
+}

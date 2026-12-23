@@ -1,0 +1,28 @@
+{
+ "id": "adobe",
+ "name": {"en":"Adobe and terracotta","fr":"Adobe et terre cuite"},
+ "title": "Adobe and terracotta",
+ "text": "Thick earthen walls with soft edges, projecting roof beams, deep-set turquoise doors, flat roofs behind a parapet and clay tiles on the galleries.",
+ "references": {"commons":["Adobe buildings in New Mexico","Pueblo Revival architecture"],"wikipedia":"Pueblo Revival architecture"},
+ "where": {"regions":["US-AZ","US-NM","US-CA","US-NV"],"countries":["MX","AR","UY","PY"],"cities":[]},
+ "alternatives": [],
+ "build": {"wall":"#d5a277","roof":"#9c4832","trim":"#684034","rise":0.17,"kind":"lime","gable":false,"terraced":true,"cover":"terrace","details":["rounded","beams","vine","tiles"]},
+ "variants": [
+  {"wall":"#d5a277","trim":"#684034","roof":"#9c4832","door":"#2b7c84","storeys":1,"bays":2,"form":"flat","window":"casement","doorway":"panel","steps":"none","ground":"door"},
+  {"wall":"#c98a63","trim":"#2b7c84","roof":"#9c4832","door":"#5c3b28","storeys":2,"bays":3,"form":"flat","window":"casement","doorway":"double","steps":"side","ground":"arcade"},
+  {"wall":"#e0b78c","trim":"#5c3b28","roof":"#9c4832","door":"#3f6fa0","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#e8a27c","trim":"#3f6fa0","roof":"#9c4832","door":"#2b7c84","storeys":1,"bays":3,"form":"flat","window":"casement","doorway":"panel","steps":"side","ground":"door"},
+  {"wall":"#f0d2a0","trim":"#7a3f2c","roof":"#9c4832","door":"#5c3b28","storeys":2,"bays":2,"form":"flat","window":"casement","doorway":"double","steps":"none","ground":"arcade"}
+ ],
+ "paints": [
+  ["#d5a277","#684034"],
+  ["#c98a63","#2b7c84"],
+  ["#e0b78c","#5c3b28"],
+  ["#e8a27c","#3f6fa0"],
+  ["#f0d2a0","#7a3f2c"],
+  ["#d98a72","#3b5a52"]
+ ],
+ "doors": ["#2b7c84","#5c3b28","#3f6fa0"],
+ "traits": {"beams":true,"grille":0.35,"tiles":[0.35,["#2f7d8a","#c06a2c"]],"vine":[0.3,["#c22f80","#a8347e","#d8486a"]]},
+ "house": {"title":"Hacienda","width":18,"depth":14,"storeys":1,"form":"flat","features":["court","arcade","beams"]}
+}

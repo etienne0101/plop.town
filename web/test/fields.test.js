@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {crops,farming} from '../src/fields.js'
+import {STONES,stoneShapes} from '../src/stones.js'
 import {CROWN,foliageShapes} from '../src/foliage.js'
 
 const share=(farm,crop)=>farm.pool[crop]/Object.values(farm.pool).reduce((a,b)=>a+b)
@@ -21,10 +22,11 @@ test('The landscape never grows a field that no player sowed',()=>{
 })
 test('Plants share a few light shapes with texture coordinates',()=>{
  const shapes=foliageShapes()
- assert.equal(shapes.length+CROWN,32)
+ assert.equal(shapes.length+CROWN,STONES)
+ assert.ok(STONES+stoneShapes().length<=128,'the batch key keeps seven bits for the shape')
  for(const g of shapes){
   assert.ok(g.attributes.uv&&g.attributes.normal)
-  assert.ok(g.attributes.position.count<700)
+  assert.ok(g.attributes.position.count<1100)
   assert.ok(g.attributes.position.array.every(Number.isFinite));g.dispose()
  }
 })

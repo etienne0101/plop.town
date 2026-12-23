@@ -6,13 +6,14 @@
 import {dirs,N,X,Y} from './land.js'
 import {RAILING,CORNICE,DOOR,LINTEL,FLOWERS,CLIMBER,LAUNDRY} from './trims.js'
 import {CROWN} from './foliage.js'
+import {paints,traits} from './registry.js'
 
 const hash=(n,k)=>(Math.imul(n+k*7919,0x9e3779b1)>>>16)/65536
 const pick=(list,t)=>list[Math.floor(t*list.length)%list.length]
 // Orange and brown clay bricks, then buff. Limestone from pale to weathered.
-export const bricks=[0xa95a3a,0x96503a,0xb66f4a,0x7f4637,0xa86448,0xc19468]
-export const greystones=[0xbab6ab,0xaaa79f,0xc6bfb0,0xa19e98]
-export const woodwork=[0xa3312c,0x2d6796,0x6a4886,0x2f6d4e,0x2b7c84,0xc89a35,0x8a2f4d,0x35506e]
+export const bricks=paints.montreal.map(p=>p[0])
+export const greystones=paints.plateau.map(p=>p[0])
+export const woodwork=[...new Set([...traits.montreal.door,...traits.plateau.door])]
 const irons=[0x26282b,0x2c5a49,0x2b5a8c,0x26282b,0x6b6f72,0x7d2f2b]
 
 export const isPlex=style=>!style.custom&&(style.id==='montreal'||style.id==='plateau')

@@ -26,13 +26,15 @@ In Weather, enable fog independently of precipitation. On phones open the overfl
 
 ## Vegetation and farmland
 
+[Fifteen grown trees](src/grown.js) carry most species: branches grown by [ez-tree](https://github.com/dgreenheck/ez-tree), photographed sprigs for leaves, and a light copy for the distance. [Nine rocks](src/boulders.js) come from [Poly Haven](https://polyhaven.com/license) scans and build the cliffs, outcrops and beaches. Their recipes, sources and portraits live in the [3D models registries](../3d-models-registries/README.md).
+
 [Leaves, needles, fronds, grasses and crops](src/foliage.js) share twelve light shapes and one sheet of plants drawn when the first town opens. The wind moves the leaves and stalks themselves, never the picture. Reduced motion stops it. Broadleaved trees turn in the autumn of their hemisphere.
 
 [Fields](src/fields.js) grow only where the player sows them from the Agriculture menu. The landscape never adds one on its own. Each region proposes its usual crops and hedges. Wheat, lavender and sunflowers stand between cypress hedges in the south of France and the northern Mediterranean. Rows of oaks border wheat, hay and maize elsewhere in Europe. Maize dominates in North America, with poplar windbreaks. Warm climates and other regions use a generic mix. Parcels, crop shares and hedges are an artistic interpretation and do not reproduce land use data.
 
 ## Edge of the land
 
-[The surveyed relief stands as a block](src/wireland.js) with a sheer, thick slice in the colour of its soil. Around it, a black and white wire grid carries on the real elevation, then dissolves into a slight blur. The grid is a drawing, not extra building land.
+[The land stands as a square model](src/diorama.js), cut on its four sides down to 125 m below its lowest ground or sea. The cut follows the real relief at the edge, shows its strata and the depth of the sea, and rests on a thick base. The landscape fills the whole square up to the cut, with its own trees, rocks and water. [A black and white wire grid](src/wireland.js) carries on the real elevation outside the square, then dissolves into a slight blur. The grid is a drawing, not extra building land.
 
 [Tunnels](src/tunnels.js) descend in a cutting flush with the street, and their floor keeps the paving of the street that enters them.
 

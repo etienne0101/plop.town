@@ -1,0 +1,28 @@
+{
+ "id": "fachwerk",
+ "name": {"en":"Rhenish timber frame","fr":"Fachwerk rhénan"},
+ "title": "German half-timbering",
+ "text": "Timber frames filled with pale plaster or slate, jettied storeys, crossed braces such as the wild man figure, and steep tiled roofs along the lanes.",
+ "references": {"commons":["Timber framed houses in Germany","Timber framed buildings in Germany"],"wikipedia":"German Timber-Frame Road"},
+ "where": {"regions":["DE-*"],"countries":["LU"],"cities":[]},
+ "alternatives": ["bavaria","baltic"],
+ "build": {"wall":"#f4e8cd","roof":"#78483e","trim":"#48332c","rise":0.54,"kind":"frame","gable":true,"terraced":true,"cover":"tile","details":["frame","jetty","lintel","dormers"]},
+ "variants": [
+  {"wall":"#f4e8cd","trim":"#48332c","roof":"#78483e","door":"#48332c","storeys":3,"bays":2,"form":"gable","window":"cross","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#f0dcb2","trim":"#54342a","roof":"#78483e","door":"#2f5a46","storeys":4,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"step","ground":"door"},
+  {"wall":"#f7efdf","trim":"#3b2f2b","roof":"#78483e","door":"#7a3528","storeys":3,"bays":2,"form":"gable","window":"cross","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#e9c9a0","trim":"#4c3027","roof":"#78483e","door":"#48332c","storeys":4,"bays":3,"form":"gable","window":"casement","doorway":"arched","steps":"step","ground":"door"},
+  {"wall":"#dfe0cf","trim":"#43352e","roof":"#78483e","door":"#2f5a46","storeys":3,"bays":2,"form":"eaves","window":"cross","doorway":"panel","steps":"step","ground":"shop"}
+ ],
+ "paints": [
+  ["#f4e8cd","#48332c"],
+  ["#f0dcb2","#54342a"],
+  ["#f7efdf","#3b2f2b"],
+  ["#e9c9a0","#4c3027"],
+  ["#dfe0cf","#43352e"],
+  ["#efd3bb","#5a3327"]
+ ],
+ "doors": ["#48332c","#2f5a46","#7a3528"],
+ "traits": {"cross":0.8,"box":[0.6,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Hallenhaus","width":14,"depth":18,"storeys":2,"form":"gable","features":["frame","annex"]}
+}

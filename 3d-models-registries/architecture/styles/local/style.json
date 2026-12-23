@@ -1,0 +1,27 @@
+{
+ "id": "local",
+ "name": {"en":"Stone and wood","fr":"Pierre et bois"},
+ "title": "Stone and timber",
+ "text": "A neutral village house used when no regional reference applies: rubble stone, oak lintels, plain shutters and a tiled roof.",
+ "references": {"commons":["Vernacular architecture"],"wikipedia":"Vernacular architecture"},
+ "where": {"regions":[],"countries":[],"cities":[]},
+ "alternatives": [],
+ "build": {"wall":"#dbc29a","roof":"#89503b","trim":"#56402b","rise":0.34,"kind":"stone","gable":false,"terraced":false,"cover":"tile","details":["quoins","shutters","chimneys","vine"]},
+ "variants": [
+  {"wall":"#dbc29a","trim":"#56402b","roof":"#89503b","door":"#56402b","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#e8d6b2","trim":"#3f5d4a","roof":"#7f4a37","door":"#3f5d4a","storeys":3,"bays":3,"form":"hip","window":"casement","doorway":"arched","steps":"step","ground":"shop"},
+  {"wall":"#c9ad84","trim":"#5f4a35","roof":"#945a42","door":"#6b3f28","storeys":2,"bays":2,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#efe2c6","trim":"#4a5a63","roof":"#84503d","door":"#35506e","storeys":3,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"step","ground":"shop"},
+  {"wall":"#d3b48c","trim":"#6b4632","roof":"#8d543e","door":"#4f3325","storeys":2,"bays":2,"form":"hip","window":"casement","doorway":"panel","steps":"step","ground":"door"}
+ ],
+ "paints": [
+  ["#dbc29a","#56402b","#89503b"],
+  ["#e8d6b2","#3f5d4a","#7f4a37"],
+  ["#c9ad84","#5f4a35","#945a42"],
+  ["#efe2c6","#4a5a63","#84503d"],
+  ["#d3b48c","#6b4632","#8d543e"]
+ ],
+ "doors": ["#56402b","#3f5d4a"],
+ "traits": {"shutter":"LOUVRE","lintel":"#d8c6a4","vine":[0.3,["#d98a9c","#b8404e","#f0dcc8"]],"box":[0.3,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Village house","width":12,"depth":8,"storeys":2,"form":"eaves","features":["annex","chimneys"]}
+}

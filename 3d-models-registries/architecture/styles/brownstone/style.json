@@ -1,0 +1,29 @@
+{
+ "id": "brownstone",
+ "name": {"en":"New York brownstone","fr":"Brownstone new-yorkais"},
+ "title": "New York brownstone",
+ "text": "Rows of brown sandstone houses from the nineteenth century, with a high stoop to the parlour floor, bay windows, bracketed cornices and iron areaways.",
+ "references": {"commons":["Brownstone buildings","Row houses in Brooklyn, New York City"],"wikipedia":"Brownstone"},
+ "where": {"regions":[],"countries":[],"cities":[{"name":"New York","lon":-73.96,"lat":40.73,"km":32},{"name":"Boston","lon":-71.06,"lat":42.36,"km":14}]},
+ "alternatives": ["cottage","maritime"],
+ "like": "england",
+ "since": 2,
+ "build": {"wall":"#7a4a3a","roof":"#4f4a48","trim":"#3b2a24","rise":0.16,"kind":"brick","gable":false,"terraced":true,"cover":"gravel","details":["cornice","pediments","oriel","railings","brackets"]},
+ "variants": [
+  {"wall":"#7a4a3a","trim":"#3b2a24","roof":"#4f4a48","door":"#3b2a24","storeys":4,"bays":3,"form":"parapet","window":"sash","doorway":"double","steps":"stoop","ground":"door"},
+  {"wall":"#8a5a46","trim":"#2f3b36","roof":"#555050","door":"#1f3b33","storeys":4,"bays":2,"form":"parapet","window":"arched","doorway":"fan","steps":"stoop","ground":"door"},
+  {"wall":"#6b4034","trim":"#4a3a30","roof":"#4a4644","door":"#5a2320","storeys":4,"bays":3,"form":"parapet","window":"sash","doorway":"double","steps":"stoop","ground":"door"},
+  {"wall":"#a86a50","trim":"#e5d6b8","roof":"#585250","door":"#23262b","storeys":4,"bays":2,"form":"parapet","window":"arched","doorway":"fan","steps":"stoop","ground":"door"},
+  {"wall":"#c9b896","trim":"#3f3a34","roof":"#514c4a","door":"#2c3f5c","storeys":4,"bays":3,"form":"parapet","window":"sash","doorway":"double","steps":"stoop","ground":"door"}
+ ],
+ "paints": [
+  ["#7a4a3a","#3b2a24","#4f4a48"],
+  ["#8a5a46","#2f3b36","#555050"],
+  ["#6b4034","#4a3a30","#4a4644"],
+  ["#a86a50","#e5d6b8","#585250"],
+  ["#c9b896","#3f3a34","#514c4a"]
+ ],
+ "doors": ["#3b2a24","#1f3b33","#5a2320","#2c3f5c"],
+ "traits": {"lintel":"#5c382c","eave":"#3b2a24","rail":"#27292c","bed":[0.35,["#7d8fcf","#b981c4","#d998b0"]],"box":[0.3,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Carriage house","width":9,"depth":10,"storeys":2,"form":"parapet","features":["cornice","garden"]}
+}

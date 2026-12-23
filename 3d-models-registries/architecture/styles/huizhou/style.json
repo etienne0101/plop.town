@@ -1,0 +1,29 @@
+{
+ "id": "huizhou",
+ "name": {"en":"Huizhou white wall","fr":"Murs blancs du Huizhou"},
+ "title": "Huizhou white wall",
+ "text": "White walls and dark tiles mirrored in village ponds, horse-head fire gables that step above the roofs, carved brick gateways and light wells inside.",
+ "references": {"commons":["Hongcun"],"wikipedia":"Hongcun"},
+ "where": {"regions":[],"countries":["CN","TW"],"cities":[]},
+ "alternatives": ["hoian","jp"],
+ "like": "jp",
+ "since": 2,
+ "build": {"wall":"#f6f2e6","roof":"#3f4348","trim":"#3b3a3a","rise":0.36,"kind":"lime","gable":true,"terraced":false,"cover":"kawara","details":["whitewash","gateway","lantern","cornice"]},
+ "variants": [
+  {"wall":"#f6f2e6","trim":"#3b3a3a","roof":"#3f4348","door":"#3b2a22","storeys":2,"bays":2,"form":"horsehead","window":"small","doorway":"moon","steps":"step","ground":"door"},
+  {"wall":"#e9e4d6","trim":"#4a3a30","roof":"#474b50","door":"#5a2320","storeys":2,"bays":2,"form":"horsehead","window":"lattice","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#dcd6c6","trim":"#33302e","roof":"#3a3e43","door":"#2f2620","storeys":2,"bays":2,"form":"horsehead","window":"small","doorway":"moon","steps":"step","ground":"door"},
+  {"wall":"#f3eddc","trim":"#5c3b28","roof":"#4c5054","door":"#5c3b28","storeys":2,"bays":2,"form":"horsehead","window":"lattice","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#cfcabb","trim":"#2f3436","roof":"#43474c","door":"#23262b","storeys":2,"bays":2,"form":"horsehead","window":"small","doorway":"moon","steps":"step","ground":"door"}
+ ],
+ "paints": [
+  ["#f6f2e6","#3b3a3a","#3f4348"],
+  ["#e9e4d6","#4a3a30","#474b50"],
+  ["#dcd6c6","#33302e","#3a3e43"],
+  ["#f3eddc","#5c3b28","#4c5054"],
+  ["#cfcabb","#2f3436","#43474c"]
+ ],
+ "doors": ["#3b2a22","#5a2320","#23262b"],
+ "traits": {"lantern":0.7,"lattice":true,"eave":"#4a4a48","lintel":"#6b6a66"},
+ "house": {"title":"Courtyard hall","width":15,"depth":16,"storeys":2,"form":"horsehead","features":["court","gateway"]}
+}

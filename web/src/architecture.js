@@ -14,7 +14,8 @@ import * as T from 'three'
 import {dirs,N,X,Y} from './land.js'
 import {bilinear} from './mesh.js'
 import {buildings,roofPlan,roofCell,deck,terraces,stairwells} from './roof.js'
-import {arcadeFamily} from './styles.js'
+import {arcadeFamily,kin} from './styles.js'
+import {paints,paintedDoors} from './registry.js'
 import {lookFor} from './localStyles.js'
 import {plex,isPlex} from './plex.js'
 import {facadePlan,ornament,traitsOf} from './facadeDetails.js'
@@ -24,43 +25,15 @@ import {lodgeKind,lodgeGable,atticLight} from './lodge.js'
 // Painted Nordic wooden houses: Falun red stays the most common, beside
 // yellow ochre, whitewashed boards with a few red tile roofs, grey-blue and
 // fir green. Wall, trim and an optional roof, one choice per property.
-export const nordicPaints=[
- [0x973e2f,0xf9ecd2],[0x8c3729,0xf6ead0],[0xa2452f,0xf3e4c6],[0x93402e,0xfbf1dc],
- [0x9b3b2c,0xf9ecd2],[0x86352a,0xefe2c7],[0x9f4632,0xf7e9cd],
- [0xcd9c4b,0xf7ecd6],[0xd6ac5c,0xfaf2de],
- [0xefe9dc,0x55676b],[0xf3ecdf,0x7a4a35,0x9a4a33],
- [0x7c909b,0xf4efe4],[0x4f6b58,0xf2ead6]
-]
+export const nordicPaints=paints.red
 export const nordicPaint=lead=>nordicPaints[(Math.imul(lead+53,0x9e3779b1)>>>16)%nordicPaints.length]
 // Other painted homes, one choice per property. Ligurian facades in ochre,
 // salmon, terracotta and pale yellow behind green shutters. Maritime
 // shingles weathered grey or cedar beside red, mustard, blue and green
 // clapboard with white trim. Greek whitewash with shutters mostly blue, then
 // turquoise, green and oxblood, and a few ochre or pink island facades.
-export const facadePaints={
- ligure:[[0xdc916b,0x244c42],[0xe7a96b,0x2f5a46],[0xe9c27a,0x244c42],[0xd77a5c,0x2a4f40],
-  [0xefb69a,0x355b4c],[0xc9654a,0x24463c],[0xf0d6a8,0x3a5a52],[0xe58f58,0x234b40]],
- maritime:[[0x648396,0xffedcb],[0x8a8a83,0xf5f1e6],[0x9c7a5c,0xf4ecda],[0xa8433a,0xf6eedc],
-  [0xe3b640,0xf8f2e2],[0x2f5b7c,0xf6f0e2],[0x4f7a5a,0xf3ecd9],[0xeee8da,0x2f3b46]],
- // Cedar left warm, stained or silvered by the rain, under charcoal and
- // moss green metal or cedar shakes. Wall, woodwork and roof.
- westcoast:[[0xb5774a,0x4a3527,0x39434a],[0x8a5636,0x2f2a26,0x46584c],[0xa39482,0xe9e0cf,0x3c4247],[0x5f6f62,0xd9b587,0x6b4b34],
-  [0x3d4b54,0xc98d55,0x2f363b],[0xc48d58,0x5b3a28,0x745741],[0x7d4233,0xeadcc0,0x3f474b],[0xbb8250,0x34423b,0x3f5247]],
- cabin:[[0x9a613d,0x583727,0x54463b],[0xb07a4c,0x4f3325,0x4a5250],[0x7c4c33,0xd9b587,0x5f4836],[0x8d8272,0xeadcc0,0x4c5348],[0xa9683d,0x3b332d,0x5a3f33]],
- alsace:[[0xf2c68a,0x59352a],[0xe9b06a,0x5a3524],[0xd98f78,0x4f2f26],[0x9fb6c0,0x4a3428],[0xf3e6cb,0x5b382b],[0xa9b98a,0x4d3527],[0xc9705a,0x46291f],[0xe8d28c,0x56362a]],
- fachwerk:[[0xf4e8cd,0x48332c],[0xf0dcb2,0x54342a],[0xf7efdf,0x3b2f2b],[0xe9c9a0,0x4c3027],[0xdfe0cf,0x43352e],[0xefd3bb,0x5a3327]],
- basque:[[0xfff3dc,0x842f29],[0xffedcf,0x2f5a46],[0xfdf4e4,0x9a3a2e],[0xfaf0dc,0x2c4f6b]],
- danube:[[0xf0d3a1,0x526951],[0xf3e0a6,0x6b5138],[0xd9e0c0,0x59664a],[0xf0c9b4,0x5b6a55],[0xcfdde0,0x546270],[0xf6ecd4,0x6b4a35]],
- provence:[[0xeac187,0x51756b],[0xe2a873,0x6f8f8a],[0xf0d3a4,0x7d9aa8],[0xd99a78,0x5c7a64],[0xecc9a0,0x8b7f9c],[0xf3e2c4,0x5b7fa0]],
- south:[[0xfff5e3,0x306153],[0xfff8ea,0x2f5f8a],[0xfdf3df,0x5c3b28],[0xf6dfae,0x306153],[0xfff5e3,0x8a3a2e]],
- creole:[[0xf1c989,0x306458],[0xe79a80,0xf4ecd8],[0x8fc0b4,0xf6eedb],[0xf0dc9a,0x3f6fa0],[0xe9b7b0,0x4a6a5a],[0xa9c4d8,0xf4ecd8],[0xf4ead4,0x8a3a2e]],
- adobe:[[0xd5a277,0x684034],[0xc98a63,0x2b7c84],[0xe0b78c,0x5c3b28],[0xe8a27c,0x3f6fa0],[0xf0d2a0,0x7a3f2c],[0xd98a72,0x3b5a52]],
- andes:[[0xc4a27b,0x3f6fa0],[0xf4ead2,0x3f6fa0],[0xf2e6cc,0x3f6b52],[0xd9b48a,0x795738]],
- cottage:[[0xe8d6a9,0x345d58],[0xf0e9da,0x3a4a55],[0xb9c8c0,0xf6efe0],[0xd9b79a,0xf4ecdc],[0x9fb0bd,0xf6f0e4],[0xe9dcc0,0x7a3528]],
- greek:[[0xfff7ea,0x315e87],[0xfdf6e8,0x2b5a86],[0xfbf4e6,0x2e74a8],[0xfff7ea,0x3d8f99],
-  [0xfaf2e4,0x4f7a4c],[0xfdf6ea,0x8e3b2f],[0xf1d9a8,0x3f5d4a],[0xf2c8b3,0x315e87]]
-}
-const terraced=new Set(['alsace','fachwerk','ligure','creole','danube','provence','adobe'])
+// Every table lives in the architecture registry, five variants or more.
+export const facadePaints=paints
 export const facadePaint=(style,lead)=>{const p=facadePaints[style];return p?.[(Math.imul(lead+97,0x9e3779b1)>>>16)%p.length]}
 // Painted tin roofs of Hokkaido houses: mostly blue, then red, green, brown
 // and slate. One colour per property.
@@ -87,9 +60,9 @@ export function gasshoRoof(camp={},lead=0){
 // pillar box red, royal blue, bottle green, yellow, plum, teal, orange,
 // and black. Most Irish doors are painted, about half of Georgian ones.
 // One colour per property, or null for natural wood.
-export const doorPaints=[0xa8302c,0x2c4f8c,0x2f5e3f,0xd9a531,0x5b3a6e,0x2b7578,0xc2562a,0x23262b]
+export const doorPaints=paintedDoors.thatch.colors
 export function doorPaint(style,lead=0){
- const share=style==='thatch'?.78:style==='england'?.5:0
+ const share=paintedDoors[style]?.share??0
  const r=(Math.imul(lead+157,0x9e3779b1)>>>16)/65536
  return r<share?doorPaints[Math.floor(r/share*doorPaints.length)]:null
 }
@@ -136,7 +109,10 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
  }
  function generate(group){
   const lead=group[0],id=cells[lead].id,{design,standard}=lookFor(camp,cells[lead]),family=arcadeFamily(camp,design?null:standard)
-  const style=design?partStyle(design,id,lead,camp.draftDesign?undefined:urban?.areas.get(lead)?.renown):standard
+  const chosen=design?partStyle(design,id,lead,camp.draftDesign?undefined:urban?.areas.get(lead)?.renown):standard
+  // Along a street some houses turn their gable and others their eaves, in
+  // the proportions of the five variants of the registry.
+  const style=id==='home'&&chosen.turned&&!chosen.custom?{...chosen,gable:!!chosen.turned[(Math.imul(lead+211,0x9e3779b1)>>>16)%5]}:chosen
   const terrain=new Map(group.map(i=>[i,groundProfile(i,height,grid,sample)]))
   const base=Math.max(...group.map(i=>{
    const g=terrain.get(i)
@@ -197,8 +173,8 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
   const tallest=Math.max(...group.map(i=>cells[i].h))
   const form=(size===1?0:size<=3?1:size<=6?2:3)+(style.gable?0:style.rise<.34?2:1)
   const glazedHall=hall&&['paris','flamand','brique','england','quebec','local'].includes(style.id)&&size>=2
-  const paris=style.id==='paris'&&!noble&&!works
-  const flemish=style.id==='flamand'&&!noble&&!works
+  const paris=kin(style)==='paris'&&!noble&&!works
+  const flemish=kin(style)==='flamand'&&!noble&&!works
   const breton=id==='home'&&style.id==='breton'
   const north=style.id==='hokkaido'&&!works&&!noble
   const west=style.id==='westcoast'&&!works&&!noble
@@ -212,7 +188,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
   // Interpret the same kit as steeper cottages and lower shop roofs.
   const profileSeed=north?(Math.imul(lead^(lead>>>3),0x85ebca6b)>>>30):0
   // Machiya: straight posts without braces, wooden lattices on ground floor windows.
-  const machiya=style.id==='jp'&&!noble&&!works
+  const machiya=kin(style)==='jp'&&style.id!=='huizhou'&&!noble&&!works
   // Pick one finish for the whole longère, including adjoining wings.
   const cottage=(Math.imul(lead+31,0x9e3779b1)>>>16)%4
   const granite=[0xa49c8d,0xa59b8a,0xc6c0b3,0xb6a795][cottage]
@@ -220,7 +196,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
   const kind=style.custom?style.kind:noble||prestige&&!gothic?'ashlar':works?'log':style.kind
   const baseTrim=style.custom?style.trim:works?0x58331f:style.trim
   const baseWall=fort?tone(style.wall,.78):castle||manor?style.wall:prestige&&!gothic?0xeed9b3:works?0xb68053:tone(style.wall,.925+.145*seed)
-  const tiles=thatch?tone(thatch[0],.95+.1*seed):style.custom?style.roof:paris||flemish?style.roof:breton?[0x374451,0x434a57,0x414d5d,0x363e4b][cottage]:paint?.[2]?tone(paint[2],.94+.12*seed):tin?tone(tin,.95+.1*seed):noble?style.roof:hall?tone(style.roof,.91+.18*seed):academic&&family?style.roof:({school:0x88503d,library:0x416463,iron:0x4f4140})[id]||tone(style.roof,.875+.21*seed)
+  const tiles=thatch?tone(thatch[0],.95+.1*seed):style.custom?style.roof:paint?.[2]?tone(paint[2],.94+.12*seed):tin?tone(tin,.95+.1*seed):noble||paris||flemish?style.roof:hall?tone(style.roof,.91+.18*seed):academic&&family?style.roof:({school:0x88503d,library:0x416463,iron:0x4f4140})[id]||tone(style.roof,.875+.21*seed)
   const crest=thatch?tone(thatch[1],.95+.1*seed):null
   // The prow of a corner building carries a low, even roof.
   const slim=size<4&&group.some(i=>{
@@ -265,10 +241,10 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
    const l=grid?.lots[i]
    const key=l?.col!=null?Math.floor(l.col/2)+Math.floor(l.row/2)*131:i
    // Terraced towns change colour from one narrow house to the next.
-   const house=paint&&size>2&&terraced.has(style.id)?facadePaint(style.id,lead+key*13):paint
+   const house=paint&&size>2&&style.terraced?facadePaint(style.id,lead+key*13):paint
    const variant=id==='home'?(Math.imul(key+17,0x9e3779b1)>>>16)%3:0
    const rich=(urban?.areas.get(i)?.score??0)>=50
-   const [wall,trim]=style.custom?[style.wall,style.trim]:paris?[tone(style.wall,.97+seed*.065),baseTrim]:flemish?[[0x934f38,0xb76341,0x8d4232][variant],baseTrim]:breton?[[0xeee9d9,0x455d60],[0xbcaa8e,0x546451],[0xf8f4e9,0x235998],[0xb1a99c,0x824937]][cottage]:house?[tone(house[0],.97+.06*seed),house[1]]:finishes[variant]
+   const [wall,trim]=style.custom?[style.wall,style.trim]:house?[tone(house[0],.97+.06*seed),house[1]]:finishes[variant]
    active=i;setLot(i)
    const near=d=>adj(i,d)
    const {h}=cells[i],x=X(i),z=Y(i),top=base+h*.5+lift
@@ -619,7 +595,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
       if(!north&&!west&&!noble&&!works&&bays.length===2&&kind!=='frame'&&(breton?cottage>=2:seed>.19))
        for(const s of [-1,1])traitsOf(style).shutter?quad(8,a+s*(w/2+.063),sill-.01,.06,wh+.02,trim,.533):detail(a+s*(w/2+.063),sill-.01,.06,wh+.02,.026,trim,.517)
      }
-     if(!works&&!machiya||style.id==='jp')ornament(plan,{level:j,height:h,last:j===h-1&&!decks.has(i)&&!joined(near(d))&&!breton,door,open:open&&porch==null,bays,width:w,sill:plan.balcony?.014:.107,tall:plan.balcony?.353:.26,lead,foot:Math.max(-.5,grade-y),wall,trim,edge,quad,detail,side:across,frame:kind==='frame',wood})
+     if(!works||style.id==='jp')ornament(plan,{level:j,height:h,last:j===h-1&&!decks.has(i)&&!joined(near(d))&&!breton,door,open:open&&porch==null,bays,width:w,sill:plan.balcony?.014:.107,tall:plan.balcony?.353:.26,lead,foot:Math.max(-.5,grade-y),wall,trim,edge,quad,detail,side:across,frame:kind==='frame',wood})
      if(manor&&door){
       for(const s of [-1,1])detail(s*.266,.012,.056,.388,.081,ivory,.638)
       detail(0,.409,.684,.04,.289,ivory,.604)
@@ -844,7 +820,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
     box(x,top+.15,z,.35,.645,.35,wall)
     for(const a of [-1,1])box(x,top+.56,z+a*.178,.134,.173,.026,0x302e26)
     put(1,x,top+.795,z,.47,.456,.47,tiles)
-   }else if(!['maghreb','savanna'].includes(style.id)&&style.chimney!==false&&!hall&&!breton&&!gassho&&lodge!==3&&(!north||tin&&profileSeed%2)&&(i===lead||id==='kiln'||id==='iron')){
+   }else if(!['maghreb','savanna'].includes(kin(style))&&style.chimney!==false&&!hall&&!breton&&!gassho&&lodge!==3&&(!north||tin&&profileSeed%2)&&(i===lead||id==='kiln'||id==='iron')){
     const chimney=top+rise+(works?.51:.24)
     if(lodge!=null)box(x-.24,top,z-.13,.17,chimney-top,.17,0x8b877f)
     else box(x-.24,top,z-.13,.122,chimney-top,.124,0x884e39)

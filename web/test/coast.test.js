@@ -6,6 +6,7 @@ import {initial,build} from '../src/game.js'
 import {berth,wingAt} from '../src/ports.js'
 import {harbour} from '../src/harbour.js'
 import {shoreline,shoreRock,granite} from '../src/coast.js'
+import {facadePaints} from '../src/architecture.js'
 import {architecture} from '../src/architecture.js'
 
 test('le lissage préserve un chenal étroit et distingue mer et rivière',()=>{
@@ -32,7 +33,7 @@ test('rochers littoraux, falaises et absence de rochers en rivière',()=>{
  for(const p of [beach,cliff]){
   const parts=[]
   granite((...a)=>parts.push(a),p,()=>0,rand)
-  assert.ok(parts.length<=6&&parts.every(a=>a.slice(0,10).every(Number.isFinite)))
+  assert.ok(parts.length<=14&&parts.filter(a=>a[10]==='far').length<=4&&parts.every(a=>a.slice(0,10).every(Number.isFinite)))
  }
  coast.fill(9)
  assert.equal(shoreRock({coast},camp,C,rand),undefined)
@@ -69,7 +70,7 @@ test('un port sur la falaise partage ses dalles et son phare entre toutes les ai
  assert.ok(inspect()>height)
 })
 
-test('quatre finitions bretonnes stables avec souche de cheminée en pignon',()=>{
+test('Breton houses take the walls of the registry and keep a chimney on the gable',()=>{
  const tones=new Set()
  for(let i=C;i<C+20;i++){
   const parts=[],height=new Float32Array(ids.length)
@@ -79,7 +80,9 @@ test('quatre finitions bretonnes stables avec souche de cheminée en pignon',()=
   assert.ok(parts.some(p=>p[4]===.235&&p[6]===.231&&Math.abs(p[1]-X(i))>.4))
   geo.dispose()
  }
- assert.equal(tones.size,4)
+ const near=(a,b)=>[16,8,0].every(k=>Math.abs((a>>k&255)-(b>>k&255))<=10),walls=facadePaints.breton.map(p=>p[0])
+ assert.ok([...tones].every(t=>walls.some(w=>near(t,w))))
+ assert.ok(walls.filter(w=>[...tones].some(t=>near(t,w))).length>=4)
 })
 
 test('retirer une aile intermédiaire ne coupe pas un port en deux',async()=>{

@@ -1,0 +1,27 @@
+{
+ "id": "po",
+ "name": {"en":"Po Valley farmhouse","fr":"Ferme de la plaine du Pô"},
+ "title": "Po valley farmhouse",
+ "text": "Warm brick or yellow render, a long two-storey range with a tall arcade and hay loft, brick screens for ventilation, and poplars along the canals.",
+ "references": {"commons":["Farmhouses in Lombardy"],"wikipedia":"Cascina a corte"},
+ "where": {"regions":["FR-31","FR-81","FR-82","IT-MI","IT-BO","IT-PD","IT-CR","IT-LO","IT-MN","IT-MO","IT-VR","IT-TV","IT-RO","IT-FE","IT-PR","IT-PC","IT-RE","IT-RA","IT-BS","IT-BG","IT-VA","IT-PV","IT-TO","IT-VI","IT-MB","IT-VE","IT-NO"],"countries":[],"cities":[]},
+ "alternatives": ["tuscan","alpine"],
+ "build": {"wall":"#c6855c","roof":"#a44a30","trim":"#405646","rise":0.3,"kind":"brick","gable":true,"terraced":false,"cover":"pantile","details":["shutters","screens","cornice"]},
+ "variants": [
+  {"wall":"#c6855c","trim":"#405646","roof":"#a44a30","door":"#405646","storeys":2,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"arcade"},
+  {"wall":"#e0b06e","trim":"#3f5d4a","roof":"#ad5638","door":"#5c3b28","storeys":3,"bays":3,"form":"hip","window":"casement","doorway":"panel","steps":"none","ground":"door"},
+  {"wall":"#d59a72","trim":"#5c3b28","roof":"#9c4630","door":"#5c3b28","storeys":2,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#e8c78c","trim":"#4a5f50","roof":"#b0603f","door":"#385346","storeys":3,"bays":3,"form":"hip","window":"casement","doorway":"panel","steps":"none","ground":"arcade"},
+  {"wall":"#b9744e","trim":"#35483b","roof":"#94422d","door":"#4f3325","storeys":2,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"door"}
+ ],
+ "paints": [
+  ["#c6855c","#405646","#a44a30"],
+  ["#e0b06e","#3f5d4a","#ad5638"],
+  ["#d59a72","#5c3b28","#9c4630"],
+  ["#e8c78c","#4a5f50","#b0603f"],
+  ["#b9744e","#35483b","#94422d"]
+ ],
+ "doors": ["#405646","#5c3b28"],
+ "traits": {"shutter":"LOUVRE","eave":"#b0603f","vine":[0.4,["#8fa04a"]]},
+ "house": {"title":"Cascina","width":20,"depth":9,"storeys":2,"form":"hip","features":["court","annex","arcade"]}
+}

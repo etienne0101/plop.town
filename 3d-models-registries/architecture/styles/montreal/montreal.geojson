@@ -1,0 +1,3 @@
+{"type":"FeatureCollection","features":[
+{"type":"Feature","properties":{"style":"montreal","name":"Greater Montréal","role":"default","fill":"#a95a3a","fill-opacity":0.6,"stroke":"#f1ece0","stroke-width":1},"geometry":{"type":"Polygon","coordinates":[[[-74.1,45.35],[-73.3,45.35],[-73.3,45.76],[-74.1,45.76],[-74.1,45.35]]]}}
+]}

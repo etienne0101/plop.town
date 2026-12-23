@@ -1,0 +1,27 @@
+{
+ "id": "breton",
+ "name": {"en":"Breton granite","fr":"Granit breton"},
+ "title": "Breton granite",
+ "text": "Granite walls, narrow openings framed in larger blocks, steep slate roofs between two gable chimneys and blue or green shutters. Coastal houses are often whitewashed.",
+ "references": {"commons":["Timber framed houses in Bretagne"],"wikipedia":"Longère"},
+ "where": {"regions":["FR-22","FR-29","FR-35","FR-56","ES-PO","ES-C","ES-LU","ES-OR","ES-O"],"countries":[],"cities":[]},
+ "alternatives": ["normand","loire"],
+ "build": {"wall":"#b7ad99","roof":"#374452","trim":"#305775","rise":0.48,"kind":"stone","gable":true,"terraced":false,"cover":"slate","details":["quoins","chimneys","dormers","shutters"]},
+ "variants": [
+  {"wall":"#eee9d9","trim":"#455d60","roof":"#374451","door":"#235998","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"panel","steps":"none","ground":"door"},
+  {"wall":"#bcaa8e","trim":"#546451","roof":"#434a57","door":"#2f6d4e","storeys":2,"bays":3,"form":"eaves","window":"casement","doorway":"dutch","steps":"none","ground":"shop"},
+  {"wall":"#f8f4e9","trim":"#235998","roof":"#414d5d","door":"#235998","storeys":1,"bays":3,"form":"eaves","window":"casement","doorway":"panel","steps":"none","ground":"door"},
+  {"wall":"#b1a99c","trim":"#824937","roof":"#363e4b","door":"#824937","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"dutch","steps":"none","ground":"door"},
+  {"wall":"#a9a396","trim":"#305775","roof":"#3a4655","door":"#455d60","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"panel","steps":"none","ground":"shop"}
+ ],
+ "paints": [
+  ["#eee9d9","#455d60","#374451"],
+  ["#bcaa8e","#546451","#434a57"],
+  ["#f8f4e9","#235998","#414d5d"],
+  ["#b1a99c","#824937","#363e4b"],
+  ["#a9a396","#305775","#3a4655"]
+ ],
+ "doors": ["#235998","#2f6d4e","#824937","#455d60"],
+ "traits": {"lintel":"#cfc7b6","bed":[0.6,["#7d8fcf","#b981c4","#d998b0"]]},
+ "house": {"title":"Longère","width":18,"depth":6,"storeys":1,"form":"eaves","features":["chimneys","annex","dormers"]}
+}

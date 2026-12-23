@@ -3,59 +3,18 @@
 // interpretations of common regional features, not surveys. Every property
 // draws its own mix, and a style without an entry keeps a sober default.
 import {RAILING,CORNICE,LOUVRE,FLOWERS,LACE,TILES,LATTICE,CLIMBER,LINTEL,LAUNDRY,SIGN} from './trims.js'
+import {traits as records} from './registry.js'
 
 const hash=(n,k)=>(Math.imul(n*31+k*7919+17,0x9e3779b1)>>>16)/65536
 const pick=(list,n,k)=>list[Math.floor(hash(n,k)*list.length)%list.length]
-const geraniums=[0xd2353c,0xe0526a,0xf0a3b5],roses=[0xd98a9c,0xb8404e,0xf0dcc8],hydrangeas=[0x7d8fcf,0xb981c4,0xd998b0],bougainvillea=[0xc22f80,0xa8347e,0xd8486a]
+const geraniums=[0xd2353c,0xe0526a,0xf0a3b5]
 const iron=0x27292c,terracotta=0xb5694a,cream=0xf0e6d0,oak=0x6b4a30
 
-// share values are the part of properties, or of facades, that show a feature.
-const traits={
- loire:{eave:cream,lintel:cream,vine:[.35,roses],box:[.3,geraniums],door:[0x52675d,0x5b7787,0x7c3b34]},
- breton:{lintel:0xcfc7b6,bed:[.6,hydrangeas],door:[0x235998,0x2f6d4e,0x824937,0x455d60]},
- normand:{cross:.6,box:[.45,geraniums],vine:[.25,roses],door:[0x57382e,0x3f5d4a]},
- alsace:{cross:.75,box:[.85,geraniums],shutter:LOUVRE,door:[0x59352a,0x355f4c]},
- fachwerk:{cross:.8,box:[.6,geraniums],door:[0x48332c,0x2f5a46,0x7a3528]},
- basque:{balcony:{share:.55,code:RAILING,wide:true},box:[.4,geraniums],shutter:LOUVRE,door:[0x842f29,0x2f5a46]},
- provence:{shutter:LOUVRE,eave:terracotta,vine:[.4,bougainvillea],balcony:{share:.3,code:RAILING,color:iron},laundry:.15,box:[.35,geraniums],door:[0x51756b,0x5b7fa0,0x7a4a35]},
- romanTile:{shutter:LOUVRE,eave:terracotta,vine:[.35,roses],box:[.35,geraniums],door:[0x4b6654,0x7a4a35]},
- tuscan:{shutter:LOUVRE,eave:0xcbb48e,lintel:0xd9c6a2,vine:[.3,[0x8fa04a]],box:[.35,geraniums],door:[0x5c3b28,0x385346]},
- ligure:{shutter:LOUVRE,eave:cream,balcony:{share:.45,code:RAILING,color:iron},laundry:.4,box:[.35,geraniums],door:[0x244c42,0x5c3b28]},
- apulia:{lintel:0xe5d6b2,balcony:{share:.35,code:RAILING,color:iron},vine:[.3,bougainvillea],box:[.3,geraniums],door:[0x416779,0x3f7a6a]},
- catalan:{lintel:0xd8c39a,balcony:{share:.35,code:RAILING,color:iron},shutter:LOUVRE,vine:[.25,bougainvillea],door:[0x635439,0x3f5d4a]},
- castile:{grille:.7,eave:0xb98d61,balcony:{share:.4,code:RAILING,color:iron},door:[0x513b31,0x6b3f28],box:[.25,geraniums]},
- south:{grille:.65,tiles:[.55,[0x2f6aa0,0x2f7d6a,0xc08a2c]],balcony:{share:.4,code:RAILING,color:iron},box:[.6,geraniums],vine:[.3,bougainvillea],door:[0x306153,0x5c3b28,0x2f5f8a]},
- greek:{vine:[.4,bougainvillea],balcony:{share:.4,code:RAILING},box:[.35,geraniums],shutter:LOUVRE,door:[0x315e87,0x2e74a8,0x3d8f99]},
- bavaria:{balcony:{share:.7,code:LATTICE,color:oak,wide:true,flowers:geraniums},painted:.6,shutter:LOUVRE,box:[.6,geraniums],door:[0x66412c,0x35523f]},
- alpine:{balcony:{share:.75,code:LATTICE,color:0x7a5236,wide:true,flowers:geraniums},shutter:LOUVRE,box:[.6,geraniums],door:[0x513126,0x7d2f2b]},
- brique:{lintel:0xe8d5a8,eave:0xe8d5a8,box:[.2,geraniums],door:[0x35523f,0x7a3528,0x2c4f6b]},
- flamand:{door:[0x2f5a46,0x6c3326]},
- baltic:{lintel:0x7d3f2f,eave:0xa55036,box:[.25,geraniums],door:[0x31524b,0x2c4f6b,0x7a3528]},
- england:{lintel:0xefe2c2,eave:0xf2e9d6,rail:iron,bed:[.25,roses],box:[.2,geraniums]},
- thatch:{vine:[.7,roses],box:[.55,geraniums]},
- po:{shutter:LOUVRE,eave:0xb0603f,vine:[.4,[0x8fa04a]],door:[0x405646,0x5c3b28]},
- danube:{painted:.55,eave:0xf4ead2,shutter:LOUVRE,box:[.55,geraniums],door:[0x526951,0x6b4a30]},
- red:{bed:[.35,roses],box:[.3,geraniums],eave:'lace',door:[0x3f6b52,0x2c5a7a,0xe0c070]},
- fjord:{eave:'lace',box:[.3,geraniums],door:[0x3f6b52,0x2c5a7a]},
- east:{carved:1,eave:'lace',shutter:LOUVRE,box:[.3,geraniums],door:[0x2d6796,0x3f6b52,0x8a3a2e]},
- quebec:{lintel:0xe0d6c0,shutter:LOUVRE,bed:[.35,roses],door:[0x7b3025,0x2f5a46,0x2d4f7a]},
- montreal:{lintel:0xd8ccb8,eave:0xf1ece0,balcony:{share:.5,code:RAILING,color:iron}},
- plateau:{lintel:0xd4cfc3,eave:0x2d6796,balcony:{share:.4,code:LACE,color:iron}},
- cottage:{porch:.6,eave:'lace',bed:[.5,hydrangeas],shutter:LOUVRE,door:[0x8a3a2e,0x345d58,0x2d4f7a]},
- maritime:{porch:.35,eave:'lace',bed:[.4,[0x8f7cc0,0xd98a9c]],door:[0xd9a531,0xa8433a,0x2f5b7c]},
- prairie:{porch:.7,eave:'lace',bed:[.3,[0xe8b83a,0xd98a9c]],door:[0x664735,0x7a3528]},
- cabin:{balcony:{share:.4,code:LATTICE,color:0x6d4c33,wide:true},box:[.4,geraniums],door:[0x2f5a46,0x7a3528,0x4f3325]},
- westcoast:{bed:[.45,[0x9c86c8,0xd98a9c]],balcony:{share:.35,code:RAILING,color:0x33393c,wide:true},door:[0xc98d55,0x2d6170,0x8a3a2e]},
- adobe:{beams:true,grille:.35,tiles:[.35,[0x2f7d8a,0xc06a2c]],vine:[.3,bougainvillea],door:[0x2b7c84,0x5c3b28,0x3f6fa0]},
- creole:{balcony:{share:.9,code:LACE,color:iron,wide:true,flowers:[0x5f8a3c,0xd0508a]},shutter:LOUVRE,bed:[.3,[0xe06a3a,0xf0c040]],door:[0x306458,0xa8433a,0x3f6fa0]},
- andes:{oriel:.5,lintel:0xd9c4a0,box:[.3,geraniums],door:[0x3f6fa0,0x5c3b28,0x3f6b52]},
- jp:{noren:.45,lantern:.4,lattice:true},
- okinawa:{lantern:.3,bed:[.5,[0xd8344a,0xf0a03a]],lattice:true,door:[0x5f4c3b]},
- hokkaido:{bed:[.3,[0x9c86c8]],door:[0x6b4a3a,0x4f5b63]},
- maghreb:{oriel:.45,tiles:[.75,[0x2f6aa0,0x1f7a6a,0x3c8a8f]],vine:[.25,bougainvillea],door:[0x235767,0x2f7d6a,0x6d3a23]},
- savanna:{tiles:[.6,[0x7a3322,0x3b2a22]]},
- local:{shutter:LOUVRE,lintel:0xd8c6a4,vine:[.3,roses],box:[.3,geraniums],door:[0x56402b,0x3f5d4a]}
-}
+// Share values are the part of properties, or of façades, that show a
+// feature. The registry names the pattern sheets, resolved here once.
+const sheets={RAILING,CORNICE,LOUVRE,FLOWERS,LACE,TILES,LATTICE,CLIMBER,LINTEL,LAUNDRY,SIGN}
+const traits=Object.fromEntries(Object.entries(records).map(([id,t])=>[id,{...t,
+ ...(t.shutter?{shutter:sheets[t.shutter]}:{}),...(t.balcony?{balcony:{...t.balcony,code:sheets[t.balcony.code]}}:{})}]))
 const sober={lintel:cream,eave:cream}
 export const traitsOf=style=>traits[style.id]??(style.custom?{}:sober)
 

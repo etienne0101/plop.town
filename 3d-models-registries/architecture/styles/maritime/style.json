@@ -1,0 +1,30 @@
+{
+ "id": "maritime",
+ "name": {"en":"Maritime shingles","fr":"Bardeaux des Maritimes"},
+ "title": "Maritime shingle house",
+ "text": "Close rows of wooden houses painted in vivid colours above the harbour, white trim, steep gables and the projecting Lunenburg dormer.",
+ "references": {"commons":["Houses in Lunenburg, Nova Scotia"],"wikipedia":"Lunenburg, Nova Scotia"},
+ "where": {"regions":["CA-NS","CA-NL","CA-NB","CA-PE","US-ME","US-MA","US-RI"],"countries":[],"cities":[]},
+ "alternatives": ["cottage","cabin"],
+ "build": {"wall":"#648396","roof":"#444651","trim":"#ffedcb","rise":0.52,"kind":"board","gable":true,"terraced":true,"cover":"shingle","details":["boards","corners","oriel","lace","dormers"]},
+ "variants": [
+  {"wall":"#648396","trim":"#ffedcb","roof":"#444651","door":"#d9a531","storeys":3,"bays":2,"form":"gable","window":"sash","doorway":"panel","steps":"straight","ground":"door"},
+  {"wall":"#8a8a83","trim":"#f5f1e6","roof":"#444651","door":"#a8433a","storeys":2,"bays":2,"form":"mansard","window":"sash","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#9c7a5c","trim":"#f4ecda","roof":"#444651","door":"#2f5b7c","storeys":3,"bays":2,"form":"eaves","window":"sash","doorway":"panel","steps":"straight","ground":"door"},
+  {"wall":"#a8433a","trim":"#f6eedc","roof":"#444651","door":"#d9a531","storeys":2,"bays":2,"form":"gable","window":"sash","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#e3b640","trim":"#f8f2e2","roof":"#444651","door":"#a8433a","storeys":3,"bays":2,"form":"mansard","window":"sash","doorway":"panel","steps":"straight","ground":"door"}
+ ],
+ "paints": [
+  ["#648396","#ffedcb"],
+  ["#8a8a83","#f5f1e6"],
+  ["#9c7a5c","#f4ecda"],
+  ["#a8433a","#f6eedc"],
+  ["#e3b640","#f8f2e2"],
+  ["#2f5b7c","#f6f0e2"],
+  ["#4f7a5a","#f3ecd9"],
+  ["#eee8da","#2f3b46"]
+ ],
+ "doors": ["#d9a531","#a8433a","#2f5b7c"],
+ "traits": {"porch":0.35,"eave":"lace","bed":[0.4,["#8f7cc0","#d98a9c"]]},
+ "house": {"title":"Captain house","width":11,"depth":9,"storeys":2,"form":"cross","features":["corners","lace","oriel"]}
+}

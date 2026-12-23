@@ -32,7 +32,7 @@ import {places} from './places.js'
 import {berth,portLevel} from './ports.js'
 import {brittany} from './brittany.js'
 import {survey} from './tiles'
-import {region,options,styles} from './styles.js'
+import {region,optionsOf,styles,era} from './styles.js'
 import {logistics} from './logistics.js'
 import {management} from './management.js'
 import {naturalPath,navigateWater} from './navigation.js'
@@ -79,7 +79,7 @@ document.addEventListener('change',e=>{
  if(e.target.matches('.weather select'))metrics.track('weather_changed',{weather:e.target.value})
 })
 let offline=new URLSearchParams(location.search).has('local')||sessionStorage.getItem('mapzero.offline')==='1'
-const local=c=>[...new Set([...options(c.code,c.center[1],c.center[0]),...Object.keys(styles)])]
+const local=c=>[...new Set([...optionsOf(c),...Object.keys(styles)])]
 let atlasStatus=Number(sessionStorage.getItem('mapzero.status'))
 function atlasHelp(){
  const keyLabel=english?'MapTiler API key':'Clé API MapTiler'
@@ -128,7 +128,7 @@ const localChoices=(c,ids=local(c))=>regionalChoices(published,c.center,g.design
 // The town's own style first, then the other local ones, then, once
 // unlocked, the rest of the world.
 function styleChoices(c,world=allStyles()){
- const list=localChoices(c,options(c.code,c.center[1],c.center[0])),base=baseStyle(c),seen=new Set(list.map(d=>d.id))
+ const list=localChoices(c,optionsOf(c)),base=baseStyle(c),seen=new Set(list.map(d=>d.id))
  list.sort((a,b)=>(b.id===base)-(a.id===base))
  if(!seen.has(base)&&styles[base]){list.unshift(styles[base]);seen.add(base)}
  return {near:list,far:world?Object.entries(styles).filter(([id])=>!seen.has(id)).map(([id,s])=>({...s,id})):[]}
@@ -816,7 +816,7 @@ async function pick(center,style){
  finally{if(token===request){busy=false;render()}}
 }
 function newCamp(land,name){
- return {...land,contourGrid:1,gridVersion:3,stock:g.camps.length?initial().stock:[...g.stock],books:0,plans:[],pop:g.rules.settlers,cells:{},name}
+ return {...land,contourGrid:1,gridVersion:3,stock:g.camps.length?initial().stock:[...g.stock],books:0,plans:[],pop:g.rules.settlers,cells:{},era,name}
 }
 async function found(){
   if(!proposal?.site||busy||proposal.owner)return

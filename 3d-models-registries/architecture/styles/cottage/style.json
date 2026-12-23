@@ -1,0 +1,28 @@
+{
+ "id": "cottage",
+ "name": {"en":"Clapboard house","fr":"Maison à clin"},
+ "title": "Clapboard house",
+ "text": "Painted horizontal boards, white corner posts, a front porch with turned columns and a shingled gable towards the street.",
+ "references": {"commons":["Clapboards (building material)"],"wikipedia":"Clapboard"},
+ "where": {"regions":["CA-ON","US-*"],"countries":[],"cities":[]},
+ "alternatives": ["cabin","maritime"],
+ "build": {"wall":"#e8d6a9","roof":"#49535c","trim":"#345d58","rise":0.43,"kind":"board","gable":true,"terraced":false,"cover":"shingle","details":["boards","corners","porch","lace","shutters"]},
+ "variants": [
+  {"wall":"#e8d6a9","trim":"#345d58","roof":"#49535c","door":"#8a3a2e","storeys":2,"bays":2,"form":"gable","window":"sash","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#f0e9da","trim":"#3a4a55","roof":"#49535c","door":"#345d58","storeys":2,"bays":3,"form":"eaves","window":"sash","doorway":"glass","steps":"stoop","ground":"shop"},
+  {"wall":"#b9c8c0","trim":"#f6efe0","roof":"#49535c","door":"#2d4f7a","storeys":2,"bays":2,"form":"cross","window":"sash","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#d9b79a","trim":"#f4ecdc","roof":"#49535c","door":"#8a3a2e","storeys":2,"bays":3,"form":"gable","window":"sash","doorway":"glass","steps":"stoop","ground":"shop"},
+  {"wall":"#9fb0bd","trim":"#f6f0e4","roof":"#49535c","door":"#345d58","storeys":2,"bays":2,"form":"eaves","window":"sash","doorway":"panel","steps":"step","ground":"door"}
+ ],
+ "paints": [
+  ["#e8d6a9","#345d58"],
+  ["#f0e9da","#3a4a55"],
+  ["#b9c8c0","#f6efe0"],
+  ["#d9b79a","#f4ecdc"],
+  ["#9fb0bd","#f6f0e4"],
+  ["#e9dcc0","#7a3528"]
+ ],
+ "doors": ["#8a3a2e","#345d58","#2d4f7a"],
+ "traits": {"porch":0.6,"eave":"lace","bed":[0.5,["#7d8fcf","#b981c4","#d998b0"]],"shutter":"LOUVRE"},
+ "house": {"title":"Farmhouse","width":11,"depth":9,"storeys":2,"form":"cross","features":["porch","corners","lace"]}
+}

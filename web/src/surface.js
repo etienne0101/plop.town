@@ -83,6 +83,11 @@ export const surfaceGLSL=`
   // Broad meadows: mown and lush tones, then drifts of small flowers.
   float sweep=fieldNoise(q*.31+vec2(7.,19.));
   if(greenCover>.05){
+   // Real meadows are duller than paint. Dry rises turn to straw, hollows
+   // stay lush, over a few hundred metres at a time.
+   float broad=.62*fieldNoise(q*.052+vec2(3.,41.))+.38*fieldNoise(q*.16+vec2(23.,5.));
+   soil=mix(vec3(dot(soil,vec3(.3,.59,.11))),soil,1.-.24*greenCover);
+   soil*=mix(vec3(1.),mix(vec3(.74,.86,.80),vec3(1.20,1.04,.76),smoothstep(.3,.7,broad)),greenCover*.9);
    soil*=mix(vec3(1.),mix(vec3(.9,.97,.86),vec3(1.1,1.06,.9),smoothstep(.25,.75,sweep)),greenCover*.8);
    float drift=smoothstep(.56,.74,fieldNoise(q*.62+sweep*3.))*blades*greenCover;
    if(drift>0.){

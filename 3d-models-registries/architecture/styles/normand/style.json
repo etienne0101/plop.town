@@ -1,0 +1,27 @@
+{
+ "id": "normand",
+ "name": {"en":"Norman timber frame","fr":"Pans de bois normands"},
+ "title": "Norman timber frame",
+ "text": "Close vertical studs over a stone plinth, plaster panels, small-paned windows and slate or tile roofs with deep eaves. The countryside adds thatch with irises along the ridge.",
+ "references": {"commons":["Timber framed houses in Normandie"],"wikipedia":"Architecture of Normandy"},
+ "where": {"regions":["FR-14","FR-27","FR-50","FR-61","FR-76"],"countries":[],"cities":[]},
+ "alternatives": [],
+ "build": {"wall":"#edddbb","roof":"#535759","trim":"#57382e","rise":0.51,"kind":"frame","gable":false,"terraced":true,"cover":"slate","details":["frame","jetty","dormers","chimneys"]},
+ "variants": [
+  {"wall":"#edddbb","trim":"#57382e","roof":"#535759","door":"#57382e","storeys":3,"bays":2,"form":"eaves","window":"cross","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#f3e8cf","trim":"#4a3026","roof":"#4b5054","door":"#3f5d4a","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"dutch","steps":"step","ground":"door"},
+  {"wall":"#e2c8a0","trim":"#633f30","roof":"#7b4a38","door":"#6b2f28","storeys":4,"bays":2,"form":"eaves","window":"cross","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#f6efdc","trim":"#3f4a44","roof":"#575b5e","door":"#2f4f6b","storeys":3,"bays":3,"form":"hip","window":"casement","doorway":"dutch","steps":"step","ground":"shop"},
+  {"wall":"#d9bf98","trim":"#4f342a","roof":"#4f5558","door":"#57382e","storeys":2,"bays":2,"form":"eaves","window":"cross","doorway":"panel","steps":"step","ground":"door"}
+ ],
+ "paints": [
+  ["#edddbb","#57382e","#535759"],
+  ["#f3e8cf","#4a3026","#4b5054"],
+  ["#e2c8a0","#633f30","#7b4a38"],
+  ["#f6efdc","#3f4a44","#575b5e"],
+  ["#d9bf98","#4f342a","#4f5558"]
+ ],
+ "doors": ["#57382e","#3f5d4a"],
+ "traits": {"cross":0.6,"box":[0.45,["#d2353c","#e0526a","#f0a3b5"]],"vine":[0.25,["#d98a9c","#b8404e","#f0dcc8"]]},
+ "house": {"title":"Thatched longhouse","width":16,"depth":6,"storeys":1,"form":"thatch","features":["frame","dormers"]}
+}

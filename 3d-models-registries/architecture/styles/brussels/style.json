@@ -1,0 +1,29 @@
+{
+ "id": "brussels",
+ "name": {"en":"Brussels Art Nouveau row","fr":"Rangée Art nouveau de Bruxelles"},
+ "title": "Brussels Art Nouveau row",
+ "text": "Tall eclectic row houses in pale and coloured brick, with sweeping iron bay windows, sgraffito panels, round openings and stained glass doors.",
+ "references": {"commons":["Facades in Belgium"],"wikipedia":"Art Nouveau in Brussels"},
+ "where": {"regions":[],"countries":[],"cities":[{"name":"Brussels","lon":4.35,"lat":50.85,"km":13}]},
+ "alternatives": ["brique","flamand"],
+ "like": "paris",
+ "since": 2,
+ "build": {"wall":"#e3d3b3","roof":"#4b535d","trim":"#2f5a46","rise":0.42,"kind":"brick","gable":false,"terraced":true,"cover":"slate","details":["oriel","bands","lace","sgraffito","brickart"]},
+ "variants": [
+  {"wall":"#e3d3b3","trim":"#2f5a46","roof":"#4b535d","door":"#2f5a46","storeys":3,"bays":2,"form":"mansard","window":"arched","doorway":"glass","steps":"step","ground":"door"},
+  {"wall":"#b5674a","trim":"#f0e2c4","roof":"#515866","door":"#5c3b28","storeys":4,"bays":2,"form":"gable","window":"tall","doorway":"double","steps":"stoop","ground":"shop"},
+  {"wall":"#d9c49a","trim":"#6b3f28","roof":"#475061","door":"#6b3f28","storeys":3,"bays":2,"form":"eaves","window":"round","doorway":"glass","steps":"step","ground":"door"},
+  {"wall":"#c9d0c0","trim":"#7a4a35","roof":"#565c68","door":"#2c5a5c","storeys":4,"bays":2,"form":"mansard","window":"arched","doorway":"double","steps":"stoop","ground":"door"},
+  {"wall":"#9c5140","trim":"#e9d8b0","roof":"#444c59","door":"#3b4a2f","storeys":3,"bays":2,"form":"gable","window":"tall","doorway":"glass","steps":"step","ground":"shop"}
+ ],
+ "paints": [
+  ["#e3d3b3","#2f5a46","#4b535d"],
+  ["#b5674a","#f0e2c4","#515866"],
+  ["#d9c49a","#6b3f28","#475061"],
+  ["#c9d0c0","#7a4a35","#565c68"],
+  ["#9c5140","#e9d8b0","#444c59"]
+ ],
+ "doors": ["#2f5a46","#5c3b28","#2c5a5c"],
+ "traits": {"lintel":"#e9d8b0","eave":"#e9d8b0","oriel":0.6,"rail":"#27292c"},
+ "house": {"title":"Art Nouveau villa","width":11,"depth":10,"storeys":3,"form":"cross","features":["oriel","sgraffito","garden"]}
+}

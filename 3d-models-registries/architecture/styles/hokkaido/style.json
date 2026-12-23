@@ -1,0 +1,27 @@
+{
+ "id": "hokkaido",
+ "name": {"en":"Hokkaido tin roofs","fr":"Tôle colorée de Hokkaido"},
+ "title": "Hokkaido coloured tin",
+ "text": "Pale boards or cladding under steep folded-metal roofs painted blue, red or green, with a snow entrance and tall flues.",
+ "references": {"commons":[],"wikipedia":"Hakodate"},
+ "where": {"regions":[],"countries":[],"cities":[]},
+ "alternatives": ["jp","cabin"],
+ "build": {"wall":"#e2dccd","roof":"#3d6d8a","trim":"#4f5b63","rise":0.46,"kind":"board","gable":true,"terraced":false,"cover":"tin","details":["boards","vestibule","flue"]},
+ "variants": [
+  {"wall":"#e2dccd","trim":"#4f5b63","roof":"#3d6d8a","door":"#6b4a3a","storeys":2,"bays":2,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#f1ecdf","trim":"#3b4a55","roof":"#a4423a","door":"#4f5b63","storeys":2,"bays":2,"form":"gambrel","window":"sash","doorway":"glass","steps":"step","ground":"shop"},
+  {"wall":"#c9d3d3","trim":"#f4efe4","roof":"#4f7a5c","door":"#35607c","storeys":2,"bays":3,"form":"eaves","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#d9c9a8","trim":"#5b4a3a","roof":"#35607c","door":"#7a3528","storeys":2,"bays":2,"form":"gable","window":"sash","doorway":"glass","steps":"step","ground":"shop"},
+  {"wall":"#b9c0b4","trim":"#f4efe4","roof":"#6b4a3a","door":"#2f5a46","storeys":2,"bays":2,"form":"gambrel","window":"casement","doorway":"panel","steps":"step","ground":"door"}
+ ],
+ "paints": [
+  ["#e2dccd","#4f5b63","#3d6d8a"],
+  ["#f1ecdf","#3b4a55","#a4423a"],
+  ["#c9d3d3","#f4efe4","#4f7a5c"],
+  ["#d9c9a8","#5b4a3a","#35607c"],
+  ["#b9c0b4","#f4efe4","#6b4a3a"]
+ ],
+ "doors": ["#6b4a3a","#4f5b63"],
+ "traits": {"bed":[0.3,["#9c86c8"]]},
+ "house": {"title":"Snow house","width":10,"depth":8,"storeys":2,"form":"gambrel","features":["vestibule","annex"]}
+}

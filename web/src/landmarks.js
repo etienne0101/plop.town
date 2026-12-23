@@ -4,7 +4,7 @@ import {cathedral} from './cathedral.js'
 import {motif} from './ornaments.js'
 import {garden} from './gardens.js'
 import {X,Y} from './land.js'
-import {styles,options} from './styles.js'
+import {styles,optionsOf} from './styles.js'
 import {sections,monumentSize} from './zones.js'
 
 const ivory=0xead9af,stone=0xb59c77,wood=0x70452c,glass=0x264451,gold=0xeab456
@@ -356,7 +356,7 @@ function landmark(kind,place,style,progress,rank){
 
 export function landscapes(camp,grid,height,put,setLot,terrain){
  const design=designFor(camp)
- const standard=styles[camp.style]||styles[options(camp.code,camp.center[1],camp.center[0])[0]]
+ const standard=styles[camp.style]||styles[optionsOf(camp)[0]]
  for(const zone of Object.values(camp.zones??{})){
   if(zone.id==='garden'){
    setLot(-1);garden(zone,grid,height,put,terrain);continue

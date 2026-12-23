@@ -1,11 +1,11 @@
 // A town has one base style, and any building may keep its own. A cell without
 // `style` follows the town, so older saves look exactly as before.
-import {styles,options} from './styles.js'
+import {styles,optionsOf} from './styles.js'
 import {designById,designFor} from './designs.js'
 import {canArch} from './game.js'
 import {isPlex} from './plex.js'
 
-export const localStyle=camp=>options(camp.code,camp.center?.[1],camp.center?.[0])[0]
+export const localStyle=camp=>optionsOf(camp)[0]
 export const known=id=>!!id&&(Object.hasOwn(styles,id)||!!designById(id))
 export const baseStyle=camp=>known(camp.style)?camp.style:localStyle(camp)
 export const styleOf=(camp,cell)=>known(cell?.style)?cell.style:baseStyle(camp)

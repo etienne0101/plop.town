@@ -1,0 +1,29 @@
+{
+ "id": "buenosaires",
+ "name": {"en":"Buenos Aires chorizo house","fr":"Casa chorizo de Buenos Aires"},
+ "title": "Buenos Aires chorizo house",
+ "text": "Long houses with rooms in a row along a side patio, Italianate stucco fronts with balustrades, tall doors with iron grilles, and painted corrugated iron in La Boca.",
+ "references": {"commons":["San Telmo, Buenos Aires","Facades in Buenos Aires"],"wikipedia":"Casa chorizo"},
+ "where": {"regions":[],"countries":[],"cities":[{"name":"Buenos Aires","lon":-58.42,"lat":-34.61,"km":45},{"name":"La Plata","lon":-57.95,"lat":-34.92,"km":16},{"name":"Montevideo","lon":-56.17,"lat":-34.88,"km":24},{"name":"Rosario","lon":-60.66,"lat":-32.95,"km":18}]},
+ "alternatives": ["south","adobe"],
+ "like": "south",
+ "since": 2,
+ "build": {"wall":"#e9dcc0","roof":"#a08a6a","trim":"#3f4f45","rise":0.16,"kind":"lime","gable":false,"terraced":true,"cover":"terrace","details":["stucco","balcony","balustrade","grilles","cornice"]},
+ "variants": [
+  {"wall":"#e9dcc0","trim":"#3f4f45","roof":"#a08a6a","door":"#2f4a3c","storeys":2,"bays":3,"form":"parapet","window":"french","doorway":"double","steps":"step","ground":"door"},
+  {"wall":"#d9b08a","trim":"#4a3a30","roof":"#9c8566","door":"#4a2f22","storeys":2,"bays":3,"form":"parapet","window":"french","doorway":"glass","steps":"step","ground":"shop"},
+  {"wall":"#e5cf8f","trim":"#35506e","roof":"#a38d6c","door":"#35506e","storeys":3,"bays":2,"form":"parapet","window":"french","doorway":"double","steps":"step","ground":"door"},
+  {"wall":"#c9d0c4","trim":"#5c3b28","roof":"#97836a","door":"#5c3b28","storeys":2,"bays":3,"form":"parapet","window":"french","doorway":"glass","steps":"step","ground":"shop"},
+  {"wall":"#e0a08a","trim":"#3a4a44","roof":"#9f8868","door":"#23262b","storeys":2,"bays":3,"form":"parapet","window":"french","doorway":"double","steps":"step","ground":"door"}
+ ],
+ "paints": [
+  ["#e9dcc0","#3f4f45","#a08a6a"],
+  ["#d9b08a","#4a3a30","#9c8566"],
+  ["#e5cf8f","#35506e","#a38d6c"],
+  ["#c9d0c4","#5c3b28","#97836a"],
+  ["#e0a08a","#3a4a44","#9f8868"]
+ ],
+ "doors": ["#2f4a3c","#4a2f22","#35506e","#23262b"],
+ "traits": {"grille":0.4,"lintel":"#f4ecd8","eave":"#f4ecd8","balcony":{"share":0.5,"code":"RAILING","color":"#27292c"},"vine":[0.35,["#c22f80","#a8347e","#d8486a"]]},
+ "house": {"title":"Casa chorizo","width":9,"depth":24,"storeys":1,"form":"parapet","features":["court","vine","balustrade"]}
+}

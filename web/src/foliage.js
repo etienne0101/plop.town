@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {weatheredGLSL,weatherUniforms} from './weathered.js'
+import {grown} from './grown.js'
 
 // Leaves without modelling leaves. A crown is a small dark core wrapped in
 // overlapping sprigs cut out of one shared sheet. The normals follow the
@@ -11,13 +12,22 @@ export const GRASS=24,WHEAT=25,CORN=26,FERN=27,LAVENDER=28,SUNFLOWER=29,REEDS=30
 // Bit 24 of a colour marks leaves that turn with the seasons.
 export const deciduous=0x1000000
 
-const cell=(k,u,v)=>[(k%4+.012+.976*u)/4,1-(Math.floor(k/4)+.012+.976*(1-v))/3]
-const mesh=()=>({p:[],n:[],u:[],i:[]})
-function finish({p,n,u,i}){
+// Whole trees grown ahead of time from real branching: leaves for close and
+// middle distances, then the wood, then a silhouette. Four shapes per form.
+export const GROWN=32
+export const forms=Object.fromEntries(Object.keys(grown).map((id,k)=>[id,GROWN+4*k]))
+export const LEAVES=0,LIGHT=1,WOOD=2,FAR=3
+export const isWood=k=>k>=GROWN&&(k-GROWN)%4===WOOD
+const sheets={oak:12,ash:13,aspen:14,pine:15,needle:15}
+
+const cell=(k,u,v)=>[(k%4+.012+.976*u)/4,1-(Math.floor(k/4)+.012+.976*(1-v))/4]
+const mesh=()=>({p:[],n:[],u:[],i:[],t:[]})
+function finish({p,n,u,i,t}){
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(p,3))
  geo.setAttribute('normal',new T.Float32BufferAttribute(n,3))
  geo.setAttribute('uv',new T.Float32BufferAttribute(u,2))
+ if(t.length)geo.setAttribute('tuft',new T.Float32BufferAttribute(t,1))
  geo.setIndex(i)
  return geo
 }
@@ -114,23 +124,103 @@ function stand(k){
  }
  return finish(out)
 }
-export const foliageShapes=()=>[crown(),bough(),frond(),clump(),...[4,5,6,7,8,9,10,11].map(stand)]
+
+const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
+const Q=1/8192
+// Unfold one grown tree. Heights run from 0 to 1 and the shape is centred on
+// its middle, like every other shape. `tuft` is the light a point receives.
+function tree(form,level){
+ const out=mesh(),{limbs,cards,boughs,curtain,ratio}=grown[form],v=new T.Vector3(),n=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3()
+ const point=(x,y,z,nx,ny,nz,u,w,t)=>{const l=Math.hypot(nx,ny,nz)||1;out.p.push(x,y-.5,z);out.n.push(nx/l,ny/l,nz/l);out.u.push(u,w);out.t.push(t);return out.p.length/3-1}
+ function tube(line,sides,t){
+  let last
+  for(let k=0;k<line.length;k+=4){
+   const [x,y,z,r]=[line[k]*Q,line[k+1]*Q,line[k+2]*Q,line[k+3]*Q],ring=[]
+   for(let j=0;j<sides;j++){const e=j*2*Math.PI/sides,c=Math.cos(e),s=Math.sin(e);ring.push(point(x+c*r,y,z+s*r,c,.12,s,-1,0,t))}
+   if(last)for(let j=0;j<sides;j++){const m=(j+1)%sides;out.i.push(last[j],ring[j],ring[m],last[j],ring[m],last[m])}
+   last=ring
+  }
+ }
+ if(level===WOOD){
+  limbs.slice(0,30).forEach((l,k)=>tube(l,k?k<9?4:3:7,.8))
+  return finish(out)
+ }
+ // Half extents of the crown, for the core and for the light inside it.
+ let low=1,high=0,wide=0
+ for(let k=0;k<cards.length;k+=8){low=Math.min(low,cards[k+1]*Q);high=Math.max(high,cards[k+1]*Q);wide=Math.max(wide,Math.hypot(cards[k]*Q,cards[k+2]*Q))}
+ if(!cards.length){low=.04;high=1;wide=ratio/2}
+ const mid=(low+high)/2,tall=Math.max(.04,(high-low)/2),conifer=boughs.length>0
+ const depth=(x,y,z)=>Math.hypot(x/wide,(y-mid)/tall,z/wide)
+ const light=(x,y,z)=>(.36+.64*smooth(.42,1.02,depth(x,y,z)))*(.78+.34*smooth(low,high,y))
+ if(conifer){
+  const spec=level===FAR?4:7
+  for(let k=0;k<(level===FAR?4:1);k++){
+   const y0=level===FAR?.03+.22*k:.04,y1=level===FAR?Math.min(1,y0+.44):.97,r0=ratio*.5*(level===FAR?(1-y0)*1.04:.5),base=out.p.length/3
+   for(let j=0;j<=spec+2;j++){const e=j*2*Math.PI/(spec+2)+k,c=Math.cos(e),s=Math.sin(e),w=r0*(1+.14*Math.sin(j*5+k*3));point(c*w,y0-.02*(j%2),s*w,c,.45,s,-1,0,.42+.12*k);point(c*w*.08,y1,s*w*.08,c,.7,s,-1,0,.9)}
+   for(let j=0;j<spec+2;j++){const m=base+2*j;out.i.push(m,m+1,m+3,m,m+3,m+2)}
+  }
+  if(level!==FAR)for(let k=0;k<boughs.length;k+=6*(level===LIGHT?2:1)){
+   const [y,e,l,s,d,w]=[boughs[k]*Q,boughs[k+1]*Q/.4,boughs[k+2]*Q,boughs[k+3]*Q,boughs[k+4]*Q,boughs[k+5]*Q*(level===LIGHT?1.75:1.15)]
+   const c=Math.cos(e),z=Math.sin(e),base=out.p.length/3
+   for(const t of [0,.55,1])for(const side of [-1,1]){
+    const r=l*t,h=y+s*r-d*t*t*l*1.6-.1*w*(t>0?1:.4),f=side*w*.5*(t?1:.7)
+    point(c*r-z*f,h,z*r+c*f,c*.5-z*side*.25,.8,z*.5+c*side*.25,...cell(1,t,(side+1)/2),(.4+.6*t)*(.8+.3*y))
+   }
+   out.i.push(base,base+1,base+3,base,base+3,base+2,base+2,base+3,base+5,base+2,base+5,base+4)
+  }
+  return finish(out)
+ }
+ // A dark, uneven heart keeps the sky from showing through.
+ const heart=blob(1,level===FAR?1:0),h=heart.attributes.position,base=out.p.length/3
+ for(let k=0;k<h.count;k++){
+  v.fromBufferAttribute(h,k);n.copy(v)
+  const bump=1+.16*Math.sin(v.x*5+v.z*3.7+form.length)+.12*Math.sin(v.y*6.1+v.z*4.3),f=(level===FAR?1.02:.66)*bump
+  const x=v.x*wide*f,y=mid+v.y*tall*f*(v.y<0?.92:1.03),z=v.z*wide*f
+  point(x,y,z,n.x,n.y+.25,n.z,-1,0,level===FAR?.56+.5*smooth(-.9,.9,v.y):.36)
+ }
+ for(let k=0;k<heart.index.count;k++)out.i.push(base+heart.index.getX(k))
+ heart.dispose()
+ if(level===FAR){if(low>.18)tube(limbs[0],3,.24);return finish(out)}
+ const step=level===LIGHT?2:1,grow=level===LIGHT?1.38:1,sheet=sheets[grown[form].leaf]??12
+ for(let k=0;k<cards.length;k+=8*step){
+  const [x,y,z,dx,dy,dz,s]=Array.from({length:7},(_,j)=>cards[k+j]*Q),turn=cards[k+7]*Q/.5,size=s*grow
+  // Each spray looks outwards and up, a little off in its own direction.
+  n.set(x/wide,.45+(y-mid)/tall*.8,z/wide).normalize()
+  v.set(Math.sin(turn*3.1)+dx,Math.cos(turn*2.3)+dy*.5,Math.sin(turn*5.7)+dz).multiplyScalar(.5).add(n).normalize()
+  a.set(0,1,0).cross(v);if(a.lengthSq()<.01)a.set(1,0,0);a.normalize();b.crossVectors(v,a)
+  const c=Math.cos(turn),q=Math.sin(turn),first=out.p.length/3,t=light(x,y,z)
+  for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+   const m=(i*c-j*q)*size,o=(i*q+j*c)*size,px=x+a.x*m+b.x*o,py=y+a.y*m+b.y*o,pz=z+a.z*m+b.z*o
+   point(px,py,pz,n.x+.35*(px-x)/size,n.y+.35*(py-y)/size,n.z+.35*(pz-z)/size,...cell(sheet,(i+1)/2,(j+1)/2),t)
+  }
+  out.i.push(first,first+1,first+2,first,first+2,first+3)
+ }
+ for(let k=0;k<curtain.length;k+=6*step){
+  const [x,y,z,l,w]=Array.from({length:5},(_,j)=>curtain[k+j]*Q),e=Math.atan2(z,x)+.5*Math.sin(k),c=Math.cos(e),s=Math.sin(e),first=out.p.length/3
+  for(const [i,t] of [[-1,0],[1,0],[1,1],[-1,1]])point(x+c*.03*t-s*i*w*grow,y-l*t,z+s*.03*t+c*i*w*grow,c,.4,s,...cell(13,(i+1)/2,1-t),.95-.3*t)
+  out.i.push(first,first+1,first+2,first,first+2,first+3)
+ }
+ return finish(out)
+}
+export const foliageShapes=()=>[crown(),bough(),frond(),clump(),...[4,5,6,7,8,9,10,11].map(stand),...Object.keys(grown).flatMap(f=>[LEAVES,LIGHT,WOOD,FAR].map(l=>tree(f,l)))]
 
 // The sheet: a broadleaf sprig, a needle spray, a palm frond and a dense
 // carpet used for cores and far trees. Grey levels only, tinted per plant.
 // Drawn once per visit: every town shares the same pixels.
 let printed
 function texture(data,n){
- const map=new T.DataTexture(data,4*n,3*n)
+ const map=new T.DataTexture(data,4*n,4*n)
  map.flipY=true;map.generateMipmaps=true
  map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;map.anisotropy=4
  map.needsUpdate=true
+ sheetsInUse.add(map);map.addEventListener('dispose',()=>sheetsInUse.delete(map))
  return map
 }
-export function leafSheet(n=256){
+const sheetsInUse=new Set()
+export function leafSheet(n=256,ready){
  if(printed)return texture(printed,n)
  const canvas=document.createElement('canvas')
- canvas.width=4*n;canvas.height=3*n
+ canvas.width=canvas.height=4*n
  const g=canvas.getContext('2d',{willReadFrequently:true})
  let seed=9241
  const random=()=>(seed=Math.imul(seed,48271)>>>0)/4294967296
@@ -145,7 +235,8 @@ export function leafSheet(n=256){
  }
  const clip=(k,draw)=>{g.save();g.beginPath();g.rect(k%4*n,Math.floor(k/4)*n,n,n);g.clip();g.translate(k%4*n,Math.floor(k/4)*n);draw();g.restore()}
  const s=n/256
- clip(0,()=>{
+ // Rows of photographed sprigs take over from these drawn ones once loaded.
+ for(const id of [0,12,13,14,15])clip(id,()=>{
   for(let k=0;k<120;k++){
    const a=random()*6.2832,r=Math.sqrt(random())*92*s,b=a+(random()-.5)*2.2
    leaf(n/2+r*Math.cos(a),n/2+r*Math.sin(a),b,(25+15*random())*s,(8+6*random())*s,.38+.5*k/120+.14*random())
@@ -263,15 +354,32 @@ export function leafSheet(n=256){
  })
  // Transparent texels borrow a mid tone: filtered edges stay clean. Painted
  // plants keep their own hues, stored for the gain applied in the shader.
- const pixels=g.getImageData(0,0,4*n,3*n),data=pixels.data
  const hidden=[[120,120,120],[178,142,72],[84,112,50],[110,110,110],[126,112,140],[112,124,50],[104,108,62],[92,112,56]]
  const gain=Uint8Array.from({length:256},(_,v)=>Math.round(255*(v/255)**2.2/1.66))
- for(let y=0,k=0;y<3*n;y++)for(let x=0;x<4*n;x++,k+=4){
-  const row=Math.floor(y/n),id=row*4+Math.floor(x/n)
-  if(!data[k+3])for(let j=0;j<3;j++)data[k+j]=id<4?120:hidden[id-4][j]
-  if(id>4&&id!==7)for(let j=0;j<3;j++)data[k+j]=gain[data[k+j]]
+ function print(){
+  const pixels=g.getImageData(0,0,4*n,4*n),data=pixels.data
+  for(let y=0,k=0;y<4*n;y++)for(let x=0;x<4*n;x++,k+=4){
+   const row=Math.floor(y/n),id=row*4+Math.floor(x/n)
+   if(!data[k+3])for(let j=0;j<3;j++)data[k+j]=id<4||id>11?118:hidden[id-4][j]
+   if(id>4&&id!==7&&id<12)for(let j=0;j<3;j++)data[k+j]=gain[data[k+j]]
+  }
+  return new Uint8Array(data.buffer)
  }
- return texture(printed=new Uint8Array(data.buffer),n)
+ const map=texture(printed=print(),n)
+ if(typeof Image!=='undefined'){
+  const photo=new Image()
+  photo.onload=()=>{
+   for(const [from,to] of [[0,12],[1,13],[2,14],[3,15],[4,1]]){
+    const x=to%4*n,y=Math.floor(to/4)*n
+    g.clearRect(x,y,n,n);g.drawImage(photo,from*256,0,256,256,x,y,n,n)
+   }
+   printed=print()
+   for(const m of sheetsInUse){m.image.data=printed;m.needsUpdate=true}
+   ready?.()
+  }
+  photo.src=new URL('./sprigs.webp',import.meta.url).href
+ }
+ return map
 }
 
 // Hooks for the shared instance material. `warped` is the vertex code that
@@ -281,7 +389,7 @@ export function leafy(shader,paint,sheet){
  shader.uniforms.sprigs={value:sheet}
  shader.uniforms.autumn=paint.autumn??={value:0}
  shader.uniforms.breeze=paint.breeze??={value:new T.Vector2()}
- shader.vertexShader='varying vec4 sprig;varying vec3 standing;varying float turning,upright;uniform vec2 breeze;uniform float snow;\n'+shader.vertexShader
+ shader.vertexShader='attribute float tuft;varying vec4 sprig;varying vec3 standing;varying float turning,upright;uniform vec2 breeze;uniform float snow;\n'+shader.vertexShader
   .replace('#include <color_vertex>',`#include <color_vertex>
    // Leaves that fall carry a flag in their green channel.
    turning=0.;
@@ -289,6 +397,7 @@ export function leafy(shader,paint,sheet){
   `)
   .replace('#include <begin_vertex>',`#include <begin_vertex>
    sprig=vec4(uv,(.56+.44*smoothstep(.34,.96,length(position)*2.))*(.82+.3*(position.y+.5)),fract(dot(instanceMatrix[3].xyz,vec3(3.13,1.71,5.37))));
+   if(tuft>0.)sprig.z=tuft;
    upright=0.;
    if(normal.y>.9999){
     // Crops and grass: shade at the foot, and buried under deep snow.
@@ -308,13 +417,13 @@ export function leafy(shader,paint,sheet){
    if(sprig.x<-.5){
     vec3 n=normalize(vNormal);
     vec2 q=abs(vNormal.y)>.6?standing.xz:vec2(standing.x+standing.z,standing.y);
-    cut=textureGrad(sprigs,vec2(.75,.66667)+vec2(.25,.33333)*fract(q*1.7),dFdx(q)*vec2(.425,.567),dFdy(q)*vec2(.425,.567));
+    cut=textureGrad(sprigs,vec2(.75)+vec2(.25)*fract(q*1.7),dFdx(q)*.425,dFdy(q)*.425);
     // A ragged rim hides the facets of cores and far crowns.
     vec3 seen=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);
     if(dot(n,seen)<.62*cut.r-.06)discard;
    }else{
     cut=texture2D(sprigs,sprig.xy);
-    vec2 step1=fwidth(sprig.xy)*vec2(1024.,768.);
+    vec2 step1=fwidth(sprig.xy)*1024.;
     cut.a*=1.+.3*max(0.,log2(max(step1.x,step1.y)));
     if(cut.a<.42)discard;
    }

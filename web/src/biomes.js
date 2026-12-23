@@ -5,7 +5,8 @@
 // The geography is a coarse, hand-made climate map. It is an artistic
 // interpretation, not a botanical inventory.
 import {N,X,Y,ids} from './land.js'
-import {CROWN,BOUGH,FROND,CLUMP,deciduous} from './foliage.js'
+import {stones,outcrop,cliffFace} from './stones.js'
+import {CROWN,BOUGH,FROND,CLUMP,forms,LEAVES,LIGHT,WOOD as TIMBER,FAR,deciduous} from './foliage.js'
 import {farming,undergrowth} from './fields.js'
 
 const hash=n=>{let h=Math.imul(n|0,0x9e3779b1)^0x5bd1e995;h^=h>>>15;h=Math.imul(h,0x85ebca6b);h^=h>>>13;return (h>>>0)/4294967296}
@@ -367,11 +368,20 @@ export function soilColor(scape,i,water){
 // unit shape, as in batches.add. Shapes come from village.js:
 // 0 box, 1 pyramid, 2 round blob, 3 tapered column, 4 prism, 5 low blob,
 // 10 cone, 11 hexagonal column.
-const BOX=0,PYR=1,BLOB=2,TAPER=3,PRISM=4,LOW=5,CONE=10,HEX=11,SANDSTONE=12
+const BOX=0,PYR=1,BLOB=2,TAPER=3,PRISM=4,LOW=5,CONE=10,HEX=11
 const mix=(c,t,k)=>{
  const a=[c>>16&255,c>>8&255,c&255],b=[t>>16&255,t>>8&255,t&255]
  return a.map((v,j)=>Math.round(v+(b[j]-v)*k)).reduce((n,v)=>n*256+v,0)
 }
+// Species that take a whole grown tree: its form, then how far it spreads.
+const habit={oak:['oak',1.12],beech:['maple',1.08],maple:['maple',1],lime:['lime',1.08],chestnut:['oak',1.1],ash:['maple',.92],walnut:['oak',1.2],hornbeam:['lime',1],
+ birch:['birch',1],downy:['birch',1.1],aspen:['birch',1.05],poplar:['poplar',1.1],willow:['willow',.95],
+ spruce:['spruce',1],douglas:['spruce',1],sequoia:['spruce',.9],larch:['spruce',.95],arolla:['spruce',1.2],fir:['fir',1],pine:['pine',1.05],aleppo:['pine',1.2],casuarina:['pine',.9],
+ olive:['olive',1.02],holmOak:['olive',.95],cork:['olive',1],argan:['olive',1.15],stonePine:['umbrella',1.1],cypress:['cypress',1.05],juniper:['cypress',2.1],cedar:['cedar',1],
+ acacia:['acacia',1],thorn:['acacia',.95],flame:['acacia',1.02],ghaf:['acacia',.9],jacaranda:['maple',1.15],eucalyptus:['pine',.8],teak:['lime',1.25],liveOak:['oak',1.45],magnolia:['lime',1.15],camphor:['oak',1.15],
+ kapok:['umbrella',.75],mahogany:['umbrella',.7],dipterocarp:['umbrella',.6],fig:['oak',.95],rubber:['oak',.9],tamarisk:['olive',1],mangrove:['olive',1.05],
+ creosote:['shrub',1.4],sagebrush:['shrub',1.5],mugo:['shrub',1.2],dwarfBirch:['shrub',1.5],arcticWillow:['shrub',1.5]}
+export const formOf=id=>habit[id]?.[0]
 // A limb grows from (x,y,z) along its local y axis, tilted by roll and
 // turned by angle. Returns its tip.
 function limb(emit,shape,x,y,z,len,w,d,color,angle,roll,detail='near'){
@@ -405,6 +415,17 @@ function leafing(emit,id,trunk){
 export function drawTree(emit,id,x,y,z,s,seed,detailed=true,close=false){
  const sp=species[id],[leafA,leafB]=sp.leaf,leaf=seed<.5?leafA:leafB,trunk=sp.trunk
  const w=sp.w??1,turn=seed*6.283
+ const grows=habit[id]
+ if(grows){
+  // One piece of wood and one of leaves: cheaper than a pile of spheres.
+  const shape=forms[grows[0]],flag=turning.has(id)?deciduous:0,wide=s*grows[1]*(.92+.2*hash(seed*91)),deep=wide*(.93+.14*hash(seed*57)),tall=s*(.96+.1*hash(seed*33))
+  const tint=mix(mix(leafA,leafB,seed),hash(seed*17)<.5?0x2f4a22:0xb9b55e,.1*hash(seed*71))|flag,sunk=grows[0]==='shrub'?.02*s:.04*s
+  if(sp.stilts||sp.form==='mangrove')for(let k=0;k<6;k++)limb(emit,BOX,x,y-.05,z,.32*s,.025*s,.025*s,trunk,turn+k*1.05,-.55)
+  emit(shape+TIMBER,x,y-sunk,z,wide,tall,deep,trunk,turn,0,'near')
+  emit(shape+(close||detailed==='full'?LEAVES:LIGHT),x,y-sunk,z,wide,tall,deep,tint,turn,0,'near')
+  emit(shape+FAR,x,y-sunk,z,wide,tall,deep,tint,turn,0,'far')
+  return
+ }
  emit=leafing(emit,id,trunk)
  // Trunks taper towards the crown and flare at the root.
  const bole=(h,t)=>{
@@ -668,7 +689,7 @@ export function drawTree(emit,id,x,y,z,s,seed,detailed=true,close=false){
 }
 
 // Relief features. They follow the surface and keep the lot free.
-export function drawRelief(emit,kind,x,y,z,s,seed,soilColor,angle=seed*6.283){
+export function drawRelief(emit,kind,x,y,z,s,seed,soilColor,angle=seed*6.283,level){
  const t=seed*6.283
  const tone=k=>mix(soilColor,k<0?0x000000:0xffffff,Math.abs(k))
  switch(kind){
@@ -684,25 +705,18 @@ export function drawRelief(emit,kind,x,y,z,s,seed,soilColor,angle=seed*6.283){
    const height=(shelf?.55:.19)+random(1)*.49
    const width=.48+.46*random(2)
    const a=shelf?angle:t
-   // Slabs, isolated spires and broken fans of talus share one low
-   // silhouette at territory scale. No two clusters reuse the same fan.
-   const shape=SANDSTONE+Math.floor(random(12)*3)
-   emit(shape,x,y-.22*s,z,width*s,(height+.22)*s,.69*s,rock,a,.09*(random(7)-.5),'near')
-   if(shelf&&random(3)>.48)emit(shape,x+.32*s*Math.cos(a),y-.2*s,z-.32*s*Math.sin(a),width*.68*s,height*.85*s,.54*s,tone(-.08),a+.42,.16,'near')
-   const count=1+Math.floor(random(4)*5)
-   for(let j=0;j<count;j++){
-    const dir=a+random(11+j)*5.7,dist=(.25+.38*random(22+j))*s
-    const w=s*(.145+.388*random(35+j))
-    emit(LOW,x+Math.cos(dir)*dist,y-w*.3,z+Math.sin(dir)*dist,w*1.26,w*(.62+random(45+j)),w,mix(rock,soilColor,random(55+j)),dir,.34*random(65+j),'near')
-   }
-   emit(LOW,x,y-.22*s,z,width*s*1.21,(height+.3)*s,.85*s,rock,a,0,'far');break
+   // Scanned tors, stacks and faces with their own fan of fallen blocks.
+   const shade=k=>k?mix(rock,soilColor,.6*random(55+k)):rock,ground=(u,v)=>level?level(u,v):y
+   if(shelf&&random(3)>.4)cliffFace(emit,x,z,a,width*1.7*s,(height+.1)*s,shade,ground,random)
+   else outcrop(emit,x,z,width*1.25*s,shade,ground,random,a)
+   break
   }
   case 'scree':case 'pebbles':case 'stones':{
    const n=1+Math.floor(hash(seed*91347)*(kind==='scree'?7:5)),size=kind==='pebbles'?.07:kind==='scree'?.14:.11
    const stone=kind==='scree'?0x8f8b84:mix(soilColor,0x7a7266,.5)
    for(let k=0;k<n;k++){
     const a=t+k*2.4+hash(seed*1e5+k),r=.47*hash(k*17+seed*1e3)
-    emit(LOW,x+r*Math.cos(a),y-.04,z+r*Math.sin(a),size*s*(1+hash(k+seed*8413)),size*s*(.39+hash(k+seed*8134)),size*s,k%2?stone:mix(stone,0xffffff,.12),a,0,'near')
+    emit(stones[k%3?k%2?'shard':'block':'boulder']+1,x+r*Math.cos(a),y-.04,z+r*Math.sin(a),size*s*(1+hash(k+seed*8413)),size*s*(.39+hash(k+seed*8134)),size*s,k%2?stone:mix(stone,0xffffff,.12),a,0,'near',true)
    }
    break
   }

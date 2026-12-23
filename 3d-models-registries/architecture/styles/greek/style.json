@@ -1,0 +1,30 @@
+{
+ "id": "greek",
+ "name": {"en":"Limewash and blue shutters","fr":"Chaux et volets bleus"},
+ "title": "Cycladic lime cubes",
+ "text": "White cubes piled along stepped lanes, rounded edges, blue or green joinery, flat clay roofs, outside stairs and bougainvillea.",
+ "references": {"commons":["Houses in Santorini","Cycladic architecture"],"wikipedia":"Cyclades"},
+ "where": {"regions":[],"countries":["GR","CY","MT","TR"],"cities":[]},
+ "alternatives": [],
+ "build": {"wall":"#fff7ea","roof":"#aa5736","trim":"#315e87","rise":0.2,"kind":"lime","gable":false,"terraced":false,"cover":"terrace","details":["whitewash","rounded","vine","balcony"]},
+ "variants": [
+  {"wall":"#fff7ea","trim":"#315e87","roof":"#aa5736","door":"#315e87","storeys":2,"bays":2,"form":"flat","window":"casement","doorway":"panel","steps":"side","ground":"door"},
+  {"wall":"#fdf6e8","trim":"#2b5a86","roof":"#aa5736","door":"#2e74a8","storeys":2,"bays":2,"form":"barrel","window":"arched","doorway":"arched","steps":"straight","ground":"shop"},
+  {"wall":"#fbf4e6","trim":"#2e74a8","roof":"#aa5736","door":"#3d8f99","storeys":3,"bays":2,"form":"flat","window":"casement","doorway":"panel","steps":"side","ground":"door"},
+  {"wall":"#fff7ea","trim":"#3d8f99","roof":"#aa5736","door":"#315e87","storeys":2,"bays":2,"form":"flat","window":"arched","doorway":"arched","steps":"straight","ground":"shop"},
+  {"wall":"#faf2e4","trim":"#4f7a4c","roof":"#aa5736","door":"#2e74a8","storeys":2,"bays":2,"form":"barrel","window":"casement","doorway":"panel","steps":"side","ground":"door"}
+ ],
+ "paints": [
+  ["#fff7ea","#315e87"],
+  ["#fdf6e8","#2b5a86"],
+  ["#fbf4e6","#2e74a8"],
+  ["#fff7ea","#3d8f99"],
+  ["#faf2e4","#4f7a4c"],
+  ["#fdf6ea","#8e3b2f"],
+  ["#f1d9a8","#3f5d4a"],
+  ["#f2c8b3","#315e87"]
+ ],
+ "doors": ["#315e87","#2e74a8","#3d8f99"],
+ "traits": {"vine":[0.4,["#c22f80","#a8347e","#d8486a"]],"balcony":{"share":0.4,"code":"RAILING"},"box":[0.35,["#d2353c","#e0526a","#f0a3b5"]],"shutter":"LOUVRE"},
+ "house": {"title":"Cube house","width":9,"depth":7,"storeys":2,"form":"flat","features":["rounded","vine","terrace"]}
+}

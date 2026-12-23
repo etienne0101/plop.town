@@ -1,0 +1,27 @@
+{
+ "id": "catalan",
+ "name": {"en":"Catalan farmhouse","fr":"Mas catalan"},
+ "title": "Catalan masia",
+ "text": "A stone farmhouse with a wide central doorway of large voussoirs, a low gable facing the threshing floor, a sundial and an arcaded drying loft.",
+ "references": {"commons":["Masies"],"wikipedia":"Masia"},
+ "where": {"regions":["ES-GI","ES-L","ES-T","ES-B"],"countries":[],"cities":[]},
+ "alternatives": [],
+ "build": {"wall":"#d6ab7d","roof":"#b55b32","trim":"#635439","rise":0.33,"kind":"stone","gable":true,"terraced":false,"cover":"pantile","details":["quoins","balcony","loggia","sundial","shutters"]},
+ "variants": [
+  {"wall":"#d6ab7d","trim":"#635439","roof":"#b55b32","door":"#635439","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#e5c79a","trim":"#3f5d4a","roof":"#ad5736","door":"#3f5d4a","storeys":3,"bays":3,"form":"eaves","window":"arched","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#c99c70","trim":"#4f3f2c","roof":"#bd6540","door":"#4f3325","storeys":4,"bays":3,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"arcade"},
+  {"wall":"#eed8b0","trim":"#55674f","roof":"#a8512f","door":"#5c3b28","storeys":3,"bays":3,"form":"eaves","window":"arched","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#d8a884","trim":"#6b4a35","roof":"#b8603a","door":"#2f5a46","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"shop"}
+ ],
+ "paints": [
+  ["#d6ab7d","#635439","#b55b32"],
+  ["#e5c79a","#3f5d4a","#ad5736"],
+  ["#c99c70","#4f3f2c","#bd6540"],
+  ["#eed8b0","#55674f","#a8512f"],
+  ["#d8a884","#6b4a35","#b8603a"]
+ ],
+ "doors": ["#635439","#3f5d4a"],
+ "traits": {"lintel":"#d8c39a","balcony":{"share":0.35,"code":"RAILING","color":"#27292c"},"shutter":"LOUVRE","vine":[0.25,["#c22f80","#a8347e","#d8486a"]]},
+ "house": {"title":"Masia","width":16,"depth":14,"storeys":3,"form":"gable","features":["loggia","annex","tower"]}
+}

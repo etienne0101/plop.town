@@ -17,7 +17,7 @@ import {designFor,tierFor} from './designs.js'
 import {landforms} from './landforms.js'
 import {escarpments} from './escarpment.js'
 import {scenery} from './scenery.js'
-import {edge,rimAt} from './wireland.js'
+import {beyondSquare,reliefShade} from './diorama.js'
 import {groundProfile} from './foundations.js'
 import {limestoneSites,ledges} from './limestone.js'
 import {marineTool,pierPoint,pierPlan,drawPier,marina,lightModel,waterfrontStyle,lighthouse} from './marina.js'
@@ -59,45 +59,20 @@ import {landscapes} from './landmarks.js'
 import {isZone,zonePlan,zoneName,divisions,monumentSize} from './zones.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
-import {ids,X,Y,average,outline,territory,neighbours} from './land'
+import {ids,X,Y,average,outline,neighbours} from './land'
 
 import {townMesh,convert,sample as elevate,raster} from './mesh.js'
 import {isLine,traceLine,composeStreet,improveTrail,hasEdge,edgeDistance,streetMask,walk} from './lines.js'
 import {isStreet} from './streets.js'
 import {paving,warpInstances,softenBuildingShadows} from './paving.js'
 import {architecture} from './architecture.js'
-import {foliageShapes,CROWN,CLUMP,BLOOMS} from './foliage.js'
+import {foliageShapes,CROWN,CLUMP,isWood} from './foliage.js'
+import {stoneShapes,stones,STONES} from './stones.js'
 import {tussocks} from './fields.js'
 import {lookFor,localStyle} from './localStyles.js'
 import {furnishPlot,furnishLane} from './plotLife.js'
 import {landscape,plantsFor,drawTree,drawRelief,soilColor,species} from './biomes.js'
 
-// A fractured base, shoulder and slanted crown. Shared by all rock
-// clusters, with scale and orientation varied per instance.
-function sandstone(variant){
- const positions=[],n=7
- const rings=[[],[],[]]
- for(let i=0;i<n;i++){
-  const a=-2*Math.PI*i/n,r=.48+.08*Math.cos(i*11+variant)
-  const x=r*Math.cos(a),z=r*Math.sin(a)
-  const slope=.16*Math.cos(a+variant)
-  rings[0].push([x,-.5,z])
-  rings[1].push([x*.87+.04,.12+slope+.11*Math.sin(5*i+variant),z*.83])
-  const k=.6-.17*variant+.12*Math.cos(i*7+variant)
-  rings[2].push([x*k+.09,.44+slope,z*k-.06])
- }
- for(let i=0;i<n;i++){
-  const j=(i+1)%n
-  for(let k=0;k<2;k++){
-   const a=rings[k],b=rings[k+1]
-   positions.push(...a[i],...a[j],...b[j],...a[i],...b[j],...b[i])
-  }
-  positions.push(...rings[2][i],...rings[2][j],.09,.5,-.06)
- }
- const geo=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(positions,3))
- geo.computeVertexNormals()
- return geo
-}
 
 // A barchan has a long windward slope and an abrupt slip face.
 // Duplicate the crest to keep a sharp normal between the two faces.
@@ -192,7 +167,6 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  let active=-1
  const altitude=(x,z)=>sample(...grid.at(active,x-X(active),z-Y(active)))
  const height=grid.lots.map(l=>sample(l.x,l.z))
- const inside=territory(site)
  const geometry=new T.BufferGeometry(),size=grid.base*5
  // Corners repeat across parcels. Sample a shared normal from the
  // height field so slope-based rock and beach colours meet at the seam.
@@ -205,12 +179,10 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   up.set(sample(x-.72,z)-sample(x+.72,z),1.44,sample(x,z-.72)-sample(x,z+.72)).setLength(32767)
   up.toArray(normals,i)
  }
- const outside=new T.Color(0x637e73),steep=new T.Color(0x838983)
+ const carved=preview?null:reliefShade(source)
  const shades=ids.map(i=>{
   const c=new T.Color(soilColor(scape,i,field.water[i]))
-  // Outside the territory and on unbuildable ground the soil is dimmed.
-  if(!field.water[i]&&!mask[i])c.lerp(inside[i]?steep:outside,.28).multiplyScalar(.9)
-  return c.multiplyScalar(.95+.1*rand(i))
+  return c.multiplyScalar((.95+.1*rand(i))*(carved&&!field.water[i]?carved[i]:1))
  })
  for(const lot of grid.lots){
   if(lot.i>=grid.base)break
@@ -243,18 +215,12 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  }
  geometry.setIndex(null)
  scene.add(...ground)
- // The frame of the terrain shares the vertices of the survey tiles.
- if(paint.wire)for(const tile of ground){
-  const b=tile.geometry.boundingBox,reach=[b.min.x,b.max.x].flatMap(x=>[b.min.z,b.max.z].map(z=>rimAt(paint.rimField,x,z)))
-  if(Math.max(...reach)<edge.cut-2)continue
-  const frame=new T.Mesh(tile.geometry,paint.wire)
-  frame.name='frame';scene.add(frame)
- }
- const surroundings=!preview&&scenery(camp,scene,terrain,paint,source,shades,play?.scenery,draw)
+ const surroundings=!preview&&scenery(camp,scene,paint,source,shades,play?.scenery,draw)
  const sun=new T.DirectionalLight(0xffe2af,2.45)
  sun.position.set(-36,67,32)
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
- Object.assign(sun.shadow.camera,{left:-77,right:77,top:77,bottom:-77,near:1,far:265})
+ // A negative near plane keeps peaks taller than the lamp in its light.
+ Object.assign(sun.shadow.camera,{left:-77,right:77,top:77,bottom:-77,near:-160,far:265})
  sun.shadow.normalBias=.026;sun.shadow.bias=-.00011
  scene.add(sun,sun.target,new T.HemisphereLight(0xfff8df,scape.biome.bounce,1.75))
  const shapes=[new T.BoxGeometry(),new T.ConeGeometry(.71,1,4).rotateY(Math.PI/4),new T.IcosahedronGeometry(.5,1),new T.CylinderGeometry(.14,.5,1,8)]
@@ -265,15 +231,18 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  shapes.push(prism)
  shapes.push(new T.IcosahedronGeometry(.5,0),new T.CylinderGeometry(.5,.5,1,16),
   new T.TorusGeometry(.433,.066,5,20),new T.CylinderGeometry(.32,.5,1,4).rotateY(Math.PI/4),new T.PlaneGeometry(),
-  new T.ConeGeometry(.5,1,7),new T.CylinderGeometry(.5,.5,1,6),sandstone(0),sandstone(1),sandstone(2),new T.PlaneGeometry(),dune(),archPanel(),archPanel(true),spire(),...foliageShapes())
+  new T.ConeGeometry(.5,1,7),new T.CylinderGeometry(.5,.5,1,6),new T.BufferGeometry(),new T.BufferGeometry(),new T.BufferGeometry(),new T.PlaneGeometry(),dune(),archPanel(),archPanel(true),spire(),...foliageShapes(),...stoneShapes())
+ for(const [k,id] of ['tor','block','shard'].entries()){shapes[12+k].dispose();shapes[12+k]=shapes[stones[id]].clone()}
  const futureLawn=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.67})
  const lawn=gardenMaterial(paint)
  const mat=new T.MeshLambertMaterial()
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking})
  const ghostMat=new T.MeshLambertMaterial({transparent:true,opacity:.62,depthWrite:true})
  const warp=warpInstances(mat,depth,grid,ghostMat,paint.texture)
+ warp.onLeaves=()=>draw()
  shapes[15].userData.surface=warp.glazing
- for(let k=CROWN;k<=BLOOMS;k++)shapes[k].userData.surface=warp.leaves
+ for(let k=CROWN;k<STONES;k++)if(!isWood(k))shapes[k].userData.surface=warp.leaves
+ for(const k of [12,13,14,...shapes.keys()])if(k<15&&k>11||k>=STONES)shapes[k].userData.surface=warp.stone
  const objects=new T.Group(),ghosts=new T.Group(),forest=new T.Group()
  const buildings=new T.Group(),streets=new T.Group(),plots=new Map()
  const festival=new T.Group()
@@ -342,7 +311,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    const [x,z]=point(a,b),y=altitude(x,z)
    if(keep&&!keep(x-X(i),z-Y(i)))return
    if(avenue){
-    drawTree((k,u,h,v,w,t,d,c,angle,roll,detail)=>detail!=='far'&&put(k,u,h,v,w,t,d,c,angle,roll),avenue,x,y,z,.7*scale*species[avenue].h[0],rand(i))
+    drawTree((k,u,h,v,w,t,d,c,angle,roll,detail)=>detail!=='far'&&put(k,u,h,v,w,t,d,c,angle,roll),avenue,x,y,z,.7*scale*species[avenue].h[0],rand(i),'full')
     return
    }
    box(x,y-.065,z,.04,.55*scale,.04,0x604130)
@@ -388,7 +357,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     put(shape,u,altitude(u,v)+h+(cell.plaza?.042:l.free?liftOf(cell.id):0),v,w,t,d,c,angle)
   },avenue&&((dx,dz)=>{
     const u=x+dx,v=z+dz
-    drawTree((k,a,b,c,w,t,d,color,angle,roll,detail)=>detail!=='far'&&put(k,a,b,c,w,t,d,color,angle,roll),avenue,u,altitude(u,v),v,.55*species[avenue].h[0],rand(i))
+    drawTree((k,a,b,c,w,t,d,color,angle,roll,detail)=>detail!=='far'&&put(k,a,b,c,w,t,d,color,angle,roll),avenue,u,altitude(u,v),v,.55*species[avenue].h[0],rand(i),'full')
   }),keep)
  }
  // Tiles, thatch or zinc, building by building.
@@ -492,7 +461,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  if(!preview)for(const lot of grid.lots){
   if(lot.i>=grid.base)break
   const {i,r,x,z,corners}=lot
-  if(field.water[r]||paint.beyond(r)>edge.full||links.has(r)||Math.hypot(x-X(anchor),z-Y(anchor))<=2)continue
+  if(field.water[r]||beyondSquare(x,z)>-.6||links.has(r)||Math.hypot(x-X(anchor),z-Y(anchor))<=2)continue
   if(karst?.taken.has(i)){
    const p=karst.sites.get(i)
    if(p)trees.push({i,x,z,near:p.near,plants:[p]})
@@ -500,8 +469,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   }
   if(relief.ice?.[r]>120)continue
   const rock=!rockSites.has(r)&&(shoreRock(scape,camp,r,rand)||
-   !mask[r]&&rand(r+374)<.048&&slopeRock(scape,camp,r,rand))
-  if(rock?.grade>.62&&scape.near[r]>=2)continue
+   !mask[r]&&rand(r+374)<.34&&slopeRock(scape,camp,r,rand))
   if(rock)rockSites.add(r)
   // Continuous walls replace the separate blocks of a sea cliff.
   if(rock&&forms?.covers(rock.x,rock.z))continue
@@ -608,11 +576,11 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     if(p.relief&&(p.s>.75||p.relief==='dunes')&&near.some(j=>occupied.has(j)))continue
     const y=groundAt(p.x,p.z)
     if(p.species)drawTree(emit,p.species,p.x,y,p.z,p.s,p.seed,detailed,close)
-    else drawRelief(emit,p.relief,p.x,y,p.z,p.s,p.seed,tone,p.angle)
+    else drawRelief(emit,p.relief,p.x,y,p.z,p.s,p.seed,tone,p.angle,groundAt)
    }
   }
   real.flush(group)
-  for(const mesh of group.children)mesh.castShadow=close&&mesh.userData.detail==='near'
+  for(const mesh of group.children)mesh.castShadow=close?mesh.userData.detail==='near':mesh.userData.detail==='far'
   if(!group.parent)forest.add(group)
  }
  function wallSegments(l,cell,posts){
@@ -932,7 +900,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   recycle(pocketPlants);active=-1;target=real
   for(const p of pockets)furnishPocket(p,at,paths,put,(x,z,s,seed)=>{
    const id=gardenTrees[Math.floor(seed*gardenTrees.length)]
-   if(id)drawTree((k,u,h,v,w,t,d,c,angle,roll,detail)=>detail!=='far'&&put(k,u,h,v,w,t,d,c,angle,roll),id,x,sample(x,z),z,s*Math.min(1.15,species[id].h[0]),seed)
+   if(id)drawTree((k,u,h,v,w,t,d,c,angle,roll,detail)=>detail!=='far'&&put(k,u,h,v,w,t,d,c,angle,roll),id,x,sample(x,z),z,s*Math.min(1.15,species[id].h[0]),seed,'full')
   },sample,aridGround)
   // Gardens share one allowance of pieces, so a large town stays light.
   let pieces=9000,trunks=140
@@ -941,7 +909,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    if(pieces<0)break
    pieces-=furnishPlot(p,sample,put,(x,z,s,seed)=>{
     const id=gardenTrees[Math.floor(seed*gardenTrees.length)]
-    if(id&&trunks-->0)drawTree((k,u,h,v,w,t,d,c,angle,roll,detail)=>detail!=='far'&&put(k,u,h,v,w,t,d,c,angle,roll),id,x,sample(x,z),z,s*Math.min(1.1,species[id].h[0]),seed)
+    if(id&&trunks-->0)drawTree((k,u,h,v,w,t,d,c,angle,roll,detail)=>detail!=='far'&&put(k,u,h,v,w,t,d,c,angle,roll),id,x,sample(x,z),z,s*Math.min(1.1,species[id].h[0]),seed,'full')
    },{lane:p.alley,trees:yards.trees!==false})
   }
   furnishLane(yards.lanes??[],sample,put)
@@ -1605,12 +1573,15 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  const previousSun=new T.Vector3()
  function lightWindow(){
   const x=Math.round(controls.target.x/12)*12,z=Math.round(controls.target.z/12)*12
-  const span=Math.min(85,Math.ceil((Math.hypot(camera.right,4)/camera.zoom+15)/12)*12)
+  const span=Math.min(108,Math.ceil((Math.hypot(camera.right,4)/camera.zoom+15)/12)*12)
   const shadow=sun.shadow.camera
   if(x===sun.target.position.x&&z===sun.target.position.z&&span===shadow.right&&previousSun.equals(sun.position))return
   sun.position.sub(sun.target.position)
   sun.target.position.set(x,0,z);sun.position.add(sun.target.position)
   previousSun.copy(sun.position)
+  // The model throws one long, soft shadow over the sheet it stands on.
+  const reach=Math.min(2.2,1/Math.max(.2,(sun.position.y-sun.target.position.y)/60))*16
+  paint.cast.value.set(sun.target.position.x-sun.position.x,sun.target.position.z-sun.position.z,0).setLength(reach).setZ(1)
   Object.assign(shadow,{left:-span,right:span,top:span,bottom:-span})
   shadow.updateProjectionMatrix()
   renderer.shadowMap.needsUpdate=true
@@ -1652,8 +1623,10 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    // Make room for the sky at grazing angles without moving the orbit target.
    const lift=preview?0:1.3*T.MathUtils.smoothstep(polar,1.26,1.445)
    const shift=lift/camera.zoom
-   if(!preview&&(camera.far!==sky.far||camera.top!==4+shift)){
-    camera.top=4+shift;camera.bottom=-4+shift;camera.far=sky.far;camera.updateProjectionMatrix()
+   // From high above, the foreground of the model lies behind the camera.
+   const near=camera.zoom<.3?-190:.1
+   if(!preview&&(camera.far!==sky.far||camera.top!==4+shift||camera.near!==near)){
+    camera.near=near;camera.top=4+shift;camera.bottom=-4+shift;camera.far=sky.far;camera.updateProjectionMatrix()
    }
    camera.updateMatrixWorld()
    climate?.view(camera,sky.horizon-lift/8)

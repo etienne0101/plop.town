@@ -1,0 +1,27 @@
+{
+ "id": "quebec",
+ "name": {"en":"Quebec stone house","fr":"Maison québécoise en pierre"},
+ "title": "Quebec stone house",
+ "text": "Fieldstone under thick mortar, a steep roof with curved overhanging eaves against the snow, dormers, a raised floor and a chimney at each gable.",
+ "references": {"commons":["Houses in Quebec","Facades in Canada"],"wikipedia":"Architecture of Quebec"},
+ "where": {"regions":["CA-QC"],"countries":[],"cities":[]},
+ "alternatives": ["montreal","plateau","cottage"],
+ "build": {"wall":"#c9b9a0","roof":"#64757b","trim":"#7b3025","rise":0.49,"kind":"quebec","gable":true,"terraced":false,"cover":"tin","details":["dormers","chimneys","shutters","quoins"]},
+ "variants": [
+  {"wall":"#c9b9a0","trim":"#7b3025","roof":"#64757b","door":"#7b3025","storeys":2,"bays":3,"form":"flared","window":"casement","doorway":"panel","steps":"straight","ground":"door"},
+  {"wall":"#f1ebdd","trim":"#2f5a46","roof":"#8a3a2e","door":"#2f5a46","storeys":2,"bays":3,"form":"flared","window":"casement","doorway":"double","steps":"step","ground":"shop"},
+  {"wall":"#b8a88f","trim":"#2d4f7a","roof":"#5c6c73","door":"#2d4f7a","storeys":2,"bays":2,"form":"mansard","window":"casement","doorway":"panel","steps":"straight","ground":"door"},
+  {"wall":"#e4d8c2","trim":"#4a4f55","roof":"#7d8a8e","door":"#a8433a","storeys":3,"bays":3,"form":"flared","window":"casement","doorway":"double","steps":"step","ground":"shop"},
+  {"wall":"#d3c3a6","trim":"#6b4a30","roof":"#54646b","door":"#4f3325","storeys":2,"bays":3,"form":"flared","window":"casement","doorway":"panel","steps":"straight","ground":"door"}
+ ],
+ "paints": [
+  ["#c9b9a0","#7b3025","#64757b"],
+  ["#f1ebdd","#2f5a46","#8a3a2e"],
+  ["#b8a88f","#2d4f7a","#5c6c73"],
+  ["#e4d8c2","#4a4f55","#7d8a8e"],
+  ["#d3c3a6","#6b4a30","#54646b"]
+ ],
+ "doors": ["#7b3025","#2f5a46","#2d4f7a"],
+ "traits": {"lintel":"#e0d6c0","shutter":"LOUVRE","bed":[0.35,["#d98a9c","#b8404e","#f0dcc8"]]},
+ "house": {"title":"Maison canadienne","width":13,"depth":9,"storeys":1,"form":"flared","features":["dormers","chimneys","gallery"]}
+}
