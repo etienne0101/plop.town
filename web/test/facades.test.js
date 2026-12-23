@@ -48,3 +48,34 @@ test('long faces repeat facade modules instead of stretching one',()=>{
  assert.ok(Math.abs(wide.reduce((s,m)=>s+m.span,0)-1)<1e-9)
  assert.ok(wide[0].first&&wide.at(-1).last&&wide[1].door)
 })
+
+test('manors, schools and libraries repeat their bays on a long lot',async()=>{
+ const {shape,dirs,N}=await import('../src/land.js')
+ const {townMesh}=await import('../src/mesh.js')
+ const {defaults}=await import('../src/game.js')
+ const field={water:new Uint8Array(ids.length),cover:new Uint8Array(ids.length),h:new Float32Array(ids.length)}
+ const site=shape(field,defaults)
+ const draw=(id,grow)=>{
+  const c={center:[2,47],field,site,style:'loire',cells:{},pop:4,stock:[100,100,100,0,0],gridVersion:3}
+  const grid=townMesh(c),lot=grid.lots[grid.hubs[0]],[p0,p1,p2]=lot.corners
+  const u=[p1.x-p0.x,p1.z-p0.z].map(v=>v/Math.hypot(p1.x-p0.x,p1.z-p0.z)*grow)
+  if(grow){c.corners={[p1.id]:u,[p2.id]:u};grid.reshape(c.corners)}
+  c.cells={[lot.i]:{id,h:2}}
+  const parts=[]
+  const geo=architecture(c,new Float32Array(grid.lots.length),(...p)=>parts.push(p),(...p)=>parts.push([0,...p]),grid)
+  geo.dispose()
+  // Faces along the stretched sides, with their length in cells.
+  const long=dirs.filter(d=>facadeModules(lot.corners,Math.abs(d)===1?d:0,Math.abs(d)===1?0:d/N))
+  return {parts,long,length:grow?Math.hypot(p1.x-p0.x,p1.z-p0.z):1}
+ }
+ for(const id of ['manor','school','library']){
+  const plain=draw(id,0),stretched=draw(id,.4)
+  assert.deepEqual(plain.long,[])
+  assert.equal(stretched.long.length,2)
+  const panes=p=>p.parts.filter(([s,,,,w,t,,,angle])=>s===15&&t<.4&&Math.abs(Math.sin(angle))<.01)
+  const widest=Math.max(...panes(plain).map(p=>p[4]))
+  const real=panes(stretched).map(p=>p[4]*stretched.length)
+  assert.ok(panes(stretched).length>panes(plain).length)
+  for(const w of real)assert.ok(w<=widest*1.05,`${id} window ${w.toFixed(3)} wider than ${widest}`)
+ }
+})

@@ -301,6 +301,8 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
    const streetSide=doors.get(i)
    const doorSide=(venue||manor||castle)&&i!==entrance?null:streetSide!=null?streetSide
     :i===entrance?[N,...dirs].find(d=>!cells[near(d)]):null
+   // The door module of a long entrance face, to centre what frames the door.
+   let entry=null
    for(const d of dirs){
     const dx=Math.abs(d)===1?d:0,dz=(d-dx)/N,along=dz-dx*N
     const grade=ground.edge(dirs.indexOf(d))
@@ -314,9 +316,9 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
     // A long lot would stretch its facade in the shader. Draw the face as
     // modules of real width instead, so openings and textures keep their
     // size and spacing, with a half module where a whole one does not fit.
-    // Shops, venues, monuments, manors, forts, workshop designs and town frontages
+    // Shops, venues, monuments, forts, workshop designs and town frontages
     // compose a whole face at once, so they keep a single module for now.
-    const composed=shop||venue||prestige||academic||manor||fort||style.custom||paris||flemish||corner
+    const composed=shop||venue||prestige||fort||style.custom||paris||flemish||corner
     const place=put,face=Math.atan2(dx,dz)
     for(const mod of (!composed&&facadeModules(grid?.lots[i]?.corners,dx,dz))||[null]){
     const put=!mod?place:(shape,px,py,pz,w,t,depth,color,angle,roll)=>{
@@ -330,6 +332,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
     }
     const at=(shape,a,y,w,t,depth,color,out)=>put(shape,x+dx*out+a*dz,y,z+dz*out-a*dx,w,t,depth,color,face)
     const doorHere=!mod||mod.door,half=!!mod?.half
+    if(mod?.door&&d===doorSide)entry=mod
     for(let j=0;j<h;j++){
      if(j<cut*2||same(near(d),j+1)||access&&j===h-1&&d===dirs[side])continue
      const y=base+j*.5+(j?lift:0)
@@ -345,9 +348,9 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
      }
      if(family&&!j&&!lower&&porch==null&&(academic||hall||!style.custom&&shop&&!venue&&d===doorSide)){
       const shape=family==='maghreb'?17:18
-      const door=d===doorSide,accent=shop?.color??trim
+      const door=d===doorSide&&doorHere,accent=shop?.color??trim
       const cap=.5+lift
-      for(const a of door?[0]:[-.212,.212]){
+      for(const a of door||half?[0]:[-.212,.212]){
        const w=door?.427:.302,sill=door?0:.064
        at(shape,a,y+sill,w+.074,cap-sill-.047,.02,trim,.539)
        at(shape,a,y+sill,w+.037,cap-sill-.065,.02,ivory,.546)
@@ -547,7 +550,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
       continue
      }
      const bays=door||half?[0]:tin&&profileSeed%2===0?[0]:castle?[-.22,.22]:academic||manor||len>=4&&seed>.63?[-.31,0,.31]:[-.224,.224]
-     const w=west&&bays.length<3?.31:tin&&bays.length===1?.46:castle?.092:bays.length===3?.142:works?.232:.161+.023*seed+.009*variant
+     const w=west&&bays.length<3?.31:tin&&bays.length===1?.46:castle?.092:bays.length===3||half&&(academic||manor)?.142:works?.232:.161+.023*seed+.009*variant
      for(const a of bays){
       if(family==='maghreb'&&(id==='home'||academic||manor)){
        const width=door?.36:w+.052,sill=door?0:.092,t=door?.426:.315
@@ -590,7 +593,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
      if(manor&&door){
       for(const s of [-1,1])detail(s*.266,.012,.056,.388,.081,ivory,.638)
       detail(0,.409,.684,.04,.289,ivory,.604)
-      put(4,x,y+.447,z+.602,.691,.121,.278,tiles)
+      at(4,0,y+.447,.691,.121,.278,tiles,.602)
      }
      if(!paris&&!flemish&&!breton&&!noble&&!tower&&(mass&&i===entrance||kind==='balcony'||kind==='quebec'||kind==='log')&&dz===1&&(j===1||!j&&['quebec','balcony'].includes(kind))){
       detail(0,-.027,1,.052,.24,trim,.617)
@@ -695,15 +698,17 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
     put(0,x+dx*.671,base+cut+.177,z+dz*.671,.77,.025,.044,trim,Math.atan2(dx,dz))
    }
    if(manor&&i===entrance&&doorSide===N){
+    // On a long face the frontispiece frames the door module at real width.
+    const c=entry?x+entry.from+entry.span/2:x,k=entry?.span??1
     for(const s of [-1,1]){
-     box(x+s*.448,base,z+.539,.076,h*.5,.101,ivory)
-     box(x+s*.448,top-.083,z+.551,.12,.083,.117,ivory)
+     box(c+s*.448*k,base,z+.539,.076*k,h*.5,.101,ivory)
+     box(c+s*.448*k,top-.083,z+.551,.12*k,.083,.117,ivory)
     }
-    box(x,top,z+.53,1.075,.081,.193,ivory)
-    put(4,x,top+.074,z+.427,1.07,.359,.39,wall)
-    for(const s of [-1,1])put(0,x+s*.262,top+.242,z+.637,.675,.048,.068,ivory,0,-s*.591)
-    put(7,x,top+.122,z+.633,.184,.184,.203,trim)
-    put(5,x,top+.148,z+.621,.125,.125,.072,0xb9883e)
+    box(c,top,z+.53,1.075*k,.081,.193,ivory)
+    put(4,c,top+.074,z+.427,1.07*k,.359,.39,wall)
+    for(const s of [-1,1])put(0,c+s*.262*k,top+.242,z+.637,.675*k,.048,.068,ivory,0,-s*.591)
+    put(7,c,top+.122,z+.633,.184*k,.184,.203,trim)
+    put(5,c,top+.148,z+.621,.125*k,.125,.072,0xb9883e)
    }
    if(id==='playhouse'&&i===entrance&&doorSide!=null&&porch==null){
     const u=Math.abs(doorSide)===1?doorSide:0,v=(doorSide-u)/N
