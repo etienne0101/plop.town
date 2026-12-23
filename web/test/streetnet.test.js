@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {centreLine,readStroke,squareRadius,squareRoom,squareKey} from '../src/streetNet.js'
+import {streetGraph} from '../src/traffic.js'
 import {network} from '../src/junctions.js'
 import {draft,commitFree} from '../src/drawing.js'
 import {townMesh} from '../src/mesh.js'
@@ -225,6 +226,60 @@ test('A street drawn across a tunnel keeps the same line and paving as on an emp
     grid.lots[i].neighbors.some(j=>c.cells[j]&&!c.cells[j].tunnel)))
   }
  }
+})
+
+test('The side of a tunnel gives neither a shortcut nor a front door on the ridge',()=>{
+ for(const [id,z] of [['roman',.92],['home',1],['roman',0]]){
+  const {c,grid,game}=town()
+  const ridge=x=>Math.min(1.6,Math.max(0,4.2-Math.abs(x)*.8))
+  function lay(id,from,to){
+   const d=draft(game,c,grid,line(from,to,60),{id},ridge)
+   assert.equal(d.error,'')
+   commitFree(c,d)
+   grid.syncFree(c,d.lots)
+   return Object.keys(d.patch).map(Number)
+  }
+  // Reuse early lot IDs so a reload interleaves the two streets.
+  const spare=z===0?lay('roman',pt(-2,10),pt(0,10)):[]
+  const lower=lay('roman',pt(-9,0),pt(9,0))
+  if(spare.length){
+   for(const i of spare){delete c.cells[i];delete c.free.lots[i]}
+   grid.syncFree(c)
+  }
+  const upper=lay(id,pt(-2,z),pt(2,z))
+  assert.ok(lower.some(i=>c.cells[i].tunnel))
+  assert.ok(upper.length>1)
+  function check(){
+   const graph=streetGraph(grid,c.cells)
+   assert.equal(graph.route(lower[0],lower.at(-1)).length,lower.length)
+   if(id==='home')assert.equal(graph.entrances(upper).size,0)
+   else{
+    assert.equal(graph.route(upper[0],upper.at(-1)).length,upper.length)
+    assert.deepEqual(graph.route(upper[0],lower[0]),[])
+   }
+  }
+  check()
+  grid.syncFree(c)
+  check()
+ }
+})
+
+test('A house above a cut tunnel cannot use its exposed end as a door',()=>{
+ const {c,grid,game}=town()
+ const ridge=x=>Math.min(1.6,Math.max(0,4.2-Math.abs(x)*.8))
+ const tunnel=draft(game,c,grid,line(pt(-9,0),pt(9,0),60),{id:'roman'},ridge)
+ assert.equal(tunnel.error,'')
+ commitFree(c,tunnel)
+ const lots=Object.keys(tunnel.patch)
+ for(const i of lots.slice(lots.length/2)){delete c.cells[i];delete c.free.lots[i]}
+ grid.syncFree(c)
+ const house=draft(game,c,grid,line(pt(.44,-.46),pt(.44,.46)),{id:'home'},ridge)
+ assert.equal(house.error,'')
+ commitFree(c,house)
+ grid.syncFree(c)
+ const homes=Object.keys(house.patch).map(Number)
+ assert.ok(homes.length)
+ assert.equal(streetGraph(grid,c.cells).entrances(homes).size,0)
 })
 
 test('Streets are judged on their climb: along a contour a slope is fine',()=>{

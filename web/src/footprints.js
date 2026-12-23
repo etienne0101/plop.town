@@ -118,9 +118,11 @@ export function attachFree(grid,c,raster,added){
    v.faces.push(i)
    return v
   })
+  const layer=c.cells[i].tunnel?'t:':''
+  if(layer)grid.topology.hasTunnel=true
   for(let s=0;s<4;s++){
-   const p=l.corners[(s+1)%4],q=l.corners[(s+2)%4],k=p.id+':'+q.id
-   let e=edges.get(q.id+':'+p.id)
+   const p=l.corners[(s+1)%4],q=l.corners[(s+2)%4],k=layer+p.id+':'+q.id
+   let e=edges.get(layer+q.id+':'+p.id)
    if(e&&e.b===-1){
     e.b=i;e.t=s
     // A building stays one piece, with one floor and one roof, while the
@@ -136,6 +138,21 @@ export function attachFree(grid,c,raster,added){
    l.edges.push(e)
   }
  }
+ // Match portal ends only after both levels have their own edges. Reused
+ // lot IDs can put a surface street before the bore when a save is loaded.
+ if(grid.topology.hasTunnel)for(const i of keys){
+  if(!isStreet(c.cells[i].id))continue
+  const l=lots[i],other=c.cells[i].tunnel?'':'t:'
+  for(const s of [0,2]){
+   const e=l.edges[s]
+   if(e.b!==-1||l.neighbors[s]>=0)continue
+   const end=edges.get(other+e.q.id+':'+e.p.id)
+   if(!end||end.b!==-1||end.s%2||!isStreet(c.cells[end.a].id))continue
+   if(lots[end.a].neighbors[end.s]>=0)continue
+   l.neighbors[s]=end.a
+   lots[end.a].neighbors[end.s]=i
+  }
+ }
  if(added){
   for(const i of keys)grid.space.insert(i,c.cells[i])
  }else{
@@ -143,6 +160,7 @@ export function attachFree(grid,c,raster,added){
   grid.space=spatial(grid,c.cells)
  }
  function doors(l,a,b,id,i){
+  if(c.cells[i].tunnel)return
   for(let j=0;j<4;j++)if(l.neighbors[j]<0){
    const p=mix(l.corners[(j+1)%4],l.corners[(j+2)%4])
    if(distance(p,project(p,a,b))<=roadWidth(id)/2+.27)l.neighbors[j]=i
