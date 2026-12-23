@@ -1,0 +1,339 @@
+import * as T from 'three'
+import {weatheredGLSL,weatherUniforms} from './weathered.js'
+
+// Leaves without modelling leaves. A crown is a small dark core wrapped in
+// overlapping sprigs cut out of one shared sheet. The normals follow the
+// crown, not the cards, so sun and shade stay soft and round. One material
+// and four shapes serve every hedge, street tree, garden and forest.
+export const CROWN=20,BOUGH=21,FROND=22,CLUMP=23
+// Three crossed cards each: grasses, crops and flowers that stand upright.
+export const GRASS=24,WHEAT=25,CORN=26,FERN=27,LAVENDER=28,SUNFLOWER=29,REEDS=30,BLOOMS=31
+// Bit 24 of a colour marks leaves that turn with the seasons.
+export const deciduous=0x1000000
+
+const cell=(k,u,v)=>[(k%4+.012+.976*u)/4,1-(Math.floor(k/4)+.012+.976*(1-v))/3]
+const mesh=()=>({p:[],n:[],u:[],i:[]})
+function finish({p,n,u,i}){
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(p,3))
+ geo.setAttribute('normal',new T.Float32BufferAttribute(n,3))
+ geo.setAttribute('uv',new T.Float32BufferAttribute(u,2))
+ geo.setIndex(i)
+ return geo
+}
+function solid(out,geo,normal){
+ const base=out.p.length/3,a=geo.attributes.position,v=new T.Vector3()
+ for(let k=0;k<a.count;k++){
+  v.fromBufferAttribute(a,k);out.p.push(v.x,v.y,v.z)
+  normal(v).normalize();out.n.push(v.x,v.y,v.z);out.u.push(-1,0)
+ }
+ for(let k=0;k<(geo.index?.count??a.count);k++)out.i.push(base+(geo.index?.getX(k)??k))
+ geo.dispose()
+}
+// Share the corners of a polyhedron: twelve vertices are enough for a core.
+function blob(radius,detail=0){
+ const geo=new T.IcosahedronGeometry(radius,detail),a=geo.attributes.position,seen=new Map(),p=[],index=[]
+ for(let k=0;k<a.count;k++){
+  const key=[a.getX(k),a.getY(k),a.getZ(k)].map(v=>Math.round(v*1e4)).join()
+  if(!seen.has(key)){seen.set(key,p.length/3);p.push(a.getX(k),a.getY(k),a.getZ(k))}
+  index.push(seen.get(key))
+ }
+ geo.dispose()
+ const out=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(p,3))
+ out.setIndex(index)
+ return out
+}
+function crown(count=26){
+ const out=mesh()
+ solid(out,blob(.36),v=>v)
+ const d=new T.Vector3(),side=new T.Vector3(),up=new T.Vector3(),q=new T.Quaternion(),v=new T.Vector3()
+ for(let k=0;k<count;k++){
+  const y=1-2*(k+.5)/count,r=Math.sqrt(1-y*y),a=k*2.39996
+  d.set(r*Math.cos(a),y,r*Math.sin(a))
+  side.set(Math.abs(y)>.9?1:0,Math.abs(y)>.9?0:1,0).cross(d).normalize();up.crossVectors(d,side)
+  // Tip each sprig out of the surface, in a different direction every time.
+  q.setFromAxisAngle(side,.55*Math.sin(k*4.7));up.applyQuaternion(q)
+  q.setFromAxisAngle(up,.6*Math.cos(k*7.3));side.applyQuaternion(q)
+  const size=.235+.05*Math.sin(k*3.1),turn=k*1.7,base=out.p.length/3
+  for(const [s,t] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+   const m=s*Math.cos(turn)-t*Math.sin(turn),n=s*Math.sin(turn)+t*Math.cos(turn)
+   v.copy(d).multiplyScalar(.375).addScaledVector(side,m*size).addScaledVector(up,n*size)
+   out.p.push(v.x,v.y,v.z)
+   v.multiplyScalar(.55).addScaledVector(d,.45);v.y+=.12;v.normalize()
+   out.n.push(v.x,v.y,v.z);out.u.push(...cell(0,(s+1)/2,(t+1)/2))
+  }
+  out.i.push(base,base+1,base+2,base,base+2,base+3)
+ }
+ return finish(out)
+}
+// One whorl of a conifer: a dark cone and two rings of sagging boughs.
+function bough(){
+ const out=mesh()
+ solid(out,new T.ConeGeometry(.3,.86,6,1,true).translate(0,.03,0),v=>{v.y=.3;return v})
+ for(const [n,reach,top,low,width,shift] of [[9,.53,.36,-.46,.2,0],[6,.33,.5,-.02,.15,.4]])for(let k=0;k<n;k++){
+  const a=shift+k*2*Math.PI/n,c=Math.cos(a),s=Math.sin(a),base=out.p.length/3,sag=.05*(k%3)
+  for(const [t,w] of [[0,.5],[.55,1],[1,.75]])for(const e of [-1,1]){
+   const r=.02+reach*t,y=top+(low-top)*(t*.72+.28*t*t)-sag*t-.05*Math.abs(e)*t
+   out.p.push(c*r-s*e*w*width,y,s*r+c*e*w*width)
+   const nx=c*.72-s*e*.3,nz=s*.72+c*e*.3,l=Math.hypot(nx,.62,nz)
+   out.n.push(nx/l,.62/l,nz/l);out.u.push(...cell(1,t,(e+1)/2))
+  }
+  out.i.push(base,base+1,base+3,base,base+3,base+2,base+2,base+3,base+5,base+2,base+5,base+4)
+ }
+ return finish(out)
+}
+// A folded leaf along x that rises, then bows under its own weight.
+function frond(){
+ const out=mesh(),steps=5
+ for(let k=0;k<=steps;k++){
+  const t=k/steps,y=1.36*t*(1-t)*1.6-.9*t*t+.4,fold=.17*Math.sin(Math.PI*Math.min(1,t+.12))
+  for(const e of [-1,0,1]){
+   out.p.push(t-.5,y-(e?fold:0),e*.5)
+   const l=Math.hypot(.3*(t-.4),1,.45*e)
+   out.n.push(.3*(t-.4)/l,1/l,.45*e/l);out.u.push(...cell(2,t,(e+1)/2))
+  }
+  if(k)for(const j of [0,1]){const b=k*3+j;out.i.push(b-3,b,b+1,b-3,b+1,b-2)}
+ }
+ return finish(out)
+}
+function clump(){
+ const out=mesh()
+ solid(out,blob(.53),v=>v)
+ return finish(out)
+}
+// A straight normal lights both faces of a stand like the ground below.
+function stand(k){
+ const out=mesh()
+ for(let j=0;j<3;j++){
+  const a=j*Math.PI/3+.3,c=Math.cos(a),s=Math.sin(a),base=out.p.length/3,lean=.13*(j-1)
+  for(const [u,v] of [[-1,0],[1,0],[1,1],[-1,1]]){
+   out.p.push(c*u*.5-s*(lean*v*1.4+.12*(j-1)),v-.5,s*u*.5+c*(lean*v*1.4+.12*(j-1)))
+   out.n.push(0,1,0);out.u.push(...cell(k,(u+1)/2,v))
+  }
+  out.i.push(base,base+1,base+2,base,base+2,base+3)
+ }
+ return finish(out)
+}
+export const foliageShapes=()=>[crown(),bough(),frond(),clump(),...[4,5,6,7,8,9,10,11].map(stand)]
+
+// The sheet: a broadleaf sprig, a needle spray, a palm frond and a dense
+// carpet used for cores and far trees. Grey levels only, tinted per plant.
+// Drawn once per visit: every town shares the same pixels.
+let printed
+function texture(data,n){
+ const map=new T.DataTexture(data,4*n,3*n)
+ map.flipY=true;map.generateMipmaps=true
+ map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;map.anisotropy=4
+ map.needsUpdate=true
+ return map
+}
+export function leafSheet(n=256){
+ if(printed)return texture(printed,n)
+ const canvas=document.createElement('canvas')
+ canvas.width=4*n;canvas.height=3*n
+ const g=canvas.getContext('2d',{willReadFrequently:true})
+ let seed=9241
+ const random=()=>(seed=Math.imul(seed,48271)>>>0)/4294967296
+ const grey=v=>{const c=Math.round(255*Math.max(0,Math.min(1,v)));return `rgb(${c},${c},${c})`}
+ function leaf(x,y,a,len,wide,tone){
+  g.save();g.translate(x,y);g.rotate(a)
+  g.fillStyle=grey(tone)
+  g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(len*.35,-wide,len,0);g.quadraticCurveTo(len*.35,wide,0,0);g.fill()
+  g.fillStyle=grey(tone*.84)
+  g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(len*.35,wide,len,0);g.lineTo(0,0);g.fill()
+  g.restore()
+ }
+ const clip=(k,draw)=>{g.save();g.beginPath();g.rect(k%4*n,Math.floor(k/4)*n,n,n);g.clip();g.translate(k%4*n,Math.floor(k/4)*n);draw();g.restore()}
+ const s=n/256
+ clip(0,()=>{
+  for(let k=0;k<120;k++){
+   const a=random()*6.2832,r=Math.sqrt(random())*92*s,b=a+(random()-.5)*2.2
+   leaf(n/2+r*Math.cos(a),n/2+r*Math.sin(a),b,(25+15*random())*s,(8+6*random())*s,.38+.5*k/120+.14*random())
+  }
+ })
+ clip(1,()=>{
+  g.lineCap='round'
+  const spray=(x,y,a,len,tone)=>{
+   const m=Math.round(len/(4.2*s))
+   for(let k=0;k<m;k++)for(const e of [-1,1]){
+    const t=k/m,b=a+e*(.95-.35*t),l=(20-8*t)*s
+    g.strokeStyle=grey(tone*(.82+.36*random()));g.lineWidth=2.5*s
+    g.beginPath();g.moveTo(x+Math.cos(a)*len*t,y+Math.sin(a)*len*t)
+    g.lineTo(x+Math.cos(a)*len*t+Math.cos(b)*l,y+Math.sin(a)*len*t+Math.sin(b)*l);g.stroke()
+   }
+  }
+  for(let k=0;k<15;k++){
+   const t=k/15,e=k%2?1:-1
+   spray((8+212*t)*s,n/2,e*(1.02-.5*t),(108-72*t)*s,.42+.3*random())
+  }
+  spray(4*s,n/2,0,232*s,.8)
+ })
+ clip(2,()=>{
+  for(let k=0;k<62;k++){
+   const t=k/62,len=(112*Math.sin(Math.PI*Math.min(1,.2+.78*t))**.7+10)*s
+   for(const e of [-1,1])leaf((8+226*t)*s,n/2,e*(1.12-.62*t),len,(5.4-2*t)*s,.55+.36*random())
+  }
+  g.strokeStyle=grey(.95);g.lineWidth=4*s;g.beginPath();g.moveTo(2*s,n/2);g.lineTo(244*s,n/2);g.stroke()
+ })
+ clip(3,()=>{
+  g.fillStyle=grey(.26);g.fillRect(0,0,n,n)
+  for(let k=0;k<520;k++){
+   const x=random()*n,y=random()*n,a=random()*6.2832,len=(22+14*random())*s,wide=(8+5*random())*s,tone=.3+.52*k/520+.16*random()
+   for(const dx of [-n,0,n])for(const dy of [-n,0,n])if(x+dx>-50&&x+dx<n+50&&y+dy>-50&&y+dy<n+50)leaf(x+dx,y+dy,a,len,wide,tone)
+  }
+ })
+ // Upright plants grow from the bottom of their cell.
+ const hsl=(h,q,l)=>`hsl(${h} ${q}% ${l}%)`
+ function blade(x,lean,high,wide,color){
+  g.fillStyle=color;g.beginPath();g.moveTo(x-wide,n)
+  g.quadraticCurveTo(x-wide+lean*.25,n-high*.62,x+lean,n-high)
+  g.quadraticCurveTo(x+wide+lean*.25,n-high*.58,x+wide,n);g.fill()
+ }
+ // Point and direction along the same curve, to hang ears and flowers.
+ const tipOf=(x,lean,high)=>[x+lean,n-high,Math.atan2(-high*.4,lean*.75)]
+ clip(4,()=>{for(let k=0;k<34;k++)blade((40+176*random())*s,(random()-.5)*150*s,(95+150*random())*s,(3.4+2.4*random())*s,grey(.4+.45*random()))})
+ clip(5,()=>{
+  for(let k=0;k<13;k++)blade((30+196*random())*s,(random()-.5)*90*s,(70+80*random())*s,3*s,hsl(50,44,46+14*random()))
+  for(let k=0;k<17;k++){
+   const x=(22+212*random())*s,lean=(random()-.5)*60*s,high=(165+58*random())*s,light=50+18*random()
+   blade(x,lean,high,1.9*s,hsl(45,50,light))
+   const [u,v,a]=tipOf(x,lean,high)
+   for(let j=0;j<7;j++)for(const e of [-1,1]){
+    const p=u+Math.cos(a)*j*6*s,q=v+Math.sin(a)*j*6*s
+    g.fillStyle=hsl(43+4*random(),58,light+6+5*random());g.beginPath();g.ellipse(p+e*2.4*s,q,6.4*s,3.1*s,a+e*.45,0,7);g.fill()
+    g.strokeStyle=hsl(46,55,light+13);g.lineWidth=1.1*s;g.beginPath();g.moveTo(p,q);g.lineTo(p+Math.cos(a+e*.28)*25*s,q+Math.sin(a+e*.28)*25*s);g.stroke()
+   }
+  }
+ })
+ clip(6,()=>{
+  for(const [x,high] of [[74,214],[178,232],[126,196]]){
+   blade(x*s,4*s,high*s,5*s,hsl(82,42,36))
+   for(let k=0;k<8;k++){
+    const y=n-(26+k*22)*s,e=k%2?1:-1,len=(76-4*k+16*random())*s
+    g.fillStyle=hsl(88+10*random(),47,27+13*random());g.beginPath();g.moveTo(x*s,y+4*s)
+    g.quadraticCurveTo(x*s+e*len*.45,y-44*s,x*s+e*len,y+(6+20*random())*s);g.quadraticCurveTo(x*s+e*len*.42,y-26*s,x*s,y-5*s);g.fill()
+   }
+   for(let k=0;k<7;k++){g.strokeStyle=hsl(44,56,62);g.lineWidth=2.4*s;g.beginPath();g.moveTo((x+4)*s,n-(high-14)*s);g.lineTo((x+4+(k-3)*6)*s,n-(high+20-2*Math.abs(k-3))*s);g.stroke()}
+   g.fillStyle=hsl(74,46,46);g.beginPath();g.ellipse((x+9)*s,n-high*.5*s,6.5*s,19*s,.22,0,7);g.fill()
+   g.fillStyle=hsl(34,62,46);g.beginPath();g.ellipse((x+13)*s,n-(high*.5+18)*s,3.4*s,6*s,.22,0,7);g.fill()
+  }
+ })
+ clip(7,()=>{
+  for(let k=0;k<9;k++){
+   const lean=(k-4)*30*s,high=(210-9*Math.abs(k-4)**1.7)*s,x=n/2
+   for(let j=2;j<17;j++){
+    const t=j/17,u=x+lean*t*t*1.05+lean*.2*t,v=n-high*(1.35*t-.42*t*t),a=Math.atan2(-high*(1.35-.84*t),lean*(2.1*t+.2)),len=(34*Math.sin(Math.PI*(1-t)**.75)+5)*s
+    for(const e of [-1,1])leaf(u,v,a+e*1.15,len,5.4*s,.38+.34*t+.14*random())
+   }
+  }
+ })
+ clip(8,()=>{
+  for(let k=0;k<24;k++)blade((62+132*random())*s,(random()-.5)*110*s,(60+60*random())*s,3*s,hsl(92,17,43+10*random()))
+  for(let k=0;k<27;k++){
+   const x=(66+124*random())*s,lean=(random()-.5)*172*s,high=(150+76*random())*s
+   blade(x,lean,high,1.6*s,hsl(92,20,42))
+   const [u,v,a]=tipOf(x,lean,high)
+   for(let j=0;j<8;j++){g.fillStyle=hsl(262+12*random(),42+10*random(),46+16*random());g.beginPath();g.ellipse(u-Math.cos(a)*(j*7-14)*s,v-Math.sin(a)*(j*7-14)*s,6*s,4.6*s,a,0,7);g.fill()}
+  }
+ })
+ clip(9,()=>{
+  for(const [x,high] of [[60,168],[198,186],[128,212]]){
+   blade(x*s,3*s,high*s,4*s,hsl(92,36,33))
+   for(let k=0;k<6;k++){const e=k%2?1:-1;g.fillStyle=hsl(92,42,28+13*random());g.beginPath();g.ellipse((x+e*22)*s,n-(28+24*k)*s,25*s,12*s,e*-.42,0,7);g.fill()}
+   for(let k=0;k<17;k++){const a=k*.37;g.fillStyle=hsl(47+5*random(),96,56+8*random());g.beginPath();g.ellipse((x+3+Math.cos(a)*25)*s,n-high*s+Math.sin(a)*23*s,16*s,7*s,a,0,7);g.fill()}
+   g.fillStyle=hsl(27,62,33);g.beginPath();g.ellipse((x+3)*s,n-high*s,12*s,11*s,0,0,7);g.fill()
+  }
+ })
+ clip(10,()=>{
+  for(let k=0;k<28;k++)blade((44+168*random())*s,(random()-.5)*96*s,(130+110*random())*s,3.2*s,hsl(70+16*random(),32,36+16*random()))
+  for(let k=0;k<6;k++){
+   const x=(60+136*random())*s,lean=(random()-.5)*38*s,high=(186+42*random())*s
+   blade(x,lean,high,1.8*s,hsl(66,30,42));g.fillStyle=hsl(24,46,27);g.beginPath();g.ellipse(x+lean*.9,n-high+18*s,5*s,19*s,lean/high,0,7);g.fill()
+  }
+ })
+ clip(11,()=>{
+  for(let k=0;k<24;k++)blade((40+176*random())*s,(random()-.5)*110*s,(70+100*random())*s,2.6*s,hsl(84+12*random(),38,34+16*random()))
+  const petals=[[4,82,50],[4,82,50],[0,0,96],[48,92,60],[222,62,62],[320,52,70]]
+  for(let k=0;k<19;k++){
+   const x=(44+168*random())*s,lean=(random()-.5)*110*s,high=(88+118*random())*s,[h,q,l]=petals[k%petals.length]
+   blade(x,lean,high,1.4*s,hsl(88,34,40))
+   for(let j=0;j<6;j++){g.fillStyle=hsl(h,q,l*(.9+.14*random()));g.beginPath();g.ellipse(x+lean+Math.cos(j*1.05)*6.4*s,n-high+Math.sin(j*1.05)*5*s,7.4*s,5.4*s,j*1.05,0,7);g.fill()}
+   g.fillStyle=hsl(h===0?46:28,70,h===0?56:20);g.beginPath();g.arc(x+lean,n-high,3.4*s,0,7);g.fill()
+  }
+ })
+ // Transparent texels borrow a mid tone: filtered edges stay clean. Painted
+ // plants keep their own hues, stored for the gain applied in the shader.
+ const pixels=g.getImageData(0,0,4*n,3*n),data=pixels.data
+ const hidden=[[120,120,120],[178,142,72],[84,112,50],[110,110,110],[126,112,140],[112,124,50],[104,108,62],[92,112,56]]
+ const gain=Uint8Array.from({length:256},(_,v)=>Math.round(255*(v/255)**2.2/1.66))
+ for(let y=0,k=0;y<3*n;y++)for(let x=0;x<4*n;x++,k+=4){
+  const row=Math.floor(y/n),id=row*4+Math.floor(x/n)
+  if(!data[k+3])for(let j=0;j<3;j++)data[k+j]=id<4?120:hidden[id-4][j]
+  if(id>4&&id!==7)for(let j=0;j<3;j++)data[k+j]=gain[data[k+j]]
+ }
+ return texture(printed=new Uint8Array(data.buffer),n)
+}
+
+// Hooks for the shared instance material. `warped` is the vertex code that
+// moves an instance with its lot; it must run after `sprig` is set.
+export function leafy(shader,paint,sheet){
+ weatherUniforms(shader,paint)
+ shader.uniforms.sprigs={value:sheet}
+ shader.uniforms.autumn=paint.autumn??={value:0}
+ shader.uniforms.breeze=paint.breeze??={value:new T.Vector2()}
+ shader.vertexShader='varying vec4 sprig;varying vec3 standing;varying float turning,upright;uniform vec2 breeze;uniform float snow;\n'+shader.vertexShader
+  .replace('#include <color_vertex>',`#include <color_vertex>
+   // Leaves that fall carry a flag in their green channel.
+   turning=0.;
+   if(vColor.g>4.){vColor.g-=8.;turning=1.;}
+  `)
+  .replace('#include <begin_vertex>',`#include <begin_vertex>
+   sprig=vec4(uv,(.56+.44*smoothstep(.34,.96,length(position)*2.))*(.82+.3*(position.y+.5)),fract(dot(instanceMatrix[3].xyz,vec3(3.13,1.71,5.37))));
+   upright=0.;
+   if(normal.y>.9999){
+    // Crops and grass: shade at the foot, and buried under deep snow.
+    upright=1.;sprig.z=.5+.62*(position.y+.5);
+    transformed.y=(transformed.y+.5)*(1.-.72*smoothstep(.15,.9,snow))-.5;
+   }
+   standing=(instanceMatrix*vec4(transformed,1.)).xyz;
+   if(breeze.x>0.){
+    // Only a view that is redrawn anyway moves real leaves.
+    float wave=sin(breeze.y*1.7+standing.x*1.3+standing.z*.9)+.5*sin(breeze.y*4.3+dot(position,vec3(9.,5.,7.)));
+    transformed+=inverse(mat3(instanceMatrix))*(vec3(.8,.12*(1.-upright),.5)*wave*breeze.x*.009*(position.y+.6-.1*upright));
+   }
+  `)
+ shader.fragmentShader=weatheredGLSL+'varying vec4 sprig;varying vec3 standing;varying float turning,upright;uniform sampler2D sprigs;uniform float autumn;\n'+shader.fragmentShader
+  .replace('#include <color_fragment>',`#include <color_fragment>
+   vec4 cut;
+   if(sprig.x<-.5){
+    vec3 n=normalize(vNormal);
+    vec2 q=abs(vNormal.y)>.6?standing.xz:vec2(standing.x+standing.z,standing.y);
+    cut=textureGrad(sprigs,vec2(.75,.66667)+vec2(.25,.33333)*fract(q*1.7),dFdx(q)*vec2(.425,.567),dFdy(q)*vec2(.425,.567));
+    // A ragged rim hides the facets of cores and far crowns.
+    vec3 seen=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);
+    if(dot(n,seen)<.62*cut.r-.06)discard;
+   }else{
+    cut=texture2D(sprigs,sprig.xy);
+    vec2 step1=fwidth(sprig.xy)*vec2(1024.,768.);
+    cut.a*=1.+.3*max(0.,log2(max(step1.x,step1.y)));
+    if(cut.a<.42)discard;
+   }
+   diffuseColor.rgb*=1.+vec3(.2,.06,-.1)*(sprig.w-.5);
+   if(turning*autumn>0.){
+    float gold=smoothstep(1.-autumn*1.15,1.15-autumn*1.15,sprig.w+.22*cut.r);
+    vec3 fallen=mix(vec3(.62,.13,.03),mix(vec3(.72,.32,.035),vec3(.78,.55,.08),smoothstep(.3,.8,fract(sprig.w*7.3))),smoothstep(.12,.5,fract(sprig.w*3.7)));
+    diffuseColor.rgb=mix(diffuseColor.rgb,fallen*.82,gold*.9);
+   }
+   diffuseColor.rgb*=cut.rgb*1.66*sprig.z;
+  `)
+  .replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
+   normal=normalize(vNormal);
+   diffuseColor.rgb=weathered(diffuseColor.rgb,standing,.2+.8*transformDirectionByInverseViewMatrix(normal,viewMatrix).y*smoothstep(.2,.5,cut.r),0.);
+  `)
+  // Light passes through thin leaves.
+  .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+   totalEmissiveRadiance+=diffuseColor.rgb*vec3(.05,.065,.015)*(1.-smoothstep(0.,.5,snow));`)
+  // This alpha tells the compositor which pixels rustle in the wind.
+  .replace('#include <dithering_fragment>',`#include <dithering_fragment>
+   gl_FragColor.a=mix(gl_FragColor.a,mix(.988,.9765,upright),sheen);`)
+}

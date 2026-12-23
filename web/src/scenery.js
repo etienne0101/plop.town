@@ -3,6 +3,7 @@ import {ids,X,Y,S} from './land.js'
 import {raster,sample} from './mesh.js'
 import {shoreline} from './coast.js'
 import {soilColor,landscape} from './biomes.js'
+import {sliceGeometry} from './wireland.js'
 
 // The playable survey is never enlarged or resampled. A second, lower
 // resolution survey covers the horizon. Its only use is drawing scenery.
@@ -22,7 +23,12 @@ function fallback(camp){
 }
 
 export function scenery(camp,scene,material,paint,source,shades,load,draw){
- let mesh,texture,disposed=false,loading=false
+ let mesh,texture,disposed=false,loading=false,frame
+ // The town stands on a thick slice of its own ground.
+ const near=(x,z)=>sample(source,x,z),tone=new T.Color()
+ const slice=new T.Mesh(sliceGeometry(paint.rimField,near,(x,z)=>shades[raster(x,z)]),material)
+ slice.name='slice';slice.matrixAutoUpdate=false;scene.add(slice)
+ const wide=slice.geometry.attributes.position.array.some((v,i)=>i%3!==1&&Math.abs(v)>72)
  function attach(field){
   const scape=landscape({field,center:camp.center})
   const farShades=ids.map(i=>new T.Color(soilColor(scape,i,field.water[i])).lerp(new T.Color(0x637e73),.26).multiplyScalar(.76))
@@ -51,14 +57,26 @@ export function scenery(camp,scene,material,paint,source,shades,load,draw){
   geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(count*2),2))
   geo.setAttribute('lotIndex',new T.BufferAttribute(new Float32Array(count).fill(-2),1))
   geo.setIndex(indices);geo.computeVertexNormals()
-  if(mesh){mesh.geometry.dispose();mesh.geometry=geo;texture.dispose()}
-  else{mesh=new T.Mesh(geo,material);scene.add(mesh)}
+  if(mesh){mesh.geometry.dispose();mesh.geometry=frame.geometry=geo;texture.dispose()}
+  else{
+   mesh=new T.Mesh(geo,material);frame=new T.Mesh(geo,paint.wire);frame.name='frame'
+   scene.add(mesh,frame)
+  }
+  if(wide){
+   const old=slice.geometry
+   slice.geometry=sliceGeometry(paint.rimField,(x,z)=>{
+    const r=Math.max(Math.abs(x),Math.abs(z))
+    if(r<72)return near(x,z)
+    return T.MathUtils.lerp(near(x,z)-.035,(sample(field.h,x/6,z/6)-camp.field.h[camp.site.anchor])/S,T.MathUtils.smoothstep(r,76,102))
+   },(x,z)=>tone.copy(shades[raster(x,z)]).lerp(farShades[raster(x/6,z/6)],T.MathUtils.smoothstep(Math.max(Math.abs(x),Math.abs(z)),76,102)))
+   old.dispose()
+  }
   texture=shoreline(field.water,scape.coast,field)
   paint.wideShore.value=texture
  }
  return {
   update(needed){
-   if(mesh)mesh.visible=needed
+   if(mesh)mesh.visible=frame.visible=needed
    if(!needed||loading)return
    loading=true
    const saved=cached.get(camp.field)
@@ -69,6 +87,6 @@ export function scenery(camp,scene,material,paint,source,shades,load,draw){
     attach(field);draw()
    }).catch(()=>{/* Keep local scenery when map data is unavailable. */})
   },
-  dispose(){disposed=true;if(mesh){scene.remove(mesh);mesh.geometry.dispose();texture.dispose()}}
+  dispose(){disposed=true;scene.remove(slice);slice.geometry.dispose();if(mesh){scene.remove(mesh,frame);mesh.geometry.dispose();texture.dispose()}}
  }
 }

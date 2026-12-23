@@ -54,7 +54,7 @@ test('chalk sectors reserve disjoint lots, with one silhouette at distance',()=>
 test('umbrella pine branches and crowns vary, with one distant instance',()=>{
  const tree=(s,d)=>{const parts=[];drawTree((...args)=>parts.push(args),'stonePine',0,0,0,1,s,d);return parts}
  assert.equal(tree(.3,false).length,1)
- assert.ok(tree(.3,true).filter(a=>a[0]===5&&a[10]==='near').length>=4)
+ assert.ok(tree(.3,true).filter(a=>(a[0]===5||a[0]===20)&&a[10]==='near').length>=4)
  assert.notEqual(tree(.3,false)[0][4],tree(.7,false)[0][4])
 })
 

@@ -3,6 +3,7 @@
 // architectural style: walls, roof, trim, roof shape and facade treatment.
 // Nothing here touches the 3D scene, so a menu never costs a frame.
 import {climate} from './biomes.js'
+import {farming} from './fields.js'
 
 const W=120,H=76,S=7.3,OX=60,OY=22,F=.44
 const n1=v=>Math.round(v*10)/10
@@ -19,9 +20,10 @@ const northern=new Set(['boreal','tundra'])
 // The look a town gives to every drawing.
 export function lookOf(style,center){
  const part=style.parts?.default??style,zone=center?climate(...center):'temperate'
+ const farm=farming(zone,...(center??[2,47])),crop=Object.keys(farm.pool).reduce((a,b)=>farm.pool[a]>=farm.pool[b]?a:b)
  const kind=part.kind??'lime',rise=part.rise??.35
  return {
-  key:[part.wall,part.roof,part.trim,kind,rise,part.roofType,style.id,zone].join(),
+  key:[part.wall,part.roof,part.trim,kind,rise,part.roofType,style.id,zone,farm.hedge,crop].join(),crop,hedge:farm.hedge,
   wall:part.wall,roof:part.roof,trim:part.trim,door:part.door??part.trim,kind,rise,
   roofType:part.roofType??(style.id==='paris'?'mansard':rise<.19?'flat':part.gable??style.gable?'gable':'hip'),
   arch:style.id==='maghreb',
@@ -596,7 +598,17 @@ function pasture(c,herd=['cow']){
 }
 function garden(c,id){
  const green=mix(c.look.soil,c.look.leaf,.3)
- ground(c,id==='vegetable'?c.look.soil:green)
+ ground(c,id==='vegetable'?c.look.soil:id==='crops'?0xb99a55:green)
+ if(id==='crops'){
+  // The regional crop in long rows, with the trees of its lane.
+  const corn=c.look.crop==='corn',violet=c.look.crop==='lavender'
+  for(let y=1.3;y<7.7;y+=corn?.95:.7){
+   c.line([[.4,y,.12],[7.6,y,.12]],corn?0x6f8f3a:violet?0x7d6a9a:0xc49a45,corn?3.4:3)
+   for(let x=.5;x<7.6;x+=corn?.6:.42)c.line([[x,y,.1],[x+.05,y,corn?1.15:.62]],corn?0x86a648:violet?0x9a86c4:0xe6c36a,corn?1.6:1.1)
+  }
+  for(let x=.8;x<7.6;x+=c.look.hedge==='cypress'?.95:2.2)c.look.hedge==='cypress'?c.cone(x,.45,0,.3,2.7,0x35573a):tree(c,x,.6,.95)
+  return
+ }
  if(id==='vineyard')for(let y=1;y<8;y+=1.35){c.line([[.6,y,0],[7.4,y,0]],0x94704a,2);for(let x=.8;x<7.5;x+=.72){bush(c,x,y,0x5f8f3c,2.1);if((x*10|0)%3===0)c.dot(x+.1,y+.12,.2,1,0x6d3b78)}}
  else if(id==='vegetable'){
   for(let k=0;k<4;k++){const y=.7+k*1.8;c.box(.6,y,0,4.5,1.15,.18,0x9b6b43,0x7d5535);for(let x=1;x<5;x+=.62){const color=[0x77a344,0xd9583b,0x4f8a47,0xe39a35][k];c.dot(x,y+.35,.28,1.3,color);c.dot(x+.2,y+.85,.28,1.3,light(color,.15))}}
@@ -736,7 +748,7 @@ function trail(c){
 const trades=new Set(['saw','quarry','kiln','paper','iron','gold','brewery','distillery'])
 const offices=new Set(['doctor','school','library','college','playhouse','post','bank','notary'])
 const roads=new Set(['path','pedestrian','roman','avenue','cycleway','boulevard'])
-const plots=new Set(['vineyard','vegetable','formal','wild'])
+const plots=new Set(['crops','vineyard','vegetable','formal','wild'])
 function draw(c,id,o){
  const via=o.street??'roman'
  switch(id){

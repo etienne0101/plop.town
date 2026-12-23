@@ -10,7 +10,7 @@ const lists={
  shops:['market','grocer','bakery','pastry','butcher','cheese','cellar','cafe','restaurant','bar','jeweler','brothel','fence'],
  services:['doctor','school','library','college','playhouse','parish','abbey','post','bank','notary'],
  garden:['wild','formal','flowerDeck','woodDeck'],
- farms:['vegetable','pasture','vineyard'],
+ farms:['crops','vegetable','pasture','vineyard'],
  industry:['saw','quarry','kiln','paper','iron','gold','brewery','distillery'],
  monument:Object.keys(monuments)
 }

@@ -135,6 +135,7 @@ body>#map .pin:is(:focus-visible,.named,:hover) span{clip-path:inset(0);opacity:
  .inside.extras-open .ideas{top:142px;max-height:calc(100dvh - 165px)}
  .inside.extras-open:has(.weather[open]) .ideas{display:none}
  .inside.extras-open .camera{max-width:calc(100vw - 175px)}
+ .inside.extras-open #tools .camera.walkabout{margin:0;right:56px}
  .inside.extras-open .ideas .ideas-title{font-size:12px}
  .inside.extras-open .ideas:not(:has([hidden])){top:189px}
 }
@@ -181,7 +182,12 @@ body:not(.inside) aside button.confirm-sharing{font-size:12px;color:var(--blue);
 #globe-hint strong{color:#123a9c;background:linear-gradient(transparent 65%,#dae8ff 65%);display:inline;box-decoration-break:clone}
 #globe-hint strong+br{display:block;content:'';margin-top:7px}
 .inside .movement .weather[open] section{width:min(380px,calc(100vw - 20px));gap:12px}
-.inside .weather :is(.skies,.hours){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.inside .weather :is(.skies,.hours){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.inside .movement .weather .skies button[data-weather=natural]{grid-column:span 2;overflow:hidden}
+.inside .movement .weather .skies button[data-weather=natural] svg{height:100%;width:100%;aspect-ratio:87/40}
+.inside .weather .amount{display:flex;align-items:center}
+.inside .weather .amount input[type=range]{flex:1;width:auto}
+.inside .weather .amount output{font:12px var(--mono);min-width:52px;text-align:right}
 .inside .weather .hours{grid-template-columns:repeat(4,minmax(0,46px));justify-content:center;gap:12px}
 .inside .movement .weather :is(.skies,.hours) button{display:grid;padding:0;border:0;border-radius:6px;overflow:hidden;background:#d4e2fc;place-items:center;min-height:0;height:auto}
 .inside .movement .weather :is(.skies,.hours) svg{width:100%;height:auto;display:block}
@@ -207,6 +213,9 @@ body:not(.inside) aside button.confirm-sharing{font-size:12px;color:var(--blue);
 .inside #tools .camera:has([data-act=camera][aria-expanded=false])>:not([data-act=camera]){display:none}
 .inside #tools .camera:has([data-act=camera][aria-expanded=false]){display:flex;width:max-content}
 .inside #tools .camera button[data-act=camera]{min-width:31px}
+.inside #tools .camera.walkabout{margin-top:88px;display:flex;width:max-content}
+.inside #tools .camera.walkabout button{min-width:31px;color:var(--blue)}
+.inside #tools:has([data-act=camera][aria-expanded=true]) .walkabout{display:none}
 .inside #tools .camera [aria-expanded=true]{color:white;background:var(--blue)}
 .inside #village .estimate:not(:empty),.inside #village .lane-tip,.inside #message:not(:empty){background:#0b0c10f7;color:#fff;border:1px solid #ffffff4a;border-radius:9px;box-shadow:0 3px 10px #0002;font-weight:550}
 .inside .day-help{padding:3px;width:max-content}
@@ -318,7 +327,11 @@ body.at-window #village canvas:active{cursor:grabbing}
 .inside #village .window-bar{width:max-content;left:50%;bottom:max(14px,env(safe-area-inset-bottom));padding:5px;max-width:98vw}
 .inside #village .window-bar button{color:white;background:#214e9b;border:1px solid #6491cc;border-radius:8px;min-width:38px;padding:9px;font:600 15px system-ui}
 @media(max-width:440px){.inside #village .window-bar button{font-size:12px;padding:8px 6px}}
-.inside #village .window-bar button:last-child{background:#fff;color:#153979;white-space:nowrap}
+.inside #village .window-bar>button:last-child{background:#fff;color:#153979;white-space:nowrap}
+.inside #village .window-bar{flex-wrap:wrap;justify-content:center}
+.window-bar .walking{touch-action:none;user-select:none;-webkit-user-select:none}
+.window-bar .walking button{margin:0 2px;touch-action:none}
+.window-bar .walking button:active{background:#467fd9}
 
 .inside .camp-actions #stock{display:flex;flex:none;gap:0;height:29px;padding:0 2px;margin-left:2px;max-width:calc(100vw - 405px);overflow-x:auto;scrollbar-width:none;background:transparent;border:0;box-shadow:none;width:max-content}
 .inside #stock .stock-toggle{flex:none;padding:0 7px;height:100%;gap:5px;color:var(--blue);font-size:12px;letter-spacing:1px}
@@ -460,3 +473,41 @@ body.at-window #village canvas:active{cursor:grabbing}
 
 .dust-cloud{position:fixed;pointer-events:none;width:22px;height:22px;border-radius:50%;color:#f4e5cb;background:currentColor;box-shadow:13px 4px 3px -3px,-13px 3px 2px -2px,3px -9px 3px -2px;animation:scatter-dust .36s ease-out both}
 @keyframes scatter-dust{from{opacity:.86;transform:translate(-50%,-45%) scale(.35)}to{opacity:0;transform:translate(-50%,-115%) scale(1.45)}}
+
+dialog.postcard{border:0;padding:0;background:transparent;max-width:min(94vw,1080px);overflow:visible}
+dialog.postcard::backdrop{background:#0d1a33a8}
+dialog.postcard img{display:block;width:100%;height:auto;max-height:80dvh;object-fit:contain;filter:drop-shadow(0 18px 38px #0007)}
+dialog.postcard form{display:flex;justify-content:center;gap:10px;margin-top:16px}
+dialog.postcard :is(button,a){display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:9px;border:1px solid #ffffff55;background:#fff;color:#153979;font:600 14px system-ui;text-decoration:none;cursor:pointer}
+dialog.postcard a svg{color:#fff;stroke:#fff}
+dialog.postcard a{background:var(--blue,#1e4fb8);color:#fff}
+@media(prefers-reduced-motion:no-preference){dialog.postcard[open] img{animation:postcard .5s cubic-bezier(.2,.9,.3,1.2)}@keyframes postcard{from{transform:translateY(40px) rotate(-4deg) scale(.9);opacity:0}}}
+/* Style by area: the town dims and the drawn outline glows. */
+.inside #dock .tile .glyph{display:grid;place-items:center;width:100%;aspect-ratio:60/38;color:var(--blue)}
+.style-perimeter{position:absolute;inset:0;z-index:2;color:var(--print)}
+.style-perimeter>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none;outline:0}
+.style-perimeter>canvas:focus-visible{box-shadow:inset 0 0 0 3px #ffce60}
+.style-perimeter>i{position:absolute;left:50%;top:50%;width:26px;height:26px;translate:-50% -50%;border:2px solid #fff6d8;border-radius:50%;box-shadow:0 0 12px #ffb22e;pointer-events:none}
+.style-perimeter section{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));translate:-50%;width:min(820px,calc(100% - 20px));padding:10px 12px;border:1px solid var(--rim);border-radius:14px;background:#fffffff2;box-shadow:0 8px 30px #0c183455}
+.style-perimeter header{display:flex;align-items:center;gap:8px;position:static;padding:0;border:0;background:none}
+.style-perimeter header b{display:flex;align-items:center;gap:6px;font:700 16px Georgia;color:var(--blue)}
+.style-perimeter output{flex:1;font:500 12px system-ui;color:#4b5d78}
+.style-perimeter header button{display:flex;align-items:center;gap:5px;min-height:36px;padding:5px 11px;border:1px solid #d3deee;border-radius:9px;background:#fff;color:var(--print);font:600 12px system-ui;cursor:pointer}
+.style-perimeter header .gold{background:var(--blue);border-color:var(--blue);color:#fff}
+.style-perimeter header button:disabled{opacity:.45;cursor:default}
+.style-perimeter p{margin:5px 0 8px;font:500 12px/1.35 system-ui;color:#4b5d78}
+.style-perimeter [role=radiogroup]{display:flex;gap:6px;overflow-x:auto;padding:3px 3px 6px;scrollbar-width:thin}
+.style-perimeter [role=radio]{flex:none;width:92px;padding:3px 3px 5px;border:1px solid #d3deee;border-radius:9px;background:#fff;color:var(--print);font:600 11px/1.15 system-ui;text-align:center;cursor:pointer}
+.style-perimeter [role=radio] .vista{width:100%;height:auto;border-radius:6px;margin-bottom:3px}
+.style-perimeter [role=radio][aria-checked=true]{background:#dbe8ff;border-color:var(--blue);color:#12398f;box-shadow:inset 0 0 0 1px var(--blue)}
+.style-perimeter button:focus-visible{outline:3px solid #ed9e19;outline-offset:1px}
+.inside.styling #dock,.inside.styling .ideas,.inside.styling #message{visibility:hidden}
+@media(max-width:620px){
+ .style-perimeter section{padding:8px}
+ .style-perimeter header{flex-wrap:wrap}
+ .style-perimeter header button{min-height:44px}
+ .style-perimeter output{flex-basis:30%}
+ .style-perimeter p{display:none}
+ .style-perimeter [data-undo] span{display:none}
+}
+.rules .unlock{display:flex;align-items:center;gap:8px;margin:2px 0 10px}

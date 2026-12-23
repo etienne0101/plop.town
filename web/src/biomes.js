@@ -5,6 +5,8 @@
 // The geography is a coarse, hand-made climate map. It is an artistic
 // interpretation, not a botanical inventory.
 import {N,X,Y,ids} from './land.js'
+import {CROWN,BOUGH,FROND,CLUMP,deciduous} from './foliage.js'
+import {farming,undergrowth} from './fields.js'
 
 const hash=n=>{let h=Math.imul(n|0,0x9e3779b1)^0x5bd1e995;h^=h>>>15;h=Math.imul(h,0x85ebca6b);h^=h>>>13;return (h>>>0)/4294967296}
 export const noise=(x,z,k=1)=>{
@@ -41,7 +43,7 @@ export const soils={
  bog:{color:0x6a6a3f,spread:.12,relief:'tussocks'},
  basalt:{color:0x4b4643,spread:.1,relief:'outcrops'},
  oasis:{color:0x7b9a3f,spread:.08},
- fields:{color:0xa8a55c,spread:.16},
+ fields:{color:0x9fa65a,spread:.12},
  salt:{color:0xe6ded0,spread:.05}
 }
 
@@ -286,7 +288,7 @@ export function landscape(camp){
   if(id==='steppe'&&k==='steppe'&&n>.8)k='salt'
   soil[i]=k
  }
- const result={seed,ox,oz,wind,latitude:lat,id,biome,soil,ground,near,coast,line,base:base0,name:biome.name}
+ const result={seed,ox,oz,wind,farm:farming(id,lon,lat),latitude:lat,id,biome,soil,ground,near,coast,line,base:base0,name:biome.name}
  memo.set(field,result)
  return result
 }
@@ -333,6 +335,8 @@ export function plantsFor(scape,lot,cell,rnd,h){
    items.push({relief,x:lot.x+(r(61)-.5)*.84,z:lot.z+(r(62)-.5)*.84,s,seed:r(64),angle})
   }
  }
+ const turf=undergrowth(scape,cell,X(cell),Y(cell),noise(lot.x+scape.ox+31,lot.z+scape.oz,3.3))
+ if(turf)items.push({turf})
  return items
 }
 function weighted(pool,t){
@@ -379,13 +383,34 @@ function limb(emit,shape,x,y,z,len,w,d,color,angle,roll,detail='near'){
 // A leaf or frond lies along its local x axis from (x,y,z).
 function frond(emit,x,y,z,len,w,color,angle,droop){
  const ca=Math.cos(angle),sa=Math.sin(angle),cr=Math.cos(droop),sr=Math.sin(droop)
- const t=.022
- emit(BOX,x+ca*cr*len/2,y+sr*len/2-t/2,z-sa*cr*len/2,len,t,w,color,angle,droop,'near')
+ const h=len*.42
+ emit(FROND,x+ca*cr*len/2,y+sr*len/2-h/2,z-sa*cr*len/2,len,h,w*2.3,color,angle,droop,'near')
+}
+const turning=new Set(['oak','beech','maple','lime','chestnut','ash','walnut','hornbeam','birch','poplar','willow','larch','downy','aspen','dwarfBirch','arcticWillow'])
+// Every blob of leaves takes the shape and finish of real foliage, and the
+// distant silhouette loses its facets.
+function leafing(emit,id,trunk){
+ const flag=turning.has(id)?deciduous:0
+ return (shape,x,y,z,w,h,d,color,angle,roll,detail)=>{
+  if(id==='saguaro')return emit(shape,x,y,z,w,h,d,color,angle,roll,detail)
+  if(color!==trunk&&detail==='far'){if(shape===LOW)shape=CLUMP;else if(shape===CONE)shape=BOUGH}
+  else if(color!==trunk){
+   if(shape===LOW||shape===BLOB||shape===TAPER)shape=CROWN
+   else if(shape===CONE)shape=BOUGH
+  }
+  emit(shape,x,y,z,w,h,d,shape>=CROWN&&shape<=CLUMP?color|flag:color,angle,roll,detail)
+ }
 }
 
 export function drawTree(emit,id,x,y,z,s,seed,detailed=true,close=false){
  const sp=species[id],[leafA,leafB]=sp.leaf,leaf=seed<.5?leafA:leafB,trunk=sp.trunk
  const w=sp.w??1,turn=seed*6.283
+ emit=leafing(emit,id,trunk)
+ // Trunks taper towards the crown and flare at the root.
+ const bole=(h,t)=>{
+  emit(TAPER,x,y-.15,z,t*1.9*s,h*s+.15,t*1.8*s,trunk,turn,(seed-.5)*.08,'near')
+  if(detailed)emit(TAPER,x,y-.06,z,t*3*s,.2*s+.06,t*2.8*s,trunk,turn+1,0,'near')
+ }
  const far=(h,width,color=leaf)=>emit(LOW,x,y+.04,z,width,h,width,color,0,0,'far')
  // Keep the silhouette. Only the nearest tiles add forks and lateral
  // foliage, sharing the same trunk and crown batches as the base trees.
@@ -410,16 +435,22 @@ export function drawTree(emit,id,x,y,z,s,seed,detailed=true,close=false){
  }
  switch(sp.form){
   case 'round':{
-   emit(BOX,x,y-.15,z,.08*s,.62*s,.08*s,trunk,turn,0,'near')
+   bole(.62,.08)
    const c=.62*s*w
    emit(BLOB,x,y+.28*s,z,c,.78*s,c,leaf,turn,0,'near')
    if(!sp.sparse)emit(LOW,x+.12*s*Math.cos(turn),y+.5*s,z+.12*s*Math.sin(turn),c*.62,.42*s,c*.62,mix(leaf,0xffffff,.08),turn,0,'near')
+   // Heavy lower limbs make a broad, uneven crown.
+   if(detailed)for(let k=0;k<3;k++){
+    const a=turn+2.1*k+hash(seed*77+k),q=.27+.1*hash(k+seed*31)
+    emit(LOW,x+q*c*Math.cos(a),y+(.24+.1*hash(seed*19+k))*s,z+q*c*Math.sin(a),c*.66,.4*s,c*.62,mix(leaf,k%2?0x2c4319:0xb4bd62,.13),a,0,'near')
+   }
    if(sp.moss)for(let k=0;k<3;k++)emit(BOX,x+.22*s*Math.cos(turn+k*2.1),y+.18*s,z+.22*s*Math.sin(turn+k*2.1),.03,.22*s,.03,0x9a9c80,0,0,'near')
    far(s,c);break
   }
   case 'oval':{
-   emit(BOX,x,y-.15,z,.07*s,.6*s,.07*s,trunk,turn,0,'near')
+   bole(.6,.07)
    emit(BLOB,x,y+.25*s,z,.48*s*w,1*s,.48*s*w,leaf,turn,0,'near')
+   if(detailed)emit(LOW,x+.09*s*Math.cos(turn),y+.22*s,z+.09*s*Math.sin(turn),.46*s*w,.5*s,.44*s*w,mix(leaf,0x1d3018,.16),turn+1,0,'near')
    far(1.1*s,.5*s*w);break
   }
   case 'birch':{
@@ -432,13 +463,14 @@ export function drawTree(emit,id,x,y,z,s,seed,detailed=true,close=false){
   case 'column':{
    const c=sp.w??.4
    emit(BOX,x,y-.1,z,.06*s,.25*s,.06*s,trunk,0,0,'near')
-   emit(TAPER,x,y+.05*s,z,c*s,s,c*s,leaf,turn,0,'near')
+   emit(TAPER,x,y+.03*s,z,c*s,.72*s,c*s,leaf,turn,0,'near')
+   emit(TAPER,x,y+.38*s,z,c*.72*s,.7*s,c*.72*s,mix(leaf,0x6d8a45,.13),turn+1,0,'near')
    far(s,c*s*.8);break
   }
   case 'conifer':{
    emit(BOX,x,y-.15,z,.07*s,.45*s,.07*s,trunk,0,0,'near')
    const c=w*s
-   for(let k=0;k<3;k++)emit(CONE,x,y+(.12+k*.27)*s,z,c*(1-k*.24),(.55-k*.06)*s,c*(1-k*.24),k%2?leaf:mix(leaf,0x000000,.08),turn+k,0,'near')
+   for(let k=0;k<5;k++)emit(CONE,x,y+(.09+k*.18)*s,z,c*(1.05-k*.195),(.42-k*.035)*s,c*(1.05-k*.195),k%2?leaf:mix(leaf,0x10231a,.16),turn+k,0,'near')
    emit(CONE,x,y+.08*s,z,c*.94,1.04*s,c*.94,leaf,turn,0,'far');break
   }
   case 'pine':{
@@ -474,7 +506,11 @@ export function drawTree(emit,id,x,y,z,s,seed,detailed=true,close=false){
   case 'weeping':{
    emit(BOX,x,y-.12,z,.09*s,.5*s,.09*s,trunk,turn,0,'near')
    emit(BLOB,x,y+.42*s,z,.8*s,.5*s,.8*s,leaf,turn,0,'near')
-   emit(TAPER,x,y+.06*s,z,.95*s,.55*s,.95*s,mix(leaf,0xffffff,.06),turn,Math.PI,'near')
+   // Curtains of thin branches almost reach the bank.
+   for(let k=0;k<(detailed?11:6);k++){
+    const a=turn+k*2.39996,r=(.2+.17*hash(k+seed*63))*s
+    frond(emit,x+r*Math.cos(a),y+(.66+.14*hash(k*3+seed))*s,z-r*Math.sin(a),(.56+.16*hash(k+seed*11))*s,.13*s,mix(leaf,k%2?0xffffff:0x51682c,.1),a,-1.25)
+   }
    far(.95*s,.85*s);break
   }
   case 'olive':{
@@ -487,7 +523,7 @@ export function drawTree(emit,id,x,y,z,s,seed,detailed=true,close=false){
   }
   case 'cedar':{
    emit(BOX,x,y-.15,z,.09*s,.95*s,.09*s,trunk,turn,0,'near')
-   for(let k=0;k<3;k++)emit(LOW,x+.06*s*Math.cos(turn+k*2),y+(.22+k*.25)*s,z+.06*s*Math.sin(turn+k*2),(1-k*.25)*s,.14*s,(.85-k*.2)*s,k%2?leaf:mix(leaf,0x000000,.1),turn+k,0,'near')
+   for(let k=0;k<5;k++)emit(CONE,x+.07*s*Math.cos(turn+k*2),y+(.2+k*.155)*s,z+.07*s*Math.sin(turn+k*2),(1.06-k*.17)*s,.17*s,(.94-k*.15)*s,k%2?leaf:mix(leaf,0x16281c,.14),turn+k,0,'near')
    far(.9*s,.85*s);break
   }
   case 'palm':{
@@ -495,10 +531,10 @@ export function drawTree(emit,id,x,y,z,s,seed,detailed=true,close=false){
    const seg=sp.shaft?2:3,len=.95*s/seg
    let [px,py,pz]=[x,y-.05,z]
    for(let k=0;k<seg;k++)[px,py,pz]=limb(emit,sp.shaft?HEX:BOX,px,py,pz,len+.01,(.085-.012*k)*s,(.085-.012*k)*s,k===seg-1&&sp.shaft?0x6a8a4a:trunk,turn,lean*(k+1)/seg)
-   const n=sp.fronds??8
+   const n=(sp.fronds??8)+(detailed?4:0)
    for(let k=0;k<n;k++){
     const a=turn+k*6.283/n+.3*hash(k+seed*99),up=k%2?.12:0
-    frond(emit,px,py,pz,(sp.fan?.26:.48)*s,(sp.fan?.2:.1)*s,k%3?leaf:mix(leaf,0xffffff,.12),a,sp.droop+up)
+    frond(emit,px,py,pz,(sp.fan?.3:.52)*s,(sp.fan?.16:.1)*s,k%3?leaf:mix(leaf,0xffffff,.12),a,(k%3===2?sp.droop*.2+.35:sp.droop)+up)
    }
    if(sp.fan)emit(LOW,px,py-.06*s,pz,.32*s,.2*s,.32*s,leaf,turn,0,'near')
    if(sp.coconuts||sp.dates)emit(LOW,px,py-.07*s,pz,.12*s,.08*s,.12*s,sp.dates?0xc27a2a:0x6a5030,turn,0,'near')
@@ -558,12 +594,16 @@ export function drawTree(emit,id,x,y,z,s,seed,detailed=true,close=false){
    emit(LOW,x,y+.5*s,z,.6*s,.4*s,.6*s,leaf,0,0,'far');break
   }
   case 'cactus':{
-   emit(HEX,x,y-.05,z,.09*s,s,.09*s,leaf,turn,0,'near')
+   emit(HEX,x,y-.05,z,.1*s,s,.1*s,leaf,turn,0,'near')
+   emit(BLOB,x,y-.1+s,z,.105*s,.12*s,.105*s,leaf,turn,0,'near')
+   if(detailed)for(let k=0;k<3;k++)emit(BOX,x,y,z,.112*s,.93*s,.014*s,mix(leaf,0xe5dcae,.3),turn+k*1.047,0,'near')
    for(const side of [-1,1]){
     const h=(.3+.2*hash(side+seed*7))*s,a=turn+(side>0?0:Math.PI)
     const ox=Math.cos(a)*.11*s,oz=-Math.sin(a)*.11*s
     emit(BOX,x+ox/2,y+h,z+oz/2,.12*s,.05*s,.05*s,leaf,a,0,'near')
-    emit(HEX,x+ox,y+h,z+oz,.07*s,(.25+.15*hash(side*3+seed))*s,.07*s,leaf,turn,0,'near')
+    const arm=(.25+.15*hash(side*3+seed))*s
+    emit(HEX,x+ox,y+h,z+oz,.07*s,arm,.07*s,leaf,turn,0,'near')
+    emit(BLOB,x+ox,y+h+arm-.035*s,z+oz,.074*s,.075*s,.074*s,leaf,turn,0,'near')
    }
    emit(BOX,x,y,z,.1*s,s,.1*s,leaf,0,0,'far');break
   }

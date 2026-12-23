@@ -22,6 +22,7 @@ import {clearRuns,docked,besides,shortened,slid} from './reroute.js'
 import {frontRow,streetBlock} from './frontage.js'
 import {gardenStyle} from './backyards.js'
 import {styles} from './styles.js'
+import {plotSize,setStyle} from './localStyles.js'
 
 const right=Math.PI/2
 export const detached=id=>['castle','manor','fortress','parish','abbey','college'].includes(id)
@@ -52,7 +53,7 @@ function infill(space,p,t,isolated,w,depth){
  })
  if(isolated){if(high-low<4)p=move(p,t,(low+high)/2)}
  else{
-  if(high-low<=1.5&&high-low>=.48)return [box(move(p,t,(low+high)/2),t,high-low,depth)]
+  if(high-low<=1.5*w&&high-low>=.48)return [box(move(p,t,(low+high)/2),t,high-low,depth)]
   if(Math.abs(low+w/2)<.32)p=move(p,t,low+w/2)
   else if(Math.abs(high-w/2)<.32)p=move(p,t,high-w/2)
  }
@@ -237,7 +238,7 @@ function zonePlots(path,ref,flexible){
  for(let j=0;j<depth;j++)for(let i=0;i<width;i++)shapes.push(box(normal(move(origin,t,i),t,j),t,1,1))
  return {width,depth,shapes}
 }
-export const setback=(game,c,id)=>isShop(id)?0:gardenStyle(c.code,c.center?.[1],game.designs?.find(d=>d.id===c.style)??styles[c.style],id).front
+export const setback=(game,c,id,style=c.style)=>isShop(id)?0:gardenStyle(c.code,c.center?.[1],game.designs?.find(d=>d.id===style)??styles[style],id).front
 const inside=(q,p)=>q.every((a,k)=>{const b=q[(k+1)%4];return (b.x-a.x)*(p.z-a.z)-(b.z-a.z)*(p.x-a.x)>=0})
 // A castle, a manor or a college is one large building that grows wing by
 // wing. The spacing option only concerns rows of separate houses.
@@ -515,8 +516,9 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
    return {work,good,bad,remove,quote,path,alternative:work.alternative,error:quote.error}
   }
  }
- const depth=wall?(t.fortified?.3:.17):road?roadWidth(id):detached(id)?1:.88
- const width=detached(id)?1.15:1
+ const plot=road||wall?null:plotSize(c,id,t.style)
+ const depth=wall?(t.fortified?.3:.17):road?roadWidth(id):detached(id)?1:plot?.depth??.88
+ const width=detached(id)?1.15:plot?.width??1
  let reason='',alternative=false,net,row,joined=null,joint=null,obstacle,posts
  // Terrain and neighbours, without the shape checks: also used to probe
  // thin strips while laying out a row.
@@ -791,7 +793,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   // Drawn from or beside a building of the same kind: part of it.
   shapes=joint.quads;snap={join:joint.kind}
  }else if(mode==='frontage'||mode==='opposite'){
-  row=frontRow(space,single?[first]:raw,{opposite:mode==='opposite',ok:(q,g)=>!site(q,false,g),isolated,tap:single,setback:isolated?0:setback(game,c,id)})
+  row=frontRow(space,single?[first]:raw,{opposite:mode==='opposite',ok:(q,g)=>!site(q,false,g),isolated,tap:single,depth:road||wall?undefined:depth,width,setback:isolated?0:setback(game,c,id,t.style||c.style)})
   if(row?.quads.length||row&&single){
    shapes=row.quads;snap={side:row.side}
    bad.push(...row.bad)
@@ -918,6 +920,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   if(isolated&&mode!=='estate')cell.detached=true
   if(t.profile)cell.profile=t.profile
   if(t.finish)cell.finish=t.finish
+  if(t.style&&canArch(cell))setStyle(c,cell,t.style)
   if(id==='fortress')cell.parts=Array(cell.h).fill(t.fortPart??0)
   if(wall){
    const a=mix(q[0],q[3]),b=mix(q[1],q[2])

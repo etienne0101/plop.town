@@ -240,44 +240,6 @@ export function drawOverpass({points,width,id,kind,covered,tunnel},sample,put){
   for(const p of [a,b,c,b,d,c]){vertices.push(...p);colors.push(...color)}
  }
  const trim=stone?[.39,.315,.238]:[.195,.089,.04]
- if(tunnel){
-  // Recess the dark soffit behind a segmented cut-stone arch. The ridge
-  // itself occludes traffic between the two portal mouths.
-  for(const sign of [1,-1]){
-   const cover=i=>sample(points[i].x,points[i].z)-points[i].deck
-   let k=sign===1?1:n-1
-   while((n/2-k)*sign>2&&cover(k+sign)<.105)k+=sign
-   let end=k+sign
-   while((n/2-end)*sign>0&&cover(end)<.49)end+=sign
-   const f=frames[k],back=frames[k+sign],lip=frames[k-sign],buried=frames[end]
-   const shade=[.024,.026,.033],edge=[.32,.29,.25]
-   // Blend the crown into the hillside with a tapered earth bank, leaving
-   // the stone ring and the short wing walls exposed.
-   const bank=[.21,.28,.099],cap=[.27,.34,.128]
-   const toe=(frame,s)=>{
-    const p=frame(1.85*s)
-    p[1]=sample(p[0],p[2])-.05
-    return p
-   }
-   for(const s of [-1,1]){
-    panel(f(s*.84,-.04),f(s*1.18,-.04),f(s*.84,.19),f(s*1.18,.19),trim)
-    panel(f(s*1.18,-.04),lip(s*1.38,-.04),f(s*1.18,.19),lip(s*1.38,.05),edge)
-    panel(f(s*1.18,-.15),back(s*1.18,-.15),f(s*1.18,.19),back(s*1.18,.19),edge)
-    panel(toe(back,s),toe(buried,s),back(s*1.18,.19),buried(s*1.18,.19),bank)
-    panel(f(s*1.18,-.02),toe(back,s),f(s*1.18,.19),back(s*1.18,.19),bank)
-    panel(f(s*.84,0),back(s*.84,0),f(s*.84,.19),back(s*.84,.19),shade)
-    panel(back(0,0),back(s*.84,0),back(0,.19),back(s*.84,.19),shade)
-   }
-   const arc=(point,j,outer)=>point(Math.cos(j*Math.PI/11)*(outer?1.18:.84),.19+Math.sin(j*Math.PI/11)*(outer?.29:.20))
-   for(let j=0;j<11;j++){
-    panel(arc(f,j),arc(f,j+1),arc(f,j,true),arc(f,j+1,true),j%2?trim:[.50,.43,.33])
-    panel(arc(f,j,true),arc(f,j+1,true),arc(back,j,true),arc(back,j+1,true),edge)
-    panel(arc(back,j,true),arc(back,j+1,true),arc(buried,j,true),arc(buried,j+1,true),cap)
-    panel(arc(f,j),arc(f,j+1),arc(back,j),arc(back,j+1),shade)
-    panel(back(0,.19),arc(back,j),back(0,.19),arc(back,j+1),shade)
-   }
-  }
- }
  for(let k=1;k<=n;k++){
   const a=frames[k-1],b=frames[k]
   if(covered&&!tunnel){

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {waters} from './weathered.js'
 
 // Keep terrain vertices shared. Only the index buffer and bounds vary
 // between tiles. Ray tests then touch just the tiles under the pointer.
@@ -53,7 +54,7 @@ const linear=new Map(),swatch=new T.Color()
 function rgb(color){
  if(typeof color!=='number'){swatch.set(color);return [swatch.r,swatch.g,swatch.b]}
  let c=linear.get(color)
- if(!c){swatch.set(color);c=[swatch.r,swatch.g,swatch.b];if(linear.size>=4096)linear.clear();linear.set(color,c)}
+ if(!c){swatch.set(color);c=[swatch.r,swatch.g+(color>0xffffff?8:0),swatch.b+(waters.has(color)?8:0)];if(linear.size>=4096)linear.clear();linear.set(color,c)}
  return c
 }
 const same=(a,b)=>{

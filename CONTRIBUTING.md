@@ -26,13 +26,13 @@ GitHub Actions runs the same checks for pull requests and pushes to main without
 
 Smooth play comes first: building, moving and turning the view must not lag, even in a large town. The size of the game matters far less. The ceilings below are wide on purpose. They catch accidents, such as a raw photo or a second copy of a library in the build. They are not targets to stay close to or to save against.
 
-| Metric | December 22, 2026 | CI ceiling |
+| Metric | December 23, 2026 | CI ceiling |
 |---|---:|---:|
-| All local build files | 4.42 MB | 30 MB |
-| All files compressed individually with gzip | 1.96 MB | 10 MB |
-| JavaScript gzip | 0.91 MB | 3 MB |
+| All local build files | 5.94 MB | 30 MB |
+| All files compressed individually with gzip | 2.64 MB | 10 MB |
+| JavaScript gzip | 0.99 MB | 3 MB |
 | Largest optional sound clip | 0.13 MB | 0.5 MB |
-| Building parts | 53,159 | 200,000 |
+| Building parts | 41,042 | 200,000 |
 | Additional geometry vertices | 7,692 | 60,000 |
 | Dense town model, Node heap and buffers | 56 MB | 250 MB |
 

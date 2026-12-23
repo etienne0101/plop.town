@@ -1,3 +1,5 @@
+import {plotFrame,plotPlan,beds,luck} from './plotLife.js'
+import {weatheredGLSL,weatherUniforms,glossOut} from './weathered.js'
 import {paving} from './squarePaving.js'
 import {plotBorder} from './plotBorder.js'
 import {roadbed,embankment,timberSpan,onFoot,stepped,flight} from './earthworks.js'
@@ -8,6 +10,7 @@ import {roundabout} from './roundabouts.js'
 import {network,ribbon,kerbShare,clearOf} from './junctions.js'
 import {drawJunction,carriage,paveCode,liftOf,capDepth} from './junctionView.js'
 import {isStreet} from './streets.js'
+import {boreDeck,boreRuns,cuttings,drawBore} from './tunnels.js'
 import {monumentSize} from './zones.js'
 import {terrace} from './roadside.js'
 
@@ -227,6 +230,13 @@ vec3 paved(vec3 c,vec3 v){
  return c;
 }
 `
+// Rain and snow on a drawn surface. `at` names its world position varying.
+export function exposed(shader,paint,at,paved='0.'){
+ weatherUniforms(shader,paint)
+ shader.fragmentShader=weatheredGLSL+shader.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
+  diffuseColor.rgb=weathered(diffuseColor.rgb,${at},abs(transformDirectionByInverseViewMatrix(normal,viewMatrix).y),${paved});
+ `).replace('#include <dithering_fragment>',glossOut)
+}
 const streetMats=new WeakMap()
 export function streetMaterial(base){
  let m=streetMats.get(base)
@@ -235,6 +245,7 @@ export function streetMaterial(base){
  m.onBeforeCompile=shader=>{
   shader.vertexShader='attribute vec3 pave;\nvarying vec3 vPave,vGround;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPave=pave;vGround=position;')
   shader.fragmentShader=paveGLSL+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=paved(diffuseColor.rgb,vPave);')
+  if(base.paint)exposed(shader,base.paint,'vGround','vPave.z>11.5&&vPave.z<12.5||vPave.z>13.5?0.:1.')
  }
  m.customProgramCacheKey=()=>'street-paving'
  base.addEventListener('dispose',()=>m.dispose())
@@ -290,73 +301,16 @@ export function* roadSteps(grid,cells,sample,material,parent,added,squares,timbe
   if(c&&isStreet(c.id)&&l?.free)roads.push(i)
  }
  const along=chainLength(grid,cells,roads)
- // A tunnel mouth: a stone headwall with a dark arched opening, at each
- // end where the street enters the hill.
  const at3=(x,y,z)=>{vertices.push(x,y,z);colors.push(color.r,color.g,color.b);paves.push(x,z,0)}
  const wall3=(ps,tint)=>{
   color.setHex(tint)
   for(let k=1;k+1<ps.length;k++)for(const p of [ps[0],ps[k],ps[k+1],ps[0],ps[k+1],ps[k]])at3(...p)
- }
- function portal(p,q,out){
-  const m=mix(p,q),half=distance(p,q)/2,t=heading(p,q)
-  // The ground is triangulated across survey parcels. A convex crease
-  // can sit above the sampled toe. Set the sill on the local crossfall.
-  const foot=move(m,out,.52),bank=move(m,out,-.52)
-  const y=Math.max(sample(m.x,m.z),sample(p.x,p.z),sample(q.x,q.z),
-   (sample(foot.x,foot.z)+sample(bank.x,bank.z))*.5)+.045
-  const spot=(s,h,f=0)=>{const o=move(move(m,t,s),out,f);return [o.x,y+h,o.z]}
-  const open=half*.92,spring=Math.min(.2,half*.45),crown=spring+open
-  const ring=(r,f)=>{const o=[];for(let k=0;k<=10;k++){const a=Math.PI*k/10;o.push(spot(Math.cos(a)*r,spring+Math.sin(a)*r,f))}return o}
-  // Headwall a little wider and taller than the arch, under a coping.
-  const W=half+.22,H=crown+.14
-  wall3([spot(-W,-.06),spot(W,-.06),spot(W,H),spot(-W,H)],0x958a78)
-  wall3([spot(-W-.03,H,.02),spot(W+.03,H,.02),spot(W+.03,H+.05,.02),spot(-W-.03,H+.05,.02)],0xa79c88)
-  // Carry the headwall into the slope. A short flared apron joins the
-  // road, including where the terrain triangles cross the threshold.
-  const cover=(s,d)=>{
-   const [x,,z]=spot(s,0,-d)
-   return [x,sample(x,z)+.015,z]
-  }
-  const end=Math.min(1.2,H*1.8)
-  for(const sign of [-1,1]){
-   const side=sign*W
-   wall3([spot(side,-.16),spot(side,H),cover(side,end),spot(side,-.26,-end)],0x807462)
-   const top=spot(side,H+.05,.02)
-   wall3([spot(0,H+.05,.02),top,cover(side,end),cover(0,end)],0x849256)
-   wall3([spot(side,-.12),spot(side,H*.68),spot(side*1.14,.085,.42),spot(side*1.14,-.12,.42)],0xa79983)
-  }
-  const lip=(s,f)=>{
-   const [x,,z]=spot(s,0,f)
-   const [u,,v]=spot(s,0,.88)
-   const grade=y+.014+(sample(u,v)+.042-y-.014)*f/.88
-   return [x,Math.max(grade,sample(x,z)+.042),z]
-  }
-  for(let k=0;k<8;k++){
-   const a=k*.11,b=a+.11
-   wall3([lip(-open,a),lip(open,a),lip(open,b),lip(-open,b)],0xa8977f)
-   for(const s of [-open,open]){
-    wall3([lip(s,a),lip(s,b),spot(s,-.3,b),spot(s,-.3,a)],0x91836e)
-    wall3([lip(s,a),lip(s,b),lip(s*1.13,b),lip(s*1.13,a)],0xd8c6a9)
-   }
-  }
-  // Voussoirs, then the dark mouth.
-  const outer=ring(open+.07,.012),inner=ring(open,.012)
-  color.setHex(0xc2b49c)
-  for(let k=0;k<10;k++)for(const v of [outer[k],inner[k],inner[k+1],outer[k],inner[k+1],outer[k+1],outer[k],inner[k+1],inner[k],outer[k],outer[k+1],inner[k+1]])at3(...v)
-  wall3([spot(open,.004,.016),...ring(open,.016),spot(-open,.004,.016)],0x17171b)
  }
  // Fresh plots are first laid as they are. The full pass a moment later
  // fits their ends to the streets around.
  const plan=added?null:network(grid,cells,squares),level=[],beams=[]
  for(const i of roads){
   const l=grid.lots[i],c=cells[i]
-  if(c.tunnel){
-   const tunnelled=j=>j>=0&&cells[j]?.tunnel
-   const [p0,p1,p2,p3]=l.corners
-   if(!tunnelled(l.neighbors[2]))portal(p0,p3,heading(mix(p1,p2),mix(p0,p3)))
-   if(!tunnelled(l.neighbors[0]))portal(p2,p1,heading(mix(p0,p3),mix(p1,p2)))
-   continue
-  }
   if(c.plaza){
    color.setHex(carriage(c.id));code=paveCode[c.id]
    const pave=([a,b,c,d])=>{tri(a,b,c,.039);tri(a,c,d,.039)}
@@ -366,23 +320,24 @@ export function* roadSteps(grid,cells,sample,material,parent,added,squares,timbe
    continue
   }
   const [a,b,d,e]=l.corners
-  const lift=liftOf(c.id),{at,span,bent,w0,w1}=ribbon(l)
+  // Two streets of one kind lying side by side never share a level.
+  const lift=liftOf(c.id)+(i%5)*.00035,{at,span,bent,w0,w1}=ribbon(l)
   const {s0,dir}=along.get(i)??{s0:0,dir:1}
-  const deck=c.graded&&roadbed(l.corners,sample,c.trestle&&grid.wet)
+  const deck=c.tunnel?boreDeck(grid,cells,i,sample):c.graded&&roadbed(l.corners,sample,c.trestle&&grid.wet)
   // The parts of this plot outside the junctions.
   const open=[]
   let from=0
   for(const [u,v] of plan?.cover.get(i)??[]){if(u-from>1e-3)open.push([from,u]);from=v}
   if(1-from>1e-3)open.push([from,1])
   if(c.trestle&&timber)beams.push(()=>timberSpan(at,deck,grid,l,timber.put,timber.landings.get(i),timber.quays))
-  if(deck&&!c.trestle&&(plan||!l.links?.length))for(const [u0,u1] of open)
+  if(deck&&!c.trestle&&!c.tunnel&&(plan||!l.links?.length))for(const [u0,u1] of open)
    embankment((u,v)=>at(u0+(u1-u0)*u,v),[u0,u1].map(u=>deck[0]+(deck[1]-deck[0])*u),sample,wall3,Math.max(1,Math.ceil((u1-u0)*span*(bent?6:3))))
   const strip=(a,b,y,tint,kind=0,short=0)=>{
    color.setHex(tint);code=kind
    const put=(u,v)=>emit(at(u,v),y,(v*2-1)*(w0+(w1-w0)*u)*dir,s0+dir*u*span,deck?deck[0]+u*(deck[1]-deck[0]):undefined)
    for(const [lo,hi] of open){
     const u0=short&&lo>0?lo+short/span:lo,u1=short&&hi<1?hi-short/span:hi
-    if(u1-u0<1e-3)continue
+    if(u1-u0<1e-3||short&&(lo>0||hi<1)&&(u1-u0)*span<.45)continue
     const steps=Math.max(1,Math.ceil((u1-u0)*span*(bent?6:3)))
     for(let k=0;k<steps;k++){
      const u=u0+(u1-u0)*k/steps,v=u0+(u1-u0)*(k+1)/steps
@@ -406,6 +361,14 @@ export function* roadSteps(grid,cells,sample,material,parent,added,squares,timbe
   }
   // The planted median leaves an island where people cross.
   if(c.id==='boulevard')strip(.435,.565,lift+.006,c.profile===2?0xa87560:0x7f995d,0,c.profile===2?0:.3)
+ }
+ // The hill opens over the cuttings of every tunnel, then their walls,
+ // arches and vaults join the mesh of the street.
+ const bores=added&&!added.some(i=>cells[i]?.tunnel)?null:boreRuns(grid,cells,sample)
+ if(bores){
+  code=0
+  for(const run of bores)drawBore(run,sample,wall3)
+  material.paint?.carve?.(cuttings(bores,sample))
  }
  if(plan)yield
  for(const lay of beams)lay()
@@ -541,17 +504,63 @@ export function yardSurface(yards,sample,material,parent){
    paving.push(v.x*x+v.z*z,v.z*x-v.x*z,wood?11:10)
   }
  }
+ // Back lanes: worn concrete behind a plex, some with a planted middle, and a
+ // plain gravel path between ordinary gardens.
+ const surface=(q,lift,kind,tint)=>{
+  const t=heading(q[0],q[1]),x=Math.cos(t),z=Math.sin(t)
+  color.setHex(tint)
+  for(const k of [0,2,1,0,3,2]){
+   const v=q[k]
+   emit(v.x,ground(v)+lift,v.z)
+   paving.push(v.x*x+v.z*z,v.z*x-v.x*z,kind)
+  }
+ }
+ for(const {quad:[a,b,c,d],alley,facing} of yards.lanes??[]){
+  surface([a,b,c,d],.013,1,alley?0x9b9890:0xbfae8c)
+  if(!alley||hash(Math.round((a.z+d.z)*2)+7)>58)continue
+  const [u,v]=facing?[.72,1]:[.4,.6]
+  surface([mix(a,d,u),mix(b,c,u),mix(b,c,v),mix(a,d,v)],.018,0,0x809c52)
+ }
+ // What each garden is made of, zone by zone.
+ for(const p of yards.plots){
+  if(p.court==='shared')continue
+  const f=plotFrame(p)
+  for(const z of plotPlan(p.i,p.depth??f.D,yards.trees!==false)){
+   const strip=(u0,u1,v0,v1)=>[f.at(u0,v0),f.at(u1,v0),f.at(u1,v1),f.at(u0,v1)]
+   if(z.kind==='terrace'){
+    const deck=luck(p.i,40)<.5
+    surface(strip(.03,.97,z.from,z.to-(z.to<1?0:.03)),.019,deck?11:10,deck?[0xb08a60,0x9d7b58,0xc09a6c][p.i%3]:[0xbdb4a5,0xa9a49b,0xc5ab8e][p.i%3])
+   }else if(z.kind==='potager')surface(strip(.04,.96,z.from+.02,z.to-.03),.017,1,0xb59f78)
+  }
+ }
  for(const p of yards.plots){
   const shared=p.court==='shared'
   color.setHex(shared?0x96b26a:[0x8cb35f,0x95ba66,0x86ad5b][hash(p.i)%3])
   quad(p.quad,.014)
   color.setHex(0x4f6f34)
   if(!shared){
-   wall(p.quad[1],p.quad[2],.07,.035)
-   wall(p.quad[3],p.quad[0],.07,.035)
-   if(p.court!=='joined')wall(p.quad[2],p.quad[3],.07,.035)
+   const [b0,b1,g1,g0]=p.quad
+   if(p.alley){
+    // Board fences, with a gate to the lane.
+    const boards=[0x8d6c4a,0x9c8464,0x74695c,0x7c8a78],gate=.3+.4*luck(p.i,41)
+    color.setHex(boards[Math.floor(luck(p.i,42)*4)])
+    wall(b1,g1,.12,.014)
+    if(p.court!=='joined'){
+     wall(g1,mix(g1,g0,gate-.08),.13,.014);wall(mix(g1,g0,gate+.08),g0,.13,.014)
+     color.setHex([0x6b3a2c,0x33525c,0x4e5b3a,0x5a4634][p.i%4]);wall(mix(g1,g0,gate-.075),mix(g1,g0,gate+.075),.115,.01)
+    }
+   }else{
+    wall(b1,g1,.07,.035)
+    wall(g0,b0,.07,.035)
+    if(p.court!=='joined')wall(g1,g0,.07,.035)
+   }
+   const f=plotFrame(p)
+   for(const z of plotPlan(p.i,p.depth??f.D,yards.trees!==false))if(z.kind==='potager')for(const b of beds(f,z)){
+    const q=[f.at(b.u0,b.v0),f.at(b.u1,b.v0),f.at(b.u1,b.v1),f.at(b.u0,b.v1)]
+    color.setHex(0x5b412c);quad(q,.032)
+    color.setHex(0x9a7650);for(let k=0;k<4;k++)wall(q[k],q[(k+1)%4],.04,.012)
+   }
   }
-  if(yards.trees!==false&&!shared&&p.depth>.45&&hash(p.i)<40)tree(mix(mix(p.quad[2],p.quad[3]),mix(p.quad[0],p.quad[1]),.35),.09)
  }
  // A stone forecourt with a raised two-tier basin. The surround and
  // paths follow the terrain. Each water surface stays horizontal.

@@ -29,6 +29,8 @@ const palette={
  england:['Brique géorgienne',0xa4614b,0x484956,0xf6dfb1,.39,'brick',false],
  thatch:['Chaume et chaux',0xf6e8ce,0x98703f,0x355846,.57,'lime',false],
  quebec:['Maison québécoise en pierre',0xc9b9a0,0x64757b,0x7b3025,.49,'quebec',true],
+ montreal:['Triplex montréalais en brique',0xa95a3a,0x5b5c60,0xf1ece0,.15,'brick',false],
+ plateau:['Pierre grise et mansarde du Plateau',0xbab6ab,0x4b535d,0x2d6796,.42,'ashlar',false],
  cottage:['Maison à clin',0xe8d6a9,0x49535c,0x345d58,.43,'board',true],
  cabin:['Chalet de bois',0x9a613d,0x54463b,0x583727,.39,'log',true],
  westcoast:['Chalet de la côte Ouest',0xb5774a,0x39434a,0x4a3527,.42,'log',true],
@@ -47,6 +49,9 @@ const palette={
  local:['Pierre et bois',0xdbc29a,0x89503b,0x56402b,.34,'stone',false]
 }
 export const styles=Object.fromEntries(Object.entries(palette).map(([id,[name,wall,roof,trim,rise,kind,gable]])=>[id,{id,name,wall,roof,trim,rise,kind,gable}]))
+// Plexes keep their garden stairs inside the plot. Behind their yards runs a
+// back lane, wide enough for a cart.
+for(const id of ['montreal','plateau'])styles[id].garden={front:0,back:.72,alley:.36}
 const families={
  FR:{paris:'75 92 93 94',flamand:'59',breton:'22 29 35 56',normand:'14 27 50 61 76',alsace:'67 68',alpine:'05 38 73 74 39 25',brique:'62 80 02',basque:'64',provence:'06 04 13 83 84 30 34 11 26 07 2A 2B 66',po:'31 81 82',loire:''},
  IT:{alpine:'AO BZ TN SO BL VB',ligure:'GE SV SP IM',po:'MI BO PD CR LO MN MO VR TV RO FE PR PC RE RA BS BG VA PV TO VI MB VE NO',apulia:'LE BR FG BA BT TA',provence:'PA ME CT AG TP SR NA SA',tuscan:''},
@@ -58,7 +63,7 @@ const families={
 const countries={
  maghreb:'MA DZ TN LY EG SA AE OM JO',alpine:'CH LI AD',bavaria:'AT',brique:'BE',flamand:'NL',fachwerk:'LU',red:'NO SE FI IS FO DK',east:'LT LV EE RU BY UA PL',danube:'CZ SK HU SI HR RO MD RS BG BA ME AL MK XK',greek:'GR CY MT TR',england:'GB',thatch:'IE',tuscan:'SM VA MC',south:'PT',andes:'PE BO EC CL',adobe:'MX AR UY PY',creole:'BR CO VE GY SR BZ CR CU DO SV GT HT HN NI PA BS JM TT BB GD LC VC DM AG KN PR',cabin:'GL'
 }
-const variants={red:'fjord cabin',maghreb:'south savanna',savanna:'thatch local',paris:'loire flamand',flamand:'brique paris',brique:'flamand paris',quebec:'cottage cabin',cottage:'cabin maritime',cabin:'cottage westcoast prairie',westcoast:'cabin cottage',maritime:'cottage cabin',prairie:'cabin cottage',loire:'normand provence paris',alpine:'bavaria breton',alsace:'fachwerk loire',provence:'tuscan south',po:'tuscan alpine',baltic:'fachwerk flamand',bavaria:'fachwerk alpine',basque:'catalan castile',south:'castile catalan',breton:'normand loire',fachwerk:'bavaria baltic',tuscan:'po ligure',castile:'south catalan',creole:'cottage adobe',jp:'okinawa hokkaido',hokkaido:'jp cabin',okinawa:'jp hokkaido'}
+const variants={red:'fjord cabin',maghreb:'south savanna',savanna:'thatch local',paris:'loire flamand',flamand:'brique paris',brique:'flamand paris',quebec:'montreal plateau cottage',montreal:'plateau quebec cottage',plateau:'montreal quebec cottage',cottage:'cabin maritime',cabin:'cottage westcoast prairie',westcoast:'cabin cottage',maritime:'cottage cabin',prairie:'cabin cottage',loire:'normand provence paris',alpine:'bavaria breton',alsace:'fachwerk loire',provence:'tuscan south',po:'tuscan alpine',baltic:'fachwerk flamand',bavaria:'fachwerk alpine',basque:'catalan castile',south:'castile catalan',breton:'normand loire',fachwerk:'bavaria baltic',tuscan:'po ligure',castile:'south catalan',creole:'cottage adobe',jp:'okinawa hokkaido',hokkaido:'jp cabin',okinawa:'jp hokkaido'}
 // Decode only polygons intersecting the requested point. Older
 // cached copies of the region file still contain coordinate arrays.
 export function ring(encoded){
@@ -105,11 +110,13 @@ export function options(code='',lat=0,lon){
   else if(biome==='savanna'||biome==='semiarid')id='savanna'
  }
  if(country==='GB'&&lat>55)id='breton'
+ // Montréal and its suburbs keep their rows of plexes.
+ if(id==='quebec'&&lon>-74.1&&lon<-73.3&&lat>45.35&&lat<45.76)id='montreal'
  // Japan: tin roofs in snowy Hokkaido, red tiles in the Ryukyu islands.
  if(country==='JP')id=lat>41.35?'hokkaido':lat<28.6?'okinawa':'jp'
  id??=Math.abs(lat)>50?'cabin':'local'
  const extras=variants[id]?.split(' ')||[...Object.keys(families[country]||{}),'local',Math.abs(lat)>45?'east':'provence']
- return [...new Set([id,...extras])].slice(0,id==='loire'?4:3)
+ return [...new Set([id,...extras])].slice(0,['loire','quebec','montreal','plateau'].includes(id)?4:3)
 }
 // Saved custom palettes carry their own colours. Use the location for
 // the architectural features that are not part of a workshop design.

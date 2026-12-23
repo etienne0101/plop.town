@@ -28,6 +28,7 @@ export const surfaceGLSL=`
  uniform vec3 bedrock,scrub,sandTone,lagoon,offshore;
  uniform vec4 geology;
  uniform vec2 heights;
+ float lakeMask=0.;
  float fieldNoise(vec2 p){
   vec2 i=floor(p),a=fract(p);
   a=a*a*(3.-2.*a);
@@ -160,7 +161,10 @@ export const surfaceGLSL=`
    // Water never climbs a rock face: steep banks stay stone.
    vec3 water=mix(channel,blue,sea);
    water=mix(water,stone*vec3(.8,.72,.63),smoothstep(.4,.62,grade));
-   soil=mix(soil,water,smoothstep(.45-aa,.53+aa,tide));
+   float covered=smoothstep(.45-aa,.53+aa,tide);
+   soil=mix(soil,water,covered);
+   // Steep banks and frozen reaches do not mirror anything.
+   lakeMask=covered*(1.-smoothstep(.3,.5,grade));
   }
   return soil;
  }

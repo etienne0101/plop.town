@@ -17,6 +17,41 @@ In Weather, enable fog independently of precipitation. On phones open the overfl
 - The soil blends across plot boundaries using a filtered 145 × 145 RGBA map. Grass is a world-space shader detail that fades with pixel footprint. The placement cursor bends the blades without a simulation loop.
 - Close forest tiles add branch forks, crowns and shadows. Separate entry and exit thresholds keep the detail level stable. Run `node scripts/landscape.mjs` against the local dev server to compare stationary frames in Brittany.
 
+## Weather, water and light
+
+- [Natural weather](src/skies.js) follows a repeatable sequence of clear spells, cumulus, high or low clouds, fog, drizzle, showers and bright spells. Rain falls as snow in cold seasons. A light rainbow needs moist air, a sun that is up and gaps in the cloud.
+- [Cumulus clouds](src/cumulus.js) are ray marched at a fraction of the resolution, ten times a second at most. They stay behind roofs in the sky. From above they keep to the edges of the view.
+- [Weathered ground](src/weathered.js) darkens and shines when wet, collects puddles, then carries a snow cover whose depth the player chooses.
+- [The compositor](src/compositor.js) keeps the finished town as colour and depth. Contact shadows, reflections in water and puddles, and clouds all read those two textures, so none of them redraws the town. Software renderers and machines that stay slow for four seconds keep the plain picture. The finished picture is never bent or displaced.
+
+## Vegetation and farmland
+
+[Leaves, needles, fronds, grasses and crops](src/foliage.js) share twelve light shapes and one sheet of plants drawn when the first town opens. The wind moves the leaves and stalks themselves, never the picture. Reduced motion stops it. Broadleaved trees turn in the autumn of their hemisphere.
+
+[Fields](src/fields.js) grow only where the player sows them from the Agriculture menu. The landscape never adds one on its own. Each region proposes its usual crops and hedges. Wheat, lavender and sunflowers stand between cypress hedges in the south of France and the northern Mediterranean. Rows of oaks border wheat, hay and maize elsewhere in Europe. Maize dominates in North America, with poplar windbreaks. Warm climates and other regions use a generic mix. Parcels, crop shares and hedges are an artistic interpretation and do not reproduce land use data.
+
+## Edge of the land
+
+[The surveyed relief stands as a block](src/wireland.js) with a sheer, thick slice in the colour of its soil. Around it, a black and white wire grid carries on the real elevation, then dissolves into a slight blur. The grid is a drawing, not extra building land.
+
+[Tunnels](src/tunnels.js) descend in a cutting flush with the street, and their floor keeps the paving of the street that enters them.
+
+## People
+
+[The crowd](src/cast.js) uses animated characters baked by `scripts/cast.mjs` into `src/people.bin`. [The wardrobe](src/townsfolk.js) gives each person a model, colours, a hat or something to carry, always the same for the same person. At most 190 characters are drawn at once. Feet follow the paving, and the walk follows the distance covered.
+
+The original models are by [Quaternius](https://quaternius.com/), published under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) and downloaded from Poly Pizza: [Animated Woman with a dress](https://poly.pizza/m/nIItLV9nxS), [Animated Woman with a blouse](https://poly.pizza/m/qJ2gsTUBHL), [Punk](https://poly.pizza/m/djXoqejw6w), [Business Man](https://poly.pizza/m/JFrLIKqvCH), [Farmer](https://poly.pizza/m/7pn3R6hPvE), [Hoodie Character](https://poly.pizza/m/gKLBoRsyKe) and [Casual Character](https://poly.pizza/m/kZ3DmIoGip). The queen, her bearers, hats and props are changes made for this game.
+
+## Back gardens and lanes
+
+[Each plot](src/plotLife.js) draws its garden from the number of its house: vegetable beds, a terrace or a lawn with a tree, and most often two of them. Sheds, washing lines, parasols, swings and paddling pools vary from one plot to the next. Nothing is stored in a save. A whole town shares 9,000 pieces and 140 garden trees.
+
+[Lanes](src/backyards.js) run between gardens. Behind Montréal plexes they are wide enough for a cart, open on the street at each end, and carry board fences, gates, bins, poles and now and then a hockey net. Some keep a planted middle, an interpretation of the city's green alleys. Elsewhere a narrow gravel path separates two rows.
+
+## Small surprises
+
+[Balloons, snowmen and fireworks](src/delights.js) add at most three draw calls. Balloons fly on fine days, snowmen appear in deep snow on open ground beside streets.
+
 ## Regional audio
 
 [Location rules](src/soundscape.js) filter the recording index before any clip request. Country and subdivision codes come from the town survey. Missing codes only allow generic sounds, geographic climate rules and narrow coordinate checks. The artistic interpretation of each filename lives in [soundCues.json](scripts/soundCues.json). Check voices by ear, especially for regional speech.

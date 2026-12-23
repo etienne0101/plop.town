@@ -1,9 +1,10 @@
 import {borders,contact} from './plotFit.js'
 import {drawApron,shore} from './shoreBuilding.js'
 import {draft,farmAccess,detached,setback} from './drawing.js'
-import {append,appendRoad,distance} from './stroke.js'
+import {append,appendRoad,distance,project} from './stroke.js'
 import {quaySides} from './reroute.js'
-import {demonstrate,hints,roadSurface,roadSteps,yardSurface} from './drawView.js'
+import {demonstrate,hints,roadSurface,roadSteps,yardSurface,exposed} from './drawView.js'
+import {weatheredGLSL,weatherUniforms,glossOut} from './weathered.js'
 import {wedge,prow} from './recompose.js'
 import {pocketPlan,pocketKinds,doorPaths} from './pockets.js'
 import {pocketSurface,furnishPocket} from './pocketView.js'
@@ -16,17 +17,19 @@ import {designFor,tierFor} from './designs.js'
 import {landforms} from './landforms.js'
 import {escarpments} from './escarpment.js'
 import {scenery} from './scenery.js'
+import {edge,rimAt} from './wireland.js'
 import {groundProfile} from './foundations.js'
 import {limestoneSites,ledges} from './limestone.js'
 import {marineTool,pierPoint,pierPlan,drawPier,marina,lightModel,waterfrontStyle,lighthouse} from './marina.js'
 import {patrols,place,watchtower} from './defence.js'
-import {styles,options} from './styles.js'
+import {styles} from './styles.js'
 import {neighbourhoodGuide} from './advice.js'
 import {profiles,urbanPlan,dailyEvent,streetscape,fair} from './urban.js'
 import {shoreRock,slopeRock,granite} from './coast.js'
 import {streetLabels} from './streetNames.js'
 import {squareKey,squareRadius,squareNodes,roundabout} from './streetNet.js'
 import {network,inJunction,aprons} from './junctions.js'
+import {liftOf} from './junctionView.js'
 import {crossings,spatial} from './footprints.js'
 import {automaticCrossing,boulevardCrossing,overpass,drawOverpass} from './overpass.js'
 import {textiles} from './festoons.js'
@@ -63,6 +66,10 @@ import {isLine,traceLine,composeStreet,improveTrail,hasEdge,edgeDistance,streetM
 import {isStreet} from './streets.js'
 import {paving,warpInstances,softenBuildingShadows} from './paving.js'
 import {architecture} from './architecture.js'
+import {foliageShapes,CROWN,CLUMP,BLOOMS} from './foliage.js'
+import {tussocks} from './fields.js'
+import {lookFor,localStyle} from './localStyles.js'
+import {furnishPlot,furnishLane} from './plotLife.js'
 import {landscape,plantsFor,drawTree,drawRelief,soilColor,species} from './biomes.js'
 
 // A fractured base, shoulder and slanted crown. Shared by all rock
@@ -224,13 +231,25 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  geometry.setAttribute('normal',new T.BufferAttribute(normals,3,true))
  const terrain=new T.MeshLambertMaterial({vertexColors:true})
  if(frozen)geometry.setAttribute('iceCover',new T.BufferAttribute(frozen,1,true))
+ relief.framed=!preview
  const paint=paving(camp,terrain,grid,scape,relief,shades)
  const ground=tilesFor(grid,geometry,terrain)
  // Open terrain surfaces need their sun-facing side in the shadow pass.
  terrain.shadowSide=T.FrontSide
  for(const tile of ground)tile.castShadow=!preview
+ paint.onCarve=depth=>{
+  for(const tile of ground)tile.customDepthMaterial=depth??undefined
+  renderer.shadowMap.needsUpdate=true
+ }
  geometry.setIndex(null)
  scene.add(...ground)
+ // The frame of the terrain shares the vertices of the survey tiles.
+ if(paint.wire)for(const tile of ground){
+  const b=tile.geometry.boundingBox,reach=[b.min.x,b.max.x].flatMap(x=>[b.min.z,b.max.z].map(z=>rimAt(paint.rimField,x,z)))
+  if(Math.max(...reach)<edge.cut-2)continue
+  const frame=new T.Mesh(tile.geometry,paint.wire)
+  frame.name='frame';scene.add(frame)
+ }
  const surroundings=!preview&&scenery(camp,scene,terrain,paint,source,shades,play?.scenery,draw)
  const sun=new T.DirectionalLight(0xffe2af,2.45)
  sun.position.set(-36,67,32)
@@ -246,7 +265,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  shapes.push(prism)
  shapes.push(new T.IcosahedronGeometry(.5,0),new T.CylinderGeometry(.5,.5,1,16),
   new T.TorusGeometry(.433,.066,5,20),new T.CylinderGeometry(.32,.5,1,4).rotateY(Math.PI/4),new T.PlaneGeometry(),
-  new T.ConeGeometry(.5,1,7),new T.CylinderGeometry(.5,.5,1,6),sandstone(0),sandstone(1),sandstone(2),new T.PlaneGeometry(),dune(),archPanel(),archPanel(true),spire())
+  new T.ConeGeometry(.5,1,7),new T.CylinderGeometry(.5,.5,1,6),sandstone(0),sandstone(1),sandstone(2),new T.PlaneGeometry(),dune(),archPanel(),archPanel(true),spire(),...foliageShapes())
  const futureLawn=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.67})
  const lawn=gardenMaterial(paint)
  const mat=new T.MeshLambertMaterial()
@@ -254,6 +273,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  const ghostMat=new T.MeshLambertMaterial({transparent:true,opacity:.62,depthWrite:true})
  const warp=warpInstances(mat,depth,grid,ghostMat,paint.texture)
  shapes[15].userData.surface=warp.glazing
+ for(let k=CROWN;k<=BLOOMS;k++)shapes[k].userData.surface=warp.leaves
  const objects=new T.Group(),ghosts=new T.Group(),forest=new T.Group()
  const buildings=new T.Group(),streets=new T.Group(),plots=new Map()
  const festival=new T.Group()
@@ -282,7 +302,10 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   for(const k of [0,1,2,2,3,0])emit(k,y+h)
   owners.push(owner,owner)
  }
+ const green=c=>{const r=c>>16&255,g=c>>8&255,b=c&255;return g>r*1.02&&g>b*1.3&&g<200}
  function put(shape,x,y,z,w,h,d,color,angle=0,roll=0,landmark=false){
+  // Shape -1 is the outline of a building whose walls stand back from its lot.
+  if(shape<0){if(buildShell&&active>=0)envelope(x,y,z,w,h,d);return}
   if(buildShell&&active>=0&&shape===6&&(w===.946||w===.994))envelope(x,y,z,.9,.86,.9)
   if(buildShell&&active>=0&&!shape&&w===1&&(d===1||d===.3)&&Number.isInteger(x)&&Number.isInteger(z))envelope(x,y,z,w,h,d)
   if(active>=0){x-=X(active);z-=Y(active)}
@@ -291,6 +314,8 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   // during motion. Keep table tops, tree trunks and lanterns together.
   if(shape===6&&Math.max(w,d)<.19)shape=11
   if(shape===2&&Math.max(w,d,h)<.17)shape=5
+  // Bushes, hedges and planters all grow leaves.
+  if((shape===2||shape===3||shape===5)&&green(color))shape=Math.max(w,d,h)<.13?CLUMP:CROWN
   target.add(shape,x,y,z,w,h,d,color,angle,roll,active,detail)
  }
  const box=(...a)=>put(0,...a)
@@ -360,33 +385,40 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   furnish(grid,cells,i,(shape,dx,h,dz,w,t,d,c,angle)=>{
     const u=x+dx,v=z+dz
     if(c===0xffdd85&&target===real)paint.lamp(i,dx,dz)
-    put(shape,u,altitude(u,v)+h+(cell.plaza?.042:0),v,w,t,d,c,angle)
+    put(shape,u,altitude(u,v)+h+(cell.plaza?.042:l.free?liftOf(cell.id):0),v,w,t,d,c,angle)
   },avenue&&((dx,dz)=>{
     const u=x+dx,v=z+dz
     drawTree((k,a,b,c,w,t,d,color,angle,roll,detail)=>detail!=='far'&&put(k,a,b,c,w,t,d,color,angle,roll),avenue,u,altitude(u,v),v,.55*species[avenue].h[0],rand(i))
   }),keep)
  }
- const finish={value:0}
+ // Tiles, thatch or zinc, building by building.
+ const roofKind=cell=>{
+  const id=cell?.style&&styles[cell.style]?cell.style:camp.style??localStyle(camp)
+  return ['romanTile','provence','tuscan','south'].includes(id)?1:['savanna','thatch','fjord'].includes(id)?2:id==='paris'?3:0
+ }
+ const designIds=new WeakMap();let designCount=0
+ const designKey=d=>{if(!d)return '';if(!designIds.has(d))designIds.set(d,++designCount);return '|d'+designIds.get(d)}
  const roofMat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  roofMat.onBeforeCompile=shader=>{
   softenBuildingShadows(shader)
-  shader.uniforms.snow=paint.snow
-  shader.uniforms.roofFinish=finish
-  shader.vertexShader='varying vec3 roofPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n roofPoint=position;')
-  shader.fragmentShader='uniform float snow,roofFinish; varying vec3 roofPoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  weatherUniforms(shader,paint)
+  // Snow lies on the slope with some thickness instead of tinting it.
+  shader.vertexShader='attribute float roofFinish; uniform float snow; varying float vFinish; varying vec3 roofPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n roofPoint=position;vFinish=roofFinish;transformed.y+=.035*smoothstep(.1,1.,snow)*smoothstep(.2,.6,abs(normal.y));')
+  shader.fragmentShader=weatheredGLSL+'varying float vFinish; varying vec3 roofPoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    vec3 n=normalize(cross(dFdx(roofPoint),dFdy(roofPoint)));
    vec2 axis=vec2(-n.z,n.x)/max(.001,length(n.xz));
    float u=dot(roofPoint.xz,axis);
-   float v=roofPoint.y*(roofFinish==1.?18.:25.);
+   int roofKind=int(vFinish+.5);
+   float v=roofPoint.y*(roofKind==1?18.:25.);
    float tile=fract(v),seam=fract(u*15.+floor(v)*.5);
    float detail=(1.-smoothstep(.005,.042,length(fwidth(roofPoint))))*smoothstep(.03,.25,abs(n.y));
    float grain=.18*tile-.22*(1.-smoothstep(.0,.19,tile))-.14*(1.-smoothstep(.0,.12,seam));
-   if(roofFinish==1.)grain=.21*sin(u*70.)-.23*(1.-smoothstep(.0,.2,tile));
-   if(roofFinish==2.)grain=.13*sin(u*177.+sin(u*37.)+tile*.18)+.065*sin(u*81.)+.09*tile;
-   if(roofFinish==3.)grain=.04-.25*(1.-smoothstep(.0,.12,fract(u*4.)));
+   if(roofKind==1)grain=.21*sin(u*70.)-.23*(1.-smoothstep(.0,.2,tile));
+   if(roofKind==2)grain=.13*sin(u*177.+sin(u*37.)+tile*.18)+.065*sin(u*81.)+.09*tile;
+   if(roofKind==3)grain=.04-.25*(1.-smoothstep(.0,.12,fract(u*4.)));
    diffuseColor.rgb*=1.+detail*grain;
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.94,1.),snow*.94*smoothstep(.05,.34,abs(n.y)));
-  `)
+   diffuseColor.rgb=weathered(diffuseColor.rgb,roofPoint,abs(n.y),.3);
+  `).replace('#include <dithering_fragment>',glossOut)
  }
  // Trails worn by people walking off-road: a band of trodden earth, wider
  // and paler where more people pass, laid over the terrain's slopes.
@@ -437,8 +469,10 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  const climate=activity?.climate
  if(climate){
   paint.frost=warp.frost=climate.frost
-  paint.snow=climate.snow;paint.night=climate.dark
-  warp.dark=climate.dark;warp.snow=climate.snow
+  paint.snow=climate.snow;paint.night=climate.dark;paint.wet=climate.wet
+  if(paint.wire)paint.wire.uniforms.night=climate.dark
+  warp.dark=climate.dark;warp.snow=climate.snow;warp.wet=climate.wet;warp.sheen=paint.sheen
+  warp.breeze=paint.breeze;warp.autumn=climate.autumn
  }
  const mist=new T.Fog(scene.background,140,165)
  activity?.onGate(({x,z,dx=0,dz=-1,district=false})=>{
@@ -458,7 +492,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  if(!preview)for(const lot of grid.lots){
   if(lot.i>=grid.base)break
   const {i,r,x,z,corners}=lot
-  if(field.water[r]||links.has(r)||Math.hypot(x-X(anchor),z-Y(anchor))<=2)continue
+  if(field.water[r]||paint.beyond(r)>edge.full||links.has(r)||Math.hypot(x-X(anchor),z-Y(anchor))<=2)continue
   if(karst?.taken.has(i)){
    const p=karst.sites.get(i)
    if(p)trees.push({i,x,z,near:p.near,plants:[p]})
@@ -557,6 +591,15 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     if(detailed||detail==='far')real.add(shape,x,y,z,w,h,d,color,angle,roll,-2-i-(stone?.25:grass?.375:0),detail)
    }
    for(const p of plants){
+    if(p.turf){
+     if(!detailed)continue
+     sways=true
+     const plant=(shape,x,z,w,h,color,angle)=>{
+      if(!camp.free||!grid.space?.at({x,z}))emit(shape,x,groundAt(x,z)-.006,z,w,h,w,color,angle,0,'near')
+     }
+     tussocks(p.turf,i,plant)
+     continue
+    }
     if(camp.free&&grid.space?.at(p))continue
     sways=!!p.species
     grass=p.relief==='tufts'||p.relief==='tussocks'
@@ -733,11 +776,17 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  }
  const deckMat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  deckMat.shadowSide=T.BackSide
+ deckMat.paint=paint
+ deckMat.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec3 yardPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n yardPoint=position;')
+  shader.fragmentShader='varying vec3 yardPoint;\n'+shader.fragmentShader
+  exposed(shader,paint,'yardPoint','.25')
+ }
  const deckGhost=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,opacity:.78})
  const names=preview?null:streetLabels(root)
  // Gardens follow the houses after each change, and a small garden button
  // in each block lets the player choose lanes, touching gardens or a court.
- let yardTimer=0,yardMesh=null,yards={plots:[],courts:[],fronts:[],paving:[]}
+ let yardTimer=0,yardMesh=null,yards={plots:[],courts:[],fronts:[],paving:[],lanes:[]}
  // Every place with a choice: garden courts, then the planted pockets.
  let spots=[],trial=null,pocketFrame=0,known=null,settled=null,edited=null
  const pocketCache=new Map(),pocketMeshes=new Map(),pocketGroup=new T.Group(),pocketPlants=new T.Group()
@@ -844,9 +893,14 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   clearTimeout(yardTimer);yardTimer=0
   refreshCrossings()
   if(yardMesh){yardMesh.parent?.remove(yardMesh);yardMesh.geometry.dispose();yardMesh=null}
-  if(!grid.space||!camp.free){yards={plots:[],courts:[],fronts:[],paving:[]};showSpots([]);plantPockets({pockets:[],at:new Map()});draw();return}
-  const design=play?.game?.designs?.find(d=>d.id===camp.style)
-  yards=backyards(grid,camp.cells,gardenStyle(camp.code,camp.center?.[1],design),picks(),play?.forecourts?.())
+  if(!grid.space||!camp.free){yards={plots:[],courts:[],fronts:[],paving:[],lanes:[]};showSpots([]);plantPockets({pockets:[],at:new Map()});draw();return}
+  const habit=cell=>{const {design,standard}=lookFor(camp,cell);return gardenStyle(camp.code,camp.center?.[1],design??standard)}
+  const design=lookFor(camp).design,habits=new Map()
+  yards=backyards(grid,camp.cells,habit(),picks(),play?.forecourts?.(),cell=>{
+   if(!cell.style)return null
+   if(!habits.has(cell.style))habits.set(cell.style,habit(cell))
+   return habits.get(cell.style)
+  })
   // Use the same deferred batch for the hedge and its gate. A new
   // neighbour or an undo updates the entrance without changing the save.
   const surfaces=new Set(),levels=new Map()
@@ -880,6 +934,17 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    const id=gardenTrees[Math.floor(seed*gardenTrees.length)]
    if(id)drawTree((k,u,h,v,w,t,d,c,angle,roll,detail)=>detail!=='far'&&put(k,u,h,v,w,t,d,c,angle,roll),id,x,sample(x,z),z,s*Math.min(1.15,species[id].h[0]),seed)
   },sample,aridGround)
+  // Gardens share one allowance of pieces, so a large town stays light.
+  let pieces=9000,trunks=140
+  for(const p of yards.plots){
+   if(p.court==='shared')continue
+   if(pieces<0)break
+   pieces-=furnishPlot(p,sample,put,(x,z,s,seed)=>{
+    const id=gardenTrees[Math.floor(seed*gardenTrees.length)]
+    if(id&&trunks-->0)drawTree((k,u,h,v,w,t,d,c,angle,roll,detail)=>detail!=='far'&&put(k,u,h,v,w,t,d,c,angle,roll),id,x,sample(x,z),z,s*Math.min(1.1,species[id].h[0]),seed)
+   },{lane:p.alley,trees:yards.trees!==false})
+  }
+  furnishLane(yards.lanes??[],sample,put)
   real.flush(pocketPlants)
   showSpots([...yards.courts,...pockets.filter(p=>p.street&&p.area>.3&&p.radius>.16)])
   renderer.shadowMap.needsUpdate=true
@@ -1169,6 +1234,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   })
   const farms=pastures(grid,camp.cells).map(farm=>layout(farm,grid,sample,scape.id))
   activity?.graze(flocks(farms,grid))
+  activity?.moved()
   for(const farm of farms){
    drawPasture(farm,grid,sample,put,i=>active=i,(_,a,b,c,color)=>{
     tone.setHex(color)
@@ -1218,11 +1284,9 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  // Ground inside a closed wall: raked gravel, cut exactly along the wall.
  const yardMat=new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})
  yardMat.onBeforeCompile=shader=>{
-  shader.uniforms.snow=paint.snow
-  shader.fragmentShader='uniform float snow;\n'+shader.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
-   float up=transformDirectionByInverseViewMatrix(normal,viewMatrix).y;
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.92,.99),snow*.93*smoothstep(.12,.75,up));
-  `)
+  shader.vertexShader='varying vec3 yardPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n yardPoint=position;')
+  shader.fragmentShader='varying vec3 yardPoint;\n'+shader.fragmentShader
+  exposed(shader,paint,'yardPoint','.6')
  }
  let yard=null
  function courtyards(cells){
@@ -1276,6 +1340,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   const roof=architecture({...camp,cells:added},height,put,box,grid,i=>active=i,null,sample,bases,urban)
   buildShell=false
   if(roof){
+   roof.setAttribute('roofFinish',new T.Float32BufferAttribute(new Float32Array(roof.attributes.position.count).fill(roofKind(Object.values(added)[0])),1))
    const mesh=new T.Mesh(roof,roofMat)
    mesh.castShadow=mesh.receiveShadow=true
    group.add(mesh)
@@ -1290,8 +1355,6 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   extensions.push(group);objects.add(group)
  }
  function refreshBuildings(){
-  const id=camp.style??options(camp.code,camp.center[1],camp.center[0])[0]
-  finish.value=['romanTile','provence','tuscan','south'].includes(id)?1:['savanna','thatch','fjord'].includes(id)?2:id==='paris'?3:0
   for(const group of extensions){objects.remove(group);releaseGroup(group)}
   extensions.length=0
   recycle(buildings)
@@ -1300,7 +1363,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   buildShell=true
   // A building depends only on its own lots, the ring of lots around it
   // and the camp style. Unchanged buildings replay their cached parts.
-  const next=new Map(),theme=camp.style+'/'+camp.code+'/'+camp.center
+  const kinds=[],next=new Map(),theme=camp.style+'/'+camp.code+'/'+camp.center
   const roof=architecture(camp,height,put,box,grid,i=>active=i,(group,generate,positions,colors)=>{
    const ring=new Set()
    for(const i of group)for(const v of grid.lots[i].corners)for(const j of v.faces)ring.add(j)
@@ -1309,7 +1372,9 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    for(const i of group)key+=(urban.areas.get(i)?.score??0)>=50?'1':'0'
    if(lastDesign)key+='|'+tierFor(urban.areas.get(group[0])?.renown??35)
    if(grid.lots[group[0]].free)for(const i of group)key+='|'+camp.free.lots[i]+'|'+grid.lots[i].neighbors
+   if(cells[group[0]].style)key+=designKey(lookFor(camp,cells[group[0]]).design)
    let cached=buildingCache.get(key)
+   const first=positions.length
    if(cached){
     real.replay(cached.part)
     for(const v of cached.positions)positions.push(v)
@@ -1323,7 +1388,9 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     real.replay(cached.part)
    }
    next.set(key,cached)
+   for(let k=(positions.length-first)/3,kind=roofKind(cells[group[0]]);k>0;k--)kinds.push(kind)
   },sample,bases,urban)
+  roof?.setAttribute('roofFinish',new T.Float32BufferAttribute(kinds,1))
   buildingCache=next
   buildShell=false
   if(roof){
@@ -1675,7 +1742,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  guide.visible=dot.visible=false;guide.renderOrder=dot.renderOrder=10
  scene.add(guide,dot)
  const ray=new T.Raycaster(),pointer=new T.Vector2()
- const windowView=activity&&!preview?lookout({root,canvas,controls,camera,activity,draw,view,setView}):null
+ const windowView=activity&&!preview?lookout({root,canvas,controls,camera,activity,draw,view,setView,scene,grid,cells:camp.cells,sample}):null
  function pick(e,terrainOnly=false,inspect=false){
   const r=canvas.getBoundingClientRect()
   pointer.set(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height)
@@ -2102,13 +2169,26 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   if(t.id!==s.id){refresh();return}
   if(t.points)s.raw=pins.concat([p])
   else if(Math.hypot(e.clientX-s.x,e.clientY-s.y)>(s.touch?8:4)||s.raw.length>1)addSample(s,p,e,Math.max(.04,12/canvas.clientHeight/camera.zoom))
+  // A stroke that begins just beside a row and then follows its roofs means
+  // the row itself. One that merely ends against a house still joins it.
+  if(s.existing==null&&!t.points&&canArch({id:t.id})&&!t.isolated&&buildingTool(t)&&s.raw.length>1){
+   const hit=pick(e),on=hit&&canArch(cells[hit.i])
+   s.steps=(s.steps??0)+1
+   if(on){s.over??=new Map();s.above=(s.above??0)+1;if(!s.over.has(hit.i))s.over.set(hit.i,hit)}
+   if(s.over?.size>2&&s.above>.7*s.steps){
+    s.existing=s.over.keys().next().value;s.raise=s.over;s.shown=false;s.plan=null;resetPlan()
+   }
+  }
   if(s.existing!=null&&!t.points&&buildingTool(t)){
-   // Starting on a house raises every house the stroke crosses. Leaving
-   // the houses for open ground draws a wing of the first one instead.
+   // Starting on a house raises every house the stroke crosses. Only a
+   // clear step away from a single house draws a new wing instead. Once two
+   // houses are chosen, slipping off a roof never turns the row into a
+   // second one beside it.
    const hit=s.raw.length>1?pick(e):null
    const house=hit&&canArch(cells[hit.i])
-   const under=grid.space?.near(p,o=>o.l.free&&canArch(o.cell)&&inQuad(o.q,p))
-   if(s.raw.length>1&&!house&&!under&&Math.hypot(e.clientX-s.x,e.clientY-s.y)>14){s.existing=null;s.raise.clear();s.plan=null;resetPlan()}
+   const lot=grid.lots[s.existing],side=lot.corners.reduce((d,a,k)=>Math.min(d,distance(p,project(p,a,lot.corners[(k+1)%lot.corners.length]))),Infinity)
+   const away=s.raw.length>1&&s.raise.size<2&&!house&&side>.42&&!inQuad(lot.corners,p)&&!grid.space?.near(p,o=>canArch(o.cell)&&inQuad(o.q,p))
+   if(away){s.existing=null;s.raise.clear();s.plan=null;resetPlan()}
    else{
     inkView.hide()
     const grow=house&&!s.raise.has(hit.i)
@@ -2468,7 +2548,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    const id=tool().id
    if(id==='nav'&&windowView&&!document.querySelector('dialog[open]')){
     const hit=pick(e,false,true)
-    windowView.offer(hit&&opening(hit,grid,buildings,warp.glazing,ray.ray,floorBase(hit.i),cells[hit.i],camp),e)
+    windowView.offer(hit&&isStreet(camp.cells[hit.i]?.id)?{...grid.lots[hit.i],street:true,dx:0,dz:1}:hit&&opening(hit,grid,buildings,warp.glazing,ray.ray,floorBase(hit.i),cells[hit.i],camp),e)
    }else if(!e.shiftKey||origin&&routed(id))click(pick(e),e.shiftKey)
   }
   if(erasing&&erased.size){
@@ -2711,7 +2791,35 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   camera.zoom=T.MathUtils.clamp(v.zoom||1,controls.minZoom,controls.maxZoom)
   camera.updateProjectionMatrix();controls.update();draw()
  }
- return {activity,redraw,refreshYards,mergeHomes,names(){names?.rebuild(camp,grid);draw()},focus,grid,coast,shoreFocus,cameraStep,view:()=>windowView?.view()||view(),setView,syncSun:()=>climate?.sync(),restoreTunnel,choicePending:()=>!!streetChoice,planning:()=>!!streetChoice||!!courtMenu||!!origin||!!sketch||!!strokeState||placing,district(){
+ // Step into the nearest street, carried by the bearers.
+ function stroll(){
+  const t=controls.target
+  let best=Infinity,lot
+  for(const key in camp.cells){
+   const l=grid.lots[key],c=camp.cells[key]
+   if(!l||!isStreet(c.id)||c.tunnel||c.trestle)continue
+   const d=(l.x-t.x)**2+(l.z-t.z)**2
+   if(d<best){best=d;lot=l}
+  }
+  if(!lot||!windowView)return false
+  windowView.start({...lot,street:true,dx:0,dz:1})
+  return true
+ }
+ // The canvas keeps its pixels only until the end of the current task.
+ function photo(){
+  if(!activity)return null
+  activity.restore();activity.show()
+  return renderer.domElement
+ }
+ // The town as seen by the tool that outlines a district.
+ const lens=new T.Vector3()
+ const perimeterView={
+  pick(x,y){const p=pick({clientX:x,clientY:y,button:0},true);return p&&{x:p.x,z:p.z}},
+  project(p){lens.set(p.x,sample(p.x,p.z)+.05,p.z).project(camera);return [(1+lens.x)*root.clientWidth/2,(1-lens.y)*root.clientHeight/2]},
+  stamp(){camera.updateMatrixWorld();const e=camera.matrixWorldInverse.elements;return camera.zoom+'/'+e[0]+'/'+e[5]+'/'+e[12]+'/'+e[13]+'/'+e[14]},
+  wheel(e){canvas.dispatchEvent(new WheelEvent('wheel',{deltaX:e.deltaX,deltaY:e.deltaY,deltaMode:e.deltaMode,clientX:e.clientX,clientY:e.clientY,ctrlKey:e.ctrlKey,metaKey:e.metaKey,shiftKey:e.shiftKey,cancelable:true}))}
+ }
+ return {perimeterView,activity,stroll,photo,redraw,refreshYards,mergeHomes,names(){names?.rebuild(camp,grid);draw()},focus,grid,coast,shoreFocus,cameraStep,view:()=>windowView?.view()||view(),setView,syncSun:()=>climate?.sync(),restoreTunnel,choicePending:()=>!!streetChoice,planning:()=>!!streetChoice||!!courtMenu||!!origin||!!sketch||!!strokeState||placing,district(){
   focus(false,(districtIndex+1)%grid.hubs.length)
   return (districtIndex+1)+' / '+grid.hubs.length
  },refresh,dispose(){

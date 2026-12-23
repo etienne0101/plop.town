@@ -16,7 +16,7 @@ export function district(c){
   const i=+key,z=c.zones?.[p.zone]
   if(z&&(z.lots[0]!==i||z.done<z.days))continue
   const size=z?.lots.length??1
-  if(p.id==='garden'&&(!z||['vineyard','vegetable'].includes(z.kind))){
+  if(p.id==='garden'&&(!z||['crops','vineyard','vegetable'].includes(z.kind))){
    yieldToday+=size*portionsPerLot
   }
   if(p.id==='monument')sights.push({i,weight:Math.ceil(Math.sqrt(size))})

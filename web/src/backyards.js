@@ -36,7 +36,7 @@ export function gardenStyle(code='',lat=48,style,id='home'){
  return {front:0,back:.6}
 }
 
-const lane=.22
+const path=.22
 function frontEdge(q,space){
  let best=0,d=Infinity
  for(let k=0;k<4;k++){
@@ -80,10 +80,13 @@ export function forecourtMaterial(style){
  return ['board','log'].includes(style?.parts?.default?.kind??style?.kind)?'wood':'stone'
 }
 
-export function backyards(grid,cells,{back=.8,trees=true}={},choices={},forecourts=false){
+// `own(cell)` gives the garden habit of a building that keeps its own style.
+// Styles with an `alley` have a back lane wide enough for a cart, even behind
+// a single row, and their corner houses keep a garden too.
+export function backyards(grid,cells,base={},choices={},forecourts=false,own=()=>null){
  const space=grid.space
- if(!space)return {plots:[],courts:[],fronts:[],paving:[]}
- const plots=[],fronts=[],paving=[],closed=closedRows(grid,cells,choices)
+ if(!space)return {plots:[],courts:[],fronts:[],paving:[],lanes:[]}
+ const {trees=true}=base,plots=[],fronts=[],paving=[],lanes=[],closed=closedRows(grid,cells,choices)
  for(const key in cells){
   const i=+key,l=grid.lots[i],c=cells[key]
   if(!l?.free||!housing(c))continue
@@ -117,26 +120,45 @@ export function backyards(grid,cells,{back=.8,trees=true}={},choices={},forecour
   if(closed.members.has(i))continue
   // A house with a street along one of its sides stands on a corner.
   const sides=[(k+1)%4,(k+3)%4].map(s=>{const m=mix(q[s],q[(s+1)%4]);return space.near(m,o=>o.road&&distance(m,o.l)<.75&&inside(o.q,move(m,heading(mix(q[k],q[(k+1)%4]),m),.12)))})
-  if(sides.some(Boolean))continue
+  const corner=sides.some(Boolean),{back=.8,alley}=own(c)??base,lane=alley??path
+  // Rows a little further apart stretch their gardens to one shared lane.
+  const most=alley?back+.6:back,reach0=most*2+lane
   const b0=q[(k+3)%4],b1=q[(k+2)%4],f0=q[k],f1=q[(k+1)%4]
   const t0=heading(f0,b0),t1=heading(f1,b1),tm=heading(mix(f0,f1),mix(b0,b1))
-  const reach=[room(space,b0,t0,i,back*2+lane),room(space,mix(b0,b1),tm,i,back*2+lane),room(space,b1,t1,i,back*2+lane)]
-  const facing=reach.some(r=>r.house&&r.d<back*2+lane)
+  const reach=[room(space,b0,t0,i,reach0),room(space,mix(b0,b1),tm,i,reach0),room(space,b1,t1,i,reach0)]
+  const facing=reach.some(r=>r.house&&r.d<reach0)
+  if(corner&&!alley&&!facing)continue
   // Facing another row: share the room, leaving the lane between. Depth
   // is measured at each back corner, which neighbours share, so the far
   // hedges run on in one line without steps.
-  const deep=r=>r.house&&r.d<back*2+lane?Math.min(back,(r.d-lane)/2):Math.min(back,r.d-.06)
+  const deep=r=>r.house&&r.d<reach0?Math.min(most,(r.d-lane)/2):Math.min(back,r.d-.06)
   const mid=deep(reach[1])
   const d0=Math.min(deep(reach[0]),mid+.12),d1=Math.min(deep(reach[2]),mid+.12)
   const depth=Math.min(d0,d1)
   if(depth<.22)continue
-  plots.push({i,quad:[b0,b1,move(b1,t1,d1),move(b0,t0,d0)],t:tm,facing,depth})
+  const g1=move(b1,t1,d1),g0=move(b0,t0,d0)
+  // Each row paves its half of a shared lane, or all of one it has to itself.
+  const wide=facing?lane/2:alley?Math.min(lane,Math.min(...reach.map(r=>r.d))-Math.max(d0,d1)-.05):0
+  if(wide>.1){
+   let e1=0,e0=0
+   if(corner)for(const [n,s] of sides.entries())if(s){
+    // Past the last house, the lane opens on the street.
+    const p=n?g0:g1,u=n?heading(g1,g0):heading(g0,g1),m=move(p,tm,wide/2)
+    let d=.6
+    space.near(m,o=>{if(o.road)for(let k=.03;k<d;k+=.03)if(inside(o.q,move(m,u,k))){d=k;break}})
+    if(d<.6){if(n)e0=d;else e1=d}
+   }
+   const a=move(g0,heading(g1,g0),e0),b=move(g1,heading(g0,g1),e1)
+   lanes.push({i,quad:[a,b,move(b,t1,wide),move(a,t0,wide)],alley:!!alley,facing,pole:!!alley&&i%4===0})
+  }
+  if(corner&&!alley)continue
+  plots.push({i,quad:[b0,b1,g1,g0],t:tm,facing,depth,lane,alley:!!alley})
  }
  // Gardens meeting across a lane form a court.
  const parent=plots.map((_,k)=>k)
  const find=k=>parent[k]===k?k:parent[k]=find(parent[k])
  const buckets=new Map()
- const grow=g=>[g[0],g[1],move(g[2],heading(g[1],g[2]),lane*.75),move(g[3],heading(g[0],g[3]),lane*.75)]
+ const grow=(g,w)=>[g[0],g[1],move(g[2],heading(g[1],g[2]),w*.75),move(g[3],heading(g[0],g[3]),w*.75)]
  for(const [a,p] of plots.entries()){
   const {x,z}=p.quad[0],k=Math.floor(x/4)+64*Math.floor(z/4)
   for(let row=k-64;row<=k+64;row+=64)for(let key=row-1;key<=row+1;key++){
@@ -147,7 +169,7 @@ export function backyards(grid,cells,{back=.8,trees=true}={},choices={},forecour
     if(Math.abs(x-r.quad[0].x)>4||Math.abs(z-r.quad[0].z)>4)continue
     const cos=Math.cos(p.t-r.t)
     const side=cos>.5&&p.quad.some(u=>r.quad.some(v=>distance(u,v)<.02))
-    if(side||cos<.2&&overlaps(grow(p.quad),grow(r.quad)))parent[find(b)]=find(a)
+    if(side||cos<.2&&overlaps(grow(p.quad,p.lane),grow(r.quad,r.lane)))parent[find(b)]=find(a)
    }
   }
   if(!buckets.has(k))buckets.set(k,[])
@@ -174,13 +196,14 @@ export function backyards(grid,cells,{back=.8,trees=true}={},choices={},forecour
  }
  // Separate gardens touching, or one court: reach the middle of the lane.
  for(const p of plots)if(p.court&&p.court!=='lane'){
-  const s=Math.min(lane/2,.11)
+  const s=p.lane/2
   p.quad=[p.quad[0],p.quad[1],move(p.quad[2],heading(p.quad[1],p.quad[2]),s),move(p.quad[3],heading(p.quad[0],p.quad[3]),s)]
  }
  for(const plot of closed.plots){
   if(!isShop(cells[plot.i].id))plots.push(plot)
   else if(forecourts)paving.push(plot)
  }
- return {plots,paving,courts:[...courts,...closed.courts],fronts,trees}
+ const open=new Set(plots.filter(p=>p.court&&p.court!=='lane').map(p=>p.i))
+ return {plots,paving,courts:[...courts,...closed.courts],fronts,trees,lanes:lanes.filter(l=>!open.has(l.i))}
 }
 export const courtKinds=['lane','joined','shared']

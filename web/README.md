@@ -31,6 +31,9 @@ If MapTiler rejects a key, reaches a quota or cannot load the initial style, gen
 | 6 to 8 | Agriculture, services and production |
 | X, C, Q, T | Toggle point-to-point drawing, recenter, next district, town |
 | P, F | Pause movement or display traffic |
+| Walk button, or a street in navigation mode | Stroll behind the sedan chair. Arrows, WASD or ZQSD walk and turn, P throws petals, M lets the queen step down and walk in her heels, or climb back |
+| Camera button | Make a postcard of the current view, on this device only |
+| Star button | Launch fireworks. Night falls first if needed |
 | Escape | Cancel selection, close an overlay or exit the workshop |
 
 Drag to pan in exploration mode. Hold Space or Shift to pan during drawing. Two fingers cancel a stroke. On touchscreens use one finger to move in exploration mode and two to zoom and rotate. Open the overflow menu for tools. Undo retains up to 60 gestures in the current day. Changing towns, advancing time, validating logistics, editing rules or reloading clears that history.
@@ -53,7 +56,9 @@ Styles stay in the browser with the game. A game without a style library exports
 
 Try a house and a quarry, then advance two days for brickmaking. Production chains include timber, iron and gold. Houses expand capacity and schools accelerate growth. The first expansion normally takes 18 people across towns. Settings can change reserves, costs and prerequisites. A free prerequisite alone does not remove costs.
 
-The workshop is a separate model. Select a plan and style, add or remove floors, compare garden or monument footprints, then use **Return to game** or Escape. In a town, changing architecture applies to the whole town.
+The workshop is a separate model. Select a plan and style, add or remove floors, compare garden or monument footprints, then use **Return to game** or Escape. In a town, changing the architecture in Settings applies to every building that follows the town style.
+
+A town can mix several styles. Pick a building, then choose one of the local styles under **Architecture**. The first one follows the town. **Style by area** gives a style to existing buildings: circle them with a glowing outline, choose a style, then apply. Undo takes it back in one step. Enable **Unlock every architectural style in the building menu** in Settings to reach the other regions.
 
 Use **Gardens** for decks and natural spaces. **Agriculture** groups kitchen gardens, pastures and vines. Grapes count toward the food harvest. The existing climate map and treeline give a broad planting range. Parish churches and abbeys use a country-level architectural default. Unmapped sites and the settings override keep these choices open. The roof forms and market stalls are original interpretations of the existing regional palettes, with no new external assets.
 
@@ -95,6 +100,10 @@ Turf roofs on some wooden homes in Norway and, more often, the Faroe Islands are
 Steep thatched gassho roofs on about half of the machiya homes in the Hida mountains, and on some homes in other Japanese towns above 350 metres, are an artistic interpretation of the farmhouses of Shirakawa-go and Gokayama: a very steep gable, thatch greying towards the eaves and no chimney. Other Japanese homes keep their tiled roofs.
 
 Painted front doors on most Irish homes and about half of Georgian brick homes are an artistic interpretation of Dublin doors and Irish village cottages: red, blue, green, yellow, plum, teal, orange or black, with darker panels and a brass knocker. Other homes keep natural wood doors.
+
+Montréal has two styles of its own, chosen by default around the island and offered in the rest of Québec. They are an artistic interpretation of its duplexes and triplexes: orange, brown and buff brick with stone corners, straight, quarter-turn or half-turn iron stairs over a small front garden, dentilled cornices, and an alley side with long galleries, washing lines and spiral stairs. The greystone variant adds canted bays, slate mansards, dormers or turrets, and woodwork in one strong colour per house. The proportions come from general observation and player-provided photographs, not from a survey. New plexes stand on narrow plots about twice as deep as they are wide, with their long party walls between neighbours and a lane behind the gardens. Existing houses keep their plots. No photograph is included in the game.
+
+Other regions gain façade details in [facadeDetails](src/facadeDetails.js): louvred shutters, iron grilles and balconies, lattice bays, glazed tiles, carved window surrounds, flower boxes and climbing plants. Each property draws its own mix. These are interpretations of common regional features. A style without an entry keeps a plain cornice and lintels.
 
 Map data © MapTiler and OpenStreetMap contributors. Set VITE_MAPTILER_STYLE in web/.env.local or GitHub Actions to a public MapTiler browser key. Legacy MapTiler style URLs also work. Only the key is read. The globe uses the local layers in src/globeStyle.json and the v4, contours-v2 and terrain-rgb-v2 tilesets. Rebuild after changing the key. Restrict browser keys by origin. The style is visible in network requests and built assets. Never commit a local build or credentials.
 
