@@ -1,7 +1,8 @@
 import {wirelandGLSL,wireMaterial} from './wireland.js'
 import {extraLots} from './footprints.js'
 import {surfaceUniforms,surfaceGLSL} from './surface.js'
-import {shoreline} from './coast.js'
+import {shoreMap} from './coast.js'
+import {riverbed} from './rivers.js'
 import {weatheredGLSL,weatherUniforms,liquidGLSL,glossOut} from './weathered.js'
 import {square} from './squares.js'
 import {ornaments} from './ornaments.js'
@@ -38,18 +39,19 @@ const boreGLSL=`
   return false;
  }
 `
-export function paving(camp,material,grid,scape,relief={},shades){
+export function paving(camp,material,grid,scape,relief={},shades,river,lend){
  if(relief.ice||relief.rocky)material.defines={...material.defines,ICE_FIELDS:!!relief.ice,ROCK_FACES:relief.rocky}
  const {coast,biome:{water:waterColor}}=scape
  const water=camp.field.water
- const shore=shoreline(water,coast,camp.field)
+ river??=riverbed(camp.field,camp.field.h[camp.site.anchor])
+ const shore=shoreMap(river,water,coast,camp.field)
  // Continuous soil colours use one small filtered map independent of
  // the construction grid. Water retains the original survey boundary.
  const soil=new Uint8Array(145*145*4)
  for(let i=0;i<shades?.length;i++){
   const c=shades[i]
   soil[i*4]=255*c.r;soil[i*4+1]=255*c.g;soil[i*4+2]=255*c.b
-  soil[i*4+3]=['meadow','alpine','fields','steppe','savanna','bog','forestFloor','rossa'].includes(scape.soil[i])?255:0
+  soil[i*4+3]=['meadow','alpine','fields','steppe','savanna','bog','forestFloor','rossa'].includes(scape.soil[lend?.[i]>=0?lend[i]:i])?255:0
  }
  const earth=new T.DataTexture(soil,145,145)
  earth.magFilter=earth.minFilter=T.LinearFilter;earth.needsUpdate=true
@@ -203,7 +205,7 @@ export function paving(camp,material,grid,scape,relief={},shades){
  const lamps=new Uint8Array(rows*256*2)
  const pools=new T.DataTexture(lamps,256,rows,T.RGFormat)
  pools.needsUpdate=true
- const paint={tones:surfaceUniforms(camp,scape),coast,near:scape.near,carve,cast:{value:new T.Vector3()},shore,wideShore:{value:shore},frost:{value:0},snow:{value:0},wet:{value:0},sheen:{value:0},night:{value:0},
+ const paint={river,tones:surfaceUniforms(camp,scape),coast,near:scape.near,carve,cast:{value:new T.Vector3()},shore,wideShore:{value:shore},frost:{value:0},snow:{value:0},wet:{value:0},sheen:{value:0},night:{value:0},
   resetLights(){lamps.fill(0);pools.needsUpdate=true},
   lamp(i,x,z){lamps[2*i]=Math.round(128+240*x);lamps[2*i+1]=Math.round(128+240*z)}
  }

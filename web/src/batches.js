@@ -3,26 +3,30 @@ import {waters} from './weathered.js'
 
 // Keep terrain vertices shared. Only the index buffer and bounds vary
 // between tiles. Ray tests then touch just the tiles under the pointer.
-export function tilesFor(grid,geometry,material){
+export function tilesFor(grid,geometry,material,banks){
  const tiles=new Map(),vertices=geometry.attributes.position
  const point=new T.Vector3()
  for(const lot of grid.lots){
   if(lot.i>=grid.base)break
   const key=Math.floor(lot.x/12)+100*Math.floor(lot.z/12)
-  if(!tiles.has(key))tiles.set(key,{indices:[],lots:[],bounds:new T.Box3()})
+  if(!tiles.has(key))tiles.set(key,{indices:[],lots:[],faces:[],bounds:new T.Box3()})
   const tile=tiles.get(key)
   tile.lots.push(lot)
   for(let j=0;j<5;j++)tile.bounds.expandByPoint(point.fromBufferAttribute(vertices,lot.i*5+j))
-  for(let j=0;j<12;j++)tile.indices.push(geometry.index.array[lot.i*12+j])
+  // Lots on a bank bring their own, finer faces.
+  const fine=banks?.get(lot.i)
+  if(fine)for(const v of fine){tile.indices.push(v);tile.bounds.expandByPoint(point.fromBufferAttribute(vertices,v))}
+  else for(let j=0;j<12;j++)tile.indices.push(geometry.index.array[lot.i*12+j])
+  for(let j=(fine?.length??12)/3;j>0;j--)tile.faces.push(lot.i)
  }
- return [...tiles.values()].map(({indices,lots,bounds})=>{
+ return [...tiles.values()].map(({indices,lots,bounds,faces})=>{
   const geo=new T.BufferGeometry()
   geo.attributes={...geometry.attributes}
   geo.setIndex(indices);geo.boundingBox=bounds
   geo.boundingSphere=bounds.getBoundingSphere(new T.Sphere())
   const ground=new T.Mesh(geo,material)
   ground.receiveShadow=true
-  ground.userData.lots=lots
+  ground.userData.lots=lots;ground.userData.faces=Uint16Array.from(faces)
   return ground
  })
 }

@@ -9,6 +9,7 @@ import {X,Y} from './land.js'
 import {patrols,place,guards,modules} from './defence.js'
 import {urbanPlan,occupiedSeat,wornPaths} from './urban.js'
 import {breakers} from './coast.js'
+import {currents} from './currents.js'
 import {delights} from './delights.js'
 import {weather} from './weather.js'
 import {shops,residences,hallName,shopTitle,shopLevel} from './commerce.js'
@@ -273,6 +274,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  const fun=demo?null:delights(overlay,{grid,camp,sample,climate,focus,still:matchMedia('(prefers-reduced-motion:reduce)').matches})
  if(!demo)setTimeout(()=>background.warm().catch(()=>{}),2500)
  const surf=breakers(overlay,grid,sample,{...paint,night:climate.dark})
+ const brook=currents(overlay,grid,sample,{...paint,night:climate.dark})
  let waves=false,sluggish=0
  const get=s=>hud.querySelector(s)
  let time=atHour(7.6),paused=false,heat=false,plan,gates=[],signs=[],last=0,frame=0,visible=0,stale=true,previous=-1
@@ -540,7 +542,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   }
   if(linked||previous<0)status()
   if(rebuild){
-   const shore=!renderFrame&&!!surf?.update(camera)
+   const surfing=!renderFrame&&!!surf?.update(camera),brisk=!renderFrame&&!!brook?.update(camera),shore=surfing||brisk
    // Reflections and ripples are only compiled in while water is in view.
    const pool=watery()
    // Water, leaves and crops move whenever the machine can afford it.
@@ -711,7 +713,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   const dt=last?Math.min(.125,(t-last)/1000):0
   last=t
   if(fast||document.hidden||document.querySelector(demo?'dialog[open]:not(.management)':'.studio,dialog[open]:not(.inspecting)'))return
-  if(waves)surf?.step(t)
+  if(waves){surf?.step(t);brook?.step(t)}
   // Four slow seconds in a row are not a hiccup: keep the plain picture.
   sluggish=pace>42&&background.rich?sluggish+dt:0
   if(sluggish>4){background.simplify();stale=true}
@@ -850,7 +852,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
    cancelAnimationFrame(frame);hud.remove();clearQuestions()
    if(pending)(idle?cancelIdleCallback:clearTimeout)(pending)
    for(const s of signs)s.label.remove()
-   sound?.dispose();fun?.dispose();people.dispose();herd.dispose();background.dispose();climate.dispose();surf?.dispose()
+   sound?.dispose();fun?.dispose();people.dispose();herd.dispose();background.dispose();climate.dispose();surf?.dispose();brook?.dispose()
   }
  }
 }

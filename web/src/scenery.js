@@ -23,9 +23,9 @@ function fallback(camp){
  return {h,water,ground,cover:ground}
 }
 
-export function scenery(camp,scene,paint,source,shades,load,draw){
+export function scenery(camp,scene,paint,source,shades,load,draw,shore={}){
  let frame,texture,disposed=false,loading=false
- const model=diorama({scene,source,water:camp.field.water,shades,colors:paint.tones,night:paint.night})
+ const model=diorama({scene,source,water:camp.field.water,shades,colors:paint.tones,night:paint.night,...shore})
  function attach(field){
   const scape=landscape({field,center:camp.center}),base=camp.field.h[camp.site.anchor]
   // Blend the two surveys where they meet, a little outside the square.

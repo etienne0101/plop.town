@@ -48,6 +48,8 @@ export function undergrowth(scape,cell,x,z,patch){
  if(hash(cell*13+scape.seed)>cover+.08)return
  return {kind,count:Math.round(1+8*cover*hash(cell*7+scape.seed)),flowers:['meadow','fields','alpine','rossa','oasis'].includes(soil)?.16:0,x,z}
 }
+// Reeds and tall grass on the banks of a brook or a ditch.
+export const margin=(t,x,z,count=6)=>({kind:t<.55?[REEDS,.9,.17,0xf2f4e2]:[GRASS,.9,.16,t<.8?0x9fb457:0xb9b862],count:count+Math.round(t*4),flowers:.12,x,z})
 export function tussocks({kind:[shape,,h,color],count,flowers,x,z},cell,emit){
  for(let k=0;k<count;k++){
   const r=n=>hash(cell*97+k*31+n),bloom=r(1)<flowers

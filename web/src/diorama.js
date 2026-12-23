@@ -97,15 +97,15 @@ export function openCorners(lots,base=lots.length){
 
 // The four walls. One column every half unit carries the heights of the
 // surface and of the bed, and the shader paints everything in between.
-export function wallGeometry(source,water,shades,floor){
- const bed=seabed(water),step=.5,n=Math.ceil(2*HALF/step),count=4*(n+1)*2
+export function wallGeometry(source,water,shades,floor,{sample,river}={}){
+ const bed=seabed(water),step=river?.wet?.25:.5,n=Math.ceil(2*HALF/step),count=4*(n+1)*2
  const pos=new Float32Array(count*3),normal=new Float32Array(count*3),level=new Float32Array(count*2),color=new Uint8Array(count*3),index=[]
  const sides=[[(t)=>[t,HALF],[0,1]],[t=>[HALF,-t],[1,0]],[t=>[-t,-HALF],[0,-1]],[t=>[-HALF,t],[-1,0]]]
  let k=0
  for(const [at,[nx,nz]] of sides)for(let j=0;j<=n;j++){
-  const [x,z]=at(-HALF+2*HALF*j/n),top=read(source,x,z)
-  const cell=Math.round(z+72)*N+Math.round(x+72),wet=water[cell]
-  const deep=wet?read(bed,x,z):0,c=shades[cell]
+  const [x,z]=at(-HALF+2*HALF*j/n),top=sample?.(x,z)??read(source,x,z)
+  const cell=Math.round(z+72)*N+Math.round(x+72),away=river?river.shore(x,z):water[cell]?-9:9,wet=away<0
+  const deep=wet?Math.min(Math.max(.1,read(bed,x,z)),.06-.75*away):0,c=shades[cell]
   for(const y of [top+.012,floor]){
    pos.set([x,y,z],3*k);normal.set([.62*nx,.78,.62*nz],3*k);level.set([top,top-deep],2*k)
    color.set([c.r,c.g,c.b].map(v=>Math.min(255,255*v)),3*k);k++
@@ -181,11 +181,11 @@ function wallMaterial(colors){
  return material
 }
 
-export function diorama({scene,source,water,shades,colors,night}){
+export function diorama({scene,source,water,shades,colors,night,sample,river}){
  const floor=slabFloor(source),group=new T.Group()
  const glow={value:1}
  const wall=wallMaterial({...colors,glow})
- const sides=new T.Mesh(wallGeometry(source,water,shades,floor),wall)
+ const sides=new T.Mesh(wallGeometry(source,water,shades,floor,{sample,river}),wall)
  sides.name='slice'
  // A low plinth in the tone of the rock carries the model.
  const tone=new T.Color().copy(colors.bedrock.value).lerp(new T.Color(0x2b2a2c),.72)

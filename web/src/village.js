@@ -16,6 +16,7 @@ import {lookout,opening} from './lookout.js'
 import {designFor,tierFor} from './designs.js'
 import {landforms} from './landforms.js'
 import {escarpments} from './escarpment.js'
+import {riverbed,shoreLots,drySoil,CUTS,SEA} from './rivers.js'
 import {scenery} from './scenery.js'
 import {beyondSquare,reliefShade,openCorners} from './diorama.js'
 import {groundProfile} from './foundations.js'
@@ -69,7 +70,7 @@ import {paving,warpInstances,softenBuildingShadows} from './paving.js'
 import {architecture} from './architecture.js'
 import {foliageShapes,CROWN,CLUMP,isWood} from './foliage.js'
 import {stoneShapes,stones,STONES} from './stones.js'
-import {tussocks} from './fields.js'
+import {tussocks,margin} from './fields.js'
 import {lookFor,localStyle} from './localStyles.js'
 import {furnishPlot,furnishLane} from './plotLife.js'
 import {landscape,plantsFor,drawTree,drawRelief,soilColor,species} from './biomes.js'
@@ -163,12 +164,15 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  controls.addEventListener('start',()=>cancelAnimationFrame(orbitFrame))
  controls.mouseButtons={LEFT:T.MOUSE.PAN,MIDDLE:T.MOUSE.PAN,RIGHT:T.MOUSE.ROTATE}
  const source=field.h.map((v,i)=>((mask[i]?average(field.h,i)*.68+v*.32:v)-field.h[anchor])/12.5)
+ const river=riverbed(field,field.h[anchor])
  const relief=preview?{}:escarpments(source,field,mask,scape)
- const sample=(x,z)=>elevate(source,x,z)
+ river.settle(source)
+ const sample=(x,z)=>river.bank(elevate(source,x,z),x,z)
  let active=-1
  const altitude=(x,z)=>sample(...grid.at(active,x-X(active),z-Y(active)))
  const height=grid.lots.map(l=>sample(l.x,l.z))
- const geometry=new T.BufferGeometry(),size=grid.base*5
+ const geometry=new T.BufferGeometry(),banks=new Map(river.wet?shoreLots(grid,river.shore).map((i,k)=>[i,grid.base*5+k*(CUTS+1)**2]):[])
+ const size=grid.base*5+banks.size*(CUTS+1)**2
  // Corners repeat across parcels. Sample a shared normal from the
  // height field so slope-based rock and beach colours meet at the seam.
  const frozen=relief.ice&&new Uint8Array(size)
@@ -177,13 +181,17 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  const rand=i=>Math.abs(Math.sin(i*753.31)*973.71)%1
  function terrainVertex(i,x,z,into=pos,normal=normals,at=i){
   into[at]=x;into[at+1]=sample(x,z);into[at+2]=z
-  up.set(sample(x-.72,z)-sample(x+.72,z),1.44,sample(x,z-.72)-sample(x,z+.72)).setLength(32767)
+  // Look closer beside the water, where the bank is narrow. The surface
+  // itself only takes the slope of its own current.
+  const s=river.shore(x,z),r=.3+.42*Math.min(1,Math.abs(s)/1.3),f=s<=0?river.top:sample
+  up.set(f(x-r,z)-f(x+r,z),2*r,f(x,z-r)-f(x,z+r)).setLength(32767)
   up.toArray(normal,at)
  }
  const carved=preview?null:reliefShade(source)
+ const lend=drySoil(field.water)
  const shades=ids.map(i=>{
-  const c=new T.Color(soilColor(scape,i,field.water[i]))
-  return c.multiplyScalar((.95+.1*rand(i))*(carved&&!field.water[i]?carved[i]:1))
+  const k=lend[i]<0?i:lend[i],wet=field.water[k],c=new T.Color(soilColor(scape,k,wet))
+  return c.multiplyScalar((.95+.1*rand(i))*(carved&&!wet?carved[k]:1))
  })
  for(const lot of grid.lots){
   if(lot.i>=grid.base)break
@@ -197,6 +205,35 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    colors.set([Math.round(255*c.r),Math.round(255*c.g),Math.round(255*c.b)],3*(k+j))
    if(j<4)index.push(k+4,k+(j+1)%4,k+j)
   }
+ }
+ // Bank lots: a grid of sixteen squares, sewn to the plain edge of any
+ // neighbour that keeps its four triangles.
+ function bankVertices(i){
+  const start=banks.get(i),lot=grid.lots[i],[a,b,c,d]=lot.corners,n=CUTS+1
+  for(let q=0;q<n;q++)for(let p=0;p<n;p++){
+   const u=p/CUTS,v=q/CUTS,k=start+q*n+p,mix=key=>(a[key]*(1-u)+b[key]*u)*(1-v)+(d[key]*(1-u)+c[key]*u)*v
+   terrainVertex(3*k,mix('x'),mix('z'))
+   const side=p===CUTS?0:q===CUTS?1:p===0?2:q===0?3:-1
+   if(side>=0&&p%CUTS+q%CUTS&&!banks.has(lot.neighbors[side])){
+    const y=e=>sample(e.x,e.z),t=side%2?u:v,[e,f]=side===0?[b,c]:side===1?[d,c]:side===2?[a,d]:[a,b]
+    pos[3*k+1]=y(e)*(1-t)+y(f)*t
+   }
+   uv.set([Math.round(u*65535),Math.round(v*65535)],2*k);lotId[k]=i
+   const cell=raster(pos[3*k],pos[3*k+2]),tone=shades[cell]
+   if(frozen)frozen[k]=relief.ice[cell]
+   colors.set([Math.round(255*tone.r),Math.round(255*tone.g),Math.round(255*tone.b)],3*k)
+  }
+ }
+ const bankFaces=new Map()
+ for(const [i,start] of banks){
+  bankVertices(i)
+  const faces=[],n=CUTS+1,y=k=>pos[3*k+1]
+  for(let q=0;q<CUTS;q++)for(let p=0;p<CUTS;p++){
+   const a=start+q*n+p,b=a+1,d=a+n,c=d+1
+   if(Math.abs(y(a)-y(c))<Math.abs(y(b)-y(d)))faces.push(a,c,b,a,d,c)
+   else faces.push(a,d,b,b,d,c)
+  }
+  bankFaces.set(i,faces)
  }
  geometry.setIndex(index)
  for(const [name,data,n] of [['position',pos,3],['uv',uv,2],['color',colors,3],['lotIndex',lotId,1]])
@@ -222,8 +259,8 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  const terrain=new T.MeshLambertMaterial({vertexColors:true})
  if(frozen)geometry.setAttribute('iceCover',new T.BufferAttribute(frozen,1,true))
  relief.framed=!preview
- const paint=paving(camp,terrain,grid,scape,relief,shades)
- const ground=tilesFor(grid,geometry,terrain)
+ const paint=paving(camp,terrain,grid,scape,relief,shades,river,lend)
+ const ground=tilesFor(grid,geometry,terrain,bankFaces)
  // Open terrain surfaces need their sun-facing side in the shadow pass.
  terrain.shadowSide=T.FrontSide
  for(const tile of ground)tile.castShadow=!preview
@@ -238,7 +275,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   mesh.name='corners';mesh.receiveShadow=true
   scene.add(mesh)
  }
- const surroundings=!preview&&scenery(camp,scene,paint,source,shades,play?.scenery,draw)
+ const surroundings=!preview&&scenery(camp,scene,paint,source,shades,play?.scenery,draw,{sample,river})
  const sun=new T.DirectionalLight(0xffe2af,2.45)
  sun.position.set(-36,67,32)
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
@@ -485,7 +522,15 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  if(!preview)for(const lot of grid.lots){
   if(lot.i>=grid.base)break
   const {i,r,x,z,corners}=lot
-  if(field.water[r]||beyondSquare(x,z)>-.6||links.has(r)||Math.hypot(x-X(anchor),z-Y(anchor))<=2)continue
+  if(beyondSquare(x,z)>-.6)continue
+  // Along a brook the survey counts whole cells as wet. Their dry margins
+  // grow reeds and tall grass.
+  if(field.water[r]){
+   const s=river.shore(x,z)
+   if(s>.12&&river.kind[r]!==SEA&&rand(i+91)<.8)trees.push({i,x,z,near:[i],plants:[{turf:margin(rand(i+92),x,z)}]})
+   continue
+  }
+  if(links.has(r)||Math.hypot(x-X(anchor),z-Y(anchor))<=2)continue
   if(karst?.taken.has(i)){
    const p=karst.sites.get(i)
    if(p)trees.push({i,x,z,near:p.near,plants:[p]})
@@ -497,7 +542,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   if(rock)rockSites.add(r)
   // Continuous walls replace the separate blocks of a sea cliff.
   if(rock&&forms?.covers(rock.x,rock.z))continue
-  const plants=rock?[rock]:rockSites.has(r)?[]:plantsFor(scape,lot,r,rand(i+7),field.h)
+  const plants=rock?[rock]:rockSites.has(r)?[]:plantsFor(scape,lot,r,rand(i+7),field.h).filter(p=>!p.species||river.shore(p.x,p.z)>.34)
   if(!plants.length)continue
   const near=new Set(corners.flatMap(v=>v.faces))
   // Keep long wings out of water and clear the entire ridge when a
@@ -587,7 +632,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
      if(!detailed)continue
      sways=true
      const plant=(shape,x,z,w,h,color,angle)=>{
-      if(!camp.free||!grid.space?.at({x,z}))emit(shape,x,groundAt(x,z)-.006,z,w,h,w,color,angle,0,'near')
+      if(river.shore(x,z)>.05&&(!camp.free||!grid.space?.at({x,z})))emit(shape,x,groundAt(x,z)-.006,z,w,h,w,color,angle,0,'near')
      }
      tussocks(p.turf,i,plant)
      continue
@@ -1520,6 +1565,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     warp.reshape(l)
     height[i]=sample(l.x,l.z)
     for(const [j,{x,z}] of [...l.corners,l].entries())terrainVertex((5*i+j)*3,x,z)
+    if(banks.has(i))bankVertices(i)
    }
    geometry.attributes.position.needsUpdate=true
    geometry.attributes.normal.needsUpdate=true
@@ -1791,11 +1837,11 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   const {x,z}=hit.point
   const kind=hit.object.userData.owner
   const free=kind!=='wall'&&grid.space?.at(hit.point)
-  const i=free?free.l.i:kind==='wall'?owners[hit.object.userData.faces[hit.faceIndex]]:kind==='roof'?grid.nearest(x,z):hit.object.userData.lots[Math.floor(hit.faceIndex/4)].i
+  const i=free?free.l.i:kind==='wall'?owners[hit.object.userData.faces[hit.faceIndex]]:kind==='roof'?grid.nearest(x,z):hit.object.userData.faces[hit.faceIndex]
   const edges=grid.lots[i].edges
   const edge=grid.lots[i].free?null:edges.reduce((a,b)=>edgeDistance(a,x,z)<edgeDistance(b,x,z)?a:b)
   const level=Math.max(0,Math.floor((hit.point.y-floorBase(i))*2))
-  const surveyLot=free&&terrainOnly?hit.object.userData.lots[Math.floor(hit.faceIndex/4)].i:i
+  const surveyLot=free&&terrainOnly?hit.object.userData.faces[hit.faceIndex]:i
   return {i,ground:surveyLot,edge,x,z,level,y:hit.point.y}
  }
  const tip=new T.Mesh(shapes[2],guideMat)

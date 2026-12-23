@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {N,M,X,Y,dirs,S} from './land.js'
 import {raster} from './mesh.js'
+import {W,FINE,REACH} from './shores.js'
 import {rock,talus,cliffFace,stones} from './stones.js'
 
 // Smooth a survey without erasing narrow rivers or isolated dry islands.
@@ -17,6 +18,33 @@ export function wetness(water){
   out[i]=water[i]?Math.max(.61,wet):Math.min(.39,wet)
  }
  return out
+}
+// The same map with the true outline, four texels to a cell. R holds the
+// distance to the bank, one half on the bank itself, and G the open sea.
+export function shoreMap(river,water,coast,field){
+ const rough=shoreline(water,coast,field),g=rough.image.data,data=new Uint8Array(W*W*2)
+ rough.dispose()
+ // The foreshore belongs to the sea as well: beaches there, not on a brook.
+ for(let i=0;i<N*N;i++)if(coast?.[i]>0&&coast[i]<4&&!water[i])g[2*i+1]=127
+ // A river turns into the sea over a few boat lengths, not on a line.
+ if(coast?.includes(0))for(let pass=0;pass<3;pass++){
+  const old=g.slice()
+  for(let i=0;i<N*N;i++){
+   const x=i%N,y=(i/N)|0
+   if(!old[2*i+1]&&!water[i])continue
+   let sum=0,n=0
+   for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if(x+a>=0&&x+a<N&&y+b>=0&&y+b<N){sum+=old[2*(i+a+b*N)+1];n++}
+   g[2*i+1]=sum/n
+  }
+ }
+ for(let y=0,k=0;y<W;y++)for(let x=0;x<W;x++,k++){
+  data[2*k]=Math.round(127.5-127.5*Math.max(-1,Math.min(1,river.distance[k]/REACH)))
+  const u=Math.max(0,Math.min(N-1.001,(x+.5)/FINE-.5)),v=Math.max(0,Math.min(N-1.001,(y+.5)/FINE-.5)),i=(v|0)*N+(u|0),a=u-(u|0),b=v-(v|0)
+  data[2*k+1]=(g[2*i+1]*(1-a)+g[2*i+3]*a)*(1-b)+(g[2*(i+N)+1]*(1-a)+g[2*(i+N)+3]*a)*b
+ }
+ const map=new T.DataTexture(data,W,W,T.RGFormat)
+ map.magFilter=map.minFilter=T.LinearFilter;map.unpackAlignment=1;map.needsUpdate=true
+ return map
 }
 export function shoreline(water,coast,field={}){
  const data=new Uint8Array(N*N*2),wet=wetness(water)
@@ -106,7 +134,7 @@ export function breakers(overlay,grid,sample,paint){
  for(const l of grid.lots){
   if(coast[l.r]>1||Math.abs(l.x)>M||Math.abs(l.z)>M)continue
   const corners=[...l.corners,l]
-  if(!corners.some(p=>shore.image.data[2*raster(p.x,p.z)]<255))continue
+  if(!corners.some(p=>paint.river.shore(p.x,p.z)>-2.4))continue
   sites.push(l)
   for(let k=0;k<4;k++)for(const p of [l,l.corners[(k+1)%4],l.corners[k]])
    vertices.push(p.x,sample(p.x,p.z)+.008,p.z)
