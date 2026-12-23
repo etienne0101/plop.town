@@ -1,3 +1,4 @@
+import {isWaterway} from './waterways.js'
 import {plotFrame,plotPlan,beds,luck} from './plotLife.js'
 import {weatheredGLSL,weatherUniforms,glossOut} from './weathered.js'
 import {paving} from './squarePaving.js'
@@ -41,7 +42,7 @@ export function hints(scene,sample,camp){
  function show(d,id,grid){
   for(const l of layers)l.n=0
   const monument=d.projectPlan?.id==='monument'?monumentSize(d.projectPlan.width,d.projectPlan.depth).height:0
-  const flat=d.projectPlan?.kind==='plaza'||isStreet(id)||terrace(id)||['garden','pasture','marina'].includes(id)
+  const flat=d.projectPlan?.kind==='plaza'||isStreet(id)||isWaterway(id)||terrace(id)||['garden','pasture','marina'].includes(id)
   // Streets preview as a ribbon with its two edges; houses as boxes.
   // Problems are a soft red fill, never a mesh of thin red lines.
   function shape(q,tint,ghost=true,outline=true,levels=1,cell,building=false,wallHeight){
@@ -63,7 +64,7 @@ export function hints(scene,sample,camp){
    }
    for(const i of [0,1,2,2,3,0])face(q[i],h?y+h:ground(q[i],i)+.04)
   }
-  const tint=d.error&&!d.bad.length?0xff7a5c:d.alternative?0xffcf5a:0xfff1c4
+  const tint=d.error&&!d.bad.length?0xff7a5c:d.alternative?0xffcf5a:d.canal?0x7fdcec:0xfff1c4
   if(id==='wall'){
    const post=(p,t=0)=>{
     const size=d.fortified?.34:.21

@@ -1,5 +1,7 @@
 import {isShop} from './commerce.js'
 import {commitFree,detached} from './drawing.js'
+import {dig,fillIn,isWaterway,navigable,waterways} from './waterways.js'
+import {validShores} from './shores.js'
 import {realStreets,nameStreets} from './streetNames.js'
 import {calendar} from './solar.js'
 import {paces} from './rhythm.js'
@@ -256,11 +258,11 @@ function needs(c,cost){
 function toolCard(c,look){
  const b=g.catalog[selected],greenway=selected==='boulevard'&&streetStyles.boulevard===2
  const name=isZone(selected)?gardens[variant]??monuments[variant]:selected==='bridge'?bridgeTypes[bridgeKind].name:greenway?'Boulevard cyclable':b.name
- const width=selected==='wall'?'1 bord':selected==='bridge'?'≤ '+g.rules.span+' m':isStreet(selected)?widthLabel(selected):''
+ const width=selected==='wall'?'1 bord':selected==='bridge'?'≤ '+g.rules.span+' m':isStreet(selected)?widthLabel(selected):isWaterway(selected)?label('{w} m wide').replace('{w}',Math.round(waterways[selected].half*2*12.5)):''
  const duty=['wall','fortress'].includes(selected)?garrison(c.cells):null
  return '<div class="pick"><div class="pick-title">'+btn('list',icon('prev',16)+'<span>'+categories[tab]+'</span>','change','aria-label="'+label('All tools')+' · '+categories[tab]+'" title="'+label('All tools')+'"')+toolButton('nav',label('Close tools'),'close')+'</div>'+
   '<div class="pick-item">'+picture(c,look)+'<div><strong>'+esc(name)+'</strong>'+(width?'<small>'+width+'</small>':'')+
-  (duty?'<small>'+icon('people',14)+duty.needed+' / '+duty.available+'</small>':'')+'</div></div>'+needs(c,selected==='bridge'?bridgeTypes[bridgeKind].cost:b.cost)+'</div>'
+  (duty?'<small>'+icon('people',14)+duty.needed+' / '+duty.available+'</small>':'')+'</div></div>'+(isWaterway(selected)?'<p class="tool-note">'+label(navigable(selected)?'Water runs downhill. Locks step over the slopes.':'Fields within 50 m yield a quarter more.')+'</p>':'')+needs(c,selected==='bridge'?bridgeTypes[bridgeKind].cost:b.cost)+'</div>'
 }
 function toolList(c,look){
  const local=tab==='monument'?matching(c):[],keys=toolsFor(tab,c,g.catalog)
@@ -832,6 +834,17 @@ function refreshIdentity(c){
   identity.querySelector('small').lastChild.textContent=count+(Object.values(c.zones??{}).some(z=>z.done<z.days)?' · Travaux en cours':'')
   identity.setAttribute('aria-label',label('Management')+' · '+cityName(c)+' · '+count)
  }
+// Towns founded before rivers had their mapped outline receive it on the next
+// visit. The survey itself never changes, and nobody waits for a slow map.
+async function trueBanks(c){
+ const style=world?.style??configuredStyle()
+ if(offline||c.generated||c.field.shores||!style?.sources||!c.field.water.some(Boolean))return
+ let timer
+ const late=new Promise(done=>{timer=setTimeout(done,2500)})
+ const found=await Promise.race([survey(c.center,style).catch(()=>null),late])
+ clearTimeout(timer)
+ if(found&&validShores(found.shores)){c.field.shores=found.shores;save()}
+}
 async function enter(c,source='open'){
  perimeter?.close();houseStyle='';moreStyles=false
  globeMode=''
@@ -840,7 +853,7 @@ async function enter(c,source='open'){
  request++;proposal=null;busy=false
  const token=request
  busy='Préparation du terrain…';render()
- const [{village},code]=await Promise.all([import('./village'),c.code??region(c.center)])
+ const [{village},code]=await Promise.all([import('./village'),c.code??region(c.center),trueBanks(c)])
  if(token!==request)return
  c.code=code;busy=false
  if(returnView){
@@ -853,6 +866,12 @@ async function enter(c,source='open'){
  selected=folded?'nav':'home'
  historyLog=edits(c);dragging=false;render()
  function modify(i,grid,edge,plan,erase=false){
+  if(plan?.canal){
+   if(plan.error)return false
+   dig(c,plan);plan.quote.cost.forEach((v,j)=>c.stock[j]-=v)
+   model.redraw(plan.canal.value.k);save();render()
+   return true
+  }
   if(plan?.free){
    if(plan.error)return false
    if(plan.projectPlan){
@@ -874,6 +893,7 @@ async function enter(c,source='open'){
   if(plan?.erase){
    let changed=false
    for(const hit of plan.erase){
+    if(hit.canal){changed=fillIn(c,hit.canal)||changed;continue}
     const zone=c.zones?.[c.cells[hit.i]?.zone]
     if(zone&&!confirm(translate('Retirer toute la zone « '+zoneName(zone)+' » ('+zone.lots.length+' cases) sans remboursement ?')))continue
     const error=build(g,c,hit.i,'remove',false,grid,hit.edge,0,true)
@@ -883,6 +903,7 @@ async function enter(c,source='open'){
    if(changed){
     if(c.free)for(const key in c.free.lots)if(!c.cells[key])delete c.free.lots[key]
     model.redraw('remove')
+    if(!dragging){save();render()}
    }
    return changed
   }
@@ -1141,7 +1162,7 @@ document.addEventListener('click',async e=>{
    }
   }
   break
- case 'farms':case 'services':case 'industry':case 'ways':case 'shops':case 'buildings':case 'garden':case 'monument':{
+ case 'farms':case 'services':case 'industry':case 'canals':case 'ways':case 'shops':case 'buildings':case 'garden':case 'monument':{
   document.body.classList.remove('extras-open')
   if(tab===kind&&!folded&&selected!=='remove'&&!picked){navigate();break}
   routeMode='';fillSlope=bore=elevated=porchMode=false;folded=false;tab=kind;picked=false

@@ -1,6 +1,7 @@
 import {portOf,portLevel} from './ports.js'
 import {pastureYield} from './pastures.js'
 import {shops,usableFloors} from './commerce.js'
+import {irrigatedLots} from './waterways.js'
 
 // Quantities are daily portions. Food is kept apart from the five building
 // materials so legacy recipes, prices and saves retain their indices.
@@ -17,7 +18,8 @@ export function district(c){
   if(z&&(z.lots[0]!==i||z.done<z.days))continue
   const size=z?.lots.length??1
   if(p.id==='garden'&&(!z||['crops','vineyard','vegetable'].includes(z.kind))){
-   yieldToday+=size*portionsPerLot
+   // A field near a ditch or a canal gives a quarter more.
+   yieldToday+=size*portionsPerLot+Math.round(irrigatedLots(c,z?.lots??[i])*portionsPerLot/4)
   }
   if(p.id==='monument')sights.push({i,weight:Math.ceil(Math.sqrt(size))})
   if(p.id==='college')schools.push({i,weight:2*usableFloors(p)})

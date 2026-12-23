@@ -1,3 +1,4 @@
+import {endsOnWaterway,onWaterway} from './waterways.js'
 import {fitPlot} from './plotFit.js'
 import {recompose,yielding,wedge,prow} from './recompose.js'
 import {terrace} from './roadside.js'
@@ -529,6 +530,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
   if(shapeOk&&canArch({id})&&distance(q[0],q[1])<.48-1e-6)return 'Too narrow'
   if(shapeOk&&(!validQuad(q,(road||wall)?.03:.2,(road||wall)?.999:(area?.organic||area?.fitted||row?.quads?.includes(q)?.9999:.708))||q.some((p,k)=>distance(p,q[(k+1)%4])>3)))return 'Too narrow'
   const p=centre(q)
+  if(onWaterway(c,q,road))return 'On water'
   if(!road&&space.rings){
    const ring=ringAt(space,p,2)
    // An automatic crossing apron can shrink to its new corner houses.
@@ -946,7 +948,7 @@ function proposal(game,c,grid,raw,t,sample,anchor,mode,read){
  const quote=quoteLine(game,c,id,plan)
  const projectPlan=zone&&{id,kind:t.kind,lots:Object.keys(lots).map(Number),width:area.width,depth:area.depth,days:Math.min(100,4+count),cost:quote.cost,done:0}
  // Projects are paid in daily instalments, not on reservation.
- const error=!good.length||(zone||mode==='estate')&&bad.length?reason||'Too narrow':zone&&quote.error.startsWith('Il manque')?'':quote.error
+ const error=!good.length||(zone||mode==='estate')&&bad.length?reason||'Too narrow':road&&path?.length>1&&endsOnWaterway(c,path)?'Reach the far bank':zone&&quote.error.startsWith('Il manque')?'':quote.error
  // A tidied shape remembers the stroke, so undo can give back the rough one.
  const rough=!t.rough&&(net?.perfect||(!row&&read?.perfect))?raw.map(p=>({x:p.x,z:p.z,i:p.i})):undefined
  let island

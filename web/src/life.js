@@ -275,6 +275,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  if(!demo)setTimeout(()=>background.warm().catch(()=>{}),2500)
  const surf=breakers(overlay,grid,sample,{...paint,night:climate.dark})
  const brook=currents(overlay,grid,sample,{...paint,night:climate.dark})
+ paint.canals?.attach(overlay,climate.dark)
  let waves=false,sluggish=0
  const get=s=>hud.querySelector(s)
  let time=atHour(7.6),paused=false,heat=false,plan,gates=[],signs=[],last=0,frame=0,visible=0,stale=true,previous=-1
@@ -542,9 +543,9 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   }
   if(linked||previous<0)status()
   if(rebuild){
-   const surfing=!renderFrame&&!!surf?.update(camera),brisk=!renderFrame&&!!brook?.update(camera),shore=surfing||brisk
+   const surfing=!renderFrame&&!!surf?.update(camera),brisk=!renderFrame&&!!brook?.update(camera),lively=!renderFrame&&!!paint.canals?.update(camera),shore=surfing||brisk||lively
    // Reflections and ripples are only compiled in while water is in view.
-   const pool=watery()
+   const pool=watery()||lively
    // Water, leaves and crops move whenever the machine can afford it.
   waves=shore||!calm&&background.rich&&(pool||camera.zoom>.2)
    sky.liquid.value=pool||climate.wet.value>0||sky.falling.value>0
@@ -713,7 +714,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   const dt=last?Math.min(.125,(t-last)/1000):0
   last=t
   if(fast||document.hidden||document.querySelector(demo?'dialog[open]:not(.management)':'.studio,dialog[open]:not(.inspecting)'))return
-  if(waves){surf?.step(t);brook?.step(t)}
+  if(waves){surf?.step(t);brook?.step(t);paint.canals?.step(t)}
   // Four slow seconds in a row are not a hiccup: keep the plain picture.
   sluggish=pace>42&&background.rich?sluggish+dt:0
   if(sluggish>4){background.simplify();stale=true}

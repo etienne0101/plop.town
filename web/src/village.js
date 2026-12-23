@@ -1,3 +1,5 @@
+import {canalView} from './canals.js'
+import {canalDraft,isWaterway} from './waterways.js'
 import {borders,contact} from './plotFit.js'
 import {drawApron,shore} from './shoreBuilding.js'
 import {draft,farmAccess,detached,setback} from './drawing.js'
@@ -167,7 +169,10 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  const river=riverbed(field,field.h[anchor])
  const relief=preview?{}:escarpments(source,field,mask,scape)
  river.settle(source)
- const sample=(x,z)=>river.bank(elevate(source,x,z),x,z)
+ // The natural ground, then the same with the humps of canal bridges.
+ const terra=(x,z)=>river.bank(elevate(source,x,z),x,z)
+ let canals=null
+ const sample=(x,z)=>canals?terra(x,z)+canals.lift(x,z):terra(x,z)
  let active=-1
  const altitude=(x,z)=>sample(...grid.at(active,x-X(active),z-Y(active)))
  const height=grid.lots.map(l=>sample(l.x,l.z))
@@ -180,10 +185,10 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  const pos=new Float32Array(size*3),colors=new Uint8Array(size*3),uv=new Uint16Array(size*2),lotId=new Uint16Array(size),index=[]
  const rand=i=>Math.abs(Math.sin(i*753.31)*973.71)%1
  function terrainVertex(i,x,z,into=pos,normal=normals,at=i){
-  into[at]=x;into[at+1]=sample(x,z);into[at+2]=z
+  into[at]=x;into[at+1]=terra(x,z);into[at+2]=z
   // Look closer beside the water, where the bank is narrow. The surface
   // itself only takes the slope of its own current.
-  const s=river.shore(x,z),r=.3+.42*Math.min(1,Math.abs(s)/1.3),f=s<=0?river.top:sample
+  const s=river.shore(x,z),r=.3+.42*Math.min(1,Math.abs(s)/1.3),f=s<=0?river.top:terra
   up.set(f(x-r,z)-f(x+r,z),2*r,f(x,z-r)-f(x,z+r)).setLength(32767)
   up.toArray(normal,at)
  }
@@ -215,7 +220,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    terrainVertex(3*k,mix('x'),mix('z'))
    const side=p===CUTS?0:q===CUTS?1:p===0?2:q===0?3:-1
    if(side>=0&&p%CUTS+q%CUTS&&!banks.has(lot.neighbors[side])){
-    const y=e=>sample(e.x,e.z),t=side%2?u:v,[e,f]=side===0?[b,c]:side===1?[d,c]:side===2?[a,d]:[a,b]
+    const y=e=>terra(e.x,e.z),t=side%2?u:v,[e,f]=side===0?[b,c]:side===1?[d,c]:side===2?[a,d]:[a,b]
     pos[3*k+1]=y(e)*(1-t)+y(f)*t
    }
    uv.set([Math.round(u*65535),Math.round(v*65535)],2*k);lotId[k]=i
@@ -370,7 +375,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   const keep=near&&((a,b)=>{const [x,z]=grid.at(i,a,b);return !near.some(n=>inJunction(n,{x,z}))})
   const tree=(a,b,scale)=>{
    const [x,z]=point(a,b),y=altitude(x,z)
-   if(keep&&!keep(x-X(i),z-Y(i)))return
+   if(keep&&!keep(x-X(i),z-Y(i))||canals?.covers(...grid.at(i,x-X(i),z-Y(i)),.05))return
    if(avenue){
     drawTree((k,u,h,v,w,t,d,c,angle,roll,detail)=>detail!=='far'&&put(k,u,h,v,w,t,d,c,angle,roll),avenue,x,y,z,.7*scale*species[avenue].h[0],rand(i),'full')
     return
@@ -495,6 +500,14 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   }
  }
  const peaks=()=>summits(objects,grid,height,field.water)
+ // Plane trees, or whatever lines the streets of this climate.
+ const shade=(x,y,z,size,seed)=>{
+  if(avenue){drawTree((k,u,h,v,w,t,d,c,angle,roll,detail)=>detail!=='far'&&put(k,u,h,v,w,t,d,c,angle,roll),avenue,x,y,z,size*.72*species[avenue].h[0],rand(seed),'full');return}
+  put(0,x,y-.03,z,.036,.5*size,.036,0x6d5a45)
+  for(const [dx,h,dz,w,c] of [[0,.34,0,.42,0x5c7c37],[.09,.47,.05,.32,0x739443],[-.09,.45,-.07,.31,0x668a3c],[.01,.6,-.02,.27,0x82a24c]])put(2,x+dx*size,y+h*size,z+dz*size,w*size,w*.86*size,w*size,c,seed+dx*9)
+ }
+ if(!preview)paint.canals=canals=canalView({objects,paint,grid,camp,river,ground:terra,put,real,tree:shade,
+  plant:(shape,x,y,z,w,h,color,angle)=>real.add(shape,x,y,z,w,h,w,color,angle,0,-2-grid.nearest(x,z),'near')})
  const activity=play&&life({root,peaks,horizon,focus:controls.target,camp,game:play.game,grid,scene,renderer,camera,sample,paint,draw,drawPending:()=>!!frame,save:play.save,demo:play.demo,wear,neighbourhood:()=>urban})
  const climate=activity?.climate
  if(climate){
@@ -632,12 +645,12 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
      if(!detailed)continue
      sways=true
      const plant=(shape,x,z,w,h,color,angle)=>{
-      if(river.shore(x,z)>.05&&(!camp.free||!grid.space?.at({x,z})))emit(shape,x,groundAt(x,z)-.006,z,w,h,w,color,angle,0,'near')
+      if(river.shore(x,z)>.05&&!canals?.covers(x,z,.03)&&(!camp.free||!grid.space?.at({x,z})))emit(shape,x,groundAt(x,z)-.006,z,w,h,w,color,angle,0,'near')
      }
      tussocks(p.turf,i,plant)
      continue
     }
-    if(camp.free&&grid.space?.at(p))continue
+    if(camp.free&&grid.space?.at(p)||canals?.covers(p.x,p.z,p.species?.12+.4*Math.min(1,p.s??.5):.4*(p.s??.5)))continue
     sways=!!p.species
     grass=p.relief==='tufts'||p.relief==='tussocks'
     if(p.limestone){if(!near.some(j=>occupied.has(j)))ledges(emit,p,sample,rand,detailed);continue}
@@ -1513,6 +1526,14 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   clearTimeout(mergeTimer);mergeTimer=0
   redraw('merge')
  }
+ // Canals and the bridges over them, whenever either changed.
+ function waterworks(){
+  const edit=canals?.refresh(cells)
+  if(!edit)return
+  for(const tile of woods.values())if(edit.near.some(p=>Math.abs(p.x-tile.x)<9&&Math.abs(p.z-tile.z)<9))dirtyForest.add(tile)
+  for(const l of grid.lots)if(l.free||l.i<grid.base&&cells[l.i])height[l.i]=sample(l.x,l.z)
+  renderer.shadowMap.needsUpdate=true
+ }
  function redraw(change,homeLot,projectChanged=false,proposal){
   const merging=change==='merge'
   if(proposal?.good?.length&&!proposal.remove?.size)edited=proposal.good.at(-1)[0]
@@ -1520,6 +1541,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   if(change!=='day'&&change!=='merge'){
    if(camp.free||grid.lots.length>grid.base){
     const changed=grid.syncFree(camp,proposal&&!proposal.remove.size?proposal.lots:null)
+    waterworks()
     for(const i of changed){
      const l=grid.lots[i]
      warp.reshape(l);height[i]=sample(l.x,l.z)
@@ -1539,7 +1561,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
       return
      }
     }
-   }else grid.space=camp.squares?spatial(grid,cells):null
+   }else{grid.space=camp.squares?spatial(grid,cells):null;waterworks()}
   }
   if(homeLot!=null&&!occupied.has(homeLot)&&occupied.size>120&&extensions.length<18&&cells[homeLot].id==='home'&&cells[homeLot].porch==null){
    appendHomes({[homeLot]:cells[homeLot]})
@@ -2183,12 +2205,16 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   if(ghosts.children.length)resetPlan()
   paint.hover.set(-1,-1,-1,-1);paint.cursor.z=0
   if(isStreet(t.id))t={...t,blocked:excluded??=neighbours(camp,play.game.camps).blocked}
-  const d=draft(play.game,camp,grid,raw,t,sample,anchor)
+  const d=isWaterway(t.id)?canalDraft(camp,grid,raw,t,{ground:terra,shore:river.shore,top:river.top,runs:canals?.runs}):draft(play.game,camp,grid,raw,t,sample,anchor)
+  if(d.canal){
+   d.quote=t.quote({count:d.count,error:d.error})
+   d.error=d.quote.error
+  }
   const error=d.error
   if(error)play?.resourceHint?.(error)
-  const message=d.offshore?'Build within 50 m of the shore':d.hint?error:error?(error.startsWith('Il manque')?'Need more supplies':['Too steep','Too narrow','Bridges too close','On water'].includes(error)?error:error.startsWith('Gardes requis')?'Guards needed':d.obstacle??'No room here'):d.work?.kind?({stone:'Stone bridge',wood:'Wooden bridge',double:'Double bridge'})[d.work.kind]:d.under?'Tunnel?':d.reason
+  const message=d.offshore?'Build within 50 m of the shore':d.hint||'canal' in d&&!error?.startsWith('Il manque')?error:error?(error.startsWith('Il manque')?'Need more supplies':['Too steep','Too narrow','Bridges too close','On water'].includes(error)?error:error.startsWith('Gardes requis')?'Guards needed':d.obstacle??'No room here'):d.work?.kind?({stone:'Stone bridge',wood:'Wooden bridge',double:'Double bridge'})[d.work.kind]:d.under?'Tunnel?':d.reason
   const idle=raw.length===1&&!strokeState&&!pins.length
-  status.textContent=idle&&error&&!d.hint&&!d.offshore?'':(message?label(message)+'  ':'')+(d.quote?t.price(d.quote):'')
+  status.textContent=idle&&error&&!d.hint&&!d.offshore?'':(message?label(message)+'  ':'')+(d.quote?t.price(d.quote):'')+(d.canal&&!error?' · '+label(d.feed==='spring'?'Fed by a spring':d.feed==='canal'?'Fed by the canal':d.feed==='river'?'Fed by the river':'Fed by the lake')+(d.locks?' · '+d.locks+' '+label(d.locks>1?'locks':'lock'):''):'')
   status.classList.toggle('invalid',!!error&&!d.hint)
   if(d.work?.patch&&!error){
    active=-1;target=ghost
@@ -2360,6 +2386,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    if(raw.free&&!raw.tunnel&&!raw.error&&!raw.bad.length&&!raw.remove.size&&!raw.square&&
       (d.good.length!==raw.good.length||d.good.some((q,k)=>q.some((p,i)=>distance(p,raw.good[k][i])>.055))))d.intermediate=raw
   }
+  if(d.canal){onBuild([],grid,null,d);return}
   const ids=Object.keys(d.patch??{}).map(Number)
   if(onBuild(ids,grid,null,d.work??d)&&t.id==='home'&&t.isolated&&ids.length===1)offerAccess(ids[0])
  }
@@ -2423,13 +2450,17 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  function stroke(hit,first){
   if(erasing){
    if(!hit)return
-   const {i,edge}=hit
+   const {i,edge}=hit,canal=!cells[i]&&canals?.at(hit.x,hit.z)
+   if(canal){
+    if(!erased.has('canal'+canal)){erased.set('canal'+canal,{canal});draw()}
+    return
+   }
    const segment=edge&&['wall','boulevard'].some(id=>hasEdge(cells,edge,id))
    const key=segment?'edge'+edge.id:'lot'+i
    if(erased.has(key)||!segment&&!cells[i])return
    if(!segment&&!grid.lots[i].free&&isLine(cells[i]?.id)&&!first)return
    erased.set(key,{i,edge})
-   paint.mark([...erased.values()].map(h=>h.i));draw()
+   paint.mark([...erased.values()].filter(h=>!h.canal).map(h=>h.i));draw()
    return
   }
   if(!hit||!first&&last?.i===hit.i)return
@@ -2594,7 +2625,9 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
      if(plan){refresh();onBuild([hit.i],grid,null,{building:true,...plan})}
      return
     }
-    if(hit&&cells[hit.i]&&onBuild(hit.i,grid,hit.edge,null,true)){
+    const canal=hit&&!cells[hit.i]&&canals?.at(hit.x,hit.z)
+    if(canal)onBuild(null,grid,null,{erase:[{canal}]},true)
+    else if(hit&&cells[hit.i]&&onBuild(hit.i,grid,hit.edge,null,true)){
      highlight(hit)
      if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
       const dust=document.createElement('span')
@@ -2891,7 +2924,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   cancelInk();inkView.dispose();windowView?.dispose()
   clearTimeout(mergeTimer);cancelAnimationFrame(joinFrame)
   root.classList.remove('travelling')
-  cancelAnimationFrame(orbitFrame);cancelAnimationFrame(frame);cancelAnimationFrame(panFrame);cancelAnimationFrame(hoverFrame);clearTimeout(settle);advice?.dispose();activity?.dispose()
+  cancelAnimationFrame(orbitFrame);cancelAnimationFrame(frame);cancelAnimationFrame(panFrame);cancelAnimationFrame(hoverFrame);clearTimeout(settle);advice?.dispose();activity?.dispose();canals?.dispose()
   window.removeEventListener('blur',clearKeys)
   window.removeEventListener('keydown',key)
   window.removeEventListener('keyup',key)

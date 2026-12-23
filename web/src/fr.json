@@ -496,5 +496,18 @@
  "buildings restyled": "bâtiments ont changé de style",
  "More styles": "Plus de styles",
  "Fewer styles": "Moins de styles",
- "Unlock every architectural style in the building menu": "Débloquer tous les styles d’architecture dans le menu Bâtir"
+ "Unlock every architectural style in the building menu": "Débloquer tous les styles d’architecture dans le menu Bâtir",
+ "Fed by a spring": "Alimenté par une source",
+ "Fed by the canal": "Alimenté par le canal",
+ "Fed by the river": "Alimenté par la rivière",
+ "Fed by the lake": "Alimenté par le lac",
+ "locks": "écluses",
+ "lock": "écluse",
+ "Water cannot climb here": "L’eau ne peut pas monter ici : contourne la butte",
+ "Bend too tight": "Virage trop serré",
+ "Field in way": "Un champ gêne",
+ "Reach the far bank": "Va jusqu’à l’autre rive",
+ "{w} m wide": "{w} m de large",
+ "Water runs downhill. Locks step over the slopes.": "L’eau descend toujours. Les écluses franchissent les pentes.",
+ "Fields within 50 m yield a quarter more.": "Les champs à moins de 50 m donnent un quart de récolte en plus."
 }

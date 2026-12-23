@@ -25,7 +25,12 @@ export function cycleCorners(lot,cells){
 const boreGLSL=`
  uniform sampler2D boreCells,boreBoxes;
  uniform int bored;
+ uniform sampler2D dug;
+ uniform float digging;
  bool carved(vec2 p){
+  // Ditches and canals open the ground along their exact outline.
+  if(digging>0.&&texture2D(dug,p/145.+.5).r<.5)return true;
+  if(bored==0)return false;
   vec2 c=floor(p+72.5);
   if(c.x<0.||c.y<0.||c.x>144.||c.y>144.)return false;
   vec4 hit=floor(texelFetch(boreCells,ivec2(c),0)*255.+.5);
@@ -175,7 +180,9 @@ export function paving(camp,material,grid,scape,relief={},shades,river,lend){
  const cutCells=new Uint8Array(145*145*4),cutBoxes=new Float32Array(255*8),bored={value:0}
  const boreCells=new T.DataTexture(cutCells,145,145),boreBoxes=new T.DataTexture(cutBoxes,255,2,T.RGBAFormat,T.FloatType)
  boreCells.needsUpdate=boreBoxes.needsUpdate=true
- const cutUniforms={boreCells:{value:boreCells},boreBoxes:{value:boreBoxes},bored}
+ const solid=new T.DataTexture(new Uint8Array(4).fill(255),1,1);solid.needsUpdate=true
+ const dug={value:solid},digging={value:0}
+ const cutUniforms={boreCells:{value:boreCells},boreBoxes:{value:boreBoxes},bored,dug,digging}
  let cutDepth
  function carve(cuts){
   if(!cuts.length&&!bored.value)return
@@ -191,21 +198,29 @@ export function paving(camp,material,grid,scape,relief={},shades,river,lend){
   })
   bored.value=Math.min(255,cuts.length)
   boreCells.needsUpdate=boreBoxes.needsUpdate=true
+  sunlit()
+ }
+ function dig(texture){
+  dug.value=texture??solid;digging.value=texture?1:0
+  sunlit()
+ }
+ function sunlit(){
+  if(!cutDepth&&!bored.value&&!digging.value)return
   // The open part of a tunnel also lets the sun in.
   if(!cutDepth){
    cutDepth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.FrontSide})
    cutDepth.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,cutUniforms)
     shader.vertexShader='varying vec3 cutPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n cutPoint=position;')
-    shader.fragmentShader='varying vec3 cutPoint;\n'+boreGLSL+shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n if(bored>0&&carved(cutPoint.xz))discard;')
+    shader.fragmentShader='varying vec3 cutPoint;\n'+boreGLSL+shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n if((bored>0||digging>0.)&&carved(cutPoint.xz))discard;')
    }
   }
-  paint.onCarve?.(bored.value?cutDepth:null)
+  paint.onCarve?.(bored.value||digging.value?cutDepth:null)
  }
  const lamps=new Uint8Array(rows*256*2)
  const pools=new T.DataTexture(lamps,256,rows,T.RGFormat)
  pools.needsUpdate=true
- const paint={river,tones:surfaceUniforms(camp,scape),coast,near:scape.near,carve,cast:{value:new T.Vector3()},shore,wideShore:{value:shore},frost:{value:0},snow:{value:0},wet:{value:0},sheen:{value:0},night:{value:0},
+ const paint={river,tones:surfaceUniforms(camp,scape),coast,near:scape.near,carve,dig,seaColor:waterColor,cast:{value:new T.Vector3()},shore,wideShore:{value:shore},frost:{value:0},snow:{value:0},wet:{value:0},sheen:{value:0},night:{value:0},
   resetLights(){lamps.fill(0);pools.needsUpdate=true},
   lamp(i,x,z){lamps[2*i]=Math.round(128+240*x);lamps[2*i+1]=Math.round(128+240*z)}
  }
@@ -509,10 +524,10 @@ export function paving(camp,material,grid,scape,relief={},shades,river,lend){
     if(any(lessThan(abs(vec4(plot)-hoverLots),vec4(.25))))
       diffuseColor.rgb=mix(diffuseColor.rgb,hoverColor,.38+.52*smoothstep(.46,.49,edge));
   `)
-   .replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n if(bored>0&&carved(worldPoint.xz)||framed&&beyond(worldPoint.xz))discard;')
+   .replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n if((bored>0||digging>0.)&&carved(worldPoint.xz)||framed&&beyond(worldPoint.xz))discard;')
    .replace('#include <dithering_fragment>',glossOut)
  }
- return Object.assign(paint,{texture,hover,tint,cursor,repaint,home,clear,mark,density,dispose(){earth.dispose();paint.wire?.dispose();boreCells.dispose();boreBoxes.dispose();cutDepth?.dispose();pools.dispose();shore.dispose();texture.dispose();volume.dispose();links.dispose()}})
+ return Object.assign(paint,{texture,hover,tint,cursor,repaint,home,clear,mark,density,dispose(){earth.dispose();paint.wire?.dispose();solid.dispose();boreCells.dispose();boreBoxes.dispose();cutDepth?.dispose();pools.dispose();shore.dispose();texture.dispose();volume.dispose();links.dispose()}})
 }
 
 // Two RGBA texels describe the four shared corners of each plot.

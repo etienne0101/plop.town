@@ -669,6 +669,29 @@ function waterside(c,id,free){
   boat(c,2.8,6.4,0xf0dcb4,1.15)
  }
 }
+// A waterway cut through the picture: quays and a boat, or grassy verges.
+function waterway(c,id){
+ const half={ditch:.32,leat:.6,smallCanal:1.15,canal:1.6,grandCanal:2.1}[id],quay={smallCanal:.75,canal:.95,grandCanal:1.15}[id]??0,deep=quay?.55:.25
+ ground(c)
+ const y0=4-half,y1=4+half,stone=0xd9cdb6
+ if(quay){
+  tree(c,1.2,y0-quay-.55,.8);tree(c,4.2,y0-quay-.7,.85);tree(c,7,y0-quay-.55,.75)
+  c.flat(0,y0-quay,0,8,quay,0xc3b59c);c.flat(0,y0-.14,.02,8,.16,stone)
+ }else c.flat(0,y0-.55,0,8,.55,0x7f9a3f)
+ c.left(0,y0,8,-deep,deep,quay?0xa79a84:0x7a6243)
+ c.flat(0,y0,-deep,8,2*half,0x5fb0b5)
+ for(const [x,y,w] of [[.6,.3,1.7],[3.4,.62,1.4],[5.7,.25,1.6],[1.9,.8,1.3]])c.line([[x,y0+2*half*y,-deep],[x+w,y0+2*half*y,-deep]],0xd5f0ee,.9)
+ if(half>1)boat(c,3.4,4.1,id==='grandCanal'?0xb5523c:0xf0dcb4,id==='grandCanal'?1.05:.72)
+ if(quay){
+  c.flat(0,y1,0,8,quay,0xc3b59c);c.flat(0,y1-.02,.02,8,.16,stone)
+  for(const x of [1.5,5.9]){c.line([[x,y1+quay*.7,0],[x,y1+quay*.7,1.5]],0x3a3631,1.2);c.dot(x,y1+quay*.7,1.6,1.7,0xffdb8d)}
+  person(c,3.7,y1+quay*.55,0xb5523f)
+ }else{
+  c.flat(0,y1,0,8,.55,0x7f9a3f)
+  for(let k=0;k<13;k++)for(const y of [y0-.2,y1+.22]){const x=.3+k*.6+(y>4?.2:0);c.line([[x,y,0],[x+(k%3-1)*.12,y,.55+.3*((k*7)%3)]],k%3?0x7d9440:0xb7b25d,1.1)}
+  if(id==='ditch')for(const x of [1.1,3.1,5.1,6.9])for(const y of [y0-1.4,y1+1.5])bush(c,x,y,undefined,1.6)
+ }
+}
 function monument(c,id){
  if(id==='cathedral')return church(c,true)
  if(id==='plaza')return square(c)
@@ -774,6 +797,7 @@ function draw(c,id,o){
  case 'pasture':return pasture(c,o.herd)
  case 'woodDeck':case 'flowerDeck':return terrace(c,id,o.profile)
  case 'quay':case 'port':case 'marina':return waterside(c,id,o.k)
+ case 'ditch':case 'leat':case 'smallCanal':case 'canal':case 'grandCanal':return waterway(c,id)
  }
  if(roads.has(id))return id==='pedestrian'&&o.profile===3?stairs(c):street(c,id,o.profile)
  if(plots.has(id))return garden(c,id)
