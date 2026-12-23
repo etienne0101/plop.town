@@ -12,6 +12,7 @@ import {turret,bartizan} from './estates.js'
 import {clearance,shops,isResidence,shopFacade,prestigeFacade,manner} from './commerce.js'
 import * as T from 'three'
 import {dirs,N,X,Y} from './land.js'
+import {bilinear} from './mesh.js'
 import {buildings,roofPlan,roofCell,deck,terraces,stairwells} from './roof.js'
 import {styles,options,arcadeFamily} from './styles.js'
 import {lodgeKind,lodgeGable,atticLight} from './lodge.js'
@@ -85,6 +86,25 @@ export function sodRoof(code='',lead=0){
 
 // each(group,generate,positions,colors), when given, decides for every
 // connected building whether to generate it or to reuse a cached copy.
+// Split one face of a lot into facade modules of about one cell each.
+// Returns null for a face close to one cell, the usual case. Otherwise
+// each module gives its start and span in lot coordinates (-.5 to .5);
+// a half module takes the remainder and the middle whole module the door.
+export function facadeModules(corners,dx,dz){
+ if(!corners)return null
+ const end=k=>bilinear(corners,(dx+dz*k)/2,(dz-dx*k)/2)
+ const [p,q]=[end(-1),end(1)],length=Math.hypot(p[0]-q[0],p[1]-q[1])
+ if(!(length>=1.35))return null
+ const units=Math.max(1.5,Math.round(length*2)/2)
+ const whole=Math.floor(units),widths=[...Array(whole).fill(1),...(units>whole?[.5]:[])]
+ const door=Math.floor((whole-1)/2)
+ let from=-.5
+ return widths.map((w,k)=>{
+  const mod={from,span:w/units,half:w<1,door:k===door,first:k===0,last:k===widths.length-1}
+  from+=w/units
+  return mod
+ })
+}
 export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sample=null,bases=new Map(),urban=null){
  const {cells}=camp
  const design=designFor(camp)
@@ -291,6 +311,25 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
     const len=1+span(along)+span(-along)
     const streetFacing=isStreet(cells[near(d)]?.id)
     const corner=streetFacing?(isStreet(cells[near(along)]?.id)?1:isStreet(cells[near(-along)]?.id)?-1:0):0
+    // A long lot would stretch its facade in the shader. Draw the face as
+    // modules of real width instead, so openings and textures keep their
+    // size and spacing, with a half module where a whole one does not fit.
+    // Shops, venues, monuments, manors, forts, workshop designs and town frontages
+    // compose a whole face at once, so they keep a single module for now.
+    const composed=shop||venue||prestige||academic||manor||fort||style.custom||paris||flemish||corner
+    const place=put,face=Math.atan2(dx,dz)
+    for(const mod of (!composed&&facadeModules(grid?.lots[i]?.corners,dx,dz))||[null]){
+    const put=!mod?place:(shape,px,py,pz,w,t,depth,color,angle,roll)=>{
+     const a=(px-x)*dz-(pz-z)*dx,out=(px-x)*dx+(pz-z)*dz
+     // Corner posts, quoins and angled corner pieces stay at the two ends.
+     if(Math.abs(a)>.4&&(w<.15||angle!==face)&&(a<0?!mod.first:!mod.last))return
+     const b=mod.from+(a+.5)*mod.span
+     // Openings keep their real width in a half module too.
+     const scale=mod.span*(mod.half&&w<.5?2:1)
+     place(shape,x+dx*out+b*dz,py,z+dz*out-b*dx,angle===face?w*scale:w,t,depth,color,angle,roll)
+    }
+    const at=(shape,a,y,w,t,depth,color,out)=>put(shape,x+dx*out+a*dz,y,z+dz*out-a*dx,w,t,depth,color,face)
+    const doorHere=!mod||mod.door,half=!!mod?.half
     for(let j=0;j<h;j++){
      if(j<cut*2||same(near(d),j+1)||access&&j===h-1&&d===dirs[side])continue
      const y=base+j*.5+(j?lift:0)
@@ -493,7 +532,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
        for(let k=0;k<5;k++)beam(sign*.464,k*.09,k%2?.072:.106,.079,edge)
       }
      }
-     const door=d===doorSide&&!j&&!lower&&porch==null
+     const door=d===doorSide&&doorHere&&!j&&!lower&&porch==null
      if(style.id==='savanna'&&id==='home'){
       if(!j&&porch==null){
        for(const s of [-1,1])detail(s*.415,ground.low-y,.046,y-ground.low+.48,.048,trim,.665)
@@ -507,7 +546,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
       }
       continue
      }
-     const bays=door?[0]:tin&&profileSeed%2===0?[0]:castle?[-.22,.22]:academic||manor||len>=4&&seed>.63?[-.31,0,.31]:[-.224,.224]
+     const bays=door||half?[0]:tin&&profileSeed%2===0?[0]:castle?[-.22,.22]:academic||manor||len>=4&&seed>.63?[-.31,0,.31]:[-.224,.224]
      const w=west&&bays.length<3?.31:tin&&bays.length===1?.46:castle?.092:bays.length===3?.142:works?.232:.161+.023*seed+.009*variant
      for(const a of bays){
       if(family==='maghreb'&&(id==='home'||academic||manor)){
@@ -567,6 +606,7 @@ export function architecture(camp,height,put,box,grid,setLot=()=>{},each=null,sa
       if(!breton||!roofEnds.some(t=>t[1][0]===x+dx*.5&&t[1][2]===z+dz*.5))detail(0,.49,1.042,.047,.115,sod?0x4e3d30:tiles)
       if(kind==='quebec')detail(0,.47,1.04,.035,.17,tiles)
      }
+    }
     }
    }
    if(noble&&!tower&&porch==null)for(const u of [-1,1])for(const v of [-1,1]){

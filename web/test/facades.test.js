@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {C,ids} from '../src/land.js'
-import {architecture,facadePaint,facadePaints} from '../src/architecture.js'
+import {architecture,facadePaint,facadePaints,facadeModules} from '../src/architecture.js'
 
 const rgb=hex=>[(hex>>16&255)/255,(hex>>8&255)/255,(hex&255)/255]
 
@@ -30,4 +30,21 @@ test('Greek shutters stay mostly blue',()=>{
 
 test('styles without a facade palette keep their own finish',()=>{
  assert.equal(facadePaint('tuscan',3),undefined)
+})
+
+test('long faces repeat facade modules instead of stretching one',()=>{
+ const quad=w=>[{x:-w/2,z:-.5},{x:w/2,z:-.5},{x:w/2,z:.5},{x:-w/2,z:.5}]
+ // A face along x belongs to the north and south sides.
+ assert.equal(facadeModules(quad(1.2),0,1),null)
+ assert.equal(facadeModules(quad(2),1,0),null)
+ const two=facadeModules(quad(2),0,1)
+ assert.deepEqual(two.map(m=>m.span),[.5,.5])
+ assert.equal(two.filter(m=>m.door).length,1)
+ const mixed=facadeModules(quad(1.6),0,-1)
+ assert.deepEqual(mixed.map(m=>m.half),[false,true])
+ assert.ok(Math.abs(mixed[0].span*1.6-1.07)<.01&&Math.abs(mixed[1].span*1.6-.53)<.01)
+ const wide=facadeModules(quad(3.1),0,1)
+ assert.equal(wide.length,3)
+ assert.ok(Math.abs(wide.reduce((s,m)=>s+m.span,0)-1)<1e-9)
+ assert.ok(wide[0].first&&wide.at(-1).last&&wide[1].door)
 })
