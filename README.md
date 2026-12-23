@@ -41,6 +41,7 @@ You can start with a photo you took, a sketch, a bug report or a few lines of co
 ## What can I build?
 
 - **On a real map** Choose a stretch of the Loire, a bend in the St Lawrence or a place you know. Shape your streets around slopes and riverbanks.
+- **Along the water** Dig a ditch between two fields or a canal lined with quays. Water runs downhill, locks climb the slopes and streets cross on stone bridges.
 - **On generated terrain** Start with a bay, a plain or rolling hills. Try a different regional style without signing up.
 - **In the workshop** Sketch a courtyard, compare rooflines or place a cathedral without changing your saved game.
 

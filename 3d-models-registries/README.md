@@ -44,7 +44,8 @@ Open a drawing for the full fiche: street, yard, roofs, section, details, a hous
 ## How it works
 
 - `architecture/styles/<id>/style.json` is written by people. Everything else in the folder is generated.
-- `scripts/build.mjs` checks the data, compiles `web/src/registry.js`, then redraws only the styles that changed. A full rebuild takes a few seconds and needs no dependency.
+- `scripts/build.mjs` checks the data, compiles `web/src/registry.js` and `web/src/houseStyles.js`, then redraws only the styles that changed. A full rebuild takes a few seconds and needs no dependency.
+- The game builds its houses from the same plates: `web/src/houseModel.js` draws them on paper and `web/src/houseMesh.js` turns the very same lines into 3D.
 - `web/test/registry.test.js` fails when the game and the registry disagree.
 
 ```bash

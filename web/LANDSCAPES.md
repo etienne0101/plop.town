@@ -10,6 +10,22 @@ In Weather, enable fog independently of precipitation. On phones open the overfl
 
 [Escarpments](src/escarpment.js) shape a copy of the elevation field on steep, unbuildable inland slopes. Ledges vary with the local slope and folded bedding. Rock shading follows the terrain across plot boundaries. Surveyed ice and high concave snowfields can produce ice tongues. The model is illustrative. It preserves the survey, buildable mask, neighbouring foundation samples and shoreline. These effects reuse the existing terrain triangles.
 
+## Rivers
+
+The survey keeps a 145 × 145 mask of wet cells. That mask decides where one may build and never changes. [True banks](src/shores.js) draw the same water from the polygons and centrelines of the map tiles, four samples to a cell, stored in `field.shores` as twentieths of a cell. Towns founded before this receive their outline on the next online visit. Without it, on generated land or offline, the mask is smoothed into rounded bends.
+
+[Riverbeds](src/rivers.js) give the surface its height. Elevation data is noisy over water, so the level is fitted along each course: it only falls, lies level from bank to bank, stays flat on lakes and the sea and drops through visible rapids where the land does. The ground is carved to meet it with a low bank. [Currents](src/currents.js) then draw streaks that follow the flow, faster in the middle and white on steep reaches. They live in the animated layer, stop with reduced motion and never redraw the town.
+
+Checked on tiles of the Seine at Les Andelys, the Loire, the Rhône, the Ardèche, the Arve, the Dordogne, a Norwegian fjord, the Kamo in Kyoto, the Mekong, the Nile, the Merced, Amsterdam and Cassis. The shape of the banks comes from OpenStreetMap through MapTiler. Colours, depth, speed and rapids are artistic interpretation.
+
+## Canals
+
+[Waterways](src/waterways.js) hold the rules and [canals](src/canals.js) the picture. Five sizes go from an irrigation ditch 2 m wide to a navigable canal 23 m wide. One rule explains them all: water only runs down. A canal takes the level of the river, lake or canal it touches. Out of reach of any water, a spring feeds its upper end. It follows the ground, cuts into rises, and is refused with a reason where the cutting would be too deep.
+
+Ditches slope with the land. Navigable canals stay level between locks. Streets of the free plan cross both on a bridge, high enough for a boat on navigable ones, and may not stop over the water. Fields within 50 m of any waterway yield a quarter more.
+
+Quays use local materials: brick around the North Sea, stone elsewhere. Lamps, bollards, benches, ladders, plane trees and moored barges stand on them. Verges carry tussocks, reeds and flowers from the biome. Moored boats, moving boats and tussocks are capped for a whole town. A town keeps `canals={"1":{k:"canal",p:[x,z,...]}}`, a list replaced at each edit because its lookup tables live as long as it does.
+
 ## Animation
 
 - Horizon view preserves target and direction. [Auroras](src/sky.js) belong only on visible sky. Clouds move in world space. Lightning favours visible high points.

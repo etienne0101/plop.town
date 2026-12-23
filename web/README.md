@@ -28,7 +28,7 @@ If MapTiler rejects a key, reaches a quota or cannot load the initial style, gen
 | Ctrl/Cmd + Z, Ctrl/Cmd + Shift + Z | Undo or redo the last gesture including cost |
 | Arrow keys, A/D, +/− | Move, rotate and zoom |
 | 1 to 5 | Buildings, streets, shops, gardens and monuments |
-| 6 to 8 | Agriculture, services and production |
+| 6 to 9 | Agriculture, services, production and canals |
 | X, C, Q, T | Toggle point-to-point drawing, recenter, next district, town |
 | P, F | Pause movement or display traffic |
 | Walk button, or a street in navigation mode | Stroll behind the sedan chair. Arrows, WASD or ZQSD walk and turn, P throws petals, M lets the queen step down and walk in her heels, or climb back |
@@ -61,6 +61,8 @@ The workshop is a separate model. Select a plan and style, add or remove floors,
 A town can mix several styles. Pick a building, then choose one of the local styles under **Architecture**. The first one follows the town. **Style by area** gives a style to existing buildings: circle them with a glowing outline, choose a style, then apply. Undo takes it back in one step. Enable **Unlock every architectural style in the building menu** in Settings to reach the other regions.
 
 Use **Gardens** for decks and natural spaces. **Agriculture** groups kitchen gardens, pastures and vines. Grapes count toward the food harvest. The existing climate map and treeline give a broad planting range. Parish churches and abbeys use a country-level architectural default. Unmapped sites and the settings override keep these choices open. The roof forms and market stalls are original interpretations of the existing regional palettes, with no new external assets.
+
+Under **Canals**, draw an irrigation ditch, a small irrigation canal or one of three navigable canals. Start from a river, a lake or another canal to draw its water, or anywhere else to open a spring. The preview names the source and counts the locks. Right-click or use the eraser to fill a canal in. See [how water works](LANDSCAPES.md#canals).
 
 Click for one footprint or drag a row, road or wall. Return to the start to form a courtyard. Trace back to shorten a stroke before release. Red marks blocked sections and gold shows an alternative. Hold Alt/Option to bypass alignment. Choose terraced or detached buildings per type. Redraw a section of a free street between two points on it to change its course. Use X for point-to-point input, then click the last point again or press Enter to finish. In this mode arrows move the cursor, Insert adds a point and Backspace removes one. Escape cancels. Select **Night** in Weather to follow evening visitors. A question mark above a guarded business explains how to shelter its entrance. The lane needs four consecutive street tiles with buildings on both sides and the business closing the end.
 
