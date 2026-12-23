@@ -1,27 +1,32 @@
 import * as T from 'three'
+import {waters} from './weathered.js'
 
 // Keep terrain vertices shared. Only the index buffer and bounds vary
 // between tiles. Ray tests then touch just the tiles under the pointer.
-export function tilesFor(grid,geometry,material){
+export function tilesFor(grid,geometry,material,banks){
  const tiles=new Map(),vertices=geometry.attributes.position
  const point=new T.Vector3()
  for(const lot of grid.lots){
   if(lot.i>=grid.base)break
   const key=Math.floor(lot.x/12)+100*Math.floor(lot.z/12)
-  if(!tiles.has(key))tiles.set(key,{indices:[],lots:[],bounds:new T.Box3()})
+  if(!tiles.has(key))tiles.set(key,{indices:[],lots:[],faces:[],bounds:new T.Box3()})
   const tile=tiles.get(key)
   tile.lots.push(lot)
   for(let j=0;j<5;j++)tile.bounds.expandByPoint(point.fromBufferAttribute(vertices,lot.i*5+j))
-  for(let j=0;j<12;j++)tile.indices.push(geometry.index.array[lot.i*12+j])
+  // Lots on a bank bring their own, finer faces.
+  const fine=banks?.get(lot.i)
+  if(fine)for(const v of fine){tile.indices.push(v);tile.bounds.expandByPoint(point.fromBufferAttribute(vertices,v))}
+  else for(let j=0;j<12;j++)tile.indices.push(geometry.index.array[lot.i*12+j])
+  for(let j=(fine?.length??12)/3;j>0;j--)tile.faces.push(lot.i)
  }
- return [...tiles.values()].map(({indices,lots,bounds})=>{
+ return [...tiles.values()].map(({indices,lots,bounds,faces})=>{
   const geo=new T.BufferGeometry()
   geo.attributes={...geometry.attributes}
   geo.setIndex(indices);geo.boundingBox=bounds
   geo.boundingSphere=bounds.getBoundingSphere(new T.Sphere())
   const ground=new T.Mesh(geo,material)
   ground.receiveShadow=true
-  ground.userData.lots=lots
+  ground.userData.lots=lots;ground.userData.faces=Uint16Array.from(faces)
   return ground
  })
 }
@@ -53,7 +58,7 @@ const linear=new Map(),swatch=new T.Color()
 function rgb(color){
  if(typeof color!=='number'){swatch.set(color);return [swatch.r,swatch.g,swatch.b]}
  let c=linear.get(color)
- if(!c){swatch.set(color);c=[swatch.r,swatch.g,swatch.b];if(linear.size>=4096)linear.clear();linear.set(color,c)}
+ if(!c){swatch.set(color);c=[swatch.r,swatch.g+(color>0xffffff?8:0),swatch.b+(waters.has(color)?8:0)];if(linear.size>=4096)linear.clear();linear.set(color,c)}
  return c
 }
 const same=(a,b)=>{
@@ -107,7 +112,7 @@ export function batches(shapes,material,depth,grid){
  function add(shape,x,y,z,w,h,d,color,angle,roll,lot,detail){
   const l=lot>=0?grid.lots[lot]:undefined,u=l?.x??x,v=l?.z??z
   const small=lot>=0&&(shape===0||shape===9||shape===15),span=small?5:12
-  const key=((((Math.floor(u/span)+512)*1024+Math.floor(v/span)+512)*32+shape)*8+(detailCodes.get(detail)??7))*2+small
+  const key=((((Math.floor(u/span)+512)*1024+Math.floor(v/span)+512)*128+shape)*8+(detailCodes.get(detail)??7))*2+small
   const g=entry(current,key,shape,detail)
   // Matrix of translation * rotation (Euler XYZ, x = 0) * scale.
   const ca=Math.cos(angle||0),sa=Math.sin(angle||0),cr=Math.cos(roll||0),sr=Math.sin(roll||0)

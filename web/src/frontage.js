@@ -102,10 +102,10 @@ function ccw(q){
 }
 // Equal widths with a gentle rhythm, never under .55 at the front nor
 // under .45 at the back.
-function widths(backAt,from,to,joints=[]){
+function widths(backAt,from,to,joints=[],unit=.98){
  const L=to-from
  if(L<.55)return []
- let n=Math.max(1,Math.round(L/.98))
+ let n=Math.max(1,Math.round(L/unit))
  const fits=k=>{
   let narrow=0
   for(let i=0;i<k;i++){
@@ -119,7 +119,7 @@ function widths(backAt,from,to,joints=[]){
  for(let i=1;i<n;i++){
   // Party walls meet the kerb where the street lots meet, when close.
   let s=from+L*i/n+Math.sin(i*2.1)*Math.min(.05,L/n*.06)
-  const j=joints.find(j=>Math.abs(j-s)<Math.min(.22,L/n*.3))
+  const j=joints.find(j=>Math.abs(j-s)<Math.min(.22,L/n*.3)*(unit<.9?.3:1))
   if(j!=null)s=j
   cuts.push(s)
  }
@@ -129,7 +129,7 @@ function widths(backAt,from,to,joints=[]){
 
 // ok(q) tells whether a footprint is buildable. Returns quads, or nothing
 // when the stroke is not along a street.
-export function frontRow(space,raw,{ok,opposite=false,isolated=false,tap=false,depth=houseDepth,setback=0}){
+export function frontRow(space,raw,{ok,opposite=false,isolated=false,tap=false,depth=houseDepth,width=1,setback=0}){
  const reach=1.9
  const start=nearestStreet(space,raw[0],reach)
  if(!start)return
@@ -183,7 +183,7 @@ export function frontRow(space,raw,{ok,opposite=false,isolated=false,tap=false,d
   // Usable depth at each sample: shrink before an obstacle, keep a small
   // lane behind the bay when another row's back is close.
   const deep=pts.map((f,i)=>{
-   for(const d of [depth,.76,.64,.54]){
+   for(const d of depth>1?[depth,1.3,1.1,.88,.76,.64,.54]:[depth,.76,.64,.54]){
     if(ok(strip(move(f,ns[i],setback),t(i),ns[i],d)))return d===depth?d:Math.max(.5,d-.06)
    }
    return 0
@@ -224,9 +224,9 @@ export function frontRow(space,raw,{ok,opposite=false,isolated=false,tap=false,d
    const hit=intervals.find(([a,b])=>s>=a-.2&&s<=b+.2)
    if(!hit)return {quads:[],bad:[strip(at(s).p,0,0,.5)],side}
    let [a,b]=hit
-   if(b-a>1.5){
+   if(b-a>1.5*Math.min(1,width)){
     // Join a neighbour within four metres, otherwise centre on the tap.
-    const w=.96
+    const w=.96*Math.min(1,width)
     if(s-a<.33+w/2)b=a+w
     else if(b-s<.33+w/2)a=b-w
     else{a=s-w/2;b=s+w/2}
@@ -249,7 +249,7 @@ export function frontRow(space,raw,{ok,opposite=false,isolated=false,tap=false,d
     continue
    }
    const backAt=s=>{const o=at(s);return move(o.p,o.n,o.d)}
-   const cuts=tap&&b-a>=.48?[a,b]:widths(backAt,a,b,joints)
+   const cuts=tap&&b-a>=.48?[a,b]:widths(backAt,a,b,joints,.98*Math.min(1,width))
    if(!cuts.length){if(chosen.length===1&&runCount===1)bad.push(strip(at((a+b)/2).p,0,0,.4));continue}
    // Each cut has one depth, the smaller of the two bays it separates.
    const bayDepth=[]

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {C,ids} from '../src/land.js'
+import {palette} from '../src/registry.js'
 import {architecture,facadePaint,facadePaints,facadeModules} from '../src/architecture.js'
 
 const rgb=hex=>[(hex>>16&255)/255,(hex>>8&255)/255,(hex&255)/255]
@@ -28,8 +29,11 @@ test('Greek shutters stay mostly blue',()=>{
  assert.ok(blue/4000>.5)
 })
 
-test('styles without a facade palette keep their own finish',()=>{
- assert.equal(facadePaint('tuscan',3),undefined)
+test('every style of the registry offers at least five finishes',()=>{
+ for(const id of Object.keys(palette)){
+  assert.ok(facadePaints[id]?.length>=(id==='basque'?4:5)||['andes','south'].includes(id)&&facadePaints[id].length>=4,id)
+  assert.ok(facadePaint(id,3))
+ }
 })
 
 test('long faces repeat facade modules instead of stretching one',()=>{

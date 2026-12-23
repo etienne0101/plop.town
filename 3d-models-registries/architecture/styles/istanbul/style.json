@@ -1,0 +1,29 @@
+{
+ "id": "istanbul",
+ "name": {"en":"Ottoman timber house","fr":"Maison ottomane en bois"},
+ "title": "Ottoman timber house",
+ "text": "Dark or pastel wooden boards, projecting upper rooms on curved brackets, rows of tall narrow windows with lattice, and wide eaves over steep cobbled lanes.",
+ "references": {"commons":["Wooden houses in Istanbul","Yalı"],"wikipedia":"Yalı"},
+ "where": {"regions":[],"countries":[],"cities":[{"name":"Istanbul","lon":28.97,"lat":41.02,"km":45},{"name":"Bursa","lon":29.06,"lat":40.19,"km":18},{"name":"Safranbolu","lon":32.69,"lat":41.25,"km":12}]},
+ "alternatives": ["greek","east"],
+ "like": "east",
+ "since": 2,
+ "build": {"wall":"#7a4c36","roof":"#a8553a","trim":"#4a2f22","rise":0.3,"kind":"board","gable":false,"terraced":true,"cover":"pantile","details":["boards","cumba","lattice","brackets","lace"]},
+ "variants": [
+  {"wall":"#81553e","trim":"#52372a","roof":"#a8553a","door":"#4d3427","storeys":3,"bays":3,"form":"hip","window":"tall","doorway":"double","steps":"step","ground":"door"},
+  {"wall":"#cbb691","trim":"#6d4e3a","roof":"#ac5d41","door":"#5d3f2c","storeys":3,"bays":4,"form":"eaves","window":"sash","doorway":"panel","steps":"none","ground":"shop"},
+  {"wall":"#a6584e","trim":"#e0d3c0","roof":"#9f4e36","door":"#e6dcc9","storeys":3,"bays":3,"form":"hip","window":"tall","doorway":"double","steps":"step","ground":"door"},
+  {"wall":"#92988c","trim":"#e0d8c8","roof":"#ae6147","door":"#3a4641","storeys":3,"bays":4,"form":"eaves","window":"sash","doorway":"panel","steps":"none","ground":"shop"},
+  {"wall":"#d8aa80","trim":"#61412f","roof":"#a6573c","door":"#344c3e","storeys":3,"bays":3,"form":"hip","window":"tall","doorway":"double","steps":"step","ground":"door"}
+ ],
+ "paints": [
+  ["#7a4c36","#4a2f22","#a8553a"],
+  ["#d9c9a0","#6b4a35","#ad5f42"],
+  ["#a9504a","#f4ead6","#9c4c34"],
+  ["#8fa39a","#f4efe0","#b0644a"],
+  ["#e9b98a","#5c3b28","#a5573c"]
+ ],
+ "doors": ["#4a2f22","#5c3b28","#35433f"],
+ "traits": {"oriel":0.85,"lattice":true,"eave":"lace","box":[0.3,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Yalı","width":15,"depth":11,"storeys":2,"form":"hip","features":["cumba","boards","garden"]}
+}

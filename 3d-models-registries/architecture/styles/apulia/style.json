@@ -1,0 +1,27 @@
+{
+ "id": "apulia",
+ "name": {"en":"Apulian limewash","fr":"Chaux des Pouilles"},
+ "title": "Apulian lime and trulli",
+ "text": "Thick limewashed walls, flat or vaulted roofs used as terraces, outside stairs, and the conical dry-stone roofs of the Itria valley.",
+ "references": {"commons":["Trulli in Alberobello","Trulli"],"wikipedia":"Trullo"},
+ "where": {"regions":["IT-LE","IT-BR","IT-FG","IT-BA","IT-BT","IT-TA"],"countries":[],"cities":[]},
+ "alternatives": [],
+ "build": {"wall":"#fff3d8","roof":"#d6ba8a","trim":"#416779","rise":0.16,"kind":"lime","gable":false,"terraced":false,"cover":"terrace","details":["whitewash","parapet","balcony","vine"]},
+ "variants": [
+  {"wall":"#fef1d6","trim":"#426675","roof":"#d5b98a","door":"#446573","storeys":2,"bays":2,"form":"flat","window":"casement","doorway":"arched","steps":"side","ground":"door"},
+  {"wall":"#fef5e3","trim":"#41736b","roof":"#d0b589","door":"#427467","storeys":2,"bays":2,"form":"flat","window":"casement","doorway":"glass","steps":"step","ground":"arcade"},
+  {"wall":"#f9eaca","trim":"#544940","roof":"#ceb081","door":"#594133","storeys":3,"bays":2,"form":"eaves","window":"casement","doorway":"arched","steps":"side","ground":"shop"},
+  {"wall":"#fdf0d8","trim":"#366181","roof":"#d6bc90","door":"#355e81","storeys":2,"bays":2,"form":"flat","window":"casement","doorway":"glass","steps":"step","ground":"door"},
+  {"wall":"#f7e5bf","trim":"#4d706c","roof":"#d1b486","door":"#714d3d","storeys":2,"bays":2,"form":"flat","window":"casement","doorway":"arched","steps":"side","ground":"arcade"}
+ ],
+ "paints": [
+  ["#fff3d8","#416779","#d6ba8a"],
+  ["#fffaf0","#3f7a6a","#cdb489"],
+  ["#f6e6c2","#5c3b28","#c9ab7a"],
+  ["#fdf1dc","#2f5f8a","#d9c096"],
+  ["#f3dcae","#51756b","#d0b283"]
+ ],
+ "doors": ["#416779","#3f7a6a"],
+ "traits": {"lintel":"#e5d6b2","balcony":{"share":0.35,"code":"RAILING","color":"#27292c"},"vine":[0.3,["#c22f80","#a8347e","#d8486a"]],"box":[0.3,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Trullo","width":12,"depth":8,"storeys":1,"form":"cone","features":["annex","vine"]}
+}

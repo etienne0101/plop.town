@@ -1,0 +1,6 @@
+{"type":"FeatureCollection","features":[
+{"type":"Feature","properties":{"style":"edinburgh","code":"GB-EDH","name":"City of Edinburgh","nom":"Ville d'Édimbourg","fill":"#b5a68a","fill-opacity":0.6,"stroke":"#3f4a4f","stroke-width":1},"geometry":{"type":"MultiPolygon","coordinates":[[[[-3.45,56],[-3.4,55.82],[-3.09,55.89],[-3.08,55.95],[-3.12,55.97],[-3.45,56]]]]}},
+{"type":"Feature","properties":{"style":"edinburgh","code":"GB-ABE","name":"Aberdeen City","nom":"Aberdeen City","fill":"#b5a68a","fill-opacity":0.6,"stroke":"#3f4a4f","stroke-width":1},"geometry":{"type":"MultiPolygon","coordinates":[[[[-2.04,57.23],[-2.28,57.23],[-2.27,57.15],[-2.35,57.1],[-2.06,57.1],[-2.04,57.23]]]]}},
+{"type":"Feature","properties":{"style":"edinburgh","code":"GB-DND","name":"Dundee City","nom":"Dundee City","fill":"#b5a68a","fill-opacity":0.6,"stroke":"#3f4a4f","stroke-width":1},"geometry":{"type":"MultiPolygon","coordinates":[[[[-2.82,56.47],[-2.88,56.52],[-3.08,56.48],[-3.06,56.45],[-2.82,56.47]]]]}},
+{"type":"Feature","properties":{"style":"edinburgh","code":"GB-GLG","name":"Glasgow City","nom":"Glasgow City","fill":"#b5a68a","fill-opacity":0.6,"stroke":"#3f4a4f","stroke-width":1},"geometry":{"type":"MultiPolygon","coordinates":[[[[-4.35,55.79],[-4.23,55.78],[-4.07,55.86],[-4.35,55.91],[-4.35,55.79]]]]}}
+]}

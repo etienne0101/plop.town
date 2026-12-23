@@ -18,6 +18,10 @@ Choose a place on Earth and build at your own pace. Follow a river with a windin
 
 These towns were built by a player. The landscape comes from map data, while the streets and buildings reflect the player's choices.
 
+![The coast near Cassis as a square model: hills, calanque and sea, cut to show the rock below](screenshots/web/cassis-model.webp)
+
+*The land you choose stands on the table like a model, with its real relief, local trees and a cut through the rock and the sea. Map data © MapTiler and OpenStreetMap contributors.*
+
 ## Contribute a local detail
 
 AI makes it easier than ever to build a game and put it up for sale. I’d rather see what happens if a bunch of us put that effort into one game we can all play for free.
@@ -26,9 +30,18 @@ I know what a street in my neighbourhood looks like after it rains. You might kn
 
 You can start with a photo you took, a sketch, a bug report or a few lines of code. Tell us where the detail belongs and what a player would notice.
 
+## Catalogue of styles
+
+| Porto | Montréal | Gdańsk |
+| --- | --- | --- |
+| [![Five narrow tiled houses](3d-models-registries/architecture/styles/porto/front.svg)](3d-models-registries/architecture/styles/porto/README.md) | [![Five brick plexes with outside stairs](3d-models-registries/architecture/styles/montreal/front.svg)](3d-models-registries/architecture/styles/montreal/README.md) | [![Five gabled merchant houses](3d-models-registries/architecture/styles/gdansk/front.svg)](3d-models-registries/architecture/styles/gdansk/README.md) |
+
+68 regional styles, each with its street and yard fronts, roofs, sections, five variants, a PDF plate and a map. Browse [the catalogue](3d-models-registries/README.md) or [the wiki, region by region](3d-models-registries/architecture.md). The same data draws the game, so correcting a style there corrects it for every player.
+
 ## What can I build?
 
 - **On a real map** Choose a stretch of the Loire, a bend in the St Lawrence or a place you know. Shape your streets around slopes and riverbanks.
+- **Along the water** Dig a ditch between two fields or a canal lined with quays. Water runs downhill, locks climb the slopes and streets cross on stone bridges.
 - **On generated terrain** Start with a bay, a plain or rolling hills. Try a different regional style without signing up.
 - **In the workshop** Sketch a courtyard, compare rooflines or place a cathedral without changing your saved game.
 

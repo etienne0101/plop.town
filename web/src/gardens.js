@@ -1,4 +1,7 @@
+import {weatheredGLSL,weatherUniforms,glossOut} from './weathered.js'
 import {drawTree,species} from './biomes.js'
+import {crops} from './fields.js'
+import {BLOOMS,GRASS,CLUMP} from './foliage.js'
 import * as T from 'three'
 import {tier} from './zones.js'
 
@@ -58,11 +61,20 @@ export function landscapeField(zone,design){
  return field
 }
 
+function seasonal(pool,t){
+ const keys=Object.keys(pool).filter(k=>k!=='plough'),sum=keys.reduce((n,k)=>n+pool[k],0)
+ t*=sum
+ return keys.find(k=>(t-=pool[k])<0)??keys[0]
+}
+
 export function garden(zone,grid,height,put,terrain){
  const {width:w,depth:d,kind,lots}=zone,span=Math.min(w,d),rank=tier(lots.length)
  const wild=kind==='wild',formal=kind==='formal'
  const design=wild&&terrain?.scape?wildDesign(zone,terrain.scape,terrain.code):null
  const progress=zone.done/zone.days,field=landscapeField(zone,design)
+ // A field grows what the region grows. Neighbouring fields may differ.
+ const farm=kind==='crops'?terrain?.scape?.farm:null
+ const sown=kind==='crops'?crops[seasonal(farm?.pool??{wheat:1},rand(lots[0]+w*31+d*7))]:null
  const stones=design?.palette??stone.earth
  function at(x,z){
   const col=Math.min(w-1,Math.floor(x)),row=Math.min(d-1,Math.floor(z))
@@ -81,11 +93,11 @@ export function garden(zone,grid,height,put,terrain){
   const color=new T.Color(),accent=new T.Color()
   for(let j=0;j<=nz;j++)for(let k=0;k<=nx;k++){
    const x=k/density,z=j/density,p=at(x,z),id=j*(nx+1)+k
-   color.set(wild?(design?.soil??0xa9b471):formal?0x859f5c:0x976c47)
-   color.lerp(accent.set(wild?(design?.shade??0x587c48):formal?0x527641:0x795938),clamp(p.canopy*.85))
+   color.set(wild?(design?.soil??0xa9b471):formal?0x859f5c:sown?sown.ground:0x976c47)
+   color.lerp(accent.set(wild?(design?.shade??0x587c48):formal?0x527641:0x795938),clamp(p.canopy*(sown?.28:.85)))
    // Interpolate distances, not the final colour. Even a narrow path
    // gets a crisp contour without tessellating the entire garden.
-   distances.push(Math.min(3,p.shore)+(1-p.stage)*4,Math.min(3,p.lane)+(1-p.stage)*2)
+   distances.push(Math.min(3,p.shore)+(1-p.stage)*4,sown?3:Math.min(3,p.lane)+(1-p.stage)*2)
    if(!wild)color.lerp(accent.set(0xbcaa78),.32*(1-blend(p.edge/.26)))
    else if(p.shore>0)color.lerp(accent.set(0xc2ac78),.68*(1-blend(p.shore/.34)))
    if(formal&&rank&&p.r<span*.128+.175)color.set(0xd5be8a)
@@ -120,11 +132,6 @@ export function garden(zone,grid,height,put,terrain){
    crowns.get(key).push({x:p.x,z:p.z,radius})
    const emit=terrain.tree??((...a)=>{if(a[10]!=='far')put(...a.slice(0,10))})
    drawTree(emit,id,p.x,p.y,p.z,scale,seed)
-   if(sp.form==='round'||sp.form==='oval')for(let k=0;k<3;k++){
-    const a=seed*tau+k*2.094
-    emit(5,p.x+Math.cos(a)*scale*.26,p.y+scale*(.35+.09*k),p.z+Math.sin(a)*scale*.26,
-     .5*scale,.45*scale,.45*scale,sp.leaf[k%2],a,.12,'near')
-   }
    return
   }
   put(0,p.x,p.y-.035,p.z,.052*s,.52*s,.05*s,0x64432b)
@@ -185,7 +192,7 @@ export function garden(zone,grid,height,put,terrain){
   }
  }
  function flowers(p,n){
-  for(let j=0;j<3;j++)put(5,p.x+.057*Math.cos(2*j+n),p.y,p.z+.057*Math.sin(2*j+n),.056,.092,.056,[0xe8bb4c,0xfcf1cb,0xc37787,0x9179b5][n%4])
+  for(let j=0;j<2;j++)put(BLOOMS,p.x+.07*Math.cos(3.1*j+n),p.y-.01,p.z+.07*Math.sin(3.1*j+n),.21,.15+.03*j,.21,[0xf6d98a,0xfcf4e2,0xf0b9c2,0xd3c0ea][n%4],n+j)
  }
  for(let j=0;j<d;j++)for(let i=0;i<w;i++){
   const seed=lots[j*w+i]
@@ -193,6 +200,29 @@ export function garden(zone,grid,height,put,terrain){
   if(p.stage<.4){
    put(0,p.x,p.y,p.z,.04,.21,.04,0x835033)
    put(0,p.x,p.y+.175,p.z,.112,.051,.05,0xf3cd82,yaw)
+   continue
+  }
+  if(sown){
+   const emit=terrain?.tree??((...a)=>put(...a.slice(0,10))),{du,dv}=sown
+   const rows=Math.round(1/dv),steps=Math.round(1/du)
+   for(let a=0;a<rows;a++)for(let b=0;b<steps;b++){
+    const g=rand(seed*17+a*41+b),t=at(i+(a+.5)/rows,j+(b+.5+.3*(g-.5))/steps)
+    if(t.stage<.35)continue
+    const margin=t.edge<.16
+    if(margin&&g>.45)continue
+    emit(margin?g<.16?BLOOMS:GRASS:sown.shape,t.x,t.y-.006,t.z,margin?.24:sown.w*(.92+.2*g),(margin?.12:sown.h*(.88+.26*rand(seed+b*13+a)))*(.4+.6*t.stage),margin?.24:sown.w*(.92+.2*g),
+     margin?g<.16?0xf4f0e4:0x93a552:sown.tint?sown.tint[Math.floor(g*3)]:0xfff8ea,yaw+g*.7,0,'near')
+   }
+   // The hedge of the lane follows the long side of a field worth sheltering.
+   if(farm?.hedge&&lots.length>=6&&(w>=d?j===0:i===0)){
+    const n=farm.spacing<1?2:1
+    for(let k=0;k<n;k++){
+     const g=rand(seed*7+k)
+     if(n===1&&(i+j)%2||g<.08)continue
+     const t=w>=d?at(i+(k+.5)/n,.09):at(.09,j+(k+.5)/n),sp=species[farm.hedge]
+     if(t.stage>.5)drawTree(emit,farm.hedge,t.x,t.y,t.z,(sp.h[0]+(sp.h[1]-sp.h[0])*g)*.8,g)
+    }
+   }
    continue
   }
   if(kind==='vineyard'){
@@ -204,7 +234,7 @@ export function garden(zone,grid,height,put,terrain){
     for(const t of [start,end])put(0,t.x,t.y,t.z,.032,.31,.032,0x795239,angle)
     for(let k=0;k<4;k++){
      const q=at(i+a,j+lo+(hi-lo)*(k+.5)/4)
-     put(0,q.x,q.y+.155,q.z,.16,.128,(hi-lo)*.28,k%2?0x637e34:0x78913b,angle)
+     put(20,q.x,q.y+.08,q.z,.24,.24,(hi-lo)*.36,k%2?0x637e34:0x78913b,angle)
      if(k===1||k===3)put(5,q.x+.071*Math.cos(angle),q.y+.117,q.z-.071*Math.sin(angle),.061,.092,.067,seed%3?0x51354e:0xb3b850)
     }
    }
@@ -240,7 +270,9 @@ export function garden(zone,grid,height,put,terrain){
     for(const a of [.25,.75])for(const b of [.25,.75]){
      const t=at(i+a,j+b)
      put(0,t.x,t.y,t.z,.368,.103,.362,0x366938,yaw)
-     put(2,t.x,t.y+.08,t.z,.29,.133,.27,a===b?0xc96362:0xf4bb61)
+     // A cushion of petals with taller stems above the clipped box.
+     put(CLUMP,t.x,t.y+.07,t.z,.31,.1,.3,a===b?0xc96362:0xf4bb61,yaw)
+     put(BLOOMS,t.x,t.y+.09,t.z,.3,.15,.28,a===b?0xf3b6ae:0xfbe3a4,yaw+a*3)
     }
    }else if(p.path<.3&&p.r>span*.32){
     put(5,p.x,p.y,p.z,.465,.418,.444,0x3c6e38)
@@ -283,7 +315,8 @@ export function garden(zone,grid,height,put,terrain){
     const p=at(w*.5+Math.sin(a)*span*radius,d*.5+Math.cos(a)*span*radius)
     if(p.path>.36||p.edge<.58)continue
     put(5,p.x,p.y,p.z,.251,.208,.251,0x386437)
-    put(5,p.x,p.y+.134,p.z,.192,.139,.192,radius<.3?0xd65f55:0xf1bc57)
+    put(CLUMP,p.x,p.y+.15,p.z,.2,.1,.2,radius<.3?0xd65f55:0xf1bc57,a)
+    put(BLOOMS,p.x,p.y+.17,p.z,.22,.13,.22,radius<.3?0xf3b6ae:0xfbe3a4,a)
    }
   }
   const {x,y,z}=center,s=Math.min(span*.26,1.55)
@@ -300,11 +333,11 @@ export function garden(zone,grid,height,put,terrain){
 export function gardenMaterial(paint){
  const mat=new T.MeshLambertMaterial({vertexColors:true})
  mat.onBeforeCompile=shader=>{
-  shader.uniforms.snow=paint.snow
+  weatherUniforms(shader,paint)
   shader.vertexShader='varying vec4 gardenPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
     gardenPoint=vec4(position.xz,uv*8.);
   `)
-  shader.fragmentShader='uniform float snow; varying vec4 gardenPoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  shader.fragmentShader=weatheredGLSL+'varying vec4 gardenPoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    vec2 p=gardenPoint.xy;
    float shore=gardenPoint.z;
    float path=gardenPoint.w;
@@ -322,9 +355,11 @@ export function gardenMaterial(paint){
    water+=vec3(.19,.315,.29)*smoothstep(.51,.98,ripple)*fine*swell;
    water+=.21*(1.-smoothstep(.0,rim+.018,abs(shore+.043)));
    vec3 bank=mix(vec3(.695,.527,.291),grass,smoothstep(.047,.139,shore));
-   bank=mix(bank,vec3(.86,.92,.99),snow*(.92+.05*fleck)*smoothstep(.0,.09,shore));
-   diffuseColor.rgb=mix(water,bank,smoothstep(-rim,rim,shore));
-  `)
+   bank=weathered(bank,vec3(p.x,0.,p.y),1.,1.-smoothstep(.089,.11,path));
+   float dry=smoothstep(-rim,rim,shore);
+   diffuseColor.rgb=mix(water,bank,dry);
+   gloss=mix(1.,gloss,dry);
+  `).replace('#include <dithering_fragment>',glossOut)
  }
  return mat
 }

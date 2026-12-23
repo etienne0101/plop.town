@@ -1,0 +1,20 @@
+{
+ "about": "Growth forms of the vegetation. Broadleaf skeletons come from ez-tree (MIT). Run `node 3d-models-registries/scripts/grow.mjs <ez-tree build>` after a change: only the forms whose recipe changed are grown again.",
+ "forms": {
+  "oak": {"title": "Broad crown", "preset": "Oak Medium", "seed": 35729, "cards": 230, "size": 0.105, "leaf": "oak", "branch": {"start": {"1": 0.28, "2": 0.1, "3": 0.1}, "children": {"0": 8, "1": 5, "2": 3}, "angle": {"1": 62, "2": 52, "3": 40}}, "ratio": 0.98},
+  "maple": {"title": "Full round crown", "preset": "Ash Medium", "seed": 4711, "cards": 240, "size": 0.1, "leaf": "oak", "branch": {"start": {"1": 0.24, "2": 0.1, "3": 0.1}, "children": {"0": 9, "1": 4, "2": 3}, "angle": {"1": 48, "2": 46, "3": 40}}, "ratio": 0.8},
+  "lime": {"title": "Tall oval crown", "preset": "Ash Medium", "seed": 90210, "cards": 230, "size": 0.09, "leaf": "aspen", "branch": {"start": {"1": 0.2, "2": 0.1, "3": 0.1}, "children": {"0": 11, "1": 4, "2": 3}, "angle": {"1": 40, "2": 42, "3": 36}}, "ratio": 0.56},
+  "birch": {"title": "Light, narrow crown", "preset": "Aspen Medium", "seed": 777, "cards": 150, "size": 0.075, "leaf": "aspen", "branch": {"start": {"1": 0.3, "2": 0.1, "3": 0.1}, "children": {"0": 12, "1": 3, "2": 2}, "angle": {"1": 44, "2": 40, "3": 36}}, "ratio": 0.42},
+  "poplar": {"title": "Fastigiate column", "preset": "Aspen Medium", "seed": 1310, "cards": 200, "size": 0.066, "leaf": "aspen", "branch": {"start": {"1": 0.07, "2": 0.1, "3": 0.1}, "children": {"0": 20, "1": 3, "2": 2}, "angle": {"1": 20, "2": 20, "3": 20}}, "ratio": 0.23},
+  "willow": {"title": "Weeping crown", "preset": "Oak Medium", "seed": 58, "cards": 120, "size": 0.09, "leaf": "ash", "curtain": 78, "branch": {"start": {"1": 0.35, "2": 0.1, "3": 0.1}, "children": {"0": 8, "1": 4, "2": 3}, "angle": {"1": 66, "2": 58, "3": 50}}, "ratio": 1.05},
+  "olive": {"title": "Low twisted crown", "preset": "Oak Small", "seed": 612, "cards": 170, "size": 0.12, "leaf": "ash", "branch": {"start": {"1": 0.16, "2": 0.1, "3": 0.1}, "children": {"0": 6, "1": 4, "2": 3}, "angle": {"1": 58, "2": 52, "3": 44}, "gnarliness": {"0": 0.13, "1": 0.12, "2": 0.1, "3": 0.05}}, "ratio": 1.12},
+  "umbrella": {"title": "Parasol crown", "preset": "Oak Medium", "seed": 2024, "cards": 180, "size": 0.105, "leaf": "pine", "flat": 0.34, "branch": {"start": {"1": 0.72, "2": 0.2, "3": 0.1}, "children": {"0": 9, "1": 5, "2": 3}, "angle": {"1": 66, "2": 48, "3": 40}}, "ratio": 1.0},
+  "acacia": {"title": "Flat-topped crown", "preset": "Oak Medium", "seed": 4242, "cards": 170, "size": 0.12, "leaf": "ash", "flat": 0.2, "branch": {"start": {"1": 0.55, "2": 0.2, "3": 0.1}, "children": {"0": 8, "1": 5, "2": 3}, "angle": {"1": 58, "2": 48, "3": 40}}, "ratio": 1.35},
+  "pine": {"title": "Open pine with a bare trunk", "preset": "Oak Medium", "seed": 88, "cards": 170, "size": 0.095, "leaf": "pine", "branch": {"start": {"1": 0.52, "2": 0.2, "3": 0.1}, "children": {"0": 9, "1": 4, "2": 3}, "angle": {"1": 72, "2": 52, "3": 40}}, "ratio": 0.62},
+  "spruce": {"title": "Dense conifer to the ground", "whorls": 17, "arms": 9, "seed": 3, "slope": -0.34, "droop": 0.1, "profile": 1.05, "foot": 0.05, "ratio": 0.42},
+  "fir": {"title": "Broad conifer, level boughs", "whorls": 15, "arms": 9, "seed": 9, "slope": -0.05, "droop": 0.09, "profile": 0.86, "foot": 0.07, "ratio": 0.5},
+  "cedar": {"title": "Cedar in flat plates", "whorls": 8, "arms": 10, "seed": 21, "slope": 0.1, "droop": 0.05, "profile": 0.5, "foot": 0.16, "ratio": 0.95},
+  "cypress": {"title": "Slim evergreen flame", "flame": 150, "seed": 5, "ratio": 0.2},
+  "shrub": {"title": "Bush", "preset": "Bush 1", "seed": 31, "cards": 90, "size": 0.2, "leaf": "ash", "ratio": 1.3}
+ }
+}

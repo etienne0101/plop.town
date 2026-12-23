@@ -1,0 +1,27 @@
+{
+ "id": "savanna",
+ "name": {"en":"Ochre earth and thatch","fr":"Terre ocre et chaume"},
+ "title": "Painted earth compound",
+ "text": "Rounded earthen rooms joined by low walls, geometric patterns in black, white and red clay, shared terraces and thatched granaries.",
+ "references": {"commons":["Architecture of Burkina Faso"],"wikipedia":"Sudano-Sahelian architecture"},
+ "where": {"regions":[],"countries":[],"cities":[],"note":"African savannas"},
+ "alternatives": ["thatch","local"],
+ "build": {"wall":"#c47a4c","roof":"#b38746","trim":"#603322","rise":0.47,"kind":"lime","gable":false,"terraced":false,"cover":"terrace","details":["rounded","patterns","beams"]},
+ "variants": [
+  {"wall":"#c0784b","trim":"#6f4634","roof":"#b18645","door":"#5d3222","storeys":1,"bays":1,"form":"flat","window":"slot","doorway":"panel","steps":"none","ground":"door"},
+  {"wall":"#b16942","trim":"#ceba9f","roof":"#aa8041","door":"#402b22","storeys":1,"bays":2,"form":"thatch","window":"casement","doorway":"arched","steps":"side","ground":"door"},
+  {"wall":"#cc8959","trim":"#564034","roof":"#b58c4b","door":"#4c2f22","storeys":2,"bays":1,"form":"flat","window":"slot","doorway":"panel","steps":"none","ground":"door"},
+  {"wall":"#b8724a","trim":"#c9b494","roof":"#a67d3e","door":"#723222","storeys":1,"bays":2,"form":"flat","window":"casement","doorway":"arched","steps":"side","ground":"door"},
+  {"wall":"#a3603f","trim":"#bfa683","roof":"#ae8443","door":"#402b22","storeys":1,"bays":1,"form":"thatch","window":"slot","doorway":"panel","steps":"none","ground":"door"}
+ ],
+ "paints": [
+  ["#c47a4c","#603322","#b38746"],
+  ["#a9603c","#f0e2c4","#a67c3e"],
+  ["#d99a66","#3b2a22","#ba9150"],
+  ["#b5704a","#e8d8b4","#9f7639"],
+  ["#8f4f36","#d9c49a","#ae8443"]
+ ],
+ "doors": ["#603322","#3b2a22","#4a2f22","#7a3322"],
+ "traits": {"tiles":[0.6,["#7a3322","#3b2a22"]]},
+ "house": {"title":"Family compound","width":14,"depth":14,"storeys":1,"form":"thatch","features":["rounded","patterns","court"]}
+}

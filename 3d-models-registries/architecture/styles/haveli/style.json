@@ -1,0 +1,29 @@
+{
+ "id": "haveli",
+ "name": {"en":"Rajasthani haveli","fr":"Haveli du Rajasthan"},
+ "title": "Rajasthani haveli",
+ "text": "Golden sandstone merchants' mansions with projecting jharokha balconies, scalloped arches, pierced stone screens and painted courtyards.",
+ "references": {"commons":["Havelis in Jaisalmer","Havelis","Jharokhas"],"wikipedia":"Haveli"},
+ "where": {"regions":[],"countries":["IN","PK"],"cities":[]},
+ "alternatives": ["maghreb","local"],
+ "like": "maghreb",
+ "since": 2,
+ "build": {"wall":"#d9a862","roof":"#c29a62","trim":"#8a5a34","rise":0.15,"kind":"stone","gable":false,"terraced":true,"cover":"terrace","details":["jharokha","screens","bands","parapet","brackets"]},
+ "variants": [
+  {"wall":"#d9a865","trim":"#8b5c37","roof":"#c29a63","door":"#5a3c2a","storeys":3,"bays":3,"form":"chhatri","window":"cusped","doorway":"cusped","steps":"stoop","ground":"door"},
+  {"wall":"#e2ba84","trim":"#7e4f38","roof":"#c8a36e","door":"#325860","storeys":4,"bays":3,"form":"parapet","window":"lattice","doorway":"cusped","steps":"step","ground":"shop"},
+  {"wall":"#d19171","trim":"#e4d1b6","roof":"#bb9169","door":"#4a3125","storeys":3,"bays":3,"form":"crenel","window":"cusped","doorway":"cusped","steps":"stoop","ground":"arcade"},
+  {"wall":"#e5ca97","trim":"#9b5c3c","roof":"#c6a574","door":"#374f6a","storeys":4,"bays":3,"form":"chhatri","window":"lattice","doorway":"cusped","steps":"step","ground":"door"},
+  {"wall":"#cd975f","trim":"#72462d","roof":"#b8915e","door":"#68312a","storeys":3,"bays":3,"form":"parapet","window":"cusped","doorway":"cusped","steps":"stoop","ground":"shop"}
+ ],
+ "paints": [
+  ["#d9a862","#8a5a34","#c29a62"],
+  ["#e5bf8a","#7a4a35","#caa570"],
+  ["#cf8a72","#f4e6cc","#b98f6a"],
+  ["#e9d3a2","#9c5a3a","#c7a878"],
+  ["#c9925a","#6b4028","#b58e5c"]
+ ],
+ "doors": ["#5c3b28","#2f5a63","#35506e"],
+ "traits": {"oriel":0.6,"lintel":"#e9d3a2","eave":"#e9d3a2"},
+ "house": {"title":"Garden pavilion","width":12,"depth":12,"storeys":1,"form":"chhatri","features":["arcade","court","screens"]}
+}

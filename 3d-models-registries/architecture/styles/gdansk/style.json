@@ -1,0 +1,29 @@
+{
+ "id": "gdansk",
+ "name": {"en":"Gdańsk merchant house","fr":"Maison marchande de Gdańsk"},
+ "title": "Gdańsk merchant house",
+ "text": "Tall and very narrow coloured fronts with scrolled gables and statues on top, large windows, and stone terraces with carved railings in front of the door.",
+ "references": {"commons":["Tenement houses in Gdańsk","Houses in Gdańsk"],"wikipedia":"Kamienica"},
+ "where": {"regions":[],"countries":[],"cities":[{"name":"Gdańsk","lon":18.65,"lat":54.35,"km":22},{"name":"Wrocław","lon":17.03,"lat":51.11,"km":16},{"name":"Poznań","lon":16.93,"lat":52.41,"km":14},{"name":"Warsaw","lon":21.01,"lat":52.25,"km":18}]},
+ "alternatives": ["baltic","east"],
+ "like": "flamand",
+ "since": 2,
+ "build": {"wall":"#d98f6a","roof":"#a8482f","trim":"#f3e6c8","rise":0.6,"kind":"lime","gable":true,"terraced":true,"cover":"tile","details":["stucco","bands","statues","hoist"]},
+ "variants": [
+  {"wall":"#d29470","trim":"#e6dabd","roof":"#a7482f","door":"#31463b","storeys":4,"bays":3,"form":"bell","window":"sash","doorway":"arched","steps":"stoop","ground":"door"},
+  {"wall":"#a9a18e","trim":"#e8dfca","roof":"#a04630","door":"#54302b","storeys":5,"bays":2,"form":"stepped","window":"cross","doorway":"double","steps":"stoop","ground":"shop"},
+  {"wall":"#dbb884","trim":"#826853","roof":"#ab4e34","door":"#2f3d54","storeys":4,"bays":3,"form":"neck","window":"sash","doorway":"arched","steps":"stoop","ground":"door"},
+  {"wall":"#b7775e","trim":"#e4d6b5","roof":"#9c442e","door":"#28292d","storeys":5,"bays":2,"form":"gable","window":"cross","doorway":"double","steps":"stoop","ground":"door"},
+  {"wall":"#c6b892","trim":"#767d66","roof":"#a54a32","door":"#473026","storeys":4,"bays":3,"form":"bell","window":"sash","doorway":"arched","steps":"stoop","ground":"shop"}
+ ],
+ "paints": [
+  ["#d98f6a","#f3e6c8","#a8482f"],
+  ["#8fa6a0","#f6efdc","#9c4430"],
+  ["#e9cf8e","#5c3b28","#b05238"],
+  ["#a85a48","#efe0bc","#94402c"],
+  ["#c3cfa8","#4a5a45","#a54b34"]
+ ],
+ "doors": ["#2f4a3c","#5a2f28","#2c3f5c"],
+ "traits": {"eave":"#f3e6c8","lintel":"#f3e6c8","rail":"#8f8577"},
+ "house": {"title":"Olęder house","width":11,"depth":14,"storeys":2,"form":"gable","features":["arcade","frame"]}
+}

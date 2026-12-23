@@ -1,0 +1,27 @@
+{
+ "id": "fjord",
+ "name": {"en":"Fjord gable","fr":"Pignon des fjords"},
+ "title": "Fjord wharf gables",
+ "text": "Tall and narrow timber warehouses side by side on the quay, in red, ochre and white, with hoists under the gable and galleries behind.",
+ "references": {"commons":["Bryggen, Bergen","Wooden houses in Norway"],"wikipedia":"Bryggen"},
+ "where": {"regions":[],"countries":[],"cities":[{"name":"Bergen","lon":5.33,"lat":60.39,"km":30},{"name":"Stavanger","lon":5.73,"lat":58.97,"km":18},{"name":"Trondheim","lon":10.4,"lat":63.43,"km":18}]},
+ "alternatives": [],
+ "build": {"wall":"#783e2c","roof":"#546340","trim":"#f1d5a0","rise":0.64,"kind":"board","gable":true,"terraced":true,"cover":"tile","details":["boards","corners","hoist","lace"]},
+ "variants": [
+  {"wall":"#804632","trim":"#efd4a1","roof":"#5a6140","door":"#436b52","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#c28f4a","trim":"#f4e7cf","roof":"#904e36","door":"#325c76","storeys":3,"bays":2,"form":"gable","window":"sash","doorway":"double","steps":"step","ground":"shop"},
+  {"wall":"#e0cebe","trim":"#8c6048","roof":"#884e36","door":"#783a2c","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#954834","trim":"#f7ebd4","roof":"#5e5e52","door":"#d4b76d","storeys":3,"bays":2,"form":"gable","window":"sash","doorway":"double","steps":"step","ground":"shop"},
+  {"wall":"#af6241","trim":"#f2eada","roof":"#95543b","door":"#345c47","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"door"}
+ ],
+ "paints": [
+  ["#783e2c","#f1d5a0","#546340"],
+  ["#cd9c4b","#f7ecd6","#9a4a33"],
+  ["#f3ecdf","#7a4a35","#8f4a34"],
+  ["#93402e","#fbf1dc","#5a5f58"],
+  ["#b5623f","#f4efe4","#a0523a"]
+ ],
+ "doors": ["#3f6b52","#2c5a7a"],
+ "traits": {"eave":"lace","box":[0.3,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Turf-roofed farmhouse","width":11,"depth":7,"storeys":1,"form":"sod","features":["boards","annex","porch"]}
+}

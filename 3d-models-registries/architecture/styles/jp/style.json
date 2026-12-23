@@ -1,0 +1,27 @@
+{
+ "id": "jp",
+ "name": {"en":"Japanese machiya","fr":"Machiya japonais"},
+ "title": "Kyoto machiya",
+ "text": "A narrow wooden town house, latticed at street level, with clay walls, a low upper floor, grey tiles, a shop curtain and a tiny inner garden.",
+ "references": {"commons":["Machiya in Kyoto","Machiya"],"wikipedia":"Machiya"},
+ "where": {"regions":[],"countries":[],"cities":[]},
+ "alternatives": ["okinawa","hokkaido"],
+ "build": {"wall":"#ece4d2","roof":"#4b5158","trim":"#3e2c22","rise":0.34,"kind":"frame","gable":true,"terraced":false,"cover":"kawara","details":["lattice","noren","pentroof","posts"]},
+ "variants": [
+  {"wall":"#e7dcc7","trim":"#3e2c22","roof":"#4b5158","door":"#3f2d22","storeys":2,"bays":2,"form":"eaves","window":"lattice","doorway":"sliding","steps":"none","ground":"shop"},
+  {"wall":"#dccbac","trim":"#37281f","roof":"#484e54","door":"#483326","storeys":2,"bays":2,"form":"eaves","window":"shoji","doorway":"sliding","steps":"none","ground":"door"},
+  {"wall":"#cab492","trim":"#32251e","roof":"#4e545a","door":"#36271e","storeys":2,"bays":3,"form":"eaves","window":"lattice","doorway":"sliding","steps":"none","ground":"shop"},
+  {"wall":"#eae2cf","trim":"#51392a","roof":"#464c52","door":"#553c2c","storeys":3,"bays":2,"form":"eaves","window":"shoji","doorway":"sliding","steps":"none","ground":"shop"},
+  {"wall":"#d3c2a2","trim":"#443128","roof":"#51565c","door":"#332821","storeys":2,"bays":2,"form":"eaves","window":"lattice","doorway":"sliding","steps":"none","ground":"door"}
+ ],
+ "paints": [
+  ["#ece4d2","#3e2c22","#4b5158"],
+  ["#d8c4a0","#33251d","#454b52"],
+  ["#b89a72","#2b211b","#50565c"],
+  ["#f3eee0","#5a3f2e","#41474e"],
+  ["#c9b48f","#47332a","#565b60"]
+ ],
+ "doors": ["#3e2c22","#4a3426","#33251d","#5a3f2e","#2f2620"],
+ "traits": {"noren":0.45,"lantern":0.4,"lattice":true},
+ "house": {"title":"Gasshō farmhouse","width":12,"depth":17,"storeys":1,"form":"thatch","features":["posts","gassho"]}
+}

@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {fogGLSL} from './groundFog.js'
 
-export const skyModes={clouds:1,storm:2,aurora:3,rain:1,snow:1}
+// Program used for each condition. Clear and frosty skies need none.
+export const skyModes={clouds:1,storm:2,aurora:3,rain:1,snow:1,high:1,low:1,fog:1,drizzle:1,natural:1}
 
 // Keep one real summit per small neighbourhood. Collect once on entering
 // a storm or editing the town, never by reading back the GPU depth buffer.
@@ -47,9 +48,8 @@ export function strikeTarget(peaks,camera,turn){
 // depth is linear, so cloud banks and bolts can stay anchored in town space.
 export const skyGLSL=`
  const int skyMode=SKY;
- uniform float skyTime,nightFall,cloudCover,horizon,heading,sunset;
- uniform mat4 clipToTown;
- uniform vec3 eye,impact,disc;
+ uniform float cloudCover,horizon,heading,high,low,gust,bow;
+ uniform vec3 eye,impact,disc,arc;
  uniform vec2 pixel;
  uniform sampler2D vapour;
  varying vec2 cloudUV;
@@ -120,32 +120,62 @@ export const skyGLSL=`
   sky=mix(sky,vec3(1.,.56,.18),glow*disc.z);
   return mix(sky,vec3(1.,.98,.79),disk*disc.z);
  }
- vec3 skyLight(vec3 rgb,vec2 uv,float depth){
+ // The open sky of a walk or a window, along each ray.
+ vec3 openSky(vec3 ray,vec3 air){
+  float up=clamp(ray.y,0.,1.);
+  vec3 zenith=mix(mix(vec3(.13,.37,.72),vec3(.2,.17,.36),sunset),vec3(.006,.012,.036),nightFall);
+  vec3 c=mix(air,mix(zenith,air*.8,max(low*.8,gloom)),pow(up,.62));
+  float s=max(0.,dot(ray,sunward)),clear=(1.-gloom)*(1.-low*.9)*smoothstep(-.06,.02,sunward.y);
+  vec3 warm=mix(vec3(1.,.93,.76),vec3(1.,.55,.26),sunset);
+  c+=warm*clear*(.32*pow(s,18.)+.7*pow(s,260.))+warm*clear*2.*smoothstep(.99935,.99965,s);
+  if(nightFall>.4)c+=starlight(atan(ray.x,ray.z)*.6,ray.y*.8)*smoothstep(.4,1.,nightFall)*(1.-low);
+  return c;
+ }
+ vec3 spectrum(float x){
+  vec3 d=(vec3(x)-vec3(.84,.5,.19))/vec3(.25,.23,.2);
+  vec3 c=exp(-d*d);
+  c.r+=.3*exp(-pow((x-.02)/.1,2.));
+  return c;
+ }
+ // Primary bow at 42 degrees, a faint reversed one outside it, a slightly
+ // brighter sky within. Distance alone reveals it, so near roofs hide it.
+ vec3 rainbow(vec3 rgb,vec2 uv,float depth,vec3 ray,bool window){
+  float a,shown=1.;
+  if(window){
+   if(depth<1.)return rgb;
+   a=acos(clamp(dot(ray,normalize(vec3(-sunward.x,-clamp(sunward.y,0.,.4),-sunward.z))),-1.,1.))*57.296;
+   shown=smoothstep(-.02,.06,ray.y);
+  }else{
+   a=42.4*length((uv-arc.xy)*vec2(pixel.y/pixel.x,1.))/arc.z;
+   shown=horizon<1.?smoothstep(horizon-.03,horizon+.05,uv.y)*step(1.,depth):.62*smoothstep(.3,.92,uv.y);
+  }
+  if(a>58.||shown<=0.)return rgb;
+  vec3 c=spectrum((a-39.5)/2.9)+.3*spectrum((54.4-a)/3.7);
+  float inside=.1*(1.-smoothstep(36.,42.,a))*smoothstep(8.,40.,a);
+  float dark=.05*smoothstep(42.,43.,a)*(1.-smoothstep(49.,51.,a));
+  float k=bow*shown*(1.-.9*nightFall);
+  return rgb*(1.-dark*k)+k*(c*.34+inside)*(1.06-.55*rgb);
+ }
+ vec3 skyLight(vec3 rgb,vec2 uv,float depth,float veil){
   bool emptySky=depth>=1.;
   if(skyMode==3&&emptySky&&horizon<1.&&uv.y>=horizon-.03)return northernSky(uv);
+  vec3 world=place(uv,depth);
   #if GROUND_MIST == 1
-  vec3 world=(clipToTown*vec4(uv*2.-1.,depth*2.-1.,1.)).xyz;
   if(!emptySky)rgb=groundMist(rgb,world,eye);
   #endif
   if(skyMode==0||skyMode==3)return rgb;
   bool storm=skyMode==2;
-  // Use a common cloud plane, including above the far edge of the terrain.
-  vec2 broad=texture2D(vapour,mat2(.241,.153,-.153,.241)*cloudUV).rg;
-  vec2 weather=texture2D(vapour,cloudUV+.29*broad).ba;
-  weather=mix(weather,vec2(broad.x,1.-broad.x),.37);
-  float cloud=weather.x;
   if(!emptySky){
-   float shade=smoothstep(.32,.64,cloud);
-   rgb*=storm?mix(vec3(.559,.652,.818),vec3(.286,.397,.6),shade):
-              mix(vec3(1.035),vec3(.53,.63,.76),shade);
-  }
-  float cover=emptySky?1.:cloudCover*(storm?.81:.68);
-  if(cover>0.){
-   float face=weather.y;
-   vec3 stratus=storm?mix(vec3(.028,.044,.081),vec3(.32,.4,.54),face):
-    mix(vec3(.25,.34,.42),vec3(.94,.98,1.),face)*(1.-.82*nightFall);
-   float opacity=smoothstep(.24,.63,cloud+.13*cover);
-   rgb=mix(rgb,stratus,cover*opacity);
+   rgb*=mix(vec3(1.),vec3(.86,.89,.94),cloudShadow(world)*smoothstep(.0,.05,max(rgb.r,max(rgb.g,rgb.b))-min(rgb.r,min(rgb.g,rgb.b)))*(1.-veil)*(1.-.6*gloom)*(1.-.45*low)*(1.-.75*nightFall));
+   rgb*=mix(vec3(1.),vec3(.62,.7,.84),gloom*.62);
+   // Shreds of the low deck, seen from above only once zoomed out.
+   float cover=cloudCover*low;
+   if(cover>0.){
+    vec2 broad=texture2D(vapour,mat2(.241,.153,-.153,.241)*cloudUV).rg;
+    vec2 shred=mix(texture2D(vapour,cloudUV+.29*broad).ba,vec2(broad.x,1.-broad.x),.37);
+    vec3 stratus=mix(mix(vec3(.4,.47,.55),vec3(.94,.97,1.),shred.y),mix(vec3(.05,.07,.11),vec3(.32,.38,.48),shred.y),gloom)*(1.-.82*nightFall);
+    rgb=mix(rgb,stratus,cover*smoothstep(.24,.63,shred.x+.13*cover));
+   }
   }
   if(storm&&flash.x>0.&&impact.z>=0.)return lightning(rgb,uv,depth);
   return rgb;

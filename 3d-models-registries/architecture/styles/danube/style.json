@@ -1,0 +1,28 @@
+{
+ "id": "danube",
+ "name": {"en":"Danube house","fr":"Maison danubienne"},
+ "title": "Rural Baroque farm",
+ "text": "Pastel plaster gables with white stucco scrolls, one after another around a village green, each hiding a long farmyard behind an arched gate.",
+ "references": {"commons":["Holašovice"],"wikipedia":"Holašovice"},
+ "where": {"regions":["DE-SN","DE-ST"],"countries":["CZ","SK","HU","SI","HR","RO","MD","RS","BG","BA","ME","AL","MK","XK"],"cities":[]},
+ "alternatives": [],
+ "build": {"wall":"#f0d3a1","roof":"#aa5134","trim":"#526951","rise":0.44,"kind":"lime","gable":true,"terraced":true,"cover":"tile","details":["stucco","niches","shutters","painted"]},
+ "variants": [
+  {"wall":"#edd4a7","trim":"#546851","roof":"#aa5134","door":"#54674e","storeys":1,"bays":2,"form":"bell","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#eedcaa","trim":"#645841","roof":"#aa5134","door":"#684e34","storeys":1,"bays":2,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#e0dcb8","trim":"#58664d","roof":"#aa5134","door":"#54674e","storeys":2,"bays":2,"form":"bell","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#edcfb2","trim":"#5a6854","roof":"#aa5134","door":"#684e34","storeys":2,"bays":2,"form":"bell","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#dbdaca","trim":"#556366","roof":"#aa5134","door":"#54674e","storeys":2,"bays":2,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"door"}
+ ],
+ "paints": [
+  ["#f0d3a1","#526951"],
+  ["#f3e0a6","#6b5138"],
+  ["#d9e0c0","#59664a"],
+  ["#f0c9b4","#5b6a55"],
+  ["#cfdde0","#546270"],
+  ["#f6ecd4","#6b4a35"]
+ ],
+ "doors": ["#526951","#6b4a30"],
+ "traits": {"painted":0.55,"eave":"#f4ead2","shutter":"LOUVRE","box":[0.55,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Gable farm","width":9,"depth":18,"storeys":1,"form":"bell","features":["stucco","court","annex"]}
+}

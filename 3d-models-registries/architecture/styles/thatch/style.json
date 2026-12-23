@@ -1,0 +1,28 @@
+{
+ "id": "thatch",
+ "name": {"en":"Thatch and lime","fr":"Chaume et chaux"},
+ "title": "Irish thatched cottage",
+ "text": "Low limewashed stone, small deep windows, a half door painted in a strong colour, and straw thatch tied down against the wind.",
+ "references": {"commons":["Thatched cottages in Ireland"],"wikipedia":"Thatching"},
+ "where": {"regions":[],"countries":["IE"],"cities":[]},
+ "alternatives": [],
+ "build": {"wall":"#f6e8ce","roof":"#98703f","trim":"#355846","rise":0.57,"kind":"lime","gable":false,"terraced":false,"cover":"thatch","details":["whitewash","vine","chimneys","flowers"]},
+ "variants": [
+  {"wall":"#f4e6cc","trim":"#3a5548","roof":"#98703f","door":"#9d3833","storeys":1,"bays":3,"form":"thatch","window":"sash","doorway":"dutch","steps":"none","ground":"door"},
+  {"wall":"#f8eed9","trim":"#344f77","roof":"#9e7644","door":"#3a5180","storeys":1,"bays":3,"form":"thatch","window":"casement","doorway":"panel","steps":"none","ground":"shop"},
+  {"wall":"#ecd5b2","trim":"#5e4c3a","roof":"#936d3e","door":"#3c5d43","storeys":2,"bays":2,"form":"eaves","window":"sash","doorway":"dutch","steps":"none","ground":"door"},
+  {"wall":"#f3e1bb","trim":"#673e34","roof":"#9b7342","door":"#c49637","storeys":1,"bays":3,"form":"thatch","window":"casement","doorway":"panel","steps":"none","ground":"door"},
+  {"wall":"#e8e4d1","trim":"#3a5063","roof":"#96703f","door":"#5f4068","storeys":1,"bays":3,"form":"thatch","window":"sash","doorway":"dutch","steps":"none","ground":"shop"}
+ ],
+ "paints": [
+  ["#f6e8ce","#355846","#98703f"],
+  ["#fdf6e6","#2c4f8c","#a27a48"],
+  ["#e8c9a0","#6b4a30","#8f6a3c"],
+  ["#f3dfb0","#7a3528","#9d7544"],
+  ["#dfe4d8","#35506e","#94703f"]
+ ],
+ "doors": ["#a8302c","#2c4f8c","#2f5e3f","#d9a531","#5b3a6e","#2b7578","#c2562a","#23262b"],
+ "traits": {"vine":[0.7,["#d98a9c","#b8404e","#f0dcc8"]],"box":[0.55,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Cottage","width":12,"depth":5,"storeys":1,"form":"thatch","features":["chimneys","vine"]},
+ "doorShare": 0.78
+}

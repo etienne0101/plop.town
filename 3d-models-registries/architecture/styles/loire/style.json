@@ -1,0 +1,27 @@
+{
+ "id": "loire",
+ "name": {"en":"Limestone and slate","fr":"Tuffeau et ardoise"},
+ "title": "Tuffeau stone and slate",
+ "text": "White tuffeau limestone from the banks of the Loire, blue slate roofs, tall dormers and carved frames around every opening.",
+ "references": {"commons":["Houses in Tours"],"wikipedia":"Tuffeau stone"},
+ "where": {"regions":["FR-*"],"countries":[],"cities":[]},
+ "alternatives": ["normand","provence","paris"],
+ "build": {"wall":"#e9d8b3","roof":"#435365","trim":"#52675d","rise":0.46,"kind":"stone","gable":false,"terraced":false,"cover":"slate","details":["quoins","dormers","keystones","cornice"]},
+ "variants": [
+  {"wall":"#e9d8b4","trim":"#55665e","roof":"#435365","door":"#54645a","storeys":2,"bays":3,"form":"eaves","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#eddebf","trim":"#5b717a","roof":"#475566","door":"#5b717c","storeys":3,"bays":3,"form":"hip","window":"cross","doorway":"arched","steps":"step","ground":"shop"},
+  {"wall":"#e4d1ab","trim":"#714943","roof":"#404e5f","door":"#75413a","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#eee2c6","trim":"#68766e","roof":"#4a5767","door":"#445c4b","storeys":3,"bays":3,"form":"eaves","window":"cross","doorway":"arched","steps":"step","ground":"shop"},
+  {"wall":"#e6d4ae","trim":"#525e62","roof":"#425062","door":"#594533","storeys":2,"bays":3,"form":"hip","window":"casement","doorway":"panel","steps":"step","ground":"door"}
+ ],
+ "paints": [
+  ["#e9d8b3","#52675d","#435365"],
+  ["#f0e3c6","#5b7787","#4a5768"],
+  ["#dfcba2","#7c3b34","#3c4a5b"],
+  ["#f3ead4","#6f7f74","#4f5b6a"],
+  ["#e3d0a8","#4d5b63","#414e60"]
+ ],
+ "doors": ["#52675d","#5b7787","#7c3b34"],
+ "traits": {"eave":"#f0e6d0","lintel":"#f0e6d0","vine":[0.35,["#d98a9c","#b8404e","#f0dcc8"]],"box":[0.3,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Tuffeau farmhouse","width":13,"depth":7,"storeys":2,"form":"eaves","features":["dormers","annex"]}
+}

@@ -1,0 +1,30 @@
+{
+ "id": "ligure",
+ "name": {"en":"Ligurian facade","fr":"Façade ligure"},
+ "title": "Ligurian painted front",
+ "text": "Tall fishermen's houses in ochre, salmon and terracotta, with window frames and cornices painted in trompe-l'œil and green shutters that tilt outwards.",
+ "references": {"commons":["Buildings in Camogli"],"wikipedia":"Camogli"},
+ "where": {"regions":["IT-GE","IT-SV","IT-SP","IT-IM"],"countries":[],"cities":[]},
+ "alternatives": [],
+ "build": {"wall":"#dc916b","roof":"#55545b","trim":"#244c42","rise":0.26,"kind":"lime","gable":false,"terraced":true,"cover":"slate","details":["shutters","painted","cornice","laundry","balcony"]},
+ "variants": [
+  {"wall":"#dd936c","trim":"#254d42","roof":"#55545b","door":"#264b41","storeys":5,"bays":2,"form":"hip","window":"casement","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#e6a66c","trim":"#2e5846","roof":"#55545b","door":"#593c2a","storeys":6,"bays":3,"form":"eaves","window":"casement","doorway":"panel","steps":"none","ground":"arcade"},
+  {"wall":"#e7b978","trim":"#254d42","roof":"#55545b","door":"#264b41","storeys":5,"bays":2,"form":"hip","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#d98160","trim":"#2a4f40","roof":"#55545b","door":"#593c2a","storeys":6,"bays":3,"form":"eaves","window":"casement","doorway":"panel","steps":"none","ground":"shop"},
+  {"wall":"#ecb091","trim":"#33594b","roof":"#55545b","door":"#264b41","storeys":5,"bays":2,"form":"hip","window":"casement","doorway":"arched","steps":"none","ground":"arcade"}
+ ],
+ "paints": [
+  ["#dc916b","#244c42"],
+  ["#e7a96b","#2f5a46"],
+  ["#e9c27a","#244c42"],
+  ["#d77a5c","#2a4f40"],
+  ["#efb69a","#355b4c"],
+  ["#c9654a","#24463c"],
+  ["#f0d6a8","#3a5a52"],
+  ["#e58f58","#234b40"]
+ ],
+ "doors": ["#244c42","#5c3b28"],
+ "traits": {"shutter":"LOUVRE","eave":"#f0e6d0","balcony":{"share":0.45,"code":"RAILING","color":"#27292c"},"laundry":0.4,"box":[0.35,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Terraced villa","width":10,"depth":9,"storeys":3,"form":"hip","features":["painted","balcony"]}
+}

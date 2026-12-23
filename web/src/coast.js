@@ -1,6 +1,8 @@
 import * as T from 'three'
 import {N,M,X,Y,dirs,S} from './land.js'
 import {raster} from './mesh.js'
+import {W,FINE,REACH} from './shores.js'
+import {rock,talus,cliffFace,stones} from './stones.js'
 
 // Smooth a survey without erasing narrow rivers or isolated dry islands.
 // The second channel distinguishes breakers from river banks.
@@ -16,6 +18,33 @@ export function wetness(water){
   out[i]=water[i]?Math.max(.61,wet):Math.min(.39,wet)
  }
  return out
+}
+// The same map with the true outline, four texels to a cell. R holds the
+// distance to the bank, one half on the bank itself, and G the open sea.
+export function shoreMap(river,water,coast,field){
+ const rough=shoreline(water,coast,field),g=rough.image.data,data=new Uint8Array(W*W*2)
+ rough.dispose()
+ // The foreshore belongs to the sea as well: beaches there, not on a brook.
+ for(let i=0;i<N*N;i++)if(coast?.[i]>0&&coast[i]<4&&!water[i])g[2*i+1]=127
+ // A river turns into the sea over a few boat lengths, not on a line.
+ if(coast?.includes(0))for(let pass=0;pass<3;pass++){
+  const old=g.slice()
+  for(let i=0;i<N*N;i++){
+   const x=i%N,y=(i/N)|0
+   if(!old[2*i+1]&&!water[i])continue
+   let sum=0,n=0
+   for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if(x+a>=0&&x+a<N&&y+b>=0&&y+b<N){sum+=old[2*(i+a+b*N)+1];n++}
+   g[2*i+1]=sum/n
+  }
+ }
+ for(let y=0,k=0;y<W;y++)for(let x=0;x<W;x++,k++){
+  data[2*k]=Math.round(127.5-127.5*Math.max(-1,Math.min(1,river.distance[k]/REACH)))
+  const u=Math.max(0,Math.min(N-1.001,(x+.5)/FINE-.5)),v=Math.max(0,Math.min(N-1.001,(y+.5)/FINE-.5)),i=(v|0)*N+(u|0),a=u-(u|0),b=v-(v|0)
+  data[2*k+1]=(g[2*i+1]*(1-a)+g[2*i+3]*a)*(1-b)+(g[2*(i+N)+1]*(1-a)+g[2*(i+N)+3]*a)*b
+ }
+ const map=new T.DataTexture(data,W,W,T.RGFormat)
+ map.magFilter=map.minFilter=T.LinearFilter;map.unpackAlignment=1;map.needsUpdate=true
+ return map
 }
 export function shoreline(water,coast,field={}){
  const data=new Uint8Array(N*N*2),wet=wetness(water)
@@ -87,22 +116,13 @@ export function granite(emit,p,sample,rand){
  const foot=sample(x+.48*u,z+.48*v),lip=sample(x-.55*u,z-.55*v)
  const h=cliff?Math.max(.5,lip-foot+.18,cliff*.77)*(.83+.31*rand(seed+2)):w*(.21+.33*relief)
  const bottom=cliff?Math.min(foot-.19,sample(x,z)-.25):sample(x,z)-h*.47
- if(cliff||grade>.28)emit(5,x,bottom,z,w,h+.13,w*.72,color(6),angle,0,'far')
- // Single fractured crown, a lower shoulder, then detached talus whose
- // bases are sampled separately so the fragments rest on sloping ground.
- const shape=cliff?12+seed%3:5
- emit(shape,x,bottom,z,w,h+(cliff?.22:0),w*(cliff?.62:.74),color(6),angle,.12*(rand(seed)-.5),'near',true)
- const count=cliff?4:2
- for(let k=0;k<count;k++){
-  const shelf=k===0&&grade>.23
-  const a=(rand(seed+k+13)-.5)*w
-  const b=shelf?.19:.31+.47*rand(seed+17+k)
-  const width=shelf?w*.66:w*(.09+.23*rand(seed+k+34))
-  const tall=shelf?h*.56:width*(.35+.48*rand(seed+54+k))
-  const px=x+a*v+b*u,pz=z-a*u+b*v
-  const base=sample(px,pz)-tall*(shelf?.51:.36)
-  emit(5,px,base,pz,width,tall,width*.79,color(k+7),angle+rand(seed+k+3),rand(seed+88+k)*.4-.2,'near',true)
- }
+ // Scanned faces for a scarp, scanned blocks elsewhere, then the stones
+ // that fell from them. Every base follows the sloping ground.
+ const random=k=>rand(seed+31*k+5)
+ if(cliff){cliffFace(emit,x,z,angle,w*1.25,Math.max(h,.5),k=>color(k+6),sample,random);return}
+ if(w>.55)rock(emit,w>.9?'tor':'block',x,bottom,z,w,h+.13,w*.8,color(6),angle,.12*(rand(seed)-.5))
+ else emit(stones.block,x,bottom,z,w,h+.08,w*.8,color(6),angle,.12*(rand(seed)-.5),'near',true)
+ talus(emit,x+.3*u,z+.3*v,w*.8+.12,w*.5,3+Math.floor(3*random(2)),k=>color(k+7),sample,random)
 }
 
 // Reuse just the terrain triangles under the surf. Depth testing against
@@ -114,7 +134,7 @@ export function breakers(overlay,grid,sample,paint){
  for(const l of grid.lots){
   if(coast[l.r]>1||Math.abs(l.x)>M||Math.abs(l.z)>M)continue
   const corners=[...l.corners,l]
-  if(!corners.some(p=>shore.image.data[2*raster(p.x,p.z)]<255))continue
+  if(!corners.some(p=>paint.river.shore(p.x,p.z)>-2.4))continue
   sites.push(l)
   for(let k=0;k<4;k++)for(const p of [l,l.corners[(k+1)%4],l.corners[k]])
    vertices.push(p.x,sample(p.x,p.z)+.008,p.z)

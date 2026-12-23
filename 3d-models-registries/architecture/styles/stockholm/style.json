@@ -1,0 +1,29 @@
+{
+ "id": "stockholm",
+ "name": {"en":"Gamla Stan plaster house","fr":"Maison de Gamla Stan"},
+ "title": "Gamla Stan plaster house",
+ "text": "Ochre, rust and rose plaster on tall medieval plots, iron wall anchors, small-paned windows, copper details and curved gables on the main square.",
+ "references": {"commons":["Stortorget, Stockholm","Gamla stan"],"wikipedia":"Gamla Stan"},
+ "where": {"regions":[],"countries":[],"cities":[{"name":"Stockholm","lon":18.07,"lat":59.33,"km":24},{"name":"Copenhagen","lon":12.57,"lat":55.68,"km":20}]},
+ "alternatives": ["red","fjord"],
+ "like": "danube",
+ "since": 2,
+ "build": {"wall":"#d9a04a","roof":"#4f6b5c","trim":"#4a5a45","rise":0.44,"kind":"lime","gable":false,"terraced":true,"cover":"tin","details":["anchors","bands","cornice","dormers"]},
+ "variants": [
+  {"wall":"#d8a04e","trim":"#4e5c48","roof":"#506a5c","door":"#305845","storeys":4,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#bc6542","trim":"#d8ceb2","roof":"#595e60","door":"#254630","storeys":5,"bays":2,"form":"bell","window":"casement","doorway":"double","steps":"step","ground":"door"},
+  {"wall":"#e2b891","trim":"#5d4f3f","roof":"#4c5457","door":"#593c2a","storeys":4,"bays":3,"form":"stepped","window":"casement","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#e5cc98","trim":"#5c6a60","roof":"#666d6e","door":"#2d3f59","storeys":5,"bays":2,"form":"eaves","window":"casement","doorway":"double","steps":"step","ground":"door"},
+  {"wall":"#cc8652","trim":"#455348","roof":"#54615b","door":"#483124","storeys":4,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"shop"}
+ ],
+ "paints": [
+  ["#d9a04a","#4a5a45","#4f6b5c"],
+  ["#b5553a","#f0e2c4","#5b5c60"],
+  ["#e5bfa0","#5c4a3a","#4a4f55"],
+  ["#e9d9a8","#5b6a62","#6b6f73"],
+  ["#c97f4e","#3f4f45","#54605a"]
+ ],
+ "doors": ["#2f5a46","#23462f","#5c3b28"],
+ "traits": {"eave":"#f0e2c4","lintel":"#e5d6b2"},
+ "house": {"title":"Summer manor","width":14,"depth":10,"storeys":2,"form":"mansard","features":["corners","annex","garden"]}
+}

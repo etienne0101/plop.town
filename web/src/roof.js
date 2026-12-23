@@ -10,7 +10,7 @@ export function buildings(cells,grid){
   const group=[i]
   unseen.delete(i)
   for(const j of group)for(const k of grid?grid.lots[j].neighbors:dirs.map(d=>j+d)){
-   if(unseen.has(k)&&cells[k].id===cells[i].id){group.push(k);unseen.delete(k)}
+   if(unseen.has(k)&&cells[k].id===cells[i].id&&cells[k].style===cells[i].style){group.push(k);unseen.delete(k)}
   }
   groups.push(group)
  }
@@ -18,7 +18,7 @@ export function buildings(cells,grid){
 }
 export function deck(cells,i){
  const {h,id}=cells[i]
- const supports=j=>cells[j]?.id===id&&cells[j].h>=h
+ const supports=j=>cells[j]?.id===id&&cells[j].style===cells[i].style&&cells[j].h>=h
  if(dirs.every(d=>supports(i+d)&&cells[i+d].h>h))return true
  const shifts=[-1,0,1]
  return shifts.some(a=>shifts.some(b=>shifts.every(u=>shifts.every(v=>supports(i+a+u+(b+v)*N)))))
@@ -65,7 +65,7 @@ export function terraces(cells,grid,group,courts=new Map()){
  }
  for(const i of group){
   const {id,h}=cells[i],lot=grid.lots[i]
-  const supports=j=>cells[j]?.id===id&&cells[j].h>=h
+  const supports=j=>cells[j]?.id===id&&cells[j].style===cells[i].style&&cells[j].h>=h
   if(courts.has(i))continue
   const around=new Set(lot.corners.flatMap(p=>p.faces))
   if(around.size>=8&&[...around].every(supports))
@@ -131,7 +131,7 @@ export function roofPlan(group,cells,grid,omit,gabled,clipped=new Map()){
   for(const i of floor){
    const lot=grid?.lots[i],rotation=lot?.rotation??0
    const centre=point(i),ring=[],gable=[],sides=neighbors(i)
-   const same=sides.map(j=>cells[j]?.id===cells[i].id&&cells[j].h===level&&!omit.has(j))
+   const same=sides.map(j=>cells[j]?.id===cells[i].id&&cells[j].style===cells[i].style&&cells[j].h===level&&!omit.has(j))
    for(let k=0;k<4;k++){
     const u=[1,0,-1,0][k],v=[0,1,0,-1][k]
     const corner=point(lot?lot.corners[(k+1)%4]:'c'+(2*i+u+v+N*(v-u)))

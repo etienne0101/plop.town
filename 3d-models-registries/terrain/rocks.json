@@ -1,0 +1,16 @@
+{
+ "about": "Rocks and cliff faces. Shapes come from photogrammetry scans published by Poly Haven under CC0. Run `node 3d-models-registries/scripts/carve.mjs <folder of downloaded glTF scans>` after a change: only the rocks whose recipe changed are carved again.",
+ "source": "https://polyhaven.com/models/nature",
+ "license": "CC0 1.0",
+ "rocks": {
+  "boulder": {"title": "Rounded boulder", "scan": "boulder_01", "triangles": 260, "use": ["talus", "beach", "stream"]},
+  "block": {"title": "Angular block", "scan": "rock_07", "triangles": 240, "use": ["talus", "scree"]},
+  "shard": {"title": "Broken shard", "scan": "rock_09", "triangles": 240, "use": ["talus", "scree"]},
+  "tor": {"title": "Weathered tor", "scan": "namaqualand_boulder_03", "triangles": 360, "use": ["outcrop", "summit"]},
+  "stack": {"title": "Stacked boulders", "scan": "namaqualand_boulders_01", "triangles": 460, "use": ["outcrop", "summit"]},
+  "face": {"title": "Fractured rock face", "scan": "rock_face_01", "triangles": 620, "use": ["cliff"]},
+  "buttress": {"title": "Layered buttress", "scan": "rock_face_02", "triangles": 620, "use": ["cliff"]},
+  "crag": {"title": "Tall jointed crag", "scan": "namaqualand_cliff_01", "triangles": 700, "use": ["cliff", "sea cliff"]},
+  "scarp": {"title": "Long stepped scarp", "scan": "namaqualand_cliff_02", "triangles": 700, "use": ["cliff", "sea cliff"]}
+ }
+}

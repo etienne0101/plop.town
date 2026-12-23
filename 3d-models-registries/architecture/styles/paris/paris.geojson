@@ -1,0 +1,6 @@
+{"type":"FeatureCollection","features":[
+{"type":"Feature","properties":{"style":"paris","code":"FR-75","name":"Paris","nom":"Paris","fill":"#decbb0","fill-opacity":0.6,"stroke":"#344345","stroke-width":1},"geometry":{"type":"MultiPolygon","coordinates":[[[[2.23,48.83],[2.44,48.82],[2.47,48.86],[2.27,48.9],[2.23,48.83]]]]}},
+{"type":"Feature","properties":{"style":"paris","code":"FR-92","name":"Hauts-de-Seine","nom":"Hauts-de-Seine","fill":"#decbb0","fill-opacity":0.6,"stroke":"#344345","stroke-width":1},"geometry":{"type":"MultiPolygon","coordinates":[[[[2.33,48.95],[2.18,48.91],[2.15,48.84],[2.3,48.73],[2.33,48.82],[2.23,48.85],[2.33,48.95]]]]}},
+{"type":"Feature","properties":{"style":"paris","code":"FR-93","name":"Seine-Saint-Denis","nom":"Seine-Saint-Denis","fill":"#decbb0","fill-opacity":0.6,"stroke":"#344345","stroke-width":1},"geometry":{"type":"MultiPolygon","coordinates":[[[[2.27,48.9],[2.39,48.9],[2.59,48.81],[2.56,49.01],[2.44,48.95],[2.35,48.97],[2.27,48.9]]]]}},
+{"type":"Feature","properties":{"style":"paris","code":"FR-94","name":"Val-de-Marne","nom":"Val-de-Marne","fill":"#decbb0","fill-opacity":0.6,"stroke":"#344345","stroke-width":1},"geometry":{"type":"MultiPolygon","coordinates":[[[[2.47,48.86],[2.44,48.82],[2.33,48.82],[2.32,48.75],[2.57,48.69],[2.59,48.81],[2.47,48.86]]]]}}
+]}

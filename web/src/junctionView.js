@@ -56,6 +56,7 @@ export function drawJunction(node,{pen,sample,grid,along}){
  })
  pen.even?.(graded)
  pen.ink(carriage(main.id),paveCode[main.id]??3)
+ if(node.merged){merged();if(!ring)marks();return}
  for(let k=0;k<outline.length;k++){
   const a=outline[k],b=outline[(k+1)%outline.length]
   if(distance(a.q,b.q)<1e-5)continue
@@ -106,6 +107,35 @@ export function drawJunction(node,{pen,sample,grid,along}){
  if(ring)return
  marks()
 
+ // Pavement, kerb stone and carriageway of a merged outline. Long faces
+ // follow the relief: every edge splits at its own middle, so neighbours
+ // stay joined.
+ function merged(){
+  const lay=(regions,lift,stone)=>{
+   const spot=q=>({p:q,lift,...stone(q)})
+   const split=(a,b,c,deep=0)=>{
+    const x=distance(a.p,b.p),y=distance(b.p,c.p),z=distance(c.p,a.p),w=Math.max(x,y,z)
+    if(w<.6||deep>7)return face(a,b,c)
+    if(w===y)[a,b,c]=[b,c,a];else if(w===z)[a,b,c]=[c,a,b]
+    const m=spot(mix(a.p,b.p,.5));split(a,m,c,deep+1);split(m,b,c,deep+1)
+   }
+   for(const {faces} of regions)for(const f of faces)split(...f.map(spot))
+  }
+  pen.ink(0xd1c1a5,10);lay(node.merged.outer,.0215,stone)
+  pen.ink(carriage(main.id),paveCode[main.id]??3);lay(node.merged.inner,top,stone)
+  if(arms.every(a=>a.share>.99))return
+  pen.ink(0xe9e0cc,0)
+  for(const {loops} of node.merged.inner)for(const ps of loops)for(let k=0;k<ps.length;k++){
+   const a=ps[k],b=ps[(k+1)%ps.length]
+   // The cut across a street has no kerb.
+   if(arms.some(({section:{p:m,t,w}})=>[a,b].every(q=>Math.abs((q.x-m.x)*Math.cos(t)+(q.z-m.z)*Math.sin(t)-.03)<.03&&distance(q,m)<w+.05)))continue
+   const t=heading(a,b),n=Math.max(1,Math.ceil(distance(a,b)/.6)),v=q=>({p:q,lift:.0305,ps:q.x,pt:q.z})
+   for(let j=0;j<n;j++){
+    const u=mix(a,b,j/n),w=mix(a,b,(j+1)/n)
+    quad(v(move(u,t-right,.014)),v(move(w,t-right,.014)),v(move(w,t+right,.014)),v(move(u,t+right,.014)))
+   }
+  }
+ }
  function marks(){
   const paint=top+.0045
   // Paint follows the fan of paving, slope included.

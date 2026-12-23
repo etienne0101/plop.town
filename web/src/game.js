@@ -1,3 +1,4 @@
+import {isWaterway} from './waterways.js'
 import {recordRoutes} from './routeStats.js'
 import {manors,units} from './households.js'
 import {garrison} from './defence.js'
@@ -21,6 +22,7 @@ export const catalog={
  port:row('Port',[14,10]), kiln:row('Briqueterie',[7,4],10,'quarry',[2,8]), school:row('École',[9,5,5],14,'kiln'),
  paper:row('Papeterie',[8,8,4],14,'saw'),library:row('Bibliothèque',[10,8,12],18,'school'),
  iron:row('Forge',[8,13,8],18,'quarry',[3,4]),gold:row('Mine d’or',[10,14,6,6],22,'iron',[4,2]),
+ ditch:row('Rigole d’irrigation',[1]),leat:row('Petit canal d’irrigation',[1,1]),smallCanal:row('Petit canal navigable',[1,3]),canal:row('Canal navigable moyen',[2,5]),grandCanal:row('Grand canal navigable',[3,8]),
  doctor:row(shops.doctor.name,[7,7]),playhouse:row(shops.playhouse.name,[12,9,4]),
  pastry:row(shops.pastry.name,[6,5]),butcher:row(shops.butcher.name,[6,4]),cheese:row(shops.cheese.name,[5,5]),
  parish:row(shops.parish.name,[7,11]),abbey:row(shops.abbey.name,[12,15,4]),
@@ -107,7 +109,7 @@ export function advance(g){
 // A single supported facade is enough. The neighbouring wings may have
 // different uses or heights. Never excavate a shop or house behind it
 // unless it belongs to the same continuous, supported wing.
-export const canArch=c=>c&&c.id!=='span'&&!terrace(c.id)&&c.zone==null&&!isStreet(c.id)&&!['pasture','wall','port','marina','quarry','gold','garden','monument'].includes(c.id)
+export const canArch=c=>c&&c.id!=='span'&&!terrace(c.id)&&c.zone==null&&!isStreet(c.id)&&!isWaterway(c.id)&&!['pasture','wall','port','marina','quarry','gold','garden','monument'].includes(c.id)
 // A university enclosing a court keeps its perimeter, including bays
 // already fitted with a porch. Only the explicit tool may drill another.
 function closedWing(grid,cells,i){

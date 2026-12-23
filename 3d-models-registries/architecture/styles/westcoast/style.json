@@ -1,0 +1,30 @@
+{
+ "id": "westcoast",
+ "name": {"en":"West Coast cedar lodge","fr":"Chalet de la côte Ouest"},
+ "title": "West Coast lodge",
+ "text": "Stained cedar, heavy exposed posts, wide glazed gables open on the forest and the sea, and low moss-coloured roofs with long eaves.",
+ "references": {"commons":["Houses in British Columbia"],"wikipedia":"Pacific lodge"},
+ "where": {"regions":["CA-BC","US-WA","US-OR","US-AK"],"countries":[],"cities":[]},
+ "alternatives": ["cabin","cottage"],
+ "build": {"wall":"#b5774a","roof":"#39434a","trim":"#4a3527","rise":0.42,"kind":"log","gable":true,"terraced":false,"cover":"shingle","details":["boards","posts","balcony","stonebase"]},
+ "variants": [
+  {"wall":"#a7744e","trim":"#5a4433","roof":"#3c4448","door":"#ba8656","storeys":2,"bays":2,"form":"gable","window":"tall","doorway":"glass","steps":"step","ground":"door"},
+  {"wall":"#8f6243","trim":"#483d33","roof":"#434f49","door":"#3d636b","storeys":2,"bays":3,"form":"shed","window":"sash","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#9d846c","trim":"#c4b5a3","roof":"#3e4346","door":"#884437","storeys":3,"bays":2,"form":"gable","window":"tall","doorway":"glass","steps":"step","ground":"door"},
+  {"wall":"#776f5b","trim":"#b99973","roof":"#58483c","door":"#ba8656","storeys":2,"bays":3,"form":"gable","window":"sash","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#655c53","trim":"#ae7e52","roof":"#373d40","door":"#3d636b","storeys":2,"bays":2,"form":"shed","window":"tall","doorway":"glass","steps":"step","ground":"door"}
+ ],
+ "paints": [
+  ["#b5774a","#4a3527","#39434a"],
+  ["#8a5636","#2f2a26","#46584c"],
+  ["#a39482","#e9e0cf","#3c4247"],
+  ["#5f6f62","#d9b587","#6b4b34"],
+  ["#3d4b54","#c98d55","#2f363b"],
+  ["#c48d58","#5b3a28","#745741"],
+  ["#7d4233","#eadcc0","#3f474b"],
+  ["#bb8250","#34423b","#3f5247"]
+ ],
+ "doors": ["#c98d55","#2d6170","#8a3a2e"],
+ "traits": {"bed":[0.45,["#9c86c8","#d98a9c"]],"balcony":{"share":0.35,"code":"RAILING","color":"#33393c","wide":true}},
+ "house": {"title":"Lodge","width":15,"depth":11,"storeys":2,"form":"gable","features":["posts","deck","stonechimney"]}
+}

@@ -1,0 +1,26 @@
+{
+ "id": "basque",
+ "name": {"en":"Basque house","fr":"Maison basque"},
+ "title": "Basque farmhouse",
+ "text": "White limewash, exposed posts painted oxblood or green, a wide low roof shared by the family, the barn and the hay loft, and a stone lintel carved with the names of the founders.",
+ "references": {"commons":["Basque farmhouses (baserriak)"],"wikipedia":"Baserri"},
+ "where": {"regions":["FR-64","ES-SS","ES-VI","ES-BI","ES-NA"],"countries":[],"cities":[]},
+ "alternatives": ["catalan","castile"],
+ "build": {"wall":"#ffedcf","roof":"#a34f31","trim":"#842f29","rise":0.32,"kind":"frame","gable":true,"terraced":false,"cover":"pantile","details":["frame","shutters","balcony","lintel"]},
+ "variants": [
+  {"wall":"#fef1d8","trim":"#7d332d","roof":"#a35032","door":"#7a322d","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#feedd1","trim":"#454f40","roof":"#a65537","door":"#375544","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"none","ground":"shop"},
+  {"wall":"#fdf1dc","trim":"#8b3a30","roof":"#9e4d32","door":"#73322e","storeys":2,"bays":3,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"arcade"},
+  {"wall":"#fbefd8","trim":"#434859","roof":"#ab593b","door":"#344c61","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"none","ground":"door"},
+  {"wall":"#f8e8cb","trim":"#6c3a2e","roof":"#a24e33","door":"#50352a","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"shop"}
+ ],
+ "paints": [
+  ["#fff3dc","#842f29"],
+  ["#ffedcf","#2f5a46"],
+  ["#fdf4e4","#9a3a2e"],
+  ["#faf0dc","#2c4f6b"]
+ ],
+ "doors": ["#842f29","#2f5a46"],
+ "traits": {"balcony":{"share":0.55,"code":"RAILING","wide":true},"box":[0.4,["#d2353c","#e0526a","#f0a3b5"]],"shutter":"LOUVRE"},
+ "house": {"title":"Etxe","width":15,"depth":13,"storeys":2,"form":"gable","features":["frame","balcony"]}
+}

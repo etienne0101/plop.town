@@ -113,6 +113,7 @@ export function installDesigns(list){
  installed.clear()
  if(validDesigns(list))for(const d of list)installed.set(d.id,d)
 }
+export const designById=id=>installed.get(id)
 export const designFor=camp=>camp.draftDesign??installed.get(camp.style)
 export const maxVariants=5
 export const tierFor=score=>score<35?0:score<60?1:2
