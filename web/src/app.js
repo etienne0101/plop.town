@@ -2,6 +2,7 @@ import {isShop} from './commerce.js'
 import {commitFree,detached} from './drawing.js'
 import {dig,fillIn,isWaterway,navigable,waterways} from './waterways.js'
 import {validShores} from './shores.js'
+import {replaced} from './release.js'
 import {realStreets,nameStreets} from './streetNames.js'
 import {calendar} from './solar.js'
 import {paces} from './rhythm.js'
@@ -80,6 +81,9 @@ document.addEventListener('change',e=>{
  if(e.target.id==='place')choosePlace(+e.target.value)
  if(e.target.matches('.weather select'))metrics.track('weather_changed',{weather:e.target.value})
 })
+// An unreachable globe is worth another try on every visit. A refused key or an
+// exhausted quota is not, until the player asks.
+if(sessionStorage.getItem('mapzero.status')==='-1')for(const key of ['mapzero.status','mapzero.offline'])sessionStorage.removeItem(key)
 let offline=new URLSearchParams(location.search).has('local')||sessionStorage.getItem('mapzero.offline')==='1'
 const local=c=>[...new Set([...optionsOf(c),...Object.keys(styles)])]
 let atlasStatus=Number(sessionStorage.getItem('mapzero.status'))
@@ -853,7 +857,16 @@ async function enter(c,source='open'){
  request++;proposal=null;busy=false
  const token=request
  busy='Préparation du terrain…';render()
- const [{village},code]=await Promise.all([import('./village'),c.code??region(c.center),trueBanks(c)])
+ let parts
+ try{parts=await Promise.all([import('./village'),c.code??region(c.center),trueBanks(c)])}
+ catch{
+  if(token!==request||await renew(g.camps.indexOf(c))||token!==request)return
+  busy=false;render()
+  say(english?'This town did not load. Check your connection, then try again.':'La cité ne se charge pas. Vérifie ta connexion, puis réessaie.')
+  if(!world)loadAtlas()
+  return
+ }
+ const [{village},code]=parts
  if(token!==request)return
  c.code=code;busy=false
  if(returnView){
@@ -1147,7 +1160,10 @@ document.addEventListener('click',async e=>{
   unexported=false
   returnView={camp:current,view:model.view()}
   if(!history.state?.plopGlobe)history.pushState({plopGlobe:true},'')
-  const last=g.camps.indexOf(current);model.dispose();current=null;cancel();await loadAtlas()
+  const last=g.camps.indexOf(current)
+  // A fault while clearing the scene is reported, but never keeps a player in.
+  try{model.dispose()}catch(error){reportError(error)}
+  current=null;cancel();await loadAtlas()
   if(current)return
   world?.map.resize();world?.reset()
   const routes=[...g.roads,...(g.shipping??[]).filter(r=>r.path)]
@@ -1463,6 +1479,15 @@ function remember(){
  }catch{}
 }
 const lastView=JSON.parse(storage.getItem(viewKey)||'{}')
+// When a release took away what this tab needs next, save and start again on
+// the new version, on the globe or in the town the player was opening.
+async function renew(camp){
+ if(!await replaced()||!saveNow())return false
+ remember()
+ try{if(camp!==undefined)storage.setItem(viewKey,JSON.stringify({...JSON.parse(storage.getItem(viewKey)||'{}'),camp,camera:null}))}catch{}
+ reloading=true;location.reload()
+ return true
+}
 addEventListener('pagehide',()=>{saveNow();remember();metrics.flush()})
 addEventListener('beforeunload',e=>{
  saveNow();remember()
@@ -1507,8 +1532,9 @@ async function loadAtlas(){
   if(trial)window.mapzeroWorld={world:w,game:()=>g,linkCamps}
   w.fleet(()=>g)
   return w
- }).catch(err=>{
+ }).catch(async err=>{
   atlasRequest=null
+  if(!err.status&&await renew())return
   withoutAtlas(err.status||-1)
  })
  return atlasRequest
