@@ -322,8 +322,6 @@ export function weather(hud,scene,overlay,draw,grid,camp,sample,fx,coast,peaks,h
  return {
   snow,dark,frost,rain,wet,view,sound,sync,setHour,linked,wind:fx.gust,time:fx.skyTime,autumn,
   get kind(){return kind()},
-  // Fine enough for a balloon flight.
-  get pleasant(){return now.rain<.05&&now.snow<.05&&now.fog<.25&&now.gloom<.3&&now.wind<.65&&!['storm','aurora'].includes(select.value)},
   get hour(){return localHour},
   advance(hours,t,pace){
    const minute=Math.round(localHour*60)

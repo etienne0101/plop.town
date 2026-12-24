@@ -23,7 +23,7 @@ const unwash=c=>{let v=0;for(const s of [16,8,0])v|=Math.max(0,Math.min(255,Math
 const hash=(...v)=>{const s=Math.sin(v.reduce((a,x,i)=>a+x*(12.9898+i*41.37),4.1))*43758.5453;return s-Math.floor(s)}
 
 export class Solid{
- // Level 0 is seen from the street, 1 from a balcony, 2 from a balloon.
+ // Level 0 is seen from the street, 1 from a balcony, 2 from high above.
  constructor(level){
   this.solid={level};this.pixel=55;this.f=[0,1,0];this.r=[1,0,0];this.eye=null
   this.flats=new Map();this.pending=[];this.count=0

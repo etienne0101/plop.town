@@ -271,7 +271,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  const climate=weather(hud,scene,overlay,draw,grid,camp,sample,sky,paint.coast,peaks,horizon,demo?null:game)
  const background=compositor(renderer,overlay,sky,paint.sheen??={value:0},paint.breeze??={value:new T.Vector2()})
  const sound=ambience(climate.sound,grid,camp,paint.coast,focus,camera,climate,paint.near,sample)
- const fun=demo?null:delights(overlay,{grid,camp,sample,climate,focus,still:matchMedia('(prefers-reduced-motion:reduce)').matches})
+ const fun=demo?null:delights(overlay,{grid,camp,sample,climate,focus})
  if(!demo)setTimeout(()=>background.warm().catch(()=>{}),2500)
  const surf=breakers(overlay,grid,sample,{...paint,night:climate.dark})
  const brook=currents(overlay,grid,sample,{...paint,night:climate.dark})
