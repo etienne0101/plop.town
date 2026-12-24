@@ -392,13 +392,24 @@
       "fr": "Sur les parcelles allongées, manoirs, écoles et bibliothèques répètent leurs travées à vraie taille."
     },
     {
+      "id": "long-facades-plates",
+      "category": "look",
+      "status": "done",
+      "done": "2026-12-24",
+      "commit": "d99c7cc",
+      "asked": "2026-12-22",
+      "by": "player",
+      "text": "Houses and shops on wide plots gain bays at real size instead of being stretched.",
+      "fr": "Sur les parcelles larges, maisons et commerces gagnent des travées à vraie taille au lieu d’être étirés."
+    },
+    {
       "id": "long-facades-more",
       "category": "look",
       "status": "todo",
       "asked": "2026-12-22",
       "by": "player",
-      "text": "Real-size bays on long shop, monument and corner facades, basements and roofs.",
-      "fr": "Des travées à vraie taille aussi pour les longues façades de commerces, monuments et angles, les soubassements et les toits."
+      "text": "Real-size bays on long arcaded shop, monument and corner facades, basements and roofs.",
+      "fr": "Des travées à vraie taille aussi pour les longues façades de commerces à arcades, monuments et angles, les soubassements et les toits."
     },
     {
       "id": "breton-longeres",

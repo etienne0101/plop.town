@@ -8,7 +8,7 @@ _Regional styles, buildings, colours, materials and visual detail._
 
 - Extend workshop components to monument ornaments, gardens, harbour structures and street furniture.
 - Better neighbouring styles in the workshop for Scandinavia, Eastern Europe, Greece, Britain and the Andes.
-- Real-size bays on long shop, monument and corner facades, basements and roofs. *Requested by a player.*
+- Real-size bays on long arcaded shop, monument and corner facades, basements and roofs. *Requested by a player.*
 - Wildflowers and young birches on Nordic turf roofs. *Later.*
 - Deep snow resting on steep thatched roofs in Japanese mountain villages. *Later.*
 - Fanlights above Georgian front doors. *Later.*
@@ -49,6 +49,7 @@ _Optional online features for saving and sharing towns._
 
 | Date | Area | Change | Commit |
 |---|---|---|---|
+| 2026-12-24 | Architecture and look | Houses and shops on wide plots gain bays at real size instead of being stretched. *Requested by a player.* | d99c7cc |
 | 2026-12-23 | Play and interface | Towns redraw after a graphics reset, with a reload button if the view stays stuck. *Requested by a player.* | a566369 |
 | 2026-12-23 | Architecture and look | Long plots repeat windows and doors at real size, with half bays, instead of stretching them. *Requested by a player.* | be88958 |
 | 2026-12-23 | Architecture and look | Manors, schools and libraries on long plots repeat their bays at real size. *Requested by a player.* | 6d77ea5 |
