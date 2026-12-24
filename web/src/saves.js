@@ -1,13 +1,14 @@
 import {roads} from './streets.js'
 import {validFree} from './footprints.js'
 import {validCanals} from './waterways.js'
-import {validShores} from './shores.js'
+import {nearShores,validShores} from './shores.js'
 import {validDesigns} from './designs.js'
 import {ids} from './land.js'
 import {townMesh} from './mesh.js'
 import {migrate,validate,production} from './game.js'
 
 export function revive(k,v){
+ if(k==='shores')return nearShores(v)
  if(!Array.isArray(v))return v
  if(['mask','water','cover','ground'].includes(k))return Uint8Array.from(v)
  return k==='h'?Float32Array.from(v):v
@@ -38,7 +39,7 @@ export function readSave(text){
   const limit=c.gridVersion>=2?townMesh({...structuredClone(c),free:undefined},c.gridVersion===2).lots.length:ids.length
   requireValid(validFree(c,limit))
   requireValid(validCanals(c.canals))
-  if(c.field.shores!==undefined)requireValid(validShores(c.field.shores))
+  if(c.field.shores!==undefined)requireValid(validShores(nearShores(c.field.shores)))
   if(c.squares!==undefined)requireValid(record(c.squares)&&Object.entries(c.squares).every(([key,r])=>
    /^-?\d{1,3},-?\d{1,3}$/.test(key)&&Number.isFinite(r)&&r>=0&&r<=2.6))
   if(c.streetNames!==undefined)requireValid(Array.isArray(c.streetNames)&&c.streetNames.every(names=>

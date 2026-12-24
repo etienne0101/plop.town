@@ -26,13 +26,9 @@ export function outlines(tiles,cx,cy,scale){
      out.push(u,v)
     }
     return out
-   }).filter(part=>{
-    let near=false
-    for(let i=0;i<part.length&&!near;i+=2)near=Math.abs(part[i])<UNIT*(M+8)&&Math.abs(part[i+1])<UNIT*(M+8)
-    return part.length>=(line?4:6)&&(near||!line)
-   })
+   }).filter(part=>part.length>=(line?4:6))
    if(!parts.length)continue
-   if(line)for(const at of parts)lines.push({kind:p.class,at})
+   if(line)for(const at of parts.flatMap(q=>reach(q)))lines.push({kind:p.class,at})
    else areas.push({kind:open.has(p.class)?'sea':still.has(p.class)?'lake':'river',rings:parts.map(r=>clip(r)).filter(r=>r.length>=6)})
   }
  }
@@ -53,6 +49,35 @@ function clip(ring,limit=UNIT*(M+6)){
   if(ring.length<6)return []
  }
  return ring
+}
+// A mapped stream runs across its whole tile, far past the survey. Keep the
+// stretches inside the margin: one line may leave and come back.
+function reach(at,limit=UNIT*(M+6)){
+ const parts=[]
+ let run=null
+ for(let i=0;i+3<at.length;i+=2){
+  const x=at[i],z=at[i+1],dx=at[i+2]-x,dz=at[i+3]-z
+  let from=0,to=1
+  for(const [p,d] of [[x,dx],[z,dz]]){
+   if(!d){if(Math.abs(p)>limit)to=-1;continue}
+   const a=(-limit-p)/d,b=(limit-p)/d
+   from=Math.max(from,Math.min(a,b));to=Math.min(to,Math.max(a,b))
+  }
+  if(from>=to){run=null;continue}
+  if(!run||from>0)parts.push(run=[Math.round(x+dx*from),Math.round(z+dz*from)])
+  const u=Math.round(x+dx*to),v=Math.round(z+dz*to)
+  if(run.at(-2)!==u||run.at(-1)!==v)run.push(u,v)
+  if(to<1)run=null
+ }
+ return parts.filter(part=>part.length>=4)
+}
+// Towns founded in December 2026 may hold lines that were never cut, which
+// made their exported saves unreadable. Cut them on the way in. Anything else
+// that is wrong stays wrong, for validShores to refuse.
+export function nearShores(s){
+ if(validShores(s)||!Array.isArray(s?.lines))return s
+ const numbers=at=>Array.isArray(at)&&at.length%2===0&&at.every(Number.isInteger)
+ return {...s,lines:s.lines.flatMap(l=>numbers(l?.at)?reach(l.at).map(at=>({...l,at})):[l])}
 }
 export const validShores=s=>s!==null&&typeof s==='object'&&Array.isArray(s.areas)&&Array.isArray(s.lines)&&
  s.areas.length<4000&&s.lines.length<4000&&
