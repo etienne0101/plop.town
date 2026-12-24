@@ -1,0 +1,27 @@
+{
+ "id": "breton",
+ "name": {"en":"Breton granite and longères","fr":"Granit et longères bretonnes"},
+ "title": "Breton granite and white longères",
+ "text": "Two ways of building stand side by side. Longères and small houses are limewashed, with granite only at the corners and around the openings, and a gable that climbs above the slates into a broad chimney. Taller town houses keep their granite walls. Steep slate roofs, stone dormers with pointed tops and blue or green shutters belong to both.",
+ "references": {"commons":["Timber framed houses in Bretagne"],"wikipedia":"Longère"},
+ "where": {"regions":["FR-22","FR-29","FR-35","FR-56","ES-PO","ES-C","ES-LU","ES-OR","ES-O"],"countries":[],"cities":[]},
+ "alternatives": ["normand","loire"],
+ "build": {"wall":"#b7ad99","roof":"#374452","trim":"#305775","rise":0.54,"kind":"stone","gable":true,"terraced":false,"cover":"slate","details":["chimneys","gablestack","dressed","quoins","shutters","braced","penty"]},
+ "variants": [
+  {"wall":"#f6f2e8","trim":"#2b62a8","roof":"#3f4957","door":"#2a5b9c","storeys":1,"bays":3,"form":"eaves","window":"casement","steps":"none","ground":"door","doorway":"dutch","kind":"lime","levels":"low","details":["raking","skylights","worn"]},
+  {"wall":"#c3b69f","trim":"#4d605a","roof":"#3f4855","door":"#326954","storeys":2,"bays":3,"form":"eaves","window":"casement","steps":"none","ground":"shop","doorway":"dutch","levels":"tall","details":["raking","dormers"]},
+  {"wall":"#f0eadc","trim":"#2d475d","roof":"#434c59","door":"#26415a","storeys":1,"bays":3,"form":"eaves","window":"casement","steps":"none","ground":"door","doorway":"arched","kind":"lime","levels":"low","details":["granitestack","lucarnes","redridge"]},
+  {"wall":"#b9afa0","trim":"#355772","roof":"#38414f","door":"#445d62","storeys":2,"bays":2,"form":"eaves","window":"casement","steps":"none","ground":"door","doorway":"arched","levels":"tall","details":["granitestack","lucarnes"]},
+  {"wall":"#efe9dd","trim":"#5f8a8c","roof":"#3a4654","door":"#4d7578","storeys":2,"bays":2,"form":"eaves","window":"casement","steps":"none","ground":"shop","doorway":"panel","kind":"lime","levels":"low","details":["raking","skylights","worn"]}
+ ],
+ "paints": [
+  ["#eee9d9","#455d60","#374451"],
+  ["#bcaa8e","#546451","#434a57"],
+  ["#f8f4e9","#235998","#414d5d"],
+  ["#b1a99c","#824937","#363e4b"],
+  ["#a9a396","#305775","#3a4655"]
+ ],
+ "doors": ["#235998","#2f6d4e","#824937","#455d60"],
+ "traits": {"lintel":"#cfc7b6","bed":[0.6,["#7d8fcf","#b981c4","#d998b0"]]},
+ "house": {"title":"White longère","width":18,"depth":6,"storeys":1,"form":"eaves","features":["chimneys"]}
+}

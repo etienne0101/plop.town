@@ -6,7 +6,8 @@ import {network} from '../src/junctions.js'
 import {draft,commitFree} from '../src/drawing.js'
 import {readSave} from '../src/saves.js'
 import {townMesh,sample} from '../src/mesh.js'
-import {shape,ids,X,average} from '../src/land.js'
+import {riverbed} from '../src/rivers.js'
+import {shape,ids,X,Y,S,surfaceHeight,average} from '../src/land.js'
 import {initial} from '../src/game.js'
 import {roadbed,embankment,boreThrough} from '../src/earthworks.js'
 import {edits} from '../src/history.js'
@@ -262,6 +263,39 @@ test('The side of a tunnel gives neither a shortcut nor a front door on the ridg
   check()
   grid.syncFree(c)
   check()
+ }
+})
+
+test('A tunnel meets its approach on a carved riverbank in either drawing direction',()=>{
+ const {c,game}=town()
+ const {h,water}=c.field
+ for(const i of ids){
+  water[i]=+(Y(i)===1&&X(i)<=6)
+  h[i]=water[i]?0:S*(1.5+Math.min(1.6,Math.max(0,4.2-Math.abs(X(i)-10)*.8)))
+ }
+ c.site=shape(c.field,{...game.rules,area:.5})
+ const bed=riverbed(c.field,h[c.site.anchor])
+ const heights=bed.settle(h.map((v,i)=>surfaceHeight(h,c.site,i)))
+ const ground=(x,z)=>bed.bank(sample(heights,x,z),x,z)
+ for(const [a,b] of [[-5,25],[25,-5]]){
+  c.cells={}
+  delete c.free
+  const grid=townMesh(c)
+  const d=draft(game,c,grid,line(pt(a,-.7),pt(b,-.7),60),{id:'roman'},ground)
+  assert.equal(d.error,'')
+  assert.ok(d.tunnel)
+  commitFree(c,d)
+  grid.syncFree(c,d.lots)
+  const road=Object.keys(d.patch).map(Number)
+  assert.equal(road.length,30)
+  // Saves made before per-bay slopes were recorded.
+  for(const i of road)if(c.cells[i].tunnel)delete c.cells[i].point.halfRise
+  const saved=readSave(JSON.stringify(game,(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v)).camps[0]
+  for(const [g,cells] of [[grid,c.cells],[townMesh(saved),saved.cells]]){
+   const graph=streetGraph(g,cells)
+   assert.deepEqual(graph.route(road[0],road.at(-1)),road)
+   assert.deepEqual(graph.route(road.at(-1),road[0]),road.slice().reverse())
+  }
  }
 })
 

@@ -152,3 +152,38 @@ test('Redrawing a street up to its junction takes it over instead of doubling it
   assert.equal(t.net().nodes[0].arms.length,3)
  }
 })
+
+// Seeded, so a failure can be replayed by its number.
+function dice(seed){let s=Math.imul(seed+7,2654435761)>>>0;return ()=>{s=Math.imul(s^s>>>15,1|s);s^=s+Math.imul(s^s>>>7,61|s);return ((s^s>>>14)>>>0)/4294967296}}
+const crossed=ps=>{
+ const side=(p,q,r)=>(q.x-p.x)*(r.z-p.z)-(q.z-p.z)*(r.x-p.x),e=1e-6,n=ps.length
+ for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){
+  if(!i&&j===n-1)continue
+  const a=ps[i],b=ps[i+1],c=ps[j],d=ps[(j+1)%n],u=side(a,b,c),v=side(a,b,d),w=side(c,d,a),x=side(c,d,b)
+  if((u>e&&v<-e||u<-e&&v>e)&&(w>e&&x<-e||w<-e&&x>e))return true
+ }
+ return false
+}
+test('Streets thrown at random around a crowded centre never tangle their kerbs',()=>{
+ let merged=0
+ for(const seed of [1,12,22,62,101,106,135,151]){
+  const r=dice(seed),t=town(),hub=r()<.5,n=3+Math.floor(r()*4)
+  for(let k=0;k<n;k++){
+   const id=kinds[Math.floor(r()*6)],a=r()*6.283,b=hub?0:r()*6.283
+   const p=[6*Math.cos(a),6*Math.sin(a)],q=hub&&r()<.7?[.3*r(),.3*r()]:[5*Math.cos(b)*r(),5*Math.sin(b)*r()]
+   if(Math.hypot(p[0]-q[0],p[1]-q[1])<2)continue
+   const d=t.plan(id,[p,q])
+   if(!d.error&&!d.bad.length){commitFree(t.c,d);t.grid.syncFree(t.c,null)}
+  }
+  for(const node of t.net().nodes){
+   const loops=node.merged?[...node.merged.outer,...node.merged.inner].flatMap(r=>r.loops):[rim(node).filter((p,k,l)=>!k||distance(p,l[k-1])>1e-4)]
+   merged+=!!node.merged
+   for(const ps of loops){
+    assert.ok(ps.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.z)),'seed '+seed)
+    assert.ok(!crossed(ps),'seed '+seed+' keeps its kerbs apart')
+   }
+   if(node.merged)assert.ok(node.merged.outer.length===1,'seed '+seed+' paves one piece')
+  }
+ }
+ assert.ok(merged>4,'the crowded cases go through the merged outline')
+})

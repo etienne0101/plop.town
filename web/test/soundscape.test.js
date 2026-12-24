@@ -106,7 +106,9 @@ test('close branches preserve the original tree and distant silhouette',()=>{
   return result
  }
  const ordinary=parts(false),close=parts(true)
- assert.ok(close.length>ordinary.length)
- assert.deepEqual(close.slice(-ordinary.length),ordinary)
+ // A grown tree is one piece of wood and one of leaves, denser up close.
+ assert.equal(close.length,ordinary.length)
+ assert.deepEqual(close.map(p=>p.slice(1)),ordinary.map(p=>p.slice(1)))
+ assert.equal(ordinary[1][0]-close[1][0],1)
  assert.deepEqual(close.filter(p=>p.at(-1)==='far'),ordinary.filter(p=>p.at(-1)==='far'))
 })

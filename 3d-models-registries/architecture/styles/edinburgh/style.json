@@ -1,0 +1,29 @@
+{
+ "id": "edinburgh",
+ "name": {"en":"Scottish stone tenement","fr":"Tenement écossais en grès"},
+ "title": "Scottish stone tenement",
+ "text": "Four and five storeys of honey or grey sandstone, shared stairs, large sash windows, bay windows, crow-stepped gables in the old town and slate roofs with clustered chimneys.",
+ "references": {"commons":["Facades in the United Kingdom"],"wikipedia":"New Town, Edinburgh"},
+ "where": {"regions":["GB-EDH","GB-GLG","GB-ABE","GB-DND"],"countries":[],"cities":[]},
+ "alternatives": ["breton","england"],
+ "like": "england",
+ "since": 2,
+ "build": {"wall":"#b5a68a","roof":"#474c55","trim":"#3f4a4f","rise":0.42,"kind":"stone","gable":false,"terraced":true,"cover":"slate","details":["bands","oriel","chimneys","railings","quoins"]},
+ "variants": [
+  {"wall":"#b5a68a","trim":"#3f494d","roof":"#474c55","door":"#323d55","storeys":4,"bays":3,"form":"eaves","window":"sash","doorway":"fan","steps":"stoop","ground":"door"},
+  {"wall":"#c0ae8c","trim":"#47443e","roof":"#4c505a","door":"#572625","storeys":4,"bays":3,"form":"stepped","window":"sash","doorway":"panel","steps":"none","ground":"shop"},
+  {"wall":"#a89d87","trim":"#353f46","roof":"#434851","door":"#283a34","storeys":5,"bays":3,"form":"eaves","window":"sash","doorway":"fan","steps":"stoop","ground":"door"},
+  {"wall":"#c6b492","trim":"#4e4d4a","roof":"#494e58","door":"#2b292d","storeys":4,"bays":3,"form":"eaves","window":"sash","doorway":"panel","steps":"none","ground":"shop"},
+  {"wall":"#aea088","trim":"#3c4946","roof":"#454a54","door":"#954039","storeys":5,"bays":3,"form":"stepped","window":"sash","doorway":"fan","steps":"stoop","ground":"door"}
+ ],
+ "paints": [
+  ["#b5a68a","#3f4a4f","#474c55"],
+  ["#c9b48c","#4a4238","#50545d"],
+  ["#9c9484","#2f3b44","#3f444d"],
+  ["#d3bf98","#55504a","#4b505a"],
+  ["#a89a86","#3a4a44","#444953"]
+ ],
+ "doors": ["#2c3f5c","#5a2320","#1f3b33","#23262b"],
+ "traits": {"lintel":"#c9bda3","eave":"#c9bda3","rail":"#27292c","bed":[0.2,["#d98a9c","#b8404e","#f0dcc8"]]},
+ "house": {"title":"Manse","width":13,"depth":9,"storeys":2,"form":"stepped","features":["chimneys","quoins"]}
+}

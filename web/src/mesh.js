@@ -1,3 +1,4 @@
+import {riverbed} from './rivers.js'
 import {nearestLots} from './nearestLot.js'
 import {attachFree} from './footprints.js'
 import {contourGrid} from './contours.js'
@@ -143,12 +144,12 @@ export function bilinear(f,u,v){
 export function raster(x,z){
  return C+Math.round(Math.max(-M,Math.min(M,x)))+N*Math.round(Math.max(-M,Math.min(M,z)))
 }
-export const sample=(field,x,z,site)=>{
+export const sample=(field,x,z,site,river)=>{
  const u=Math.max(0,Math.min(N-1.001,x+M)),v=Math.max(0,Math.min(N-1.001,z+M))
  const i=Math.floor(u)+N*Math.floor(v),a=u%1,b=v%1
  // Portal checks need just four heights, even on a full town reload.
  if(site){
-  const y=j=>surfaceHeight(field,site,j)
+  const y=j=>river.settledHeight(j,surfaceHeight(field,site,j))
   return (y(i)*(1-a)+y(i+1)*a)*(1-b)+(y(i+N)*(1-a)+y(i+N+1)*a)*b
  }
  return (field[i]*(1-a)+field[i+1]*a)*(1-b)+(field[i+N]*(1-a)+field[i+N+1]*a)*b
@@ -276,7 +277,14 @@ function assemble(camp,faces,hubs,twist,adapt){
  }
  grid.base=lots.length
  index.settle()
- grid.surface=(x,z)=>sample(field.h,x,z,site)
+ // A portal can lie on a bank below the survey. Reuse the same river
+ // model for drawing and routing, including towns loaded without a view.
+ let river
+ grid.riverbed=()=>river??=riverbed(field,field.h[site.anchor])
+ grid.surface=(x,z)=>{
+  const bed=grid.riverbed()
+  return bed.bank(sample(field.h,x,z,site,bed),x,z)
+ }
  grid.wet=(x,z)=>field.water[raster(x,z)]
  grid.syncFree=(c,added)=>{const keys=attachFree(grid,c,raster,added);index.synced();return keys}
  if(camp.free)grid.syncFree(camp)

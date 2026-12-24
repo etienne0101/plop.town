@@ -1,0 +1,27 @@
+{
+ "id": "romanTile",
+ "name": {"en":"Roman tiles and render","fr":"Tuiles romanes et crépi"},
+ "title": "Roman tiles and render",
+ "text": "Plain tiled roofs of flat and curved tiles, pale plaster, wooden shutters and arcaded market streets in the south-west.",
+ "references": {"commons":["Monk and nun roofs"],"wikipedia":"Monk and Nun"},
+ "where": {"regions":[],"countries":[],"cities":[{"name":"Agen","lon":0.62,"lat":44.2,"km":25},{"name":"Auch","lon":0.59,"lat":43.65,"km":25},{"name":"Villeneuve-sur-Lot","lon":0.7,"lat":44.41,"km":20}]},
+ "alternatives": [],
+ "build": {"wall":"#e7bd8b","roof":"#b94c29","trim":"#4b6654","rise":0.31,"kind":"lime","gable":true,"terraced":false,"cover":"pantile","details":["shutters","genoise","quoins","vine"]},
+ "variants": [
+  {"wall":"#e7bf90","trim":"#4e6656","roof":"#b84d2a","door":"#4e6453","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"panel","steps":"none","ground":"arcade"},
+  {"wall":"#eccfa4","trim":"#597277","roof":"#b14c2c","door":"#5b717b","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#dfb486","trim":"#6e5441","roof":"#bd5531","door":"#744d3a","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"panel","steps":"none","ground":"door"},
+  {"wall":"#eed6b2","trim":"#46604f","roof":"#b4512f","door":"#68442f","storeys":3,"bays":3,"form":"gable","window":"casement","doorway":"arched","steps":"none","ground":"arcade"},
+  {"wall":"#e3bc95","trim":"#66776b","roof":"#ae4b2b","door":"#455c4b","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"panel","steps":"none","ground":"shop"}
+ ],
+ "paints": [
+  ["#e7bd8b","#4b6654","#b94c29"],
+  ["#f0d9b0","#5b7787","#ad4a2c"],
+  ["#d8a878","#7a4a35","#c25a35"],
+  ["#f4e6c8","#3f5d4a","#b35332"],
+  ["#dfb795","#6f7f74","#a8482b"]
+ ],
+ "doors": ["#4b6654","#7a4a35"],
+ "traits": {"shutter":"LOUVRE","eave":"#b5694a","vine":[0.35,["#d98a9c","#b8404e","#f0dcc8"]],"box":[0.35,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Borde","width":16,"depth":9,"storeys":2,"form":"gable","features":["annex","vine"]}
+}

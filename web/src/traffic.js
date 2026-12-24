@@ -12,6 +12,7 @@ import {jobTable as jobs} from './society.js'
 import {portOf,approach} from './ports.js'
 import {shops,isResidence,usableFloors} from './commerce.js'
 import {benchAt} from './squares.js'
+import {network,inJunction} from './junctions.js'
 import {terrace} from './roadside.js'
 import {bikeRoad,isStreet,streetDoor} from './streets.js'
 import {S} from './land.js'
@@ -596,7 +597,7 @@ export function trafficPlan(c,grid,game,gates=[],urban=urbanPlan(c,grid,game.day
   const farm=farms.concat(visits.filter(p=>{
    if(p.id!=='garden')return false
    const z=c.zones?.[c.cells[p.i].zone]
-   return !z||['vineyard','vegetable'].includes(z.kind)&&z.done>=z.days
+   return !z||['crops','vineyard','vegetable'].includes(z.kind)&&z.done>=z.days
   }))
   let left=c.balance.harvest
   for(let k=0;k<Math.min(16,farm.length);k++){
@@ -884,7 +885,11 @@ export function trafficPlan(c,grid,game,gates=[],urban=urbanPlan(c,grid,game.day
   if(duration<2)continue
   for(let n=1;n<t.path.length-1;n++){
    const k=1+(n-1+id)%(t.path.length-2),i=t.path[k]
-   if(!seats.has(i))seats.set(i,benchAt(grid,c.cells,i))
+   if(!seats.has(i)){
+    // No bench stands inside a junction, so nobody sits there either.
+    const bench=benchAt(grid,c.cells,i),near=bench&&grid.lots[i].free&&grid.space?network(grid,c.cells,c.squares).around.get(i):null
+    seats.set(i,near?.some(n=>inJunction(n,bench))?undefined:bench)
+   }
    const seat=seats.get(i)
    if(!seat)continue
    const index=t.points[0]===grid.lots[t.path[0]]?k:k+1

@@ -1,7 +1,7 @@
 import {canGrowVines} from './biomes.js'
 import {crossesStreet} from './roadside.js'
 
-export const gardens={vineyard:'Vignes',vegetable:'Potager',formal:'Ornemental',wild:'Espace naturel'}
+export const gardens={crops:'Champ',vineyard:'Vignes',vegetable:'Potager',formal:'Ornemental',wild:'Espace naturel'}
 export const monuments={
  cathedral:'Cathédrale',plaza:'Place piétonne',greek:'Temple grec',egyptian:'Temple égyptien',
  mosque:'Mosquée',totem:'Totem',hindu:'Temple hindou',buddhist:'Temple bouddhiste',
@@ -26,6 +26,7 @@ const names={
  maya:['Autel maya','Petit temple maya','Temple maya','Grande pyramide maya'],
  greatLibrary:['Salle de lecture','Bibliothèque','Grande bibliothèque','Bibliothèque monumentale'],
  museum:['Galerie','Musée de quartier','Musée','Grand musée'],
+ crops:['Parcelle cultivée','Champ','Grand champ','Domaine agricole'],
  vineyard:['Vignes','Vignoble','Domaine viticole','Grand domaine viticole'],
  vegetable:['Carré potager','Potager','Jardin maraîcher','Domaine maraîcher'],
  formal:['Parterre','Jardin ornemental','Parc ornemental','Grand parc paysager'],

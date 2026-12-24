@@ -1,5 +1,7 @@
 import {isShop} from './commerce.js'
 import {commitFree,detached} from './drawing.js'
+import {dig,fillIn,isWaterway,navigable,waterways} from './waterways.js'
+import {validShores} from './shores.js'
 import {realStreets,nameStreets} from './streetNames.js'
 import {calendar} from './solar.js'
 import {paces} from './rhythm.js'
@@ -8,6 +10,7 @@ import {daysPending,flushDays,recordDay} from './dayRecorder.js'
 import {published,loadStyles,keepStyle,regionalChoices} from './regionStyles.js'
 import {applies,designFor,installDesigns,validDesigns} from './designs.js'
 import {cityName,label} from './labels.js'
+import {baseStyle,setStyle,stylable} from './localStyles.js'
 import {readSave,revive} from './saves.js'
 import {keySlot,configuredStyle} from './atlasKey.js'
 import {insights,consentControl,syncControls} from './insights.js'
@@ -31,7 +34,7 @@ import {places} from './places.js'
 import {berth,portLevel} from './ports.js'
 import {brittany} from './brittany.js'
 import {survey} from './tiles'
-import {region,options,styles} from './styles.js'
+import {region,optionsOf,styles,era} from './styles.js'
 import {logistics} from './logistics.js'
 import {management} from './management.js'
 import {naturalPath,navigateWater} from './navigation.js'
@@ -78,7 +81,7 @@ document.addEventListener('change',e=>{
  if(e.target.matches('.weather select'))metrics.track('weather_changed',{weather:e.target.value})
 })
 let offline=new URLSearchParams(location.search).has('local')||sessionStorage.getItem('mapzero.offline')==='1'
-const local=c=>[...new Set([...options(c.code,c.center[1],c.center[0]),...Object.keys(styles)])]
+const local=c=>[...new Set([...optionsOf(c),...Object.keys(styles)])]
 let atlasStatus=Number(sessionStorage.getItem('mapzero.status'))
 function atlasHelp(){
  const keyLabel=english?'MapTiler API key':'Clé API MapTiler'
@@ -106,8 +109,7 @@ function withoutAtlas(status=0){
  render()
 }
 function architectureOptions(c,selected){
- const choices=regionalChoices(published,c.center,g.designs??[],local(c).map(id=>styles[id]),c.style)
- return choices.map(({id,name})=>{
+ return localChoices(c).map(({id,name})=>{
   const source=published.find(r=>r.design.id===id&&applies(r.design,c.center))
   const suffix=source?' · '+(source.state==='default'?label('Regional default'):'Cloud'):''
   return '<option value="'+id+'" '+(id===selected?'selected':'')+'>'+esc(name+suffix)+'</option>'
@@ -121,6 +123,42 @@ const finish={woodDeck:0,flowerDeck:0}
 const streetStyles={}
 let routeMode=''
 const placement=()=>storage.getItem('plop.placement.'+selected)??(detached(selected)?'alone':'row')
+// The style given to the next buildings. Empty follows the town.
+let houseStyle='',moreStyles=false,perimeter=null
+const styleKey='plop.styles.all',allStyles=()=>storage.getItem(styleKey)==='1'
+const localChoices=(c,ids=local(c))=>regionalChoices(published,c.center,g.designs??[],ids.map(id=>styles[id]),c.style)
+// The town's own style first, then the other local ones, then, once
+// unlocked, the rest of the world.
+function styleChoices(c,world=allStyles()){
+ const list=localChoices(c,optionsOf(c)),base=baseStyle(c),seen=new Set(list.map(d=>d.id))
+ list.sort((a,b)=>(b.id===base)-(a.id===base))
+ if(!seen.has(base)&&styles[base]){list.unshift(styles[base]);seen.add(base)}
+ return {near:list,far:world?Object.entries(styles).filter(([id])=>!seen.has(id)).map(([id,s])=>({...s,id})):[]}
+}
+const openPerimeter=async()=>{
+ const c=current,town=model
+ if(!c||perimeter)return
+ const {stylePerimeter}=await import('./stylePerimeter.js')
+ if(current!==c||perimeter)return
+ await loadStyles()
+ if(current!==c||perimeter)return
+ const {near,far}=styleChoices(c)
+ town.refresh()
+ perimeter=stylePerimeter({root:$('#village'),camp:c,grid:town.grid,view:town.perimeterView,start:houseStyle||(near[1]??near[0]).id,
+  choices:[...near,...far].map(d=>({id:d.id,name:esc(translate(d.name)),image:preview('home',lookOf(d,c.center))})),
+  apply(list,id){
+   if(!keepStyle(g,id,published)){say(label('Style could not be saved.'));return false}
+   historyLog.begin()
+   let n=0
+   for(const i of list)if(c.cells[i]&&setStyle(c,c.cells[i],id))n++
+   historyLog.end()
+   metrics.track('architecture_changed')
+   town.redraw();save();say(n+' '+label(n===1?'building restyled':'buildings restyled'))
+   return true
+  },
+  closed(){perimeter=null;render()}
+ })
+}
 let fillSlope=false,bore=false,elevated=false,porchMode=false,cameraOpen=false
 let tab='buildings',variant='wild',bridgeKind='wood',freePier=false,linear=false,folded=false,picked=false
 const freeTool=()=>['quay','port'].includes(selected)?freePier:!!g.catalog[selected]&&!porchMode&&!elevated&&!routeMode
@@ -199,8 +237,16 @@ function toolOptions(c,look){
   ...arches&&porchMode?['Open arch','Fill arch'].map((v,k)=>tile('arch:'+k,label(v),preview('passage',look,{k:k+1}),porchMode===k+1)):[]
  ]
  const layout=arches&&!porchMode&&!detached(selected)?['row','alone'].map((v,k)=>tile('placement:'+v,label(k?'Detached':'In a row'),preview('placement',look,{k}),placement()===v)):[]
+ const homes=arches&&!porchMode&&stylable({id:selected})
+ let architecture=[]
+ if(homes){
+  const {near,far}=styleChoices(c),shown=moreStyles?[...near,...far]:near,base=baseStyle(c)
+  architecture=[...shown.map(d=>tile('houseStyle:'+d.id,esc(translate(d.name)),preview(selected,lookOf(d,c.center)),(houseStyle||base)===d.id)),
+   !!far.length&&tile('moreStyles',label(moreStyles?'Fewer styles':'More styles'),'<i class="glyph">'+icon(moreStyles?'prev':'plus',22)+'</i>',false),
+   tile('perimeter',label('Style by area'),'<i class="glyph">'+icon('brush',22)+'</i>',false)]
+ }
  const drawing=built&&!porchMode&&!elevated&&!routeMode?['Au pinceau','Point à point'].map((v,k)=>tile('mode:'+k,v,preview('mode',look,{k}),!!k===linear)):[]
- return group(label(selected==='pasture'?'Herd':'Look'),looks)+group('Type',military)+group(label('Layout'),layout)+group(label('Options'),shape)+group(label('Drawing'),drawing)
+ return group(label(selected==='pasture'?'Herd':'Look'),looks)+group(label('Architecture'),architecture)+group('Type',military)+group(label('Layout'),layout)+group(label('Options'),shape)+group(label('Drawing'),drawing)
 }
 // What one plot needs, with the shortfall spelled out.
 function needs(c,cost){
@@ -212,11 +258,11 @@ function needs(c,cost){
 function toolCard(c,look){
  const b=g.catalog[selected],greenway=selected==='boulevard'&&streetStyles.boulevard===2
  const name=isZone(selected)?gardens[variant]??monuments[variant]:selected==='bridge'?bridgeTypes[bridgeKind].name:greenway?'Boulevard cyclable':b.name
- const width=selected==='wall'?'1 bord':selected==='bridge'?'≤ '+g.rules.span+' m':isStreet(selected)?widthLabel(selected):''
+ const width=selected==='wall'?'1 bord':selected==='bridge'?'≤ '+g.rules.span+' m':isStreet(selected)?widthLabel(selected):isWaterway(selected)?label('{w} m wide').replace('{w}',Math.round(waterways[selected].half*2*12.5)):''
  const duty=['wall','fortress'].includes(selected)?garrison(c.cells):null
  return '<div class="pick"><div class="pick-title">'+btn('list',icon('prev',16)+'<span>'+categories[tab]+'</span>','change','aria-label="'+label('All tools')+' · '+categories[tab]+'" title="'+label('All tools')+'"')+toolButton('nav',label('Close tools'),'close')+'</div>'+
   '<div class="pick-item">'+picture(c,look)+'<div><strong>'+esc(name)+'</strong>'+(width?'<small>'+width+'</small>':'')+
-  (duty?'<small>'+icon('people',14)+duty.needed+' / '+duty.available+'</small>':'')+'</div></div>'+needs(c,selected==='bridge'?bridgeTypes[bridgeKind].cost:b.cost)+'</div>'
+  (duty?'<small>'+icon('people',14)+duty.needed+' / '+duty.available+'</small>':'')+'</div></div>'+(isWaterway(selected)?'<p class="tool-note">'+label(navigable(selected)?'Water always runs down, as far as the sea. Locks step over the slopes.':'Fields within 50 m yield a quarter more.')+'</p>':'')+needs(c,selected==='bridge'?bridgeTypes[bridgeKind].cost:b.cost)+'</div>'
 }
 function toolList(c,look){
  const local=tab==='monument'?matching(c):[],keys=toolsFor(tab,c,g.catalog)
@@ -430,11 +476,63 @@ function arrayText(v){
  return text
 }
 let saving=0,unexported=false,reloading=false
+// A tab can lose its GPU context or hit a script error that leaves the
+// view stuck. Offer a reload in place instead of a frozen page.
+const rescueTimers=new WeakMap()
+let rescueShown=false,errorOffered=false
+function offerReload(){
+ if(rescueShown||reloading)return
+ rescueShown=true
+ const box=document.createElement('div')
+ box.className='rescue';box.setAttribute('role','alert')
+ box.innerHTML='<p>'+(english?'The view stopped responding. Reloading keeps your towns.':'L’affichage ne répond plus. Recharger garde tes cités.')+'</p>'+
+  '<button type="button" class="gold">'+(english?'Reload':'Recharger')+'</button>'+
+  '<button type="button" class="close" aria-label="'+(english?'Close':'Fermer')+'">'+icon('close',16)+'</button>'
+ const [reload,close]=box.querySelectorAll('button')
+ reload.onclick=()=>{
+  if(saveNow()){remember();reloading=true;location.reload()}
+  else say(english?'Storage is full. Export your town before reloading.':'Stockage saturé. Exporte ta cité avant de recharger.')
+ }
+ close.onclick=()=>{box.remove();rescueShown=false}
+ document.body.append(box)
+}
+function awaitRestore(canvas){
+ clearTimeout(rescueTimers.get(canvas))
+ // Background tabs may only get their context back once shown again.
+ // A view closed meanwhile no longer needs its context.
+ rescueTimers.set(canvas,setTimeout(()=>!canvas.isConnected?0:document.hidden?awaitRestore(canvas):offerReload(),6000))
+}
+document.addEventListener('webglcontextlost',e=>{if(e.target.isConnected)awaitRestore(e.target)},true)
+document.addEventListener('webglcontextrestored',e=>clearTimeout(rescueTimers.get(e.target)),true)
+// Offer it once per visit for a script error, which may not have broken the view.
+addEventListener('error',e=>{if(!errorOffered&&e.filename?.startsWith(location.origin+'/')){errorOffered=true;offerReload()}})
 function serialize(){
   flushDays()
   const parts=[]
   const text=JSON.stringify(g,(k,v)=>ArrayBuffer.isView(v)?'\u0001'+(parts.push(arrayText(v))-1)+'\u0001':v)
   return text.replace(/"\\u0001(\d+)\\u0001"/g,(_,i)=>parts[i])
+}
+async function sendPostcard(){
+ const {postcard,cardFile}=await import('./postcard.js')
+ // Render and copy in the same task, before the browser clears the buffer.
+ const picture=current&&model?.photo()
+ if(!picture)return
+ const name=cityName(current),card=postcard(picture,{name,day:g.day})
+ const blob=await new Promise(done=>card.toBlob(done,'image/jpeg',.92))
+ if(!blob)return
+ const url=URL.createObjectURL(blob),file=new File([blob],cardFile(name),{type:blob.type})
+ const dialog=document.createElement('dialog')
+ dialog.className='postcard'
+ dialog.setAttribute('aria-label',label('Postcard'))
+ dialog.innerHTML='<img alt="'+esc(label('Postcard')+' · '+name)+'"><form method="dialog"><button value="close">'+label('Close')+'</button><a class="gold">'+icon('download',17)+label('Save picture')+'</a></form>'
+ dialog.querySelector('img').src=url
+ const save=dialog.querySelector('a');save.href=url;save.download=file.name
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]}))save.onclick=e=>{
+  e.preventDefault();navigator.share({files:[file],title:name}).catch(()=>{})
+ }
+ dialog.onclose=()=>{dialog.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+ dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+ document.body.append(dialog);dialog.showModal()
 }
 async function download(){
  const archive=!!g.designs?.length
@@ -594,6 +692,7 @@ function render(){
   const time=btn('time',$('#village .period')?.textContent||'07 h 30','clock','title="'+label('Next time of day')+'"')
   const next=btn('next','<span>Suivant</span>'+icon('more',17),'gold','title="Jour suivant" aria-label="Jour suivant"')
   tools.innerHTML=extra+'<div class="sun">'+time+icon('day',18)+'<b>'+calendar(g,language)+'</b>'+pace+next+'</div>'+
+   '<div class="camera walkabout">'+btn('stroll',icon('walk',19),'tool','aria-label="'+label('Stroll through town')+'" title="'+label('Stroll through town')+'"')+btn('postcard',icon('photo',19),'tool','aria-label="'+label('Make a postcard')+'" title="'+label('Make a postcard')+'"')+btn('fireworks',icon('fireworks',19),'tool','aria-label="'+label('Launch fireworks')+'" title="'+label('Launch fireworks')+'"')+'</div>'+
    '<div class="camera">'+btn('camera',icon(cameraOpen?'close':'camera',19),'tool','aria-expanded="'+cameraOpen+'" aria-label="'+label('Map controls')+'" title="'+label('Map controls')+'"')+toolButton('focus','Recentrer · C')+toolButton('district','Quartier suivant · Q')+toolButton('overview','Cité · T')+'<hr>'+toolButton('plus','Zoom avant · +')+toolButton('minus','Zoom arrière · −')+'<hr>'+toolButton('left','Tourner à gauche · A')+toolButton('right','Tourner à droite · D')+'</div>'
   if(g.day===1&&firstHouse&&!offline){
    tools.querySelector('.sun').insertAdjacentHTML('beforeend','<div class="day-help">'+btn('back',icon('back',16)+label('Explore the globe'),'explore-globe')+'</div>')
@@ -719,7 +818,7 @@ async function pick(center,style){
  finally{if(token===request){busy=false;render()}}
 }
 function newCamp(land,name){
- return {...land,contourGrid:1,gridVersion:3,stock:g.camps.length?initial().stock:[...g.stock],books:0,plans:[],pop:g.rules.settlers,cells:{},name}
+ return {...land,contourGrid:1,gridVersion:3,stock:g.camps.length?initial().stock:[...g.stock],books:0,plans:[],pop:g.rules.settlers,cells:{},era,name}
 }
 async function found(){
   if(!proposal?.site||busy||proposal.owner)return
@@ -735,14 +834,26 @@ function refreshIdentity(c){
   identity.querySelector('small').lastChild.textContent=count+(Object.values(c.zones??{}).some(z=>z.done<z.days)?' · Travaux en cours':'')
   identity.setAttribute('aria-label',label('Management')+' · '+cityName(c)+' · '+count)
  }
+// Towns founded before rivers had their mapped outline receive it on the next
+// visit. The survey itself never changes, and nobody waits for a slow map.
+async function trueBanks(c){
+ const style=world?.style??configuredStyle()
+ if(offline||c.generated||c.field.shores||!style?.sources||!c.field.water.some(Boolean))return
+ let timer
+ const late=new Promise(done=>{timer=setTimeout(done,2500)})
+ const found=await Promise.race([survey(c.center,style).catch(()=>null),late])
+ clearTimeout(timer)
+ if(found&&validShores(found.shores)){c.field.shores=found.shores;save()}
+}
 async function enter(c,source='open'){
+ perimeter?.close();houseStyle='';moreStyles=false
  globeMode=''
  const start=performance.now()
  if(c.generated&&!offline)withoutAtlas()
  request++;proposal=null;busy=false
  const token=request
  busy='Préparation du terrain…';render()
- const [{village},code]=await Promise.all([import('./village'),c.code??region(c.center)])
+ const [{village},code]=await Promise.all([import('./village'),c.code??region(c.center),trueBanks(c)])
  if(token!==request)return
  c.code=code;busy=false
  if(returnView){
@@ -755,6 +866,12 @@ async function enter(c,source='open'){
  selected=folded?'nav':'home'
  historyLog=edits(c);dragging=false;render()
  function modify(i,grid,edge,plan,erase=false){
+  if(plan?.canal){
+   if(plan.error)return false
+   dig(c,plan);plan.quote.cost.forEach((v,j)=>c.stock[j]-=v)
+   model.redraw(plan.canal.value.k);save();render()
+   return true
+  }
   if(plan?.free){
    if(plan.error)return false
    if(plan.projectPlan){
@@ -776,6 +893,7 @@ async function enter(c,source='open'){
   if(plan?.erase){
    let changed=false
    for(const hit of plan.erase){
+    if(hit.canal){changed=fillIn(c,hit.canal)||changed;continue}
     const zone=c.zones?.[c.cells[hit.i]?.zone]
     if(zone&&!confirm(translate('Retirer toute la zone « '+zoneName(zone)+' » ('+zone.lots.length+' cases) sans remboursement ?')))continue
     const error=build(g,c,hit.i,'remove',false,grid,hit.edge,0,true)
@@ -785,6 +903,7 @@ async function enter(c,source='open'){
    if(changed){
     if(c.free)for(const key in c.free.lots)if(!c.cells[key])delete c.free.lots[key]
     model.redraw('remove')
+    if(!dragging){save();render()}
    }
    return changed
   }
@@ -794,7 +913,10 @@ async function enter(c,source='open'){
   }
   if(plan?.building){
    for(const j of i){
+    const kept=c.cells[j]?.style
     c.cells[j]=plan.next.cells[j]
+    if(kept)c.cells[j].style=kept
+    else if(houseStyle&&stylable(c.cells[j]))setStyle(c,c.cells[j],houseStyle)
     if(selected==='pasture'&&streetStyles.pasture)c.cells[j].profile=streetStyles.pasture
    }
    firstHouse=false
@@ -819,6 +941,7 @@ async function enter(c,source='open'){
   for(const j of Array.isArray(i)?i:[i]){
    const error=j<0?'Hors du périmètre.':build(g,c,j,action,false,grid,edge,fortPart,erase)
    if(error){say(error);break}
+   if(houseStyle&&!existing&&stylable(c.cells[j])&&c.cells[j].h===1)setStyle(c,c.cells[j],houseStyle)
    if(streetStyles[action]&&c.cells[j]?.id===action)c.cells[j].profile=streetStyles[action]
    changed=true
   }
@@ -854,7 +977,7 @@ async function enter(c,source='open'){
   if(result!==null)metrics.build(args[4]?'remove':action,result,g.day,freeTool()?'free':'grid')
   if(!dragging)historyLog.end()
   return result
- },false,()=>dialog.classList.contains('inspecting')?{id:'nav'}:({id:selected,fillSlope,bore:bore&&isStreet(selected),fortified,fortPart,profile:streetStyles[selected]??0,routeMode,finish:finish[selected],place:routeMode==='place',sketch:!elevated&&routeMode!=='trail'&&!porchMode&&!!g.catalog[selected],points:linear&&routeMode!=='place',isolated:canArch({id:selected})&&placement()==='alone',elevated:elevated&&isStreet(selected)&&!['bridge','quay'].includes(selected),fill:porchMode===2,porch:!!porchMode&&!folded&&!!g.catalog[selected]&&canArch({id:selected}),kind:selected==='bridge'?bridgeKind:variant,free:freeTool(),linear:touchUI.matches||linear||selected==='pedestrian'&&streetStyles.pedestrian===3||!!routeMode||selected==='cycleway',unit:g.catalog[selected]?.cost,price,quote:plan=>quoteLine(g,c,selected,plan)}),{
+ },false,()=>dialog.classList.contains('inspecting')?{id:'nav'}:({id:selected,style:houseStyle||undefined,fillSlope,bore:bore&&isStreet(selected),fortified,fortPart,profile:streetStyles[selected]??0,routeMode,finish:finish[selected],place:routeMode==='place',sketch:!elevated&&routeMode!=='trail'&&!porchMode&&!!g.catalog[selected],points:linear&&routeMode!=='place',isolated:canArch({id:selected})&&placement()==='alone',elevated:elevated&&isStreet(selected)&&!['bridge','quay'].includes(selected),fill:porchMode===2,porch:!!porchMode&&!folded&&!!g.catalog[selected]&&canArch({id:selected}),kind:selected==='bridge'?bridgeKind:variant,free:freeTool(),linear:touchUI.matches||linear||selected==='pedestrian'&&streetStyles.pedestrian===3||!!routeMode||selected==='cycleway',unit:g.catalog[selected]?.cost,price,quote:plan=>quoteLine(g,c,selected,plan)}),{
   game:g,save,forecourts:()=>forecourts,
   scenery:offline||c.generated?null:async()=>{
    const style=world?.style??configuredStyle()
@@ -918,6 +1041,11 @@ document.addEventListener('click',async e=>{
   break
  case 'extras':document.body.classList.toggle('extras-open');render();break
  case 'campPanel':return manage()
+ case 'houseStyle':
+  if(!keepStyle(g,id,published)){say(label('Style could not be saved.'));break}
+  houseStyle=id===baseStyle(current)?'':id;model.refresh();render();break
+ case 'moreStyles':moreStyles=!moreStyles;render();break
+ case 'perimeter':return openPerimeter()
  case 'finish':finish[selected]=+id;model.refresh();render();break
  case 'forecourts':
   forecourts=!forecourts
@@ -927,6 +1055,9 @@ document.addEventListener('click',async e=>{
  case 'fillSlope':routeMode='';bore=elevated=false;fillSlope=!fillSlope;model.refresh();render();break
  case 'bore':routeMode='';fillSlope=elevated=false;bore=!bore;model.refresh();render();break
  case 'elevated':routeMode='';fillSlope=bore=false;elevated=!elevated;model.refresh();render();break
+ case 'fireworks':model.activity.celebrate();break
+ case 'postcard':return sendPostcard()
+ case 'stroll':if(!model.stroll())say(label('Draw a street first, then stroll along it.'));break
  case 'camera':{
   cameraOpen=!cameraOpen
   const control=tools.querySelector('[data-act=camera]')
@@ -1031,7 +1162,7 @@ document.addEventListener('click',async e=>{
    }
   }
   break
- case 'farms':case 'services':case 'industry':case 'ways':case 'shops':case 'buildings':case 'garden':case 'monument':{
+ case 'farms':case 'services':case 'industry':case 'canals':case 'ways':case 'shops':case 'buildings':case 'garden':case 'monument':{
   document.body.classList.remove('extras-open')
   if(tab===kind&&!folded&&selected!=='remove'&&!picked){navigate();break}
   routeMode='';fillSlope=bore=elevated=porchMode=false;folded=false;tab=kind;picked=false
@@ -1240,6 +1371,7 @@ function settings(section,close){
    list.filter(([k])=>k!==id).map(([k,item])=>'<option value="'+k+'" '+(b.requires===k?'selected':'')+'>'+esc(item.name)+'</option>').join('')+'</select></td>'+
    b.cost.map((v,j)=>'<td>'+input(id+j,v)+'</td>').join('')+'<td>'+(b.yielding?input(id+'rate',b.yielding[1])+' '+keys[b.yielding[0]]:'·')+'</td></tr>').join('')+'</table>'
  section.innerHTML='<form class="rules">'+(current?variants(current):'')+
+  '<label class="unlock">'+check('allStyles',allStyles())+' '+label('Unlock every architectural style in the building menu')+'</label>'+
   card('Réserves locales','farms',supplies)+
   card('Cités et population','district',fields(['area','slope','range','goldCost','settlers','expand','housing','floors'])+'<label>'+check('expandFree',g.expandFree)+' Autoriser les nouvelles cités sans condition</label>','Les limites géographiques et la population de départ concernent les prochaines cités.')+
   card('Ponts','ways',fields(['span','bridgeGrade','stoneLimit']),'La pente et le choix du matériau concernent les nouveaux ponts routiers et cyclables.')+
@@ -1277,6 +1409,11 @@ function settings(section,close){
   if(!form.dataset.edited)return true
   if(!form.reportValidity())return false
   const f=new FormData(form),status=form.querySelector('[role=status]')
+  if(f.has('allStyles')!==allStyles()){
+   if(f.has('allStyles'))storage.setItem(styleKey,'1')
+   else{storage.removeItem(styleKey);moreStyles=false}
+   render()
+  }
   if(edited){
    const draft=initial()
    for(const k of Object.keys(bounds))draft.rules[k]=Number(f.get(k))
@@ -1335,6 +1472,18 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){saveNow();
 setInterval(remember,4000)
 // Autosave every five minutes, on top of the save after each action.
 setInterval(()=>{if(saveNow())say('Partie sauvegardée')},300000)
+// While the player looks at the globe, fetch and parse the town in idle time,
+// so that opening one only builds it. Respect data saving.
+let warmed
+function warmTown(){
+ if(warmed||offline||navigator.connection?.saveData)return
+ warmed=true
+ const rest=()=>new Promise(r=>(window.requestIdleCallback??setTimeout)(r,{timeout:4000}))
+ rest().then(()=>import('./village')).then(rest).then(async()=>{
+  region([0,0])
+  await rest();(await import('./foliage.js')).leafSheet().dispose()
+ }).catch(()=>{warmed=false})
+}
 // Restoring a saved camp only needs the local terrain and simulation.
 // Defer MapLibre, style and tile requests until the player needs the atlas.
 let atlasRequest,restoreGlobe=true
@@ -1354,7 +1503,7 @@ async function loadAtlas(){
   if(restoreGlobe&&Array.isArray(center)&&center.length===2&&center.every(Number.isFinite)&&Math.abs(center[1])<=90&&Number.isFinite(zoom))w.map.jumpTo({center,zoom})
   restoreGlobe=false
   w.pins(g.camps,g.roads,g.shipping,g.trails)
-  linkCamps()
+  linkCamps();setTimeout(warmTown,1200)
   if(trial)window.mapzeroWorld={world:w,game:()=>g,linkCamps}
   w.fleet(()=>g)
   return w

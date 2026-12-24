@@ -1,0 +1,29 @@
+{
+ "id": "havana",
+ "name": {"en":"Havana colonial arcade","fr":"Arcade coloniale de La Havane"},
+ "title": "Havana colonial arcade",
+ "text": "High pastel storeys, columned arcades along the boulevards, tall louvred doors with coloured fanlights, and iron balconies in the sea air.",
+ "references": {"commons":["Buildings in Havana","Old Havana"],"wikipedia":"Old Havana"},
+ "where": {"regions":[],"countries":["CU"],"cities":[]},
+ "alternatives": ["creole","adobe"],
+ "like": "creole",
+ "since": 2,
+ "build": {"wall":"#e5b98a","roof":"#b08a62","trim":"#35607c","rise":0.16,"kind":"lime","gable":false,"terraced":true,"cover":"terrace","details":["fanlight","balcony","cornice","laundry","pediments","columns"]},
+ "variants": [
+  {"wall":"#e2ba8e","trim":"#3e667f","roof":"#b08a63","door":"#37607a","storeys":3,"bays":3,"form":"parapet","window":"french","doorway":"double","steps":"none","ground":"arcade"},
+  {"wall":"#acc2b8","trim":"#dddbcc","roof":"#a98f6b","door":"#315a64","storeys":4,"bays":3,"form":"flat","window":"fanlight","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#ebd292","trim":"#4f6e63","roof":"#b39468","door":"#4a695b","storeys":3,"bays":3,"form":"parapet","window":"french","doorway":"double","steps":"none","ground":"arcade"},
+  {"wall":"#dea28f","trim":"#dfddcf","roof":"#ac8a66","door":"#754239","storeys":4,"bays":3,"form":"flat","window":"fanlight","doorway":"arched","steps":"none","ground":"arcade"},
+  {"wall":"#c8cbd1","trim":"#5d738b","roof":"#a78c69","door":"#406d9b","storeys":3,"bays":3,"form":"parapet","window":"french","doorway":"double","steps":"none","ground":"shop"}
+ ],
+ "paints": [
+  ["#e5b98a","#35607c","#b08a62"],
+  ["#9fc4c0","#f4ecd8","#a8906c"],
+  ["#f0d88f","#4a6a5a","#b59668"],
+  ["#e09a8c","#f6eedb","#ac8a66"],
+  ["#c3cfe0","#5b6f8a","#a58c6a"]
+ ],
+ "doors": ["#35607c","#2f5a63","#7a3f34"],
+ "traits": {"shutter":"LOUVRE","lintel":"#f4ecd8","eave":"#f4ecd8","balcony":{"share":0.7,"code":"RAILING","color":"#27292c","wide":true},"laundry":0.35,"vine":[0.2,["#c22f80","#a8347e","#d8486a"]]},
+ "house": {"title":"Vedado villa","width":15,"depth":13,"storeys":2,"form":"flat","features":["arcade","columns","garden"]}
+}

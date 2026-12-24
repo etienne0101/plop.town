@@ -1,0 +1,27 @@
+{
+ "id": "flamand",
+ "name": {"en":"Flemish gable","fr":"Pignon flamand"},
+ "title": "Flemish gable",
+ "text": "Tall and narrow brick houses that turn a stepped or scrolled gable to the square, with sandstone bands, large grouped windows and a hoisting beam under the ridge.",
+ "references": {"commons":["Stepped gables in Belgium","Stepped gables"],"wikipedia":"Stepped gable"},
+ "where": {"regions":["FR-59"],"countries":["NL"],"cities":[]},
+ "alternatives": ["brique","paris"],
+ "build": {"wall":"#974c39","roof":"#bb643b","trim":"#eedbb1","rise":0.57,"kind":"brick","gable":true,"terraced":true,"cover":"pantile","details":["bands","hoist","anchors","brickart"]},
+ "variants": [
+  {"wall":"#98543c","trim":"#e9d5ad","roof":"#b7623b","door":"#315645","storeys":3,"bays":2,"form":"stepped","window":"cross","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#ac5e41","trim":"#ecdab8","roof":"#ae5b3a","door":"#62362b","storeys":4,"bays":3,"form":"bell","window":"sash","doorway":"arched","steps":"step","ground":"door"},
+  {"wall":"#954c39","trim":"#e4cfa5","roof":"#a65639","door":"#2f4d62","storeys":3,"bays":2,"form":"stepped","window":"cross","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#be8e6a","trim":"#9c6b54","roof":"#b4603b","door":"#364f3f","storeys":4,"bays":2,"form":"spout","window":"sash","doorway":"arched","steps":"step","ground":"shop"},
+  {"wall":"#8d4b3a","trim":"#ebd9b9","roof":"#b05d3a","door":"#272c2f","storeys":3,"bays":2,"form":"neck","window":"cross","doorway":"panel","steps":"step","ground":"door"}
+ ],
+ "paints": [
+  ["#934f38","#eedbb1","#bb643b"],
+  ["#b76341","#f2e3c2","#a9573a"],
+  ["#8d4232","#e6d2a6","#9c4f38"],
+  ["#d8b98a","#7a3b2c","#b5603c"],
+  ["#7f3f33","#f0e2c4","#ad5c3a"]
+ ],
+ "doors": ["#2f5a46","#6c3326"],
+ "traits": {},
+ "house": {"title":"Flemish farm","width":16,"depth":8,"storeys":1,"form":"gable","features":["brickart","court","annex"]}
+}

@@ -43,7 +43,7 @@ function obstacles(grid,cells,yards,nodes,aprons){
   const lifted=c.graded||c.fly||c.trestle||['bridge','quay','port'].includes(c.id)
   add(l.corners,road,lifted?.4:0)
  }
- for(const list of [yards.plots,yards.fronts,yards.paving])for(const {quad} of list)add(quad,false)
+ for(const list of [yards.plots,yards.fronts,yards.paving,yards.lanes??[]])for(const {quad} of list)add(quad,false)
  for(const node of nodes)if(node.r>=.3)add([node.p],true,0,node.r+.11)
  // Rounded kerbs reach a little beyond the plots at each junction.
  for(const t of aprons)add(t,true)

@@ -3,6 +3,7 @@
 // architectural style: walls, roof, trim, roof shape and facade treatment.
 // Nothing here touches the 3D scene, so a menu never costs a frame.
 import {climate} from './biomes.js'
+import {farming} from './fields.js'
 
 const W=120,H=76,S=7.3,OX=60,OY=22,F=.44
 const n1=v=>Math.round(v*10)/10
@@ -19,9 +20,10 @@ const northern=new Set(['boreal','tundra'])
 // The look a town gives to every drawing.
 export function lookOf(style,center){
  const part=style.parts?.default??style,zone=center?climate(...center):'temperate'
+ const farm=farming(zone,...(center??[2,47])),crop=Object.keys(farm.pool).reduce((a,b)=>farm.pool[a]>=farm.pool[b]?a:b)
  const kind=part.kind??'lime',rise=part.rise??.35
  return {
-  key:[part.wall,part.roof,part.trim,kind,rise,part.roofType,style.id,zone].join(),
+  key:[part.wall,part.roof,part.trim,kind,rise,part.roofType,style.id,zone,farm.hedge,crop].join(),crop,hedge:farm.hedge,
   wall:part.wall,roof:part.roof,trim:part.trim,door:part.door??part.trim,kind,rise,
   roofType:part.roofType??(style.id==='paris'?'mansard':rise<.19?'flat':part.gable??style.gable?'gable':'hip'),
   arch:style.id==='maghreb',
@@ -596,7 +598,17 @@ function pasture(c,herd=['cow']){
 }
 function garden(c,id){
  const green=mix(c.look.soil,c.look.leaf,.3)
- ground(c,id==='vegetable'?c.look.soil:green)
+ ground(c,id==='vegetable'?c.look.soil:id==='crops'?0xb99a55:green)
+ if(id==='crops'){
+  // The regional crop in long rows, with the trees of its lane.
+  const corn=c.look.crop==='corn',violet=c.look.crop==='lavender'
+  for(let y=1.3;y<7.7;y+=corn?.95:.7){
+   c.line([[.4,y,.12],[7.6,y,.12]],corn?0x6f8f3a:violet?0x7d6a9a:0xc49a45,corn?3.4:3)
+   for(let x=.5;x<7.6;x+=corn?.6:.42)c.line([[x,y,.1],[x+.05,y,corn?1.15:.62]],corn?0x86a648:violet?0x9a86c4:0xe6c36a,corn?1.6:1.1)
+  }
+  for(let x=.8;x<7.6;x+=c.look.hedge==='cypress'?.95:2.2)c.look.hedge==='cypress'?c.cone(x,.45,0,.3,2.7,0x35573a):tree(c,x,.6,.95)
+  return
+ }
  if(id==='vineyard')for(let y=1;y<8;y+=1.35){c.line([[.6,y,0],[7.4,y,0]],0x94704a,2);for(let x=.8;x<7.5;x+=.72){bush(c,x,y,0x5f8f3c,2.1);if((x*10|0)%3===0)c.dot(x+.1,y+.12,.2,1,0x6d3b78)}}
  else if(id==='vegetable'){
   for(let k=0;k<4;k++){const y=.7+k*1.8;c.box(.6,y,0,4.5,1.15,.18,0x9b6b43,0x7d5535);for(let x=1;x<5;x+=.62){const color=[0x77a344,0xd9583b,0x4f8a47,0xe39a35][k];c.dot(x,y+.35,.28,1.3,color);c.dot(x+.2,y+.85,.28,1.3,light(color,.15))}}
@@ -655,6 +667,29 @@ function waterside(c,id,free){
   c.line([[6.3,3.5,.4],[6.3,3.5,4]],0x7b5538,2.2);c.line([[6.3,3.5,4],[5.6,5.6,4.4]],0x7b5538,1.7);c.line([[5.6,5.6,4.4],[5.6,5.6,2.4]],0x4a4038,.7);c.box(5.3,5.3,1.8,.7,.6,.55,0xb98352)
   for(const [x,color] of [[1.6,0xb98352],[2.5,0xa8713f],[3.4,0x8c5a34]])c.box(x,3.2,.45,.65,.6,.55,color)
   boat(c,2.8,6.4,0xf0dcb4,1.15)
+ }
+}
+// A waterway cut through the picture: quays and a boat, or grassy verges.
+function waterway(c,id){
+ const half={ditch:.32,leat:.6,smallCanal:1.15,canal:1.6,grandCanal:2.1}[id],quay={smallCanal:.75,canal:.95,grandCanal:1.15}[id]??0,deep=quay?.55:.25
+ ground(c)
+ const y0=4-half,y1=4+half,stone=0xd9cdb6
+ if(quay){
+  tree(c,1.2,y0-quay-.55,.8);tree(c,4.2,y0-quay-.7,.85);tree(c,7,y0-quay-.55,.75)
+  c.flat(0,y0-quay,0,8,quay,0xc3b59c);c.flat(0,y0-.14,.02,8,.16,stone)
+ }else c.flat(0,y0-.55,0,8,.55,0x7f9a3f)
+ c.left(0,y0,8,-deep,deep,quay?0xa79a84:0x7a6243)
+ c.flat(0,y0,-deep,8,2*half,0x5fb0b5)
+ for(const [x,y,w] of [[.6,.3,1.7],[3.4,.62,1.4],[5.7,.25,1.6],[1.9,.8,1.3]])c.line([[x,y0+2*half*y,-deep],[x+w,y0+2*half*y,-deep]],0xd5f0ee,.9)
+ if(half>1)boat(c,3.4,4.1,id==='grandCanal'?0xb5523c:0xf0dcb4,id==='grandCanal'?1.05:.72)
+ if(quay){
+  c.flat(0,y1,0,8,quay,0xc3b59c);c.flat(0,y1-.02,.02,8,.16,stone)
+  for(const x of [1.5,5.9]){c.line([[x,y1+quay*.7,0],[x,y1+quay*.7,1.5]],0x3a3631,1.2);c.dot(x,y1+quay*.7,1.6,1.7,0xffdb8d)}
+  person(c,3.7,y1+quay*.55,0xb5523f)
+ }else{
+  c.flat(0,y1,0,8,.55,0x7f9a3f)
+  for(let k=0;k<13;k++)for(const y of [y0-.2,y1+.22]){const x=.3+k*.6+(y>4?.2:0);c.line([[x,y,0],[x+(k%3-1)*.12,y,.55+.3*((k*7)%3)]],k%3?0x7d9440:0xb7b25d,1.1)}
+  if(id==='ditch')for(const x of [1.1,3.1,5.1,6.9])for(const y of [y0-1.4,y1+1.5])bush(c,x,y,undefined,1.6)
  }
 }
 function monument(c,id){
@@ -736,7 +771,7 @@ function trail(c){
 const trades=new Set(['saw','quarry','kiln','paper','iron','gold','brewery','distillery'])
 const offices=new Set(['doctor','school','library','college','playhouse','post','bank','notary'])
 const roads=new Set(['path','pedestrian','roman','avenue','cycleway','boulevard'])
-const plots=new Set(['vineyard','vegetable','formal','wild'])
+const plots=new Set(['crops','vineyard','vegetable','formal','wild'])
 function draw(c,id,o){
  const via=o.street??'roman'
  switch(id){
@@ -762,6 +797,7 @@ function draw(c,id,o){
  case 'pasture':return pasture(c,o.herd)
  case 'woodDeck':case 'flowerDeck':return terrace(c,id,o.profile)
  case 'quay':case 'port':case 'marina':return waterside(c,id,o.k)
+ case 'ditch':case 'leat':case 'smallCanal':case 'canal':case 'grandCanal':return waterway(c,id)
  }
  if(roads.has(id))return id==='pedestrian'&&o.profile===3?stairs(c):street(c,id,o.profile)
  if(plots.has(id))return garden(c,id)

@@ -1,0 +1,27 @@
+{
+ "id": "cabin",
+ "name": {"en":"Log cabin","fr":"Chalet de bois"},
+ "title": "Mountain log cabin",
+ "text": "Round logs notched at the corners, a stone chimney, a deep covered porch and a shingled or metal roof that sheds the snow.",
+ "references": {"commons":["Log cabins in the United States","Log cabins"],"wikipedia":"Log cabin"},
+ "where": {"regions":["CA-*","US-ID","US-MT","US-CO","US-WY","US-VT","US-NH","US-MN","US-WI","US-MI"],"countries":["GL"],"cities":[]},
+ "alternatives": ["cottage","westcoast","prairie"],
+ "build": {"wall":"#9a613d","roof":"#54463b","trim":"#583727","rise":0.39,"kind":"log","gable":true,"terraced":false,"cover":"shingle","details":["logs","porch","stonechimney"]},
+ "variants": [
+  {"wall":"#9a6340","trim":"#614231","roof":"#54473c","door":"#365542","storeys":1,"bays":2,"form":"gable","window":"sash","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#a67148","trim":"#5b4030","roof":"#4e4e47","door":"#72382a","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#89583b","trim":"#b79671","roof":"#5a4839","door":"#503628","storeys":2,"bays":3,"form":"gable","window":"sash","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#92755d","trim":"#c2b097","roof":"#504e43","door":"#365542","storeys":1,"bays":2,"form":"eaves","window":"casement","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#a26740","trim":"#4e4035","roof":"#574338","door":"#72382a","storeys":2,"bays":2,"form":"gable","window":"sash","doorway":"panel","steps":"step","ground":"door"}
+ ],
+ "paints": [
+  ["#9a613d","#583727","#54463b"],
+  ["#b07a4c","#4f3325","#4a5250"],
+  ["#7c4c33","#d9b587","#5f4836"],
+  ["#8d8272","#eadcc0","#4c5348"],
+  ["#a9683d","#3b332d","#5a3f33"]
+ ],
+ "doors": ["#2f5a46","#7a3528","#4f3325"],
+ "traits": {"balcony":{"share":0.4,"code":"LATTICE","color":"#6d4c33","wide":true},"box":[0.4,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Cabin","width":10,"depth":8,"storeys":1,"form":"eaves","features":["porch","stonechimney","logs"]}
+}

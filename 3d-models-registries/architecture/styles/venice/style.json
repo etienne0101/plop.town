@@ -1,0 +1,29 @@
+{
+ "id": "venice",
+ "name": {"en":"Venetian Gothic front","fr":"Gothique vénitien"},
+ "title": "Venetian Gothic front",
+ "text": "Pink and red plaster over brick, pointed ogee windows grouped in the middle of the piano nobile, marble balconies, water doors and flared chimneys.",
+ "references": {"commons":["Gothic palaces in Venice","Venetian Gothic architecture"],"wikipedia":"Venetian Gothic architecture"},
+ "where": {"regions":[],"countries":[],"cities":[{"name":"Venice","lon":12.33,"lat":45.43,"km":14},{"name":"Chioggia","lon":12.28,"lat":45.22,"km":8}]},
+ "alternatives": ["po","ligure"],
+ "like": "ligure",
+ "since": 2,
+ "build": {"wall":"#c9705a","roof":"#b05c3c","trim":"#f3ead6","rise":0.24,"kind":"lime","gable":false,"terraced":true,"cover":"pantile","details":["tracery","balcony","altana","cornice","flowers"]},
+ "variants": [
+  {"wall":"#cb765f","trim":"#f0e7d3","roof":"#b05c3c","door":"#304a3d","storeys":3,"bays":3,"form":"hip","window":"ogee","doorway":"pointed","steps":"step","ground":"door"},
+  {"wall":"#df9d78","trim":"#f0e7d3","roof":"#a9563b","door":"#35433f","storeys":4,"bays":4,"form":"eaves","window":"ogee","doorway":"arched","steps":"step","ground":"arcade"},
+  {"wall":"#e4bb8f","trim":"#ece4d0","roof":"#b66447","door":"#583c2b","storeys":3,"bays":3,"form":"hip","window":"arched","doorway":"pointed","steps":"step","ground":"shop"},
+  {"wall":"#bb6551","trim":"#ecdfc4","roof":"#a34f36","door":"#25463d","storeys":4,"bays":4,"form":"eaves","window":"ogee","doorway":"arched","steps":"step","ground":"door"},
+  {"wall":"#e9caae","trim":"#627363","roof":"#b25f41","door":"#2d4e67","storeys":3,"bays":3,"form":"hip","window":"ogee","doorway":"pointed","steps":"step","ground":"arcade"}
+ ],
+ "paints": [
+  ["#c9705a","#f3ead6","#b05c3c"],
+  ["#e3a27a","#f3ead6","#a8553a"],
+  ["#e9c998","#efe6d2","#b8664a"],
+  ["#b55a48","#efe0c4","#a04c34"],
+  ["#f0dcc0","#4a5f50","#b36042"]
+ ],
+ "doors": ["#2f4a3c","#5c3b28","#2c4f6b"],
+ "traits": {"lintel":"#f3ead6","eave":"#f3ead6","balcony":{"share":0.4,"code":"RAILING","color":"#f0e6d0"},"box":[0.45,["#d2353c","#e0526a","#f0a3b5"]],"vine":[0.2,["#d98a9c","#b8404e","#f0dcc8"]]},
+ "house": {"title":"Lagoon house","width":10,"depth":8,"storeys":2,"form":"hip","features":["ogee","garden","altana"]}
+}

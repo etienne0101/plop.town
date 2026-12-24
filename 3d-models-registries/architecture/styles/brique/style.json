@@ -1,0 +1,27 @@
+{
+ "id": "brique",
+ "name": {"en":"Northern brick","fr":"Brique du Nord"},
+ "title": "Northern brick terrace",
+ "text": "Rows of small brick houses for miners and weavers, with limestone bands, glazed brick lintels and a narrow front door beside a single tall window.",
+ "references": {"commons":["Cités du Bassin minier du Nord-Pas-de-Calais","Brick architecture in France"],"wikipedia":"Nord-Pas de Calais Mining Basin"},
+ "where": {"regions":["FR-62","FR-80","FR-02","DE-BB","DE-BE"],"countries":["BE"],"cities":[]},
+ "alternatives": ["flamand","paris"],
+ "build": {"wall":"#b36245","roof":"#554942","trim":"#f6dfae","rise":0.45,"kind":"brick","gable":true,"terraced":true,"cover":"pantile","details":["bands","brickart","dormers","cornice"]},
+ "variants": [
+  {"wall":"#b16246","trim":"#f5e0b2","roof":"#574942","door":"#3d523e","storeys":2,"bays":2,"form":"eaves","window":"sash","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#a85b41","trim":"#f0e2bf","roof":"#514540","door":"#743b2c","storeys":3,"bays":2,"form":"gable","window":"casement","doorway":"glass","steps":"step","ground":"door"},
+  {"wall":"#b86f4f","trim":"#f3e7cd","roof":"#76493a","door":"#365061","storeys":2,"bays":2,"form":"eaves","window":"sash","doorway":"panel","steps":"step","ground":"shop"},
+  {"wall":"#9d553f","trim":"#ecd9ae","roof":"#554746","door":"#2f2f2e","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"glass","steps":"step","ground":"door"},
+  {"wall":"#b46a50","trim":"#f5ead1","roof":"#5b4b44","door":"#c09433","storeys":2,"bays":2,"form":"gable","window":"sash","doorway":"panel","steps":"step","ground":"door"}
+ ],
+ "paints": [
+  ["#b36245","#f6dfae","#554942"],
+  ["#a3553c","#efe2c2","#4a4340"],
+  ["#c07a55","#f3ead6","#8c4a34"],
+  ["#8f4a38","#e8d5a8","#51464a"],
+  ["#b87058","#f6efdc","#5b4d46"]
+ ],
+ "doors": ["#35523f","#7a3528","#2c4f6b"],
+ "traits": {"lintel":"#e8d5a8","eave":"#e8d5a8","box":[0.2,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Mining garden city house","width":10,"depth":7,"storeys":2,"form":"gable","features":["brickart","annex"]}
+}

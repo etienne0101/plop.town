@@ -28,6 +28,7 @@ export const surfaceGLSL=`
  uniform vec3 bedrock,scrub,sandTone,lagoon,offshore;
  uniform vec4 geology;
  uniform vec2 heights;
+ float lakeMask=0.;
  float fieldNoise(vec2 p){
   vec2 i=floor(p),a=fract(p);
   a=a*a*(3.-2.*a);
@@ -53,7 +54,8 @@ export const surfaceGLSL=`
    base=cover.rgb;
    greenCover=cover.a;
   }
-  float tide=shoreRG.r+.05*fleck;
+  float inland=1.-smoothstep(.12,.4,shoreRG.g);
+  float tide=shoreRG.r+mix(.05,.012,inland)*fleck;
   float aa=min(.15,.55*fwidth(tide));
   float exposure=grade+.078*fleck+.06*smoothstep(heights.y-500.,heights.y,meters);
   float cliff=smoothstep(geology.x*.82,geology.x*2.05,exposure);
@@ -82,6 +84,11 @@ export const surfaceGLSL=`
   // Broad meadows: mown and lush tones, then drifts of small flowers.
   float sweep=fieldNoise(q*.31+vec2(7.,19.));
   if(greenCover>.05){
+   // Real meadows are duller than paint. Dry rises turn to straw, hollows
+   // stay lush, over a few hundred metres at a time.
+   float broad=.62*fieldNoise(q*.052+vec2(3.,41.))+.38*fieldNoise(q*.16+vec2(23.,5.));
+   soil=mix(vec3(dot(soil,vec3(.3,.59,.11))),soil,1.-.24*greenCover);
+   soil*=mix(vec3(1.),mix(vec3(.74,.86,.80),vec3(1.20,1.04,.76),smoothstep(.3,.7,broad)),greenCover*.9);
    soil*=mix(vec3(1.),mix(vec3(.9,.97,.86),vec3(1.1,1.06,.9),smoothstep(.25,.75,sweep)),greenCover*.8);
    float drift=smoothstep(.56,.74,fieldNoise(q*.62+sweep*3.))*blades*greenCover;
    if(drift>0.){
@@ -113,10 +120,17 @@ export const surfaceGLSL=`
   vec3 sand=sandTone*(.92+.2*fleck+.13*grain);
   // Flat banks carry a long apron of sand. On a headland it shrinks
   // to a narrow wet line, exposing stratified stone above the water.
-  float beach=smoothstep(.04,.34,tide)*(1.-smoothstep(.085,.33,exposure));
+  float beach=smoothstep(.04,.34,tide)*(1.-smoothstep(.085,.33,exposure))*(1.-inland);
   sand*=1.-.18*smoothstep(.31,.49,tide);
   soil=mix(soil,sand,beach);
   soil=mix(soil,stone,cliff*(1.-beach)*.94);
+  // A river keeps its grass down to a lip of damp earth. Gravel gathers on
+  // the inside of a few bends.
+  if(inland>0.&&tide>.3){
+   float bar=smoothstep(.56,.74,fieldNoise(q*.33+9.))*smoothstep(.36,.46,tide+.05*(grit-.5));
+   soil=mix(soil,sandTone*(.68+.3*grit),bar*inland*.8*(1.-cliff));
+   soil=mix(soil,mix(soil*.52,bedrock*.42,.3),inland*smoothstep(.44,.492,tide)*.85);
+  }
   // Slivers of gravel set into the slope. Vary the centre and axes in
   // each patch, shading the lower edge without adding geometry.
   if(lod>0.&&tide<.52){
@@ -157,10 +171,15 @@ export const surfaceGLSL=`
    bank=smoothstep(.55,.78,bank+.12*fleck)*(1.-smoothstep(.12,.46,d))*smoothstep(.5,.62,tide);
    blue=mix(blue,mix(lagoon,sand,.72),bank*.7);
    vec3 channel=mix(vec3(.168,.459,.405),seaColor,smoothstep(.45,.94,tide));
-   // Water never climbs a rock face: steep banks stay stone.
+  channel=mix(mix(channel,mix(sandTone,bedrock,.5)*.62,.62),channel,smoothstep(.498,.58,tide));
+   channel*=1.-.2*smoothstep(.62,1.,tide);
+  // Water never climbs a rock face: steep banks stay stone.
    vec3 water=mix(channel,blue,sea);
    water=mix(water,stone*vec3(.8,.72,.63),smoothstep(.4,.62,grade));
-   soil=mix(soil,water,smoothstep(.45-aa,.53+aa,tide));
+   float covered=mix(smoothstep(.45-aa,.53+aa,tide),smoothstep(.492-aa,.504+aa,tide),inland);
+   soil=mix(soil,water,covered);
+   // Steep banks and frozen reaches do not mirror anything.
+   lakeMask=covered*(1.-smoothstep(.3,.5,grade));
   }
   return soil;
  }

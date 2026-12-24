@@ -10,12 +10,67 @@ In Weather, enable fog independently of precipitation. On phones open the overfl
 
 [Escarpments](src/escarpment.js) shape a copy of the elevation field on steep, unbuildable inland slopes. Ledges vary with the local slope and folded bedding. Rock shading follows the terrain across plot boundaries. Surveyed ice and high concave snowfields can produce ice tongues. The model is illustrative. It preserves the survey, buildable mask, neighbouring foundation samples and shoreline. These effects reuse the existing terrain triangles.
 
+## Rivers
+
+The survey keeps a 145 × 145 mask of wet cells. That mask decides where one may build and never changes. [True banks](src/shores.js) draw the same water from the polygons and centrelines of the map tiles, four samples to a cell, stored in `field.shores` as twentieths of a cell. Towns founded before this receive their outline on the next online visit. Without it, on generated land or offline, the mask is smoothed into rounded bends.
+
+[Riverbeds](src/rivers.js) give the surface its height. Elevation data is noisy over water, so the level is fitted along each course: it only falls, lies level from bank to bank, stays flat on lakes and the sea and drops through visible rapids where the land does. The ground is carved to meet it with a low bank. [Currents](src/currents.js) then draw streaks that follow the flow, faster in the middle and white on steep reaches. They live in the animated layer, stop with reduced motion and never redraw the town.
+
+Checked on tiles of the Seine at Les Andelys, the Loire, the Rhône, the Ardèche, the Arve, the Dordogne, a Norwegian fjord, the Kamo in Kyoto, the Mekong, the Nile, the Merced, Amsterdam and Cassis. The shape of the banks comes from OpenStreetMap through MapTiler. Colours, depth, speed and rapids are artistic interpretation.
+
+## Canals
+
+[Waterways](src/waterways.js) hold the rules and [canals](src/canals.js) the picture. Five sizes go from an irrigation ditch 2 m wide to a navigable canal 23 m wide. One rule explains them all: water only runs down. A canal takes the level of the river, lake or canal it touches. Out of reach of any water, a spring feeds its upper end. It keeps close to the ground, cuts no more than 2.5 to 7 m into rises, and stands level with the lower bank at most, give or take a metre or two beside a lock.
+
+The sea feeds nothing. A canal drawn from the coast starts at a spring inland and comes down to sea level, through locks if boats use it. Where the coast is low enough, a navigable canal lets the sea in and lies still. Where the ground refuses, the stroke is dug as far as the water can go and the rest shows in red. The [side view](src/sideView.js) beside the pointer draws the ground, the water and the altitude of both ends in metres.
+
+Ditches slope with the land. Navigable canals stay level between locks. Streets of the free plan cross both on a bridge, high enough for a boat on navigable ones, and may not stop over the water. Fields within 50 m of fresh water yield a quarter more. A navigable canal open to the sea is brackish and does not count.
+
+Quays use local materials: brick around the North Sea, stone elsewhere. Lamps, bollards, benches, ladders, plane trees and moored barges stand on them. Verges carry tussocks, reeds and flowers from the biome. Moored boats, moving boats and tussocks are capped for a whole town. A town keeps `canals={"1":{k:"canal",p:[x,z,...]}}`, a list replaced at each edit because its lookup tables live as long as it does.
+
 ## Animation
 
 - Horizon view preserves target and direction. [Auroras](src/sky.js) belong only on visible sky. Clouds move in world space. Lightning favours visible high points.
 - [Fog](src/groundFog.js) combines surface depth with terrain height. Density falls up façades and rises over water.
 - The soil blends across plot boundaries using a filtered 145 × 145 RGBA map. Grass is a world-space shader detail that fades with pixel footprint. The placement cursor bends the blades without a simulation loop.
 - Close forest tiles add branch forks, crowns and shadows. Separate entry and exit thresholds keep the detail level stable. Run `node scripts/landscape.mjs` against the local dev server to compare stationary frames in Brittany.
+
+## Weather, water and light
+
+- [Natural weather](src/skies.js) follows a repeatable sequence of clear spells, cumulus, high or low clouds, fog, drizzle, showers and bright spells. Rain falls as snow in cold seasons. A light rainbow needs moist air, a sun that is up and gaps in the cloud.
+- [Cumulus clouds](src/cumulus.js) are ray marched at a fraction of the resolution, ten times a second at most. They stay behind roofs in the sky. From above they keep to the edges of the view.
+- [Weathered ground](src/weathered.js) darkens and shines when wet, collects puddles, then carries a snow cover whose depth the player chooses.
+- [The compositor](src/compositor.js) keeps the finished town as colour and depth. Contact shadows, reflections in water and puddles, and clouds all read those two textures, so none of them redraws the town. Software renderers and machines that stay slow for four seconds keep the plain picture. The finished picture is never bent or displaced.
+
+## Vegetation and farmland
+
+[Fifteen grown trees](src/grown.js) carry most species: branches grown by [ez-tree](https://github.com/dgreenheck/ez-tree), photographed sprigs for leaves, and a light copy for the distance. [Nine rocks](src/boulders.js) come from [Poly Haven](https://polyhaven.com/license) scans and build the cliffs, outcrops and beaches. Their recipes, sources and portraits live in the [3D models registries](../3d-models-registries/README.md).
+
+[Leaves, needles, fronds, grasses and crops](src/foliage.js) share twelve light shapes and one sheet of plants drawn when the first town opens. The wind moves the leaves and stalks themselves, never the picture. Reduced motion stops it. Broadleaved trees turn in the autumn of their hemisphere.
+
+[Fields](src/fields.js) grow only where the player sows them from the Agriculture menu. The landscape never adds one on its own. Each region proposes its usual crops and hedges. Wheat, lavender and sunflowers stand between cypress hedges in the south of France and the northern Mediterranean. Rows of oaks border wheat, hay and maize elsewhere in Europe. Maize dominates in North America, with poplar windbreaks. Warm climates and other regions use a generic mix. Parcels, crop shares and hedges are an artistic interpretation and do not reproduce land use data.
+
+## Edge of the land
+
+[The land stands as a square model](src/diorama.js), cut on its four sides down to 125 m below its lowest ground or sea. The cut follows the real relief at the edge, shows its strata and the depth of the sea, and rests on a thick base. The landscape fills the whole square up to the cut, with its own trees, rocks and water. [A black and white wire grid](src/wireland.js) carries on the real elevation outside the square, then dissolves into a slight blur. The grid is a drawing, not extra building land.
+
+[Tunnels](src/tunnels.js) descend in a cutting flush with the street, and their floor keeps the paving of the street that enters them.
+
+## People
+
+[The crowd](src/cast.js) uses animated characters baked by `scripts/cast.mjs` into `src/people.bin`. [The wardrobe](src/townsfolk.js) gives each person a model, colours, a hat or something to carry, always the same for the same person. At most 190 characters are drawn at once. Feet follow the paving, and the walk follows the distance covered.
+
+The original models are by [Quaternius](https://quaternius.com/), published under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) and downloaded from Poly Pizza: [Animated Woman with a dress](https://poly.pizza/m/nIItLV9nxS), [Animated Woman with a blouse](https://poly.pizza/m/qJ2gsTUBHL), [Punk](https://poly.pizza/m/djXoqejw6w), [Business Man](https://poly.pizza/m/JFrLIKqvCH), [Farmer](https://poly.pizza/m/7pn3R6hPvE), [Hoodie Character](https://poly.pizza/m/gKLBoRsyKe) and [Casual Character](https://poly.pizza/m/kZ3DmIoGip). The queen, her bearers, hats and props are changes made for this game.
+
+## Back gardens and lanes
+
+[Each plot](src/plotLife.js) draws its garden from the number of its house: vegetable beds, a terrace or a lawn with a tree, and most often two of them. Sheds, washing lines, parasols, swings and paddling pools vary from one plot to the next. Nothing is stored in a save. A whole town shares 9,000 pieces and 140 garden trees.
+
+[Lanes](src/backyards.js) run between gardens. Behind Montréal plexes they are wide enough for a cart, open on the street at each end, and carry board fences, gates, bins, poles and now and then a hockey net. Some keep a planted middle, an interpretation of the city's green alleys. Elsewhere a narrow gravel path separates two rows.
+
+## Small surprises
+
+[Balloons, snowmen and fireworks](src/delights.js) add at most three draw calls. Balloons fly on fine days, snowmen appear in deep snow on open ground beside streets.
 
 ## Regional audio
 

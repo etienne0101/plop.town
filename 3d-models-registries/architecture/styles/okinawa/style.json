@@ -1,0 +1,27 @@
+{
+ "id": "okinawa",
+ "name": {"en":"Okinawa red tiles","fr":"Tuile rouge d'Okinawa"},
+ "title": "Ryukyu red tile",
+ "text": "Low wooden houses with red clay tiles set in white plaster, a lion guardian on the ridge, wide verandas and coral stone walls.",
+ "references": {"commons":["Taketomijima"],"wikipedia":"Taketomi (town)"},
+ "where": {"regions":[],"countries":[],"cities":[]},
+ "alternatives": ["jp","hokkaido"],
+ "build": {"wall":"#dccfb3","roof":"#bc5a3d","trim":"#5f4c3b","rise":0.21,"kind":"lime","gable":false,"terraced":false,"cover":"kawara","details":["posts","shisa","pentroof","coral"]},
+ "variants": [
+  {"wall":"#dccfb3","trim":"#5e4c3b","roof":"#bb5a3d","door":"#5d4b3a","storeys":1,"bays":3,"form":"hip","window":"shoji","doorway":"sliding","steps":"none","ground":"door"},
+  {"wall":"#eae1cc","trim":"#4c3d30","roof":"#b2523b","door":"#4a3b2f","storeys":1,"bays":3,"form":"hip","window":"casement","doorway":"sliding","steps":"none","ground":"shop"},
+  {"wall":"#cebc98","trim":"#685341","roof":"#c26547","door":"#3d3128","storeys":2,"bays":2,"form":"hip","window":"shoji","doorway":"sliding","steps":"none","ground":"door"},
+  {"wall":"#eee6d3","trim":"#435a47","roof":"#b8583c","door":"#405b48","storeys":1,"bays":3,"form":"hip","window":"casement","doorway":"sliding","steps":"none","ground":"shop"},
+  {"wall":"#d5c6a5","trim":"#554431","roof":"#ad4f38","door":"#534330","storeys":2,"bays":3,"form":"hip","window":"shoji","doorway":"sliding","steps":"none","ground":"door"}
+ ],
+ "paints": [
+  ["#dccfb3","#5f4c3b","#bc5a3d"],
+  ["#eee6d2","#4a3a2e","#b0503a"],
+  ["#c9b690","#6b5442","#c4684a"],
+  ["#f3ecdb","#3f5d4a","#b8583c"],
+  ["#d3c3a0","#54432f","#a94c36"]
+ ],
+ "doors": ["#5f4c3b"],
+ "traits": {"lantern":0.3,"bed":[0.5,["#d8344a","#f0a03a"]],"lattice":true},
+ "house": {"title":"Ryukyu house","width":14,"depth":10,"storeys":1,"form":"hip","features":["posts","coral","shisa"]}
+}

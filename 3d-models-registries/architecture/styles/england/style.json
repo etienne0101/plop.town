@@ -1,0 +1,28 @@
+{
+ "id": "england",
+ "name": {"en":"Georgian brick","fr":"Brique géorgienne"},
+ "title": "Georgian brick terrace",
+ "text": "Regular brick fronts with tall sash windows, white reveals, a panelled door under a fanlight, an iron railing and a sunken yard.",
+ "references": {"commons":["Georgian architecture in England","Georgian architecture"],"wikipedia":"Georgian architecture"},
+ "where": {"regions":[],"countries":["GB"],"cities":[]},
+ "alternatives": [],
+ "build": {"wall":"#a4614b","roof":"#484956","trim":"#f6dfb1","rise":0.39,"kind":"brick","gable":false,"terraced":true,"cover":"slate","details":["bands","fanlight","railings","chimneys","cornice"]},
+ "variants": [
+  {"wall":"#a96d54","trim":"#eedab2","roof":"#484956","door":"#2c2b32","storeys":4,"bays":3,"form":"eaves","window":"sash","doorway":"fan","steps":"stoop","ground":"door"},
+  {"wall":"#bb8f65","trim":"#eee6d2","roof":"#4c4d59","door":"#334c80","storeys":4,"bays":3,"form":"parapet","window":"sash","doorway":"fan","steps":"step","ground":"door"},
+  {"wall":"#cfb299","trim":"#72706a","roof":"#484a55","door":"#963333","storeys":3,"bays":3,"form":"mansard","window":"sash","doorway":"fan","steps":"stoop","ground":"shop"},
+  {"wall":"#9d6650","trim":"#ece1ca","roof":"#444652","door":"#355842","storeys":4,"bays":3,"form":"eaves","window":"sash","doorway":"fan","steps":"step","ground":"door"},
+  {"wall":"#b2835e","trim":"#ede3cc","roof":"#4d4e59","door":"#583b68","storeys":3,"bays":3,"form":"parapet","window":"sash","doorway":"fan","steps":"stoop","ground":"door"}
+ ],
+ "paints": [
+  ["#a4614b","#f6dfb1","#484956"],
+  ["#c4a06a","#f6f0e2","#4f505b"],
+  ["#e9dfc9","#3a3f45","#474a55"],
+  ["#8f5443","#f2e9d6","#3f424e"],
+  ["#b58a5e","#f4ecd8","#50525c"]
+ ],
+ "doors": ["#a8302c","#2c4f8c","#2f5e3f","#d9a531","#5b3a6e","#2b7578","#c2562a","#23262b"],
+ "traits": {"lintel":"#efe2c2","eave":"#f2e9d6","rail":"#27292c","bed":[0.25,["#d98a9c","#b8404e","#f0dcc8"]],"box":[0.2,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Rectory","width":13,"depth":10,"storeys":2,"form":"hip","features":["fanlight","chimneys"]},
+ "doorShare": 0.5
+}

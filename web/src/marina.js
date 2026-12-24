@@ -3,7 +3,7 @@ import {dirs,N} from './land.js'
 import {chord,drawDeck} from './waterfront.js'
 import {berth,portOf,approach} from './ports.js'
 import {raster} from './mesh.js'
-import {styles,options,arcadeFamily} from './styles.js'
+import {styles,optionsOf,arcadeFamily} from './styles.js'
 import {manors} from './households.js'
 import {usableFloors} from './commerce.js'
 
@@ -218,7 +218,7 @@ const lights={
 }
 export function waterfrontStyle(c,id){
  const design=designFor(c)
- return design?partStyle(design,id):styles[c.style]??styles[options(c.code,c.center?.[1],c.center?.[0])[0]]
+ return design?partStyle(design,id):styles[c.style]??styles[optionsOf(c)[0]]
 }
 export function lightModel(c){
  const [country,part]=(c.code??'').split('-')
