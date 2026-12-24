@@ -11,7 +11,7 @@ import {broadcast} from './visits.js'
 import {daysPending,flushDays,recordDay} from './dayRecorder.js'
 import {published,loadStyles,keepStyle,regionalChoices} from './regionStyles.js'
 import {applies,designFor,installDesigns,validDesigns} from './designs.js'
-import {cityName,label} from './labels.js'
+import {chooseLanguage,cityName,label} from './labels.js'
 import {baseStyle,setStyle,stylable} from './localStyles.js'
 import {readSave,revive} from './saves.js'
 import {keySlot,configuredStyle} from './atlasKey.js'
@@ -1315,8 +1315,7 @@ function manage(section='general'){
    if(!saveNow())return false
    remember()
    preferences.setItem('plop.resume',JSON.stringify({globeMode,placeIndex,selected,tab,folded,picked,variant,weather:$('#village .weather select')?.value,paused:model?.activity?.paused(),center:proposal?.center,name:$('#name')?.value,scroll:$('#desk-panel').scrollTop}))
-   localStorage.setItem('mapzero.language',next)
-   if(next==='en'&&location.pathname==='/fr/jouer/')history.replaceState(history.state,'','/'+location.search+location.hash)
+   chooseLanguage(next)
    reloading=true;location.reload()
    return true
   },
