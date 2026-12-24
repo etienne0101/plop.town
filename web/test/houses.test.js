@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {plates} from '../../3d-models-registries/scripts/compile.mjs'
 import {houseStyles} from '../src/houseStyles.js'
 import {houseMesh} from '../src/houseMesh.js'
-import {rowCorners,plateIndex} from '../src/rows.js'
+import {rowCorners,plateIndex,frontage} from '../src/rows.js'
 import {openCorners} from '../src/diorama.js'
 import {shape,ids,X,Y,N} from '../src/land.js'
 import {townMesh} from '../src/mesh.js'
@@ -75,5 +75,40 @@ test('The ground covers the whole square, however the plots are turned',()=>{
    const x=71.5*(2*(k*.754877666%1)-1),z=71.5*(2*(k*.569840291%1)-1),cell=[Math.floor(x),Math.floor(z)].join()
    if(!filled.has(cell)&&!(bins.get(cell)??[]).some(q=>inside(q,x,z)))assert.fail('hole at '+x.toFixed(1)+' '+z.toFixed(1)+' for a slope of '+angle)
   }
+ }
+})
+test('A house keeps its windows at real size on a wide plot and gains bays instead',()=>{
+ for(const plate of Object.values(houseStyles))for(const v of plate.variants)for(let w=.75;w<3;w+=.05){
+  const {bays,size}=frontage(w,v),usual=frontage(.8,v)
+  assert.ok(w*6.1/size<=1.12,`${plate.id} stretched ${(w*6.1/size).toFixed(2)} on a plot of ${w.toFixed(2)}`)
+  assert.ok(bays>=1&&bays<=9)
+  if(w>=.77)assert.ok(bays>=frontage(w-.05,v).bays,`${plate.id} loses a bay on ${w.toFixed(2)}`)
+  // Bays keep about the spacing of the usual house, and never get fewer on a wider plot.
+  const gap=(size-.9)/bays,normal=(usual.size-.9)/usual.bays
+  if(bays<9)assert.ok(gap<=normal*1.5&&gap>=normal*.7,`${plate.id} bays ${gap.toFixed(2)} m apart on ${w.toFixed(2)}`)
+ }
+})
+test('Homes and shops on a lengthened plot are drawn wider, not stretched',async()=>{
+ const {architecture}=await import('../src/architecture.js')
+ const {defaults}=await import('../src/game.js')
+ const field={water:new Uint8Array(ids.length),cover:new Uint8Array(ids.length),h:new Float32Array(ids.length)}
+ const site=shape(field,defaults)
+ const draw=(id,grow)=>{
+  const c={center:[2,47],field,site,style:'loire',cells:{},pop:4,stock:[100,100,100,0,0],gridVersion:3}
+  const grid=townMesh(c),lot=grid.lots[grid.hubs[0]],[p0,p1,p2]=lot.corners
+  const u=[p1.x-p0.x,p1.z-p0.z].map(v=>v/Math.hypot(p1.x-p0.x,p1.z-p0.z)*grow)
+  if(grow){c.corners={[p1.id]:u,[p2.id]:u};grid.reshape(c.corners)}
+  c.cells={[lot.i]:{id,h:2}}
+  const specs=[]
+  architecture(c,new Float32Array(grid.lots.length),()=>{},()=>{},grid,()=>{},null,()=>0,new Map(),null,s=>specs.push(s))?.dispose()
+  assert.equal(specs.length,1,id)
+  const [s]=specs,q=s.quad,front=Math.max(Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1]),Math.hypot(q[2][0]-q[0][0],q[2][1]-q[0][1]))
+  return {stretch:Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1])*6.1/s.options.width,bays:s.options.variant.bays,front}
+ }
+ for(const id of ['home','bakery','grocer']){
+  const plain=draw(id,0),long=draw(id,.45)
+  assert.ok(long.front>1.25,`${id} plot was not lengthened`)
+  assert.ok(long.stretch<=1.12,`${id} stretched ${long.stretch.toFixed(2)}`)
+  assert.ok(long.bays>plain.bays,`${id} kept ${long.bays} bays`)
  }
 })

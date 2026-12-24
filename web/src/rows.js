@@ -37,6 +37,17 @@ export function plateIndex(i,grid,cells,plate){
  if(!grid.lots[i].neighbors.some(j=>j>=0&&j<i&&cells[j]?.id==='home'&&pick(j)===own))return own
  return mixed?draw(plate,cells[i],chance(i,3),own):(own+1+Math.floor(chance(i,3)*3))%5
 }
+// Bays and width in metres of the house drawn on a plot of a given width.
+// The model is fitted to the plot in the shader, so a house much narrower
+// than its plot would have its windows, doors and walls stretched: such a
+// plot gets more bays at their usual size instead.
+export function frontage(width,v){
+ const bays=width<.72?Math.max(1,v.bays-1):Math.min(3,v.bays),size=Math.min(6.9,Math.max(5.1,bays*1.85+.9))
+ if(width<=1.55&&width*6.1<=size*1.12)return {bays,size}
+ // The bays keep the spacing of the usual house.
+ const wide=Math.round(width*6.1*2)/2
+ return {bays:Math.min(9,Math.max(bays,Math.round((wide-.9)*bays/(size-.9)))),size:wide}
+}
 export const rowable=(c,ring)=>c.porch==null&&clearance(c)===0&&(!ring||!!rowCorners(ring))
 
 export function rows({group,cells,grid,terrain,sample,style,camp,house,put,select,shop,streetDoor,clipped,bases,sign}){
@@ -69,8 +80,7 @@ export function rows({group,cells,grid,terrain,sample,style,camp,house,put,selec
   const level=Math.min(base,door+.012),tall=top-level
   const storeys=Math.max(c.h,Math.min(9,Math.round((tall/.163-3.25)/2.86)+1))
   const p=plateIndex(i,grid,cells,plate),v=plate.variants[p]
-  const wide=width>1.55?Math.round(width):1,bays=wide>1?Math.min(9,Math.round(v.bays*width/1.1)):width<.72?Math.max(1,v.bays-1):Math.min(3,v.bays)
-  const size=wide>1?Math.round(width*6.1*2)/2:Math.min(6.9,Math.max(5.1,bays*1.85+.9)),depth=Math.max(4,Math.min(12,Math.round(deep*6.4)))
+  const {bays,size}=frontage(width,v),depth=Math.max(4,Math.min(12,Math.round(deep*6.4)))
   const form=c.h>5&&['gable','gambrel','thatch','curved','cone','cross','shed','horsehead','barrel','chhatri'].includes(v.form)?'flat':v.form==='tower'&&c.h<2?'mansard':v.form
   const sides=[!taller(left),!taller(right)],rear=!taller(behind)
   const open=shop&&!shop.discreet&&street!=null,variant={...v,bays,...(open?{door:shop.color}:{}),ground:open?'shop':v.ground==='shop'?'door':v.ground,steps:storeys>c.h&&v.steps==='stoop'?'step':v.steps}
