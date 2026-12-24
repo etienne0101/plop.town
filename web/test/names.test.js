@@ -8,7 +8,7 @@ import {parse} from 'acorn'
 const browser=new Set(('AbortController AbortSignal Audio AudioContext AudioData AudioEncoder Blob CSS CustomEvent DOMException Event EventTarget File FileReader FormData Headers HTMLElement Image ImageData '+
  'IntersectionObserver KeyboardEvent MediaMetadata MouseEvent MutationObserver OffscreenCanvas OfflineAudioContext Option Path2D PointerEvent Request ResizeObserver Response TextDecoder TextEncoder URL URLSearchParams '+
  'WebGL2RenderingContext WheelEvent Worker addEventListener alert atob btoa caches cancelAnimationFrame cancelIdleCallback clearInterval clearTimeout confirm console createImageBitmap crypto devicePixelRatio dispatchEvent document fetch '+
- 'getComputedStyle history indexedDB innerHeight innerWidth localStorage location matchMedia navigator open performance postMessage process queueMicrotask removeEventListener requestAnimationFrame requestIdleCallback '+
+ 'getComputedStyle history indexedDB innerHeight innerWidth localStorage location matchMedia navigator open performance postMessage process queueMicrotask removeEventListener reportError requestAnimationFrame requestIdleCallback '+
  'screen self sessionStorage setInterval setTimeout structuredClone window onmessage arguments').split(' '))
 function missing(source){
  const known=new Set([...browser,...Object.getOwnPropertyNames(globalThis)]),used=new Map()

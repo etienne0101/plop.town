@@ -68,6 +68,8 @@ const same=(a,b)=>{
 }
 function release(mesh){
  const geo=mesh.geometry
+ // A group inside a group, such as the lamps and benches of a quay.
+ if(!geo)return releaseGroup(mesh)
  if(geo.userData.base){
   // Shape buffers are shared by every batch: free only the VAO and
   // the per-batch lot attribute.

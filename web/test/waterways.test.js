@@ -10,6 +10,8 @@ import {riverbed} from '../src/rivers.js'
 import {sidePaths} from '../src/sideView.js'
 import {nearShores,outlines,validShores} from '../src/shores.js'
 import {readFileSync} from 'node:fs'
+import {BufferGeometry,Group,Mesh,MeshBasicMaterial} from 'three'
+import {releaseGroup} from '../src/batches.js'
 import {brittany} from '../src/brittany.js'
 import {readSave} from '../src/saves.js'
 import {canalDraft,dig,fillIn,waterworks,waterTable,waterBridges,archway,validCanals,waterways,reachOf,navigable,irrigated} from '../src/waterways.js'
@@ -188,4 +190,12 @@ test('A lake and the sea lie flat',()=>{
   const bed=riverbed({h,water,ground:Uint8Array.from(ids,i=>water[i]?ground:0)},50),tops=[[0,0],[8,3],[-9,2],[2,-10]].map(p=>bed.top(...p))
   assert.ok(Math.max(...tops)-Math.min(...tops)<.12,String(tops))
  }
+})
+test('Leaving a town frees groups inside groups, such as the lamps of a quay',()=>{
+ const freed=[],mesh=name=>{const m=new Mesh(new BufferGeometry(),new MeshBasicMaterial());m.geometry.addEventListener('dispose',()=>freed.push(name));return m}
+ const works=new Group(),furniture=new Group()
+ furniture.add(mesh('lamp'),mesh('bench'));works.add(mesh('stone'),furniture)
+ releaseGroup(works)
+ assert.deepEqual(freed.sort(),['bench','lamp','stone'])
+ assert.equal(works.children.length+furniture.children.length,0)
 })

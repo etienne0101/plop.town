@@ -1,13 +1,12 @@
-// Small surprises above the cached town: hot-air balloons on fine days,
-// snowmen once the snow is deep enough, and fireworks on request. They add at
-// most three draw calls, follow the weather and ask nothing of the player.
+// Small surprises above the cached town: snowmen once the snow is deep enough
+// and fireworks on request. They add at most two draw calls, follow the
+// weather and ask nothing of the player.
 import * as T from 'three'
 import {isStreet} from './streets.js'
 
 const rand=(n,k=0)=>{const v=Math.sin(n*127.1+k*311.7+7.3)*43758.5453;return v-Math.floor(v)}
 const smooth=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)}
-const paints=[0xc8402f,0x2f6f9f,0xe0a52e,0x3f7d5a,0x7a4f96]
-export const maxBalloons=3,maxSnowmen=14,sparks=9216,showLength=27
+export const maxSnowmen=14,sparks=9216,showLength=27
 
 // One buffer per figure, coloured by vertex.
 function joined(parts){
@@ -16,7 +15,7 @@ function joined(parts){
   const g=geo.index?geo.toNonIndexed():geo,p=g.attributes.position,n=g.attributes.normal
   for(let k=0;k<p.count;k++){
    position.push(p.getX(k),p.getY(k),p.getZ(k));normal.push(n.getX(k),n.getY(k),n.getZ(k))
-   c.set(typeof paint==='function'?paint(p,k-k%3):paint);color.push(c.r,c.g,c.b)
+   c.set(paint);color.push(c.r,c.g,c.b)
   }
   if(g!==geo)g.dispose()
   geo.dispose()
@@ -26,22 +25,6 @@ function joined(parts){
  out.setAttribute('normal',new T.Float32BufferAttribute(normal,3))
  out.setAttribute('color',new T.Float32BufferAttribute(color,3))
  return out
-}
-function balloon(){
- const profile=[[.09,0],[.2,.13],[.38,.36],[.52,.62],[.58,.86],[.54,1.1],[.4,1.3],[.2,1.41],[.001,1.45]].map(p=>new T.Vector2(...p))
- // Alternate gores: the balloon's own colour, then cream, with a crown band.
- const cloth=(p,k)=>{
-  let x=0,y=0,z=0
-  for(let n=0;n<3;n++){x+=p.getX(k+n);y+=p.getY(k+n)/3;z+=p.getZ(k+n)}
-  const gore=Math.floor((Math.atan2(z,x)/Math.PI+1)*8)
-  return y>1.2||y>.55&&y<.68?0xf2dca8:gore%2?0xffffff:0xf4ead2
- }
- const parts=[[new T.LatheGeometry(profile,16),cloth],
-  [new T.BoxGeometry(.17,.13,.17).translate(0,-.33,0),0x8a5a33],
-  [new T.BoxGeometry(.19,.025,.19).translate(0,-.26,0),0x5d3b22]]
- for(const a of [-1,1])for(const b of [-1,1])parts.push([new T.CylinderGeometry(.005,.005,.3,3).translate(a*.08,-.13,b*.08),0x5d4a36])
- for(const a of [-1,1])parts.push([new T.IcosahedronGeometry(.035,1).translate(a*.04,-.2,0),0xd69a6c])
- return joined(parts)
 }
 function snowman(){
  const white=0xf4f7fb,coal=0x24262a
@@ -132,10 +115,10 @@ export function snowmanSpots(camp,grid,sample,limit=maxSnowmen){
  return spots.sort((a,b)=>a.rank-b.rank).slice(0,limit)
 }
 
-export function delights(scene,{grid,camp,sample,climate,still,focus}){
+export function delights(scene,{grid,camp,sample,climate,focus}){
  const material=new T.MeshLambertMaterial({vertexColors:true})
  const matrix=new T.Matrix4(),turn=new T.Quaternion(),place=new T.Vector3(),size=new T.Vector3(),up=new T.Vector3(0,1,0)
- let fleet=null,crowd=null,show=null,spots=null,fair=0,last=0,launched=-1e9,clock=0
+ let crowd=null,show=null,spots=null,launched=-1e9
  const instanced=(geometry,count)=>{
   const m=new T.InstancedMesh(geometry,material,count)
   m.frustumCulled=false;m.count=0;scene.add(m)
@@ -144,31 +127,7 @@ export function delights(scene,{grid,camp,sample,climate,still,focus}){
  return {
   // Returns how many moving things are on screen.
   step(now,camera){
-   const dt=last?Math.min(.1,(now-last)/1000):0
-   last=now
    let moving=0
-   const wants=climate.pleasant&&climate.dark.value<.35?1:0
-   fair+=Math.max(-dt*.12,Math.min(dt*.08,wants-fair))
-   if(!last||still)fair=wants
-   if(fair>.002){
-    if(!fleet){
-     fleet=instanced(balloon(),maxBalloons)
-     for(let k=0;k<maxBalloons;k++)fleet.setColorAt(k,new T.Color(paints[Math.floor(rand(camp.id??grid.lots.length,k+1)*paints.length)]).lerp(new T.Color(0xffffff),.12))
-    }
-    clock+=dt*(.35+.8*(climate.wind?.value??.2))
-    const reach=17
-    for(let k=0;k<maxBalloons;k++){
-     // Each one crosses the sky, small at both ends of its journey.
-     const t=(clock*.0085*(1+.25*k)+rand(k,21)*.7+k*.31)%1,edge=smooth(0,.12,t)*smooth(1,.88,t)
-     const lane=(rand(k+Math.floor(clock*.0085*(1+.25*k)+rand(k,21)*.7+k*.31)*7,22)-.5)*17
-     place.set(focus.x+(t-.5)*2*reach,6.4+k*.9+.22*Math.sin(clock*.32+k*2.1)+(1-fair)*9,focus.z+lane+.9*Math.sin(clock*.07+k))
-     turn.setFromAxisAngle(up,clock*.05*(k%2?1:-1)+k)
-     size.setScalar(edge*(.92+.22*rand(k,23)))
-     fleet.setMatrixAt(k,matrix.compose(place,turn,size))
-    }
-    fleet.count=maxBalloons;fleet.instanceMatrix.needsUpdate=true
-    if(!still)moving+=maxBalloons
-   }else if(fleet)fleet.count=0
    const deep=smooth(.42,.75,climate.snow.value)
    if(deep>0){
     crowd??=instanced(snowman(),maxSnowmen)
@@ -201,7 +160,7 @@ export function delights(scene,{grid,camp,sample,climate,still,focus}){
   },
   busy:now=>now-launched<showLength*1000,
   dispose(){
-   for(const m of [fleet,crowd])if(m){m.removeFromParent();m.geometry.dispose();m.dispose()}
+   if(crowd){crowd.removeFromParent();crowd.geometry.dispose();crowd.dispose()}
    if(show){show.points.removeFromParent();show.geometry.dispose();show.material.dispose()}
    material.dispose()
   }

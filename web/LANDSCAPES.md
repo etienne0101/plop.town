@@ -70,7 +70,7 @@ The original models are by [Quaternius](https://quaternius.com/), published unde
 
 ## Small surprises
 
-[Balloons, snowmen and fireworks](src/delights.js) add at most three draw calls. Balloons fly on fine days, snowmen appear in deep snow on open ground beside streets.
+[Snowmen and fireworks](src/delights.js) add at most two draw calls. Snowmen appear in deep snow on open ground beside streets.
 
 ## Regional audio
 
