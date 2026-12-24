@@ -79,9 +79,13 @@ test('The ground covers the whole square, however the plots are turned',()=>{
 })
 test('A house keeps its windows at real size on a wide plot and gains bays instead',()=>{
  for(const plate of Object.values(houseStyles))for(const v of plate.variants)for(let w=.75;w<3;w+=.05){
-  const {bays,size}=frontage(w,v)
+  const {bays,size}=frontage(w,v),usual=frontage(.8,v)
   assert.ok(w*6.1/size<=1.12,`${plate.id} stretched ${(w*6.1/size).toFixed(2)} on a plot of ${w.toFixed(2)}`)
   assert.ok(bays>=1&&bays<=9)
+  if(w>=.77)assert.ok(bays>=frontage(w-.05,v).bays,`${plate.id} loses a bay on ${w.toFixed(2)}`)
+  // Bays keep about the spacing of the usual house, and never get fewer on a wider plot.
+  const gap=(size-.9)/bays,normal=(usual.size-.9)/usual.bays
+  if(bays<9)assert.ok(gap<=normal*1.5&&gap>=normal*.7,`${plate.id} bays ${gap.toFixed(2)} m apart on ${w.toFixed(2)}`)
  }
 })
 test('Homes and shops on a lengthened plot are drawn wider, not stretched',async()=>{
@@ -105,6 +109,6 @@ test('Homes and shops on a lengthened plot are drawn wider, not stretched',async
   const plain=draw(id,0),long=draw(id,.45)
   assert.ok(long.front>1.25,`${id} plot was not lengthened`)
   assert.ok(long.stretch<=1.12,`${id} stretched ${long.stretch.toFixed(2)}`)
-  assert.ok(long.bays>plain.bays||long.stretch<=plain.stretch,`${id} kept ${long.bays} bays`)
+  assert.ok(long.bays>plain.bays,`${id} kept ${long.bays} bays`)
  }
 })

@@ -44,7 +44,9 @@ export function plateIndex(i,grid,cells,plate){
 export function frontage(width,v){
  const bays=width<.72?Math.max(1,v.bays-1):Math.min(3,v.bays),size=Math.min(6.9,Math.max(5.1,bays*1.85+.9))
  if(width<=1.55&&width*6.1<=size*1.12)return {bays,size}
- return {bays:Math.min(9,Math.max(bays,Math.round(v.bays*width/1.1))),size:Math.round(width*6.1*2)/2}
+ // The bays keep the spacing of the usual house.
+ const wide=Math.round(width*6.1*2)/2
+ return {bays:Math.min(9,Math.max(bays,Math.round((wide-.9)*bays/(size-.9)))),size:wide}
 }
 export const rowable=(c,ring)=>c.porch==null&&clearance(c)===0&&(!ring||!!rowCorners(ring))
 
