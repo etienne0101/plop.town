@@ -446,10 +446,13 @@ export function* roadSteps(grid,cells,sample,material,parent,added,squares,timbe
 }
 
 // A first-use illustration never captures a finger or changes the model.
-export function demonstrate(root,canvas){
- const store=location.search.includes('essai')?sessionStorage:localStorage
- if(matchMedia('(prefers-reduced-motion: reduce)').matches||store.getItem('plop.firstStroke'))return
- store.setItem('plop.firstStroke','1')
+export function demonstrate(root,canvas,browser=globalThis){
+ if(browser.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ try{
+  const store=browser.location.search.includes('essai')?browser.sessionStorage:browser.localStorage
+  if(store.getItem('plop.firstStroke'))return
+  store.setItem('plop.firstStroke','1')
+ }catch{return} // A full store must not prevent opening a town.
  const demo=document.createElement('div')
  demo.className='stroke-demo'
  demo.setAttribute('aria-hidden','true')

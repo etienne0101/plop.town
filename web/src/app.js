@@ -3,6 +3,7 @@ import {commitFree,detached} from './drawing.js'
 import {dig,fillIn,isWaterway,navigable,waterways} from './waterways.js'
 import {validShores} from './shores.js'
 import {replaced} from './release.js'
+import {preferences,readView,takeResume,viewKey} from './resume.js'
 import {realStreets,nameStreets} from './streetNames.js'
 import {calendar,clockText} from './solar.js'
 import {paces} from './rhythm.js'
@@ -10,7 +11,7 @@ import {broadcast} from './visits.js'
 import {daysPending,flushDays,recordDay} from './dayRecorder.js'
 import {published,loadStyles,keepStyle,regionalChoices} from './regionStyles.js'
 import {applies,designFor,installDesigns,validDesigns} from './designs.js'
-import {cityName,label} from './labels.js'
+import {chooseLanguage,cityName,label} from './labels.js'
 import {baseStyle,setStyle,stylable} from './localStyles.js'
 import {readSave,revive} from './saves.js'
 import {keySlot,configuredStyle} from './atlasKey.js'
@@ -83,10 +84,10 @@ document.addEventListener('change',e=>{
 })
 // An unreachable globe is worth another try on every visit. A refused key or an
 // exhausted quota is not, until the player asks.
-if(sessionStorage.getItem('mapzero.status')==='-1')for(const key of ['mapzero.status','mapzero.offline'])sessionStorage.removeItem(key)
-let offline=new URLSearchParams(location.search).has('local')||sessionStorage.getItem('mapzero.offline')==='1'
+if(preferences.getItem('mapzero.status')==='-1')for(const key of ['mapzero.status','mapzero.offline'])preferences.removeItem(key)
+let offline=new URLSearchParams(location.search).has('local')||preferences.getItem('mapzero.offline')==='1'
 const local=c=>[...new Set([...optionsOf(c),...Object.keys(styles)])]
-let atlasStatus=Number(sessionStorage.getItem('mapzero.status'))
+let atlasStatus=Number(preferences.getItem('mapzero.status'))
 function atlasHelp(){
  const keyLabel=english?'MapTiler API key':'Clé API MapTiler'
  const limited=[402,429].includes(atlasStatus)
@@ -100,14 +101,14 @@ function atlasHelp(){
  (english?'Paste the public API key only. This tab will use your quota.':'Colle uniquement la clé API publique. Cet onglet utilisera ton quota.')+'</li></ol>'+
  '<input id="atlas-key" type="password" autocomplete="off" spellcheck="false" aria-label="'+keyLabel+'" placeholder="'+keyLabel+'">'+
  btn('connect',english?'Open globe':'Ouvrir le globe','full gold','type="button"')+'</details>'+
- (atlasStatus&&sessionStorage.getItem(keySlot)?btn('forget',english?'Forget my key':'Oublier ma clé','sub'):'')
+ (atlasStatus&&preferences.getItem(keySlot)?btn('forget',english?'Forget my key':'Oublier ma clé','sub'):'')
 }
 function withoutAtlas(status=0){
  if(offline)return
  if(status)metrics.track('atlas_failed',{status})
- atlasStatus=status;sessionStorage.setItem('mapzero.status',String(status))
+ atlasStatus=status;preferences.setItem('mapzero.status',String(status))
  offline=true
- sessionStorage.setItem('mapzero.offline','1')
+ preferences.setItem('mapzero.offline','1')
  world?.dispose();world=null
  request++;proposal=null;busy=false
  render()
@@ -1105,7 +1106,7 @@ document.addEventListener('click',async e=>{
  case 'cancel':cancel();world?.reset();break
  case 'local':metrics.track('custom_terrain_selected');withoutAtlas();break
  case 'restore':return openSave()
- case 'forget':sessionStorage.removeItem(keySlot);render();break
+ case 'forget':preferences.removeItem(keySlot);render();break
  case 'connect':{
   const field=e.target.closest('details').querySelector('#atlas-key'),key=field.value.trim()
   if(!/^[a-zA-Z0-9_-]{8,128}$/.test(key)){
@@ -1115,13 +1116,13 @@ document.addEventListener('click',async e=>{
    return
   }
   if(dialog.open)dialog.close()
-  sessionStorage.setItem(keySlot,key)
+  preferences.setItem(keySlot,key)
   // Continue with the same retry path.
  }
  case 'retry':
   restoreGlobe=false
-  atlasStatus=0;sessionStorage.removeItem('mapzero.status')
-  offline=false;sessionStorage.removeItem('mapzero.offline')
+  atlasStatus=0;preferences.removeItem('mapzero.status')
+  offline=false;preferences.removeItem('mapzero.offline')
   render();await loadAtlas();break
  case 'wider':{
   const center=proposal?.center
@@ -1309,13 +1310,12 @@ function manage(section='general'){
   activity:current?model.activity:null,
   sun(on){g.solarCycle=on;if(!on&&g.pace===4){g.pace=0;render()}model?.syncSun();saveNow()},
   atlasHelp:offline&&!current&&!atlasStatus?atlasHelp():'',
-  forget:sessionStorage.getItem(keySlot)?()=>{sessionStorage.removeItem(keySlot);withoutAtlas()}:null,
+  forget:preferences.getItem(keySlot)?()=>{preferences.removeItem(keySlot);withoutAtlas()}:null,
   languageChanged(next){
    if(!saveNow())return false
    remember()
-   sessionStorage.setItem('plop.resume',JSON.stringify({globeMode,placeIndex,selected,tab,folded,picked,variant,weather:$('#village .weather select')?.value,paused:model?.activity?.paused(),center:proposal?.center,name:$('#name')?.value,scroll:$('#desk-panel').scrollTop}))
-   localStorage.setItem('mapzero.language',next)
-   if(next==='en'&&location.pathname==='/fr/jouer/')history.replaceState(history.state,'','/'+location.search+location.hash)
+   preferences.setItem('plop.resume',JSON.stringify({globeMode,placeIndex,selected,tab,folded,picked,variant,weather:$('#village .weather select')?.value,paused:model?.activity?.paused(),center:proposal?.center,name:$('#name')?.value,scroll:$('#desk-panel').scrollTop}))
+   chooseLanguage(next)
    reloading=true;location.reload()
    return true
   },
@@ -1468,7 +1468,6 @@ function settings(section,close){
 }
 // Where the player was: camp and camera, or the globe view. Restored after a
 // reload (also after an update of the game) instead of starting on the globe.
-const viewKey='mapzero.view.1'
 function remember(){
  if(reloading)return
  try{
@@ -1476,17 +1475,17 @@ function remember(){
   storage.setItem(viewKey,JSON.stringify({
    camp:current?g.camps.indexOf(current):null,
    camera:current?model?.view?.():null,
-   globe:map?{center:map.getCenter().toArray(),zoom:map.getZoom()}:JSON.parse(storage.getItem(viewKey)||'{}').globe
+   globe:map?{center:map.getCenter().toArray(),zoom:map.getZoom()}:readView(storage).globe
   }))
  }catch{}
 }
-const lastView=JSON.parse(storage.getItem(viewKey)||'{}')
+const lastView=readView(storage)
 // When a release took away what this tab needs next, save and start again on
 // the new version, on the globe or in the town the player was opening.
 async function renew(camp){
  if(!await replaced()||!saveNow())return false
  remember()
- try{if(camp!==undefined)storage.setItem(viewKey,JSON.stringify({...JSON.parse(storage.getItem(viewKey)||'{}'),camp,camera:null}))}catch{}
+ try{if(camp!==undefined)storage.setItem(viewKey,JSON.stringify({...readView(storage),camp,camera:null}))}catch{}
  reloading=true;location.reload()
  return true
 }
@@ -1526,8 +1525,7 @@ async function loadAtlas(){
    if(hint&&!w.overviewActive)hint.outerHTML='<div id="globe-hint" translate="no">'+globeHint()+'</div>'
   })
   atlasRequest=null
-  const {center,zoom}=lastView.globe??{}
-  if(restoreGlobe&&Array.isArray(center)&&center.length===2&&center.every(Number.isFinite)&&Math.abs(center[1])<=90&&Number.isFinite(zoom))w.map.jumpTo({center,zoom})
+  if(restoreGlobe&&lastView.globe)w.map.jumpTo(lastView.globe)
   restoreGlobe=false
   w.pins(g.camps,g.roads,g.shipping,g.trails)
   linkCamps();setTimeout(warmTown,1200)
@@ -1574,8 +1572,7 @@ async function startInBrittany(){
  }
 }
 async function resume(){
- const context=JSON.parse(sessionStorage.getItem('plop.resume')||'null')
- sessionStorage.removeItem('plop.resume')
+ const context=takeResume(preferences,categories,g.catalog,places)
  if(!savedGame&&!offline)return startInBrittany()
  if(g.camps[lastView.camp]){
   await enter(g.camps[lastView.camp],'restore')
