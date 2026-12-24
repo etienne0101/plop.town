@@ -214,13 +214,11 @@ export const BANK=.05
 export function riverbed(field,base){
  const c=courses(field),{water,h}=field,wet=ids.some(i=>water[i])
  const surface=Float32Array.from(c.level,v=>(v-base)/S)
- return {...c,surface,wet,
+ const settledHeight=(i,y)=>water[i]?surface[i]:c.reach[i]===2?Math.max(y,surface[i]+BANK*.8):y
+ return {...c,surface,wet,settledHeight,
   // The coarse height field, before the outline is taken into account.
   settle(source){
-   for(const i of ids){
-    if(water[i])source[i]=surface[i]
-    else if(c.reach[i]===2)source[i]=Math.max(source[i],surface[i]+BANK*.8)
-   }
+   for(const i of ids)source[i]=settledHeight(i,source[i])
    return source
   },
   shore:wet?(x,z)=>readShore(c.distance,x,z):()=>9,

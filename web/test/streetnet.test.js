@@ -1,15 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {centreLine,readStroke,squareRadius,squareRoom,squareKey} from '../src/streetNet.js'
+import {streetGraph} from '../src/traffic.js'
 import {network} from '../src/junctions.js'
 import {draft,commitFree} from '../src/drawing.js'
-import {townMesh} from '../src/mesh.js'
-import {shape,ids} from '../src/land.js'
+import {readSave} from '../src/saves.js'
+import {townMesh,sample} from '../src/mesh.js'
+import {riverbed} from '../src/rivers.js'
+import {shape,ids,X,Y,S,surfaceHeight,average} from '../src/land.js'
 import {initial} from '../src/game.js'
-import {roadbed,embankment} from '../src/earthworks.js'
+import {roadbed,embankment,boreThrough} from '../src/earthworks.js'
 import {edits} from '../src/history.js'
 import {crossings} from '../src/footprints.js'
-import {appendRoad,distance,heading,turn,overlaps} from '../src/stroke.js'
+import {appendRoad,flatten,distance,heading,turn,overlaps} from '../src/stroke.js'
 
 const pt=(x,z)=>({x,z})
 const line=(a,b,n=20)=>Array.from({length:n+1},(_,i)=>pt(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))
@@ -191,6 +194,193 @@ test('A street through a ridge becomes a tunnel between two portals',()=>{
  // The hill above has no frontage: a house there does not join the tunnel.
  const house=draft(game,c,grid,line(pt(-.5,.9),pt(.5,.9),10),{id:'home'},ridge)
  assert.ok(!house.snap)
+})
+
+test('A street drawn across a tunnel keeps the same line and paving as on an empty ridge',()=>{
+ for(const z of [1.4,1]){
+  const {c,grid,game}=town()
+  const ridge=x=>Math.min(1.6,Math.max(0,4.2-Math.abs(x)*.8))
+  const stroke=line(pt(-2,-z),pt(2,z),40)
+  const across=()=>draft(game,c,grid,stroke,{id:'roman'},ridge)
+  const before=across()
+  assert.equal(before.error,'')
+  const tunnel=draft(game,c,grid,line(pt(-9,0),pt(9,0),60),{id:'roman'},ridge)
+  assert.equal(tunnel.error,'')
+  assert.ok(Object.values(tunnel.patch).some(cell=>cell.tunnel))
+  commitFree(c,tunnel)
+  grid.syncFree(c,tunnel.lots)
+  const after=across()
+  assert.equal(after.error,'')
+  assert.equal(after.remove.size,0)
+  assert.deepEqual(after.path,before.path)
+  assert.deepEqual(after.good,before.good)
+  commitFree(c,after)
+  grid.syncFree(c,after.lots)
+  for(const added of [true,false]){
+   if(!added)grid.syncFree(c)
+   assert.equal(crossings(grid,c.cells).length,0)
+   for(const i of Object.keys(after.patch)){
+    const lot=grid.lots[i]
+    assert.ok(!lot.links?.some(j=>c.cells[j].tunnel))
+   }
+   // The shared ends between the bore and its approaches still connect.
+   assert.ok(Object.keys(tunnel.patch).some(i=>c.cells[i].tunnel&&
+    grid.lots[i].neighbors.some(j=>c.cells[j]&&!c.cells[j].tunnel)))
+  }
+ }
+})
+
+test('The side of a tunnel gives neither a shortcut nor a front door on the ridge',()=>{
+ for(const [id,z] of [['roman',.92],['home',1],['roman',0]]){
+  const {c,grid,game}=town()
+  const ridge=x=>Math.min(1.6,Math.max(0,4.2-Math.abs(x)*.8))
+  function lay(id,from,to){
+   const d=draft(game,c,grid,line(from,to,60),{id},ridge)
+   assert.equal(d.error,'')
+   commitFree(c,d)
+   grid.syncFree(c,d.lots)
+   return Object.keys(d.patch).map(Number)
+  }
+  // Reuse early lot IDs so a reload interleaves the two streets.
+  const spare=z===0?lay('roman',pt(-2,10),pt(0,10)):[]
+  const lower=lay('roman',pt(-9,0),pt(9,0))
+  if(spare.length){
+   for(const i of spare){delete c.cells[i];delete c.free.lots[i]}
+   grid.syncFree(c)
+  }
+  const upper=lay(id,pt(-2,z),pt(2,z))
+  assert.ok(lower.some(i=>c.cells[i].tunnel))
+  assert.ok(upper.length>1)
+  function check(){
+   const graph=streetGraph(grid,c.cells)
+   assert.equal(graph.route(lower[0],lower.at(-1)).length,lower.length)
+   if(id==='home')assert.equal(graph.entrances(upper).size,0)
+   else{
+    assert.equal(graph.route(upper[0],upper.at(-1)).length,upper.length)
+    assert.deepEqual(graph.route(upper[0],lower[0]),[])
+   }
+  }
+  check()
+  grid.syncFree(c)
+  check()
+ }
+})
+
+test('A tunnel meets its approach on a carved riverbank in either drawing direction',()=>{
+ const {c,game}=town()
+ const {h,water}=c.field
+ for(const i of ids){
+  water[i]=+(Y(i)===1&&X(i)<=6)
+  h[i]=water[i]?0:S*(1.5+Math.min(1.6,Math.max(0,4.2-Math.abs(X(i)-10)*.8)))
+ }
+ c.site=shape(c.field,{...game.rules,area:.5})
+ const bed=riverbed(c.field,h[c.site.anchor])
+ const heights=bed.settle(h.map((v,i)=>surfaceHeight(h,c.site,i)))
+ const ground=(x,z)=>bed.bank(sample(heights,x,z),x,z)
+ for(const [a,b] of [[-5,25],[25,-5]]){
+  c.cells={}
+  delete c.free
+  const grid=townMesh(c)
+  const d=draft(game,c,grid,line(pt(a,-.7),pt(b,-.7),60),{id:'roman'},ground)
+  assert.equal(d.error,'')
+  assert.ok(d.tunnel)
+  commitFree(c,d)
+  grid.syncFree(c,d.lots)
+  const road=Object.keys(d.patch).map(Number)
+  assert.equal(road.length,30)
+  // Saves made before per-bay slopes were recorded.
+  for(const i of road)if(c.cells[i].tunnel)delete c.cells[i].point.halfRise
+  const saved=readSave(JSON.stringify(game,(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v)).camps[0]
+  for(const [g,cells] of [[grid,c.cells],[townMesh(saved),saved.cells]]){
+   const graph=streetGraph(g,cells)
+   assert.deepEqual(graph.route(road[0],road.at(-1)),road)
+   assert.deepEqual(graph.route(road.at(-1),road[0]),road.slice().reverse())
+  }
+ }
+})
+
+test('A street above a cut bore cannot turn its buried end into a portal',()=>{
+ const {c,grid,game}=town()
+ const h=c.field.h
+ for(const i of ids)h[i]=12.5*Math.min(1.6,Math.max(0,4.2-Math.abs(X(i)-10)*.8))
+ const heights=h.map((v,i)=>((c.site.mask[i]?average(h,i)*.68+v*.32:v)-h[c.site.anchor])/12.5)
+ function lay(a,b){
+  const d=draft(game,c,grid,line(pt(a,0),pt(b,0),60),{id:'roman'},(x,z)=>sample(heights,x,z))
+  assert.equal(d.error,'')
+  commitFree(c,d)
+  grid.syncFree(c,d.lots)
+  return Object.keys(d.patch).map(Number)
+ }
+ const lower=lay(1,19)
+ const mid=lower.length/2
+ assert.ok(c.cells[lower[mid-1]].tunnel)
+ assert.equal(streetGraph(grid,c.cells).route(lower[0],lower.at(-1)).length,lower.length)
+ for(const i of lower.splice(mid)){delete c.cells[i];delete c.free.lots[i]}
+ grid.syncFree(c)
+ const upper=lay(10,12)
+ function check(g,cells){
+  const graph=streetGraph(g,cells)
+  assert.equal(graph.route(lower[0],lower.at(-1)).length,lower.length)
+  assert.equal(graph.route(upper[0],upper.at(-1)).length,upper.length)
+  assert.deepEqual(graph.route(lower[0],upper.at(-1)),[])
+  assert.deepEqual(graph.route(upper.at(-1),lower[0]),[])
+ }
+ check(grid,c.cells)
+ const saved=readSave(JSON.stringify(game,(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v)).camps[0]
+ check(townMesh(saved),saved.cells)
+})
+
+test('A sloping bend keeps its portal, but an isolated flat bay under the same street does not',()=>{
+ const {c,grid,game}=town()
+ const z=Math.sqrt(3)/2
+ const edge=(x,y)=>[pt(x,y-.1),pt(x,y+.1)]
+ const section=([a,b],[d,e])=>[a,d,e,b]
+ const a=edge(-1,0),b=edge(0,0),d=edge(.5,z),e=edge(1,2*z)
+ const bend=[section(a,b),section(b,d)],road=section(d,e)
+ const [i,j,k]=[grid.base,grid.base+1,grid.base+2]
+ const save=()=>readSave(JSON.stringify(game,(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v)).camps[0]
+ function check(connected){
+  grid.syncFree(c)
+  const saved=save()
+  for(const g of [grid,townMesh(saved)])assert.equal(g.lots[k].neighbors.includes(j),connected)
+ }
+ // The tunnel drops 0.4 per unit along its axis to a level exit.
+ const points=boreThrough(bend,[],x=>x<-.9?.8:x>.4?0:1.2,.55)
+ c.free={v:1,lots:{[i]:flatten(bend[0]),[j]:flatten(bend[1]),[k]:flatten(road)}}
+ c.cells[i]={id:'pedestrian',h:1,tunnel:true,point:points.get(bend[0])}
+ c.cells[j]={id:'pedestrian',h:1,tunnel:true,point:points.get(bend[1])}
+ c.cells[k]={id:'pedestrian',h:1}
+ check(true)
+ for(const id of [i,j])delete c.cells[id].point.halfRise
+ check(true)
+ delete c.cells[i];delete c.free.lots[i]
+ check(true)
+ c.cells[j].point.halfRise=-.2
+ check(true)
+ const uphill=boreThrough(bend,[],x=>x<-.9?-.8:x>.4?0:1.2,.55)
+ c.cells[j].point=uphill.get(bend[1])
+ check(true)
+ const flat=boreThrough([...bend,road],[],x=>Math.abs(x)>.9?-.2:.3,.55)
+ c.cells[j].point=flat.get(bend[1])
+ check(false)
+})
+
+test('A house above a cut tunnel cannot use its exposed end as a door',()=>{
+ const {c,grid,game}=town()
+ const ridge=x=>Math.min(1.6,Math.max(0,4.2-Math.abs(x)*.8))
+ const tunnel=draft(game,c,grid,line(pt(-9,0),pt(9,0),60),{id:'roman'},ridge)
+ assert.equal(tunnel.error,'')
+ commitFree(c,tunnel)
+ const lots=Object.keys(tunnel.patch)
+ for(const i of lots.slice(lots.length/2)){delete c.cells[i];delete c.free.lots[i]}
+ grid.syncFree(c)
+ const house=draft(game,c,grid,line(pt(.44,-.46),pt(.44,.46)),{id:'home'},ridge)
+ assert.equal(house.error,'')
+ commitFree(c,house)
+ grid.syncFree(c)
+ const homes=Object.keys(house.patch).map(Number)
+ assert.ok(homes.length)
+ assert.equal(streetGraph(grid,c.cells).entrances(homes).size,0)
 })
 
 test('Streets are judged on their climb: along a contour a slope is fine',()=>{

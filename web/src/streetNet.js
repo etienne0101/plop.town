@@ -769,7 +769,7 @@ function squareCrossings(space,grid,control,id,meets,open){
  for(let i=1;i<control.length;i++){
   const a=control[i-1],b=control[i],seen=new Set(),n=Math.max(1,Math.ceil(distance(a,b)/1.5))
   for(let k=0;k<=n;k++)space.near(mix(a,b,k/n),o=>{
-   if(!o.road||seen.has(o.l.i))return
+   if(!o.road||o.cell.tunnel||seen.has(o.l.i))return
    seen.add(o.l.i)
    const x=crossesAt(a,b,o.a,o.b)
    if(x)hits.push({s:acc+x.t*distance(a,b),p:x.p,o})

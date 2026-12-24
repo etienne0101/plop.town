@@ -112,7 +112,8 @@ export function boreThrough(shapes,errors,sample,climb,manual=false){
    const q=shapes[k],o=mix(edge(q,0),edge(q,1))
    const y=deck((lengths[k]+lengths[k+1])/2)
    if(sample(o.x,o.z)<y-.025)return
-   under.set(q,{x:o.x,z:o.z,deck:y})
+   // Keep both end elevations recoverable even when the next bay is removed.
+   under.set(q,{x:o.x,z:o.z,deck:y,halfRise:(deck(lengths[k+1])-deck(lengths[k]))/2})
   }
   return under
  }

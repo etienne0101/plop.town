@@ -5,6 +5,10 @@ export const dirs=[1,N,-1,-N], ids=Array.from({length:N*N},(_,i)=>i)
 export function average(h,i){
  return (4*h[i]+dirs.reduce((s,d)=>s+(h[i+d]??h[i]),0))/8
 }
+// Shared by the displayed terrain and road connections after loading.
+export function surfaceHeight(h,site,i){
+ return ((site.mask[i]?average(h,i)*.68+h[i]*.32:h[i])-h[site.anchor])/S
+}
 export function project(center,x,y){
  return [center[0]+x*S/(111319.49*Math.cos(center[1]*Math.PI/180)),center[1]-y*S/111319.49]
 }

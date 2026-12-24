@@ -19,7 +19,7 @@ import {lookout,opening} from './lookout.js'
 import {designFor,tierFor} from './designs.js'
 import {landforms} from './landforms.js'
 import {escarpments} from './escarpment.js'
-import {riverbed,shoreLots,drySoil,CUTS,SEA} from './rivers.js'
+import {shoreLots,drySoil,CUTS,SEA} from './rivers.js'
 import {scenery} from './scenery.js'
 import {beyondSquare,reliefShade,openCorners} from './diorama.js'
 import {groundProfile} from './foundations.js'
@@ -64,7 +64,7 @@ import {landscapes} from './landmarks.js'
 import {isZone,zonePlan,zoneName,divisions,monumentSize} from './zones.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
-import {ids,X,Y,average,outline,neighbours} from './land'
+import {ids,X,Y,surfaceHeight,outline,neighbours} from './land'
 
 import {townMesh,convert,sample as elevate,raster} from './mesh.js'
 import {isLine,traceLine,composeStreet,improveTrail,hasEdge,edgeDistance,streetMask,walk} from './lines.js'
@@ -166,8 +166,8 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  }
  controls.addEventListener('start',()=>cancelAnimationFrame(orbitFrame))
  controls.mouseButtons={LEFT:T.MOUSE.PAN,MIDDLE:T.MOUSE.PAN,RIGHT:T.MOUSE.ROTATE}
- const source=field.h.map((v,i)=>((mask[i]?average(field.h,i)*.68+v*.32:v)-field.h[anchor])/12.5)
- const river=riverbed(field,field.h[anchor])
+ const source=field.h.map((v,i)=>surfaceHeight(field.h,site,i))
+ const river=grid.riverbed()
  const asMetres=v=>v*12.5+field.h[anchor]
  const relief=preview?{}:escarpments(source,field,mask,scape)
  river.settle(source)
