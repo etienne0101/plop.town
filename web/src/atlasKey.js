@@ -1,3 +1,4 @@
+import {preferences} from './resume.js'
 import base from './globeStyle.json' with {type:'json'}
 
 export const keySlot='mapzero.maptiler.public'
@@ -16,7 +17,7 @@ export function atlasKey(value){
 }
 
 export function configuredStyle(){
- const key=atlasKey(sessionStorage.getItem(keySlot))||atlasKey(import.meta.env.VITE_MAPTILER_STYLE)
+ const key=atlasKey(preferences.getItem(keySlot))||atlasKey(import.meta.env.VITE_MAPTILER_STYLE)
  return key?personalStyle(key):null
 }
 
