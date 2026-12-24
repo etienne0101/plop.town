@@ -8,7 +8,10 @@ import {edits} from '../src/history.js'
 import {district,portionsPerLot} from '../src/provisions.js'
 import {riverbed} from '../src/rivers.js'
 import {sidePaths} from '../src/sideView.js'
-import {validShores} from '../src/shores.js'
+import {nearShores,outlines,validShores} from '../src/shores.js'
+import {readFileSync} from 'node:fs'
+import {brittany} from '../src/brittany.js'
+import {readSave} from '../src/saves.js'
 import {canalDraft,dig,fillIn,waterworks,waterTable,waterBridges,archway,validCanals,waterways,reachOf,navigable,irrigated} from '../src/waterways.js'
 
 const pt=(x,z)=>({x,z})
@@ -150,6 +153,34 @@ test('Rivers keep the surveyed mask, run down and lie level across',()=>{
   assert.ok(mid(-60)-mid(60)>2)
   for(const z of [-40,0,40]){const x=9*Math.sin(z/14);assert.ok(Math.abs(bed.top(x-1,z)-bed.top(x+1,z))<.06);assert.ok(bed.shore(x,z)<0&&bed.shore(x+6,z)>0)}
  }
+})
+// A vector tile layer holding lines, in tile units.
+const tileOf=(...parts)=>({layers:{waterway:{length:1,feature:()=>({extent:4096,type:2,properties:{class:'stream'},
+ loadGeometry:()=>parts.map(part=>part.map(([x,y])=>({x,y})))})}}})
+test('Mapped streams stop at the edge of the survey, so the town can be saved and opened again',()=>{
+ // One stream across a whole tile, far past the survey, that also comes back in.
+ const scale=265.8,far=[[-9000,2048],[2000,2048],[2100,2060],[9000,2048],[9000,2300],[2048,2300]]
+ const cut=outlines([{tile:tileOf(far,[[9000,9000],[9100,9000]]),x:0,y:0}],.5,.5,scale)
+ assert.ok(validShores(cut));assert.equal(cut.lines.length,2)
+ for(const l of cut.lines)assert.ok(l.at.every(v=>Math.abs(v)<=1560))
+ // The cut keeps the direction of the current and the bends inside.
+ assert.equal(cut.lines[0].at[0],-1560);assert.equal(cut.lines[0].at.at(-2),1560)
+ assert.equal(cut.lines[0].at.length,8)
+ // A stream that fits is not touched.
+ const short=outlines([{tile:tileOf([[1500,2048],[2048,2100],[2600,2048]]),x:0,y:0}],.5,.5,scale)
+ assert.equal(short.lines[0].at.length,6)
+})
+test('A save holding an uncut stream opens again, and a malformed outline is still refused',()=>{
+ const good={areas:[],lines:[{kind:'river',at:[-100,0,100,20]}]}
+ assert.equal(nearShores(good),good)
+ const long={areas:[],lines:[{kind:'stream',at:[-4543,0,0,10,4543,0]}]}
+ assert.ok(!validShores(long));assert.ok(validShores(nearShores(long)))
+ const bytes=readFileSync(new URL('../src/brittany.bin',import.meta.url)),g=initial()
+ const land=brittany(Uint8Array.from(bytes).buffer)
+ const open=shores=>readSave(JSON.stringify({...g,camps:[{...land,field:{...land.field,shores},name:'Stream',stock:[...g.stock],books:0,plans:[],pop:6,cells:{}}]},(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v))
+ assert.ok(validShores(open(long).camps[0].field.shores))
+ for(const bad of [null,7,{areas:[],lines:7},{areas:[],lines:[null]},{areas:[],lines:[{kind:'stream',at:['a',0,1,2]}]},{areas:[],lines:[{kind:'road',at:[-4543,0,0,10]}]},
+  {areas:[{kind:'sea',rings:[[0,0,9e9,0,1,1]]}],lines:[]}])assert.throws(()=>open(bad))
 })
 test('A lake and the sea lie flat',()=>{
  for(const ground of [0,9]){
