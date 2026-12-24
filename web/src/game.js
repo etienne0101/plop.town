@@ -11,6 +11,7 @@ import {work,clearZone} from './zones.js'
 import {appendEdge,eraseEdge,planEdge,isLine,hasEdge} from './lines.js'
 import {footprint,isStreet} from './streets.js'
 export const keys=['Bois','Pierre','Briques','Fer','Or']
+const ofResource=k=>['de bois','de pierre','de briques','de fer','d’or'][k]
 export const factors={
  Forêt:[1.65,.8,.65,1,.85],Plaine:[1,1,1,1,1],Rocailles:[.65,1.65,.65,1.4,1.2],Alluvions:[.85,.7,1.8,.7,1]
 }
@@ -249,7 +250,7 @@ export function build(g,c,i,id,vertical=false,grid,edge,part=0,demolish=false){
  if(lock)return lock
  const stock=c.stock??g.stock
  const k=b.cost.findIndex((v,j)=>v>stock[j])
- if(k>=0)return 'Il manque '+(b.cost[k]-stock[k])+' de '+keys[k].toLowerCase()
+ if(k>=0)return 'Il manque '+(b.cost[k]-stock[k])+' '+ofResource(k)
  b.cost.forEach((v,j)=>stock[j]-=v)
  if(line)appendEdge(c.cells,plan,id)
  else if(isStreet(id)){
@@ -361,7 +362,7 @@ export function quoteLine(g,c,id,plan,commit=false){
  const cost=unit.map((v,j)=>v*(plan.count||0)+(plan.approaches||0)*g.catalog[id].cost[j])
  const stock=c.stock??g.stock
  const k=cost.findIndex((n,j)=>n>stock[j])
- const error=plan.error||(id==='wall'&&Object.values(plan.patch??{}).some(cell=>cell.spans?.some(([p])=>p.fortified))&&garrison({...c.cells,...plan.patch}).error)||reason(g,c,id)||(k<0?'':'Il manque '+(cost[k]-stock[k])+' de '+keys[k].toLowerCase())
+ const error=plan.error||(id==='wall'&&Object.values(plan.patch??{}).some(cell=>cell.spans?.some(([p])=>p.fortified))&&garrison({...c.cells,...plan.patch}).error)||reason(g,c,id)||(k<0?'':'Il manque '+(cost[k]-stock[k])+' '+ofResource(k))
  if(commit&&!error){
   cost.forEach((v,j)=>stock[j]-=v)
   Object.assign(c.cells,plan.patch)

@@ -3,7 +3,7 @@ import {commitFree,detached} from './drawing.js'
 import {dig,fillIn,isWaterway,navigable,waterways} from './waterways.js'
 import {validShores} from './shores.js'
 import {realStreets,nameStreets} from './streetNames.js'
-import {calendar} from './solar.js'
+import {calendar,clockText} from './solar.js'
 import {paces} from './rhythm.js'
 import {broadcast} from './visits.js'
 import {daysPending,flushDays,recordDay} from './dayRecorder.js'
@@ -430,10 +430,12 @@ function confirmDrop(k){
  const built=Object.values(c.cells).filter(v=>v.zone==null).length
  const links=[...g.roads,...(g.shipping??[])].filter(r=>r.a===k||r.b===k).length
  const trips=[...(g.transit??[]),...g.mail].filter(m=>(m.a===k||m.b===k)&&!m.received).length
- const many=(n,word,tail='')=>n+' '+word+(n>1?'s':'')+(tail?' '+tail+(n>1?'s':''):'')
- const lost=[many(c.pop,'habitant'),many(built,'construction'),links?many(links,'liaison','fermée'):'',trips?many(trips,'envoi','en route perdu'):'','ses réserves']
+ const many=(n,one,more)=>n+' '+(n>1||english&&!n?more:one)
+ const lost=english?
+  [many(c.pop,'resident','residents'),many(built,'building','buildings'),links?many(links,'route','routes'):'',trips?many(trips,'shipment in transit','shipments in transit'):'','its supplies']:
+  [many(c.pop,'habitant','habitants'),many(built,'construction','constructions'),links?many(links,'liaison','liaisons'):'',trips?many(trips,'envoi en route','envois en route'):'','ses réserves']
  dialog.className='confirm'
- dialog.innerHTML='<form method="dialog"><header><div><small class="kicker">SUPPRIMER UNE CITÉ</small><h1>Êtes-vous sûr ?</h1></div></header><section><p><b>'+esc(cityName(c))+'</b> sera supprimé définitivement avec '+lost.filter(Boolean).join(', ')+'.</p><p>Cette action ne peut pas être annulée.</p></section><footer><button value="cancel" autofocus>Annuler</button><button value="drop" class="danger">Supprimer '+esc(cityName(c))+'</button></footer></form>'
+ dialog.innerHTML='<form method="dialog"><header><div><small class="kicker">SUPPRIMER UNE CITÉ</small><h1>Êtes-vous sûr ?</h1></div></header><section><p><b>'+esc(cityName(c))+'</b> sera supprimée définitivement avec '+lost.filter(Boolean).join(', ')+'.</p><p>Cette action ne peut pas être annulée.</p></section><footer><button value="cancel" autofocus>Annuler</button><button value="drop" class="danger">Supprimer '+esc(cityName(c))+'</button></footer></form>'
  dialog.returnValue=''
  dialog.onclose=()=>{
   dialog.onclose=null;dialog.className=''
@@ -444,7 +446,7 @@ function confirmDrop(k){
   }
   removeCamp(g,k);metrics.track('camp_removed')
   world?.pins(g.camps,g.roads,g.shipping)
-  save();render();say(cityName(c)+' supprimé')
+  save();render();say(cityName(c)+' supprimée')
  }
  dialog.showModal()
 }
@@ -689,7 +691,7 @@ function render(){
   const pace='<details class="tempo"><summary aria-label="'+label('Pace')+'" title="'+label('Pace')+'">'+
    icon('timer')+'</summary><div><strong>'+label('Pace')+'</strong>'+speeds+
    btn('pause',label(model?.activity?.paused()?'Resume':'Pause'))+'</div></details>'
-  const time=btn('time',$('#village .period')?.textContent||'07 h 30','clock','title="'+label('Next time of day')+'"')
+  const time=btn('time',$('#village .period')?.textContent||clockText(7.5),'clock','title="'+label('Next time of day')+'"')
   const next=btn('next','<span>Suivant</span>'+icon('more',17),'gold','title="Jour suivant" aria-label="Jour suivant"')
   tools.innerHTML=extra+'<div class="sun">'+time+icon('day',18)+'<b>'+calendar(g,language)+'</b>'+pace+next+'</div>'+
    '<div class="camera walkabout">'+btn('stroll',icon('walk',19),'tool','aria-label="'+label('Stroll through town')+'" title="'+label('Stroll through town')+'"')+btn('postcard',icon('photo',19),'tool','aria-label="'+label('Make a postcard')+'" title="'+label('Make a postcard')+'"')+btn('fireworks',icon('fireworks',19),'tool','aria-label="'+label('Launch fireworks')+'" title="'+label('Launch fireworks')+'"')+'</div>'+

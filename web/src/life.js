@@ -1,6 +1,7 @@
 import {designFor,tierFor} from './designs.js'
 import {activitySample,hoursPerSecond,localTime} from './rhythm.js'
-import {label} from './labels.js'
+import {label,language} from './labels.js'
+import {clockText} from './solar.js'
 import {ambience} from './ambience.js'
 import {vehicleScale,maxDelay} from './rightOfWay.js'
 import {compositor} from './compositor.js'
@@ -21,6 +22,7 @@ import {townsfolk} from './townsfolk.js'
 import * as T from 'three'
 import {herdView} from './herds.js'
 import {cycle,clockHour,atHour,position,separate,trafficPlan,gatesFor} from './traffic.js'
+const wholeHour=h=>language==='fr'?h+' h':h+':00'
 
 const coats=[0xb54730,0x315c72,0x387465,0xc88427,0x765473,0x486399,0x802f38]
 const skin=[0xf7c08d,0xb9794c,0x82482e,0xe49a68,0xcd8654]
@@ -344,7 +346,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   const hour=climate.linked()?climate.hour:night?(22+time*8/cycle)%24:clockHour(time),minutes=climate.linked()?Math.round(hour*60)%1440:Math.floor(hour*12)*5
   if(previous===minutes)return
   previous=minutes
-  get('.period').textContent=String(Math.floor(minutes/60)).padStart(2,'0')+' h '+String(minutes%60).padStart(2,'0')
+  get('.period').textContent=clockText(minutes/60)
   if(!demo){
    const clock=document.querySelector('#tools .clock')
    if(clock)clock.textContent=get('.period').textContent
@@ -816,7 +818,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
    const prefix=p.name+' · '+(atlas.value?atlas.selectedOptions[0].textContent:'Attrait')+' '+p[score]+'/100'
    const peak=plan.peak.get(i)
    const district=score==='renown'?designFor(camp)?.districts?.[tierFor(p.renown)]?.name:null
-   return [prefix,district,value,peak?'Pic à '+(6+peak.indexOf(Math.max(...peak)))+' h':''].filter(Boolean).join(' · ')
+   return [prefix,district,value,peak?'Pic à '+wholeHour(6+peak.indexOf(Math.max(...peak))):''].filter(Boolean).join(' · ')
   },
   detail(i){
    const f=plan.flow.get(i)
@@ -845,7 +847,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
    }
    if(title)return title+' · Maison pour ajouter un logement'
    const workers=plan.people.filter(p=>p.work===i)
-   if(workers.length)return workers.length+' employés · Départs de '+Math.floor(Math.min(...workers.map(p=>p.start)))+' h à '+Math.ceil(Math.max(...workers.map(p=>p.start)))+' h'
+   if(workers.length)return workers.length+' employés · Départs de '+wholeHour(Math.floor(Math.min(...workers.map(p=>p.start))))+(language==='fr'?' à ':' to ')+wholeHour(Math.ceil(Math.max(...workers.map(p=>p.start))))
    return ''
   },
   dispose(){
