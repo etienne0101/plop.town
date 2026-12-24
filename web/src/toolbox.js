@@ -3,15 +3,16 @@ import {canGrowVines} from './biomes.js'
 
 // Preserve the first five keyboard shortcuts. Zone variants share their
 // underlying catalogue entry, even when displayed in different tabs.
-export const categories={buildings:'Bâtir',ways:'Voirie',shops:'Commerces',garden:'Jardins',monument:'Monuments',farms:'Agriculture',services:'Services',industry:'Production'}
+export const categories={buildings:'Bâtir',ways:'Voirie',shops:'Commerces',garden:'Jardins',monument:'Monuments',farms:'Agriculture',services:'Services',industry:'Production',canals:'Canaux'}
 const lists={
  buildings:['home','manor','castle','fortress','wall'],
  ways:['path','pedestrian','avenue','roman','cycleway','boulevard','bridge','quay','port','marina'],
  shops:['market','grocer','bakery','pastry','butcher','cheese','cellar','cafe','restaurant','bar','jeweler','brothel','fence'],
  services:['doctor','school','library','college','playhouse','parish','abbey','post','bank','notary'],
  garden:['wild','formal','flowerDeck','woodDeck'],
- farms:['vegetable','pasture','vineyard'],
+ farms:['crops','vegetable','pasture','vineyard'],
  industry:['saw','quarry','kiln','paper','iron','gold','brewery','distillery'],
+ canals:['ditch','leat','smallCanal','canal','grandCanal'],
  monument:Object.keys(monuments)
 }
 export const toolId=k=>gardens[k]?'garden':monuments[k]?'monument':k

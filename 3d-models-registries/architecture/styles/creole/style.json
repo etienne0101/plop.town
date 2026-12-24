@@ -1,0 +1,29 @@
+{
+ "id": "creole",
+ "name": {"en":"Creole veranda","fr":"Galerie créole"},
+ "title": "Creole gallery house",
+ "text": "Pastel stucco fronts, tall shuttered doors, and iron galleries that cover the pavement with shade, ferns and music.",
+ "references": {"commons":["French Quarter"],"wikipedia":"Creole architecture in the United States"},
+ "where": {"regions":["US-LA","US-FL","US-MS","US-AL","US-SC","US-GA"],"countries":["BR","CO","VE","GY","SR","BZ","CR","CU","DO","SV","GT","HT","HN","NI","PA","BS","JM","TT","BB","GD","LC","VC","DM","AG","KN","PR"],"cities":[]},
+ "alternatives": ["cottage","adobe"],
+ "build": {"wall":"#f1c989","roof":"#666660","trim":"#306458","rise":0.31,"kind":"balcony","gable":false,"terraced":true,"cover":"slate","details":["gallery","shutters","lace","flowers","dormers"]},
+ "variants": [
+  {"wall":"#eec78b","trim":"#396a5f","roof":"#666660","door":"#356358","storeys":2,"bays":3,"form":"eaves","window":"french","doorway":"double","steps":"none","ground":"shop"},
+  {"wall":"#e6a384","trim":"#dcdbc9","roof":"#666660","door":"#a1453d","storeys":3,"bays":4,"form":"flat","window":"french","doorway":"glass","steps":"step","ground":"door"},
+  {"wall":"#a1c0ad","trim":"#deddcc","roof":"#666660","door":"#436d99","storeys":2,"bays":3,"form":"hip","window":"french","doorway":"double","steps":"none","ground":"arcade"},
+  {"wall":"#edd699","trim":"#45739b","roof":"#666660","door":"#356358","storeys":3,"bays":4,"form":"eaves","window":"french","doorway":"glass","steps":"step","ground":"shop"},
+  {"wall":"#e8b9aa","trim":"#4e6f60","roof":"#666660","door":"#a1453d","storeys":2,"bays":3,"form":"flat","window":"french","doorway":"double","steps":"none","ground":"door"}
+ ],
+ "paints": [
+  ["#f1c989","#306458"],
+  ["#e79a80","#f4ecd8"],
+  ["#8fc0b4","#f6eedb"],
+  ["#f0dc9a","#3f6fa0"],
+  ["#e9b7b0","#4a6a5a"],
+  ["#a9c4d8","#f4ecd8"],
+  ["#f4ead4","#8a3a2e"]
+ ],
+ "doors": ["#306458","#a8433a","#3f6fa0"],
+ "traits": {"balcony":{"share":0.9,"code":"LACE","color":"#27292c","wide":true,"flowers":["#5f8a3c","#d0508a"]},"shutter":"LOUVRE","bed":[0.3,["#e06a3a","#f0c040"]]},
+ "house": {"title":"Raised cottage","width":13,"depth":11,"storeys":1,"form":"hip","features":["gallery","raised","dormers"]}
+}

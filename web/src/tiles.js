@@ -2,6 +2,7 @@ import {nearbyName} from './places.js'
 import {VectorTile} from '@mapbox/vector-tile'
 import {PbfReader} from 'pbf'
 import {ids,N,S,X,Y} from './land.js'
+import {outlines} from './shores.js'
 const cache=new Map()
 // Metadata is immutable during a session. Share concurrent tile requests
 // and retry failures instead of caching a rejected promise.
@@ -47,12 +48,12 @@ export async function survey(center,style,wide=false,suggestion=null){
  // wetland). Canvases 4-9 refine the ground for the natural landscape.
  const canvases=[0,1,2,3,4,5,6,7,8,9].map(()=>new OffscreenCanvas(N,N).getContext('2d'))
  const layers={water:[0],waterway:[0],wood:[1],forest:[1],rock:[2],sand:[3],wetland:[3,4],scrub:[5],grass:[6],farmland:[7],ice:[8]}
- const heightTiles=new Map(), tasks=[]
+ const heightTiles=new Map(), tasks=[], mapped=[]
  const margin=N/2/scale+.005
  for(let x=Math.floor(cx-margin);x<=cx+margin;x++)for(let y=Math.floor(cy-margin);y<=cy+margin;y++)tasks.push((async()=>{
   const [dem,tile]=await Promise.all([load(height.tiles[0],x,y,true,zoom),load(vector.tiles[0],x,y,false,zoom)])
   if(suggestion)best=nearbyName(tile.layers.place_label,x-cx,y-cy,scale*S,suggestion.locale,best)
-  heightTiles.set(x+','+y,dem)
+  heightTiles.set(x+','+y,dem);mapped.push({tile,x,y})
   for(const [name,targets] of Object.entries(layers)){
    let layer=tile.layers[name]
    if(!layer)continue
@@ -89,5 +90,6 @@ export async function survey(center,style,wide=false,suggestion=null){
   else for(const [j,k] of [[6,6],[7,7],[5,5],[1,1],[2,2],[3,3],[4,4],[8,8]])if(on(j))ground[i]=k
  }
  if(suggestion)suggestion.text=best?.text
- return {h,water,cover,ground}
+ // The true banks, kept beside the mask that rules building.
+ return wide?{h,water,cover,ground}:{h,water,cover,ground,shores:outlines(mapped,cx,cy,scale)}
 }

@@ -1,5 +1,7 @@
+import {RAILING,CORNICE,LOUVRE,FLOWERS,LACE,LINTEL} from './trims.js'
+
 // One local frame per exposed facade, shared by housing and retail.
-export function frontage(detail,pane,paris,flemish,level,height,wall,rich,corner){
+export function frontage(detail,pane,paris,flemish,level,height,wall,rich,corner,quad,across,open=true,seed=0){
  const iron=0x29373d,stone=paris?0xe6d4b7:0xe5c996
  if(corner){
   // Both façades overlap here, so the corner reads as one solid pier.
@@ -11,11 +13,11 @@ export function frontage(detail,pane,paris,flemish,level,height,wall,rich,corner
   detail(0,.454,1.005,.046,.094,stone,.514)
   if(paris&&(level===2||level===5||height===3&&level===1)){
    detail(0,-.016,1.006,.046,.206,stone,.586)
-   detail(0,.154,1.006,.018,.02,iron,.681)
-   detail(0,.054,1.006,.012,.02,iron,.681)
-   for(let k=-5;k<=5;k++)detail(k*.093,.024,.012,.135,.014,iron,.682)
+   quad(LACE,0,.03,1.006,.142,iron,.683)
+   if(open)for(const s of [-1,1])across(LACE,s*.499,.03,.18,.142,iron,.594)
    for(const s of [-.32,.32])detail(s,-.068,.059,.096,.118,stone,.56)
   }
+  if(paris&&level===height-1)quad(CORNICE,0,.395,1.004,.098,stone,.562)
   if(flemish)detail(0,.375,1,.026,.028,stone,.519)
  }
  if(!level||!paris&&!flemish)return false
@@ -24,7 +26,16 @@ export function frontage(detail,pane,paris,flemish,level,height,wall,rich,corner
   pane(a,.055,.209,.34,stone)
   detail(a,.041,.232,.029,.083,stone,.545)
   detail(a,.394,.244,.028,.072,stone,.532)
-  if(paris)detail(a,.414,.057,.033,.075,0xc4b49b,.54)
+  if(paris){
+   // Carved heads on the noble floors, plain keystones higher up.
+   if(level<3)quad(CORNICE,a,.398,.25,.05,stone,.569)
+   else detail(a,.414,.057,.033,.075,0xc4b49b,.54)
+   if(!(level===2||level===5||height===3&&level===1))quad(RAILING,a,.052,.215,.098,iron,.571)
+   if(open&&!rich&&(seed*7+level*3+Math.round(a*3))%11===0)quad(FLOWERS,a,.05,.2,.085,0xd2353c,.6)
+  }else{
+   quad(LINTEL,a,.388,.27,.05,0x9c4a35,.552)
+   if((seed*5>>1)%3)for(const s of [-1,1])quad(LOUVRE,a+s*.132,.055,.056,.335,seed%2?0x2f5a46:0x7a2f2b,.535)
+  }
  }
  if(rich){
   const a=bays[0]

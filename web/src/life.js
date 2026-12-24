@@ -3,14 +3,21 @@ import {activitySample,hoursPerSecond,localTime} from './rhythm.js'
 import {label} from './labels.js'
 import {ambience} from './ambience.js'
 import {vehicleScale,maxDelay} from './rightOfWay.js'
-import {skyGLSL} from './sky.js'
+import {compositor} from './compositor.js'
+import {noiseMap} from './groundFog.js'
+import {X,Y} from './land.js'
 import {patrols,place,guards,modules} from './defence.js'
 import {urbanPlan,occupiedSeat,wornPaths} from './urban.js'
 import {breakers} from './coast.js'
+import {currents} from './currents.js'
+import {delights} from './delights.js'
 import {weather} from './weather.js'
 import {shops,residences,hallName,shopTitle,shopLevel} from './commerce.js'
 import {square,furniture,offset,fountain} from './squares.js'
 import {isStreet} from './streets.js'
+import {liftOf} from './junctionView.js'
+import {loadCast} from './cast.js'
+import {townsfolk} from './townsfolk.js'
 import * as T from 'three'
 import {herdView} from './herds.js'
 import {cycle,clockHour,atHour,position,separate,trafficPlan,gatesFor} from './traffic.js'
@@ -46,133 +53,34 @@ function figures(scene){
  const material=new T.MeshLambertMaterial()
  const shapes=[new T.BoxGeometry(),new T.DodecahedronGeometry(.5),new T.CylinderGeometry(.5,.5,1,10),new T.TorusGeometry(.44,.06,4,12).rotateY(Math.PI/2)]
  const meshes=shapes.map((geo,k)=>{
-  const m=new T.InstancedMesh(geo,material,maxActors*[40,9,2,4][k])
+  const m=new T.InstancedMesh(geo,material,maxActors*[24,9,2,4][k])
   m.instanceMatrix.setUsage(T.DynamicDrawUsage)
   m.frustumCulled=false;m.count=0;scene.add(m)
   return m
  })
+ // Plain figures stand in until the animated townspeople have loaded.
+ let folk=null
  const pose=new T.Object3D(),color=new T.Color()
  let x,y,z,yaw,u,v,size
- function part(shape,a,b,c,w,h,d,tint,pitch=0){
+ function part(shape,a,b,c,w,h,d,tint,pitch=0,roll=0){
   const mesh=meshes[shape]
   if(mesh.count>=mesh.instanceMatrix.count)return
   pose.position.set(x+(a*u+c*v)*size,y+b*size,z+(c*u-a*v)*size)
-  pose.rotation.set(pitch,yaw,0,'YXZ')
+  pose.rotation.set(pitch,yaw,roll,'YXZ')
   pose.scale.set(w*size,h*size,d*size);pose.updateMatrix()
   mesh.setMatrixAt(mesh.count,pose.matrix)
   mesh.setColorAt(mesh.count++,color.set(tint))
  }
  const box=(...args)=>part(0,...args),round=(...args)=>part(1,...args)
- // Notables (ids from 300000) wear dark tailored coats and dresses, with a
- // top hat or a parasol, so the rich quarters read at a glance.
- const finery=[0x1f2a44,0x4a1f2b,0x2c3b2e,0x5e4a86,0x7a2f3f,0xe8dcc4]
- // Rain colours: plain dark cloth with a few cheerful exceptions.
- const canopies=[0x1d1f24,0x233a5c,0x6e2232,0x2f5a3c,0x1d1f24,0xc9902f,0xb7412f,0x4b3f6b]
- let closeView=false,wet=false,standing=false,dry=false
- function walker(id,phase,detail,sit,purpose,pushing=false,signal=0){
-  const notable=!purpose&&id>=300000
-  const dress=purpose==='furtive'?0x3e3847:purpose==='guard'?0x9c3036:purpose==='sailor'?0x214766:purpose==='artisan'?0xa96736:purpose==='promenade'?finery[id%finery.length]:null
-  const swing=signal||standing?0:Math.sin(phase)*(1-sit),bob=.004*Math.abs(swing)-.013*sit,coat=dress??(notable?finery[id%finery.length]:coats[id%coats.length]),face=skin[id%skin.length]
+ let near=false,dry=false
+ function walker(trip,id,phase,p,{purpose,pushing=false,standing=false}={}){
+  if(folk)return folk.walker(trip,id,p,x,y,z,yaw,size,{near,purpose,pushing,standing,dry,signal:p.signal})
   round(0,.009,0,.09,.008,.061,0x60563b)
-  box(0,.105+bob,0,.052,.064,.039,coat,.061)
-  round(0,.157+bob,.006,.048,.054,.048,face)
-  // Most walkers open an umbrella in the rain. Guards, sailors and
-  // anyone pushing a load carry on bareheaded, as do a few hardy souls.
-  // Under a porch or a covered gallery the umbrella is furled in hand.
-  const keeps=wet&&!sit&&!signal&&!pushing&&purpose!=='guard'&&purpose!=='sailor'&&id%5!==3
-  const umbrella=keeps&&!dry,furled=keeps&&dry
-  if(umbrella){
-   const shade=canopies[id%canopies.length]
-   box(.028,.172+bob,.04,.005,.13,.005,0x2a2522)
-   round(.028,.236+bob,.04,.15,.022,.15,shade,.12)
-   round(.028,.247+bob,.042,.1,.03,.1,shade,.12)
-   box(.028,.265+bob,.044,.006,.014,.006,0x2a2522)
-  }
-  if(closeView){
-   for(const side of [-1,1])round(side*.009,.159+bob,.028,.0045,.0055,.004,0x382a24)
-   round(0,.156+bob,.03,.007,.008,.006,face)
-   round(0,.165+bob,-.004,.05,.043,.04,leather)
-   for(const offset of [.095,.11,.125])round(.002,offset+bob,.021,.004,.004,.004,0xddb96b)
-  }
-  if(!detail&&!sit){box(0,.048,0,.035,.08,.032,leather);return}
-  if(purpose==='furtive'){
-   round(0,.174+bob,-.006,.067,.061,.067,0x332e39)
-   box(0,.137+bob,.023,.061,.018,.014,0x563744)
-  }else if(purpose==='guard'){
-   part(2,0,.182+bob,0,.066,.026,.065,0x384652)
-   box(0,.198+bob,0,.013,.034,.035,0xd99e39)
-   box(0,.105+bob,.021,.055,.012,.01,0xf1c66d)
-  }else if(purpose==='sailor'){
-   for(const k of [0,1,2])box(0,.086+bob+.015*k,.02,.048,.006,.004,linen)
-   part(2,0,.186+bob,0,.069,.018,.061,linen)
-   round(0,.198+bob,0,.016,.015,.016,0xbd3e36)
-  }else if(purpose==='artisan'){
-   box(0,.091+bob,.021,.043,.066,.008,leather)
-   box(0,.181+bob,.008,.059,.016,.059,0x423c32)
-  }else if(purpose==='promenade'){
-   box(0,.071+bob,0,.066,.06,.052,coat)
-   part(2,0,.183+bob,0,.081,.014,.074,linen)
-   box(0,.13+bob,.021,.045,.013,.01,0xd09c57)
-  }else if(purpose==='student'){
-   box(0,.181+bob,0,.059,.015,.054,0x253956)
-   box(0,.192+bob,0,.076,.007,.076,0x253956)
-   box(0,.116+bob,-.026,.048,.055,.018,0x98532b)
-  }else if(purpose==='tourist'){
-   part(2,0,.18+bob,.004,.093,.012,.09,0xf4cc82)
-   part(2,0,.19+bob,.004,.057,.022,.057,0xd49646)
-  }else if(notable&&id%2){
-   box(0,.18+bob,.005,.04,.05,.04,0x17171b)
-   box(0,.18+bob,.005,.066,.006,.066,0x17171b)
-  }else if(notable){
-   if(!keeps){
-    box(.034,.13+bob,.01,.005,.11,.005,leather)
-    round(.034,.235+bob,.01,.13,.024,.13,[0xf2e6c9,0xd98aa0,0x9cc3d5][id%3])
-   }
-   box(0,.07+bob,0,.068,.07,.06,coat)
-  }else{
-   part(2,0,.181+bob,.004,.057,.017,.056,id%3?leather:linen)
-   if(id%3===0)part(2,0,.174+bob,.005,.082,.005,.08,linen)
-  }
-  if(!notable&&!purpose){
-   if(id%4===0)box(0,.079+bob,0,.068,.049,.055,coat)
-   if(id%5===2)box(0,.112+bob,-.026,.045,.046,.024,wood)
-   if(id%3===1)round(0,.165+bob,-.009,.053,.045,.043,id%2?0xcf995a:0x302421)
-  }
-  box(0,.13+bob,.005,.052,.01,.046,id%4?linen:0xd68c48)
-  for(const sign of [-1,1]){
-   const step=sign*swing,lift=signal||standing?0:Math.max(0,sign*Math.cos(phase))*(1-sit)
-   const knee=.012*step+.009*lift
-   if(closeView&&!sit){
-    const toe=.029*step+.004,sole=.009+.018*lift
-    rod(sign*.013,.082+bob,0,.048+.007*lift,knee,.019,0x374459)
-    rod(sign*.013,.048+.007*lift,knee,sole+.006,toe-.006,.017,0x364153)
-    box(sign*.013,sole,toe,.021,.016,.033,leather,lift*.31)
-   }else{
-   box(sign*.013,.061+bob,knee+.026*sit,.019,.048,.021,0x374459,-step*.49-lift*.34-sit*1.52)
-   box(sign*.013,.03+.01*lift,knee+.011*step-.009*lift+.049*sit,.017,.042,.019,0x364153,-step*.48+lift*.51)
-   box(sign*.013,.012+.014*lift,.025*step+.006+.054*sit,.021,.016,.033,leather)
-   }
-   if(signal&&sign===1){
-    box(.035,.126,.031,.02,.065,.02,coat,-1.36-signal*.7)
-    round(.035,.121+signal*.036,.063,.022,.029,.015,face)
-    continue
-   }
-   if(umbrella&&sign===1){
-    box(.033,.118+bob,.018,.018,.05,.02,coat,-.8)
-    round(.031,.1+bob,.04,.019,.021,.019,face)
-    continue
-   }
-   if(pushing){
-    box(sign*.033,.107+bob,.021,.017,.068,.019,coat,-.83)
-    round(sign*.033,.085,.05,.019,.019,.021,face)
-    continue
-   }
-   box(sign*.033,.105+bob,-step*.011,.018,.053,.02,coat,step*.51)
-   round(sign*.033,.079+bob,-step*.024+.006,.018,.021,.019,face)
-   if(furled&&sign===1){
-    box(.04,.046+bob,-step*.024+.006,.012,.058,.012,canopies[id%canopies.length])
-    box(.04,.081+bob,-step*.024+.006,.005,.012,.005,0x2a2522)
-   }
+  const swing=standing?0:Math.sin(phase)*(1-p.sit),bob=.004*Math.abs(swing)-.013*p.sit,coat=coats[id%coats.length],face=skin[id%skin.length]
+  box(0,.105+bob,0,.052,.064,.039,coat,.061);round(0,.157+bob,.006,.048,.054,.048,face);round(0,.17+bob,-.003,.052,.035,.05,leather)
+  for(const s of [-1,1]){
+   box(s*.013,.045+bob,.012*s*swing,.019,.08,.021,0x374459,-s*swing*.45)
+   box(s*.033,.105+bob,-s*swing*.011,.018,.053,.02,coat,s*swing*.51)
   }
  }
  // Frame tubes and limbs, oriented between two points in the rider plane.
@@ -204,17 +112,11 @@ function figures(scene){
   rod(0,.052,.004,.114,.057,.011,frame)
   rod(0,.053,.084,.151,.046,.009,leather)
   box(0,.15,.046,.084,.009,.009,leather)
-  box(0,.146,-.008,.054,.07,.043,coat,.39)
-  round(0,.195,.014,.05,.053,.049,face)
-  round(0,.212,.011,.057,.029,.054,id%2?linen:leather)
+  if(folk)return folk.rider(id,x,y,z,yaw,size,phase/(2*Math.PI),near)
+  box(0,.146,-.008,.054,.07,.043,coat,.39);round(0,.195,.014,.05,.053,.049,face)
   for(const s of [-1,1]){
    const foot=.052+s*.024*Math.sin(phase),toe=.004+s*.024*Math.cos(phase)
-   const knee=.035+(foot-.052)*.49
-   rod(.016*s,.117,-.023,.093,knee,.018,0x364153)
-   rod(.016*s,.093,knee,foot,toe,.016,0x364153)
-   box(.016*s,foot,toe,.02,.012,.031,leather)
-   rod(.03*s,.166,0,.148,.046,.016,coat)
-   round(.03*s,.148,.046,.017,.019,.019,face)
+   rod(.016*s,.117,-.023,foot,toe,.018,0x364153);rod(.03*s,.166,0,.148,.046,.016,coat)
   }
  }
  function wagon(id,phase,travel,cargo,detail){
@@ -246,9 +148,8 @@ function figures(scene){
   box(0,.127,-.146,.159,.091,.151,[0x764329,0x8e9087,0xb75536,0x4d5963,0xe7b33c,0x759141][cargo.good]??linen)
   if(detail&&cargo.food)for(const s of [-1,1])round(s*.037,.184,-.145,.065,.055,.068,s===1?0xe39433:0xb8341d)
   if(detail)for(const s of [-1,1])box(s*.048,.173,-.146,.009,.009,.152,linen)
-  box(0,.148,-.045,.054,.079,.043,coats[id%coats.length])
-  round(0,.201,-.04,.049,.053,.05,skin[id%skin.length])
-  part(2,0,.222,-.04,.067,.015,.065,leather)
+  if(folk)return folk.seated(id,x-.052*v*size,y+.058*size,z-.052*u*size,yaw,size,'drive',near)
+  box(0,.148,-.045,.054,.079,.043,coats[id%coats.length]);round(0,.201,-.04,.049,.053,.05,skin[id%skin.length])
  }
  // Water spills from the upper bowl in thin streams and splashes into the
  // basin. Each stream keeps its own rhythm so the fall never pulses in step.
@@ -267,37 +168,27 @@ function figures(scene){
  }
  return {
   fountain:spout,
-  begin(rain=false){wet=rain;for(const m of meshes)m.count=0},
-  diner(seat,time){
+  adopt(next){folk=next},
+  begin(rain=false,snow=false){for(const m of meshes)m.count=0;folk?.begin(rain,snow)},
+  diner(seat,time,detail=false){
    x=seat.x;y=seat.y;z=seat.z;yaw=seat.angle;u=Math.cos(yaw);v=Math.sin(yaw);size=1
-   const s=seat.seed,gesture=Math.max(0,Math.sin(time*1.77+s*3))**4
-   const face=skin[s%5]
-   box(0,.089,0,.049,.067,.042,seat.score>61?finery[s%6]:coats[s%7],.12)
-   round(0,.145-gesture*.005,.008,.05,.055,.052,face)
-   round(0,.161,.003,.054,.03,.053,s%3?leather:wood)
-   box(0,.053,.021,.043,.022,.063,0x3b4245)
-   box(.027,.108+gesture*.011,.027,.017,.019,.054,face,-gesture*.82)
-   round(.027,.112+gesture*.026,.051-gesture*.026,.021,.021,.021,face)
+   const s=seat.seed
+   if(folk)return folk.seated(s,x,y,z,yaw,1,'table',detail,seat.score>61,s*.37)
+   box(0,.089,0,.049,.067,.042,coats[s%7],.12);round(0,.145,.008,.05,.055,.052,skin[s%5]);box(0,.053,.021,.043,.022,.063,0x3b4245)
   },
   // Someone waiting out the rain under a porch or a covered gallery stands
   // still, umbrella furled, and only turns to look now and then.
   shelter(spot,zoom,turn){
    x=spot.x;y=spot.y;z=spot.z;yaw=spot.angle+turn;u=Math.cos(yaw);v=Math.sin(yaw)
    size=(1+Math.max(0,Math.min(.36,.98/zoom-1)))*(1+(spot.person%6-2)*.036)
-   const rain=wet;wet=false;standing=true
-   walker(spot.person,0,true,0,null)
-   wet=rain;standing=false
-   if(spot.person%3){
-    box(.041,.048,.012,.012,.062,.012,canopies[spot.person%canopies.length])
-    box(.041,.011,.012,.004,.016,.004,0x2a2522)
-    box(.041,.084,.012,.005,.012,.005,0x2a2522)
-   }
+   near=false;dry=true
+   walker(spot,spot.person,0,{stride:0,sit:0},{standing:true})
   },
   actor(p,h,trip,zoom){
    x=p.x;y=h;z=p.z;yaw=p.yaw;u=Math.cos(yaw);v=Math.sin(yaw);dry=!!p.covered
    size=1+(1-p.sit)*Math.max(0,Math.min(.36,.98/zoom-1))
    if(trip.cargo||trip.vehicle)size=vehicleScale(size,trip)
-   closeView=!!trip.windowDetail
+   near=!!trip.windowDetail||zoom>2.2
    const step=p.stride*(trip.cargo?24:34+trip.person*17%8)+trip.person
    if(trip.boat){
     size=1
@@ -320,10 +211,10 @@ function figures(scene){
      box(a,.29,b,.08,.13,.08,coats[j]);round(a,.385,b,.076,.083,.076,skin[j%5])
     }
    }else if(trip.sidewalk&&trip.cargo){
-    walker(trip.person,step,true,0,null,true)
+    walker(trip.owner??trip,trip.person,step,p,{pushing:true})
     box(0,.12,.08,.084,.07,.065,wood)
    }else if(trip.vehicle==='barrow'||trip.ground&&trip.cargo){
-    walker(trip.person,step,true,0,null,true)
+    walker(trip.owner??trip,trip.person,step,p,{pushing:true})
     wheel(0,.195,.04,p.stride,zoom>.65)
     for(const s of [-1,1])rod(s*.034,.087,.032,.045,.195,.009,wood)
     box(0,.084,.132,.115,.043,.12,wood,.14)
@@ -333,7 +224,7 @@ function figures(scene){
     wagon(trip.person,step,p.stride,trip.cargo,zoom>.56)
    }else{
     size*=1+(1-p.sit)*((trip.person%6)-2)*.036
-    walker(trip.person,step,zoom>.56,p.sit,trip.purpose,false,p.signal)
+    walker(trip.owner??trip,trip.person,step,p,{purpose:trip.purpose,standing:trip.post})
    }
   },
   finish(){
@@ -344,92 +235,9 @@ function figures(scene){
      attr.clearUpdateRanges();attr.addUpdateRange(0,m.count*stride);attr.needsUpdate=true
     }
    }
+   folk?.finish()
   },
-  dispose(){for(const m of meshes){m.dispose();m.geometry.dispose()}material.dispose()}
- }
-}
-
-// Reuse both colour and depth of the town while only its people move.
-// The depth copy keeps walkers hidden behind walls and under tree canopies.
-function backdrop(renderer,overlay,sky){
- const clipToTown=new T.Matrix4()
- const depth=new T.DepthTexture(1,1)
- const cache=new T.WebGLRenderTarget(1,1,{depthTexture:depth,samples:2})
- // Match the display encoding so deep greens survive the cached pass.
- cache.texture.colorSpace=T.SRGBColorSpace
- const programs=new Map()
- function program(mode,fog){
-  const key=mode*2+Number(fog)
-  if(programs.has(key))return programs.get(key)
-  // Compile out unused weather. Clear weather should not evaluate a
-  // storm shader on every pixel, especially on a software renderer.
-  const material=new T.ShaderMaterial({
-   defines:{SKY:mode,GROUND_MIST:Number(fog)},
-   uniforms:{...sky,clipToTown:{value:clipToTown},town:{value:cache.texture},terrainDepth:{value:depth}},
-   vertexShader:`varying vec2 coords,cloudUV;
-    varying vec4 flash;
-    uniform mat4 clipToTown;
-    uniform vec3 eye;
-    uniform float skyTime;
-    void main(){
-     coords=uv;
-     gl_Position=vec4(position.xy,0.,1.);
-     vec3 ray=(clipToTown*gl_Position).xyz;
-     cloudUV=(ray.xz+eye.xz*((6.-ray.y)/max(.095,eye.y)))*.012+vec2(-.0024,.0011)*skyTime;
-     #if SKY == 2
-      // One pulse and direction for the entire bolt, calculated only
-      // at the four corners of the background.
-      float age=mod(skyTime+8.,9.)-8.85;
-      float seed=floor((skyTime+8.)/9.)+.47;
-      float angle=(.14+.81*pow(max(0.,eye.y),4.))*sin(seed*43.+1.1);
-      flash=vec4(smoothstep(-.09,0.,age)*(1.-smoothstep(0.,.14,age)),seed,cos(angle),sin(angle));
-     #endif
-    }`,
-   fragmentShader:`varying vec2 coords;
-    uniform sampler2D town;
-    uniform sampler2D terrainDepth;
-
-    ${skyGLSL}
-    void main(){
-     ivec2 texel=ivec2(gl_FragCoord.xy);
-     float depthValue=texelFetch(terrainDepth,texel,0).r;
-     gl_FragDepth=depthValue;
-     gl_FragColor=texelFetch(town,texel,0);
-     gl_FragColor.a=1.;
-     if(depthValue>=1.&&horizon<1.){
-      if(disc.z>0.)gl_FragColor.rgb=sunlight(gl_FragColor.rgb,coords);
-      if(nightFall>.4&&skyMode==0)gl_FragColor.rgb+=starlight(coords.x*pixel.y/pixel.x+heading,coords.y-horizon)*smoothstep(.4,1.,nightFall);
-     }
-     #if SKY > 0 || GROUND_MIST == 1
-      gl_FragColor.rgb=skyLight(gl_FragColor.rgb,coords,depthValue);
-     #endif
-     #include <colorspace_fragment>
-    }`
-  })
-  programs.set(key,material)
-  return material
- }
- const layer=new T.Mesh(new T.PlaneGeometry(2,2),program(0,false))
- layer.frustumCulled=false;layer.renderOrder=-100;overlay.add(layer)
- return {
-  capture(scene,camera){
-   const {width,height}=renderer.domElement
-   layer.material=program(sky.skyMode.value,sky.bankHeight.value>0)
-   sky.pixel.value.set(1/width,1/height)
-   cache.setSize(width,height)
-   renderer.setRenderTarget(cache);renderer.render(scene,camera);renderer.setRenderTarget(null)
-   clipToTown.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
-  },
-  // While the camera moves the cache would be rebuilt every frame. Draw
-  // the town, then the figures over its depth buffer, in a single pass.
-  direct(scene,overlay,camera){
-   renderer.render(scene,camera)
-   const clear=renderer.autoClear
-   renderer.autoClear=false;layer.visible=false
-   renderer.render(overlay,camera)
-   renderer.autoClear=clear;layer.visible=true
-  },
-  dispose(){cache.dispose();for(const m of programs.values())m.dispose();layer.geometry.dispose()}
+  dispose(){folk?.dispose();for(const m of meshes){m.dispose();m.geometry.dispose()}material.dispose()}
  }
 }
 
@@ -439,8 +247,15 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
  const sky={skyMode:{value:0},skyTime:{value:0},cloudCover:{value:0},horizon:{value:1},
   impact:{value:new T.Vector3(0,0,-1)},disc:{value:new T.Vector3()},sunset:{value:0},heading:{value:0},eye:{value:new T.Vector3()},pixel:{value:new T.Vector2()},
-  fogMap:{value:null},wideShore:paint.wideShore,vapour:{value:null},bankHeight:{value:0},bankDensity:{value:.55}}
+  fogMap:{value:null},wideShore:paint.wideShore,vapour:{value:null},bankHeight:{value:0},bankDensity:{value:.55},
+  billows:{value:null},air:{value:scene.background},sunward:{value:new T.Vector3(0,1,0)},arc:{value:new T.Vector3(.5,0,.6)},
+  cumulus:{value:0},high:{value:0},low:{value:0},gloom:{value:0},gust:{value:.3},falling:{value:0},bow:{value:0},liquid:{value:false}}
  const overlay=new T.Scene(),people=figures(overlay),herd=herdView(overlay)
+ let gone=false
+ loadCast().then(data=>{
+  if(gone)return
+  people.adopt(townsfolk(overlay,data));draw()
+ }).catch(()=>{/* The plain figures carry on. */})
  const sun=new T.DirectionalLight(0xffefce,2.1)
  sun.position.set(-4,7,3)
  overlay.add(new T.HemisphereLight(0xfff8df,0x9eaea8,1.8),sun)
@@ -454,10 +269,14 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  <small></small><button class="clear-overlay" hidden></button><div class="legend" hidden>Peu <i></i> Fréquenté</div>`
  root.append(hud)
  const climate=weather(hud,scene,overlay,draw,grid,camp,sample,sky,paint.coast,peaks,horizon,demo?null:game)
- const background=backdrop(renderer,overlay,sky)
+ const background=compositor(renderer,overlay,sky,paint.sheen??={value:0},paint.breeze??={value:new T.Vector2()})
  const sound=ambience(climate.sound,grid,camp,paint.coast,focus,camera,climate,paint.near,sample)
+ const fun=demo?null:delights(overlay,{grid,camp,sample,climate,focus,still:matchMedia('(prefers-reduced-motion:reduce)').matches})
+ if(!demo)setTimeout(()=>background.warm().catch(()=>{}),2500)
  const surf=breakers(overlay,grid,sample,{...paint,night:climate.dark})
- let waves=false
+ const brook=currents(overlay,grid,sample,{...paint,night:climate.dark})
+ paint.canals?.attach(overlay,climate.dark)
+ let waves=false,sluggish=0
  const get=s=>hud.querySelector(s)
  let time=atHour(7.6),paused=false,heat=false,plan,gates=[],signs=[],last=0,frame=0,visible=0,stale=true,previous=-1
  let animals=[],grazing=0,pastureTime=0
@@ -581,6 +400,8 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   delayed.clear()
   rounds=patrols(camp.cells)
   diners=[];springs=[];shelters=[];roofs=new Map()
+  paving.clear()
+  basins=Object.keys(camp.cells).filter(i=>['garden','marina','port','quay','manor','castle','pasture'].includes(camp.cells[i].id)).map(i=>{const l=grid.lots[i];return {x:l.x,z:l.z,y:sample(l.x,l.z)}})
   const urban=neighbourhood?.()??urbanPlan(camp,grid,game.day)
   const oldPlan=plan
   plan=trafficPlan(camp,grid,game,gates,urban)
@@ -608,7 +429,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
     const [tx,tz]=grid.at(i,...offset(side,a,b))
     for(const s of [-1,1]){
      const [x,z]=grid.at(i,...offset(side,a+s*.092,b))
-     diners.push({x,z,venue,score:area?.score??30,event:area?.event,demand,y:sample(x,z)+(camp.cells[i].plaza?.042:0),angle:Math.atan2(tx-x,tz-z),seed:i+diners.length})
+     diners.push({x,z,venue,score:area?.score??30,event:area?.event,demand,y:sample(x,z)+Math.max(paved(x,z),camp.cells[i].plaza?.042:0),angle:Math.atan2(tx-x,tz-z),seed:i+diners.length})
     }
    }
   }
@@ -624,7 +445,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
    if(!l)continue
    const spot=([a,b],[ta,tb],k)=>{
     const [x,z]=grid.at(i,a,b),[tx,tz]=grid.at(i,ta,tb)
-    shelters.push({x,z,y:sample(x,z)+.012,angle:Math.atan2(tx-x,tz-z),person:1000+i*2+k,seed:(i*7+k*5)%13/13})
+    shelters.push({x,z,y:sample(x,z)+Math.max(.012,paved(x,z)),angle:Math.atan2(tx-x,tz-z),person:1000+i*2+k,seed:(i*7+k*5)%13/13})
    }
    if(c.porch===0||c.porch===1||c.id==='pedestrian'&&c.profile===2)roof(l)
    if(c.porch===0||c.porch===1){
@@ -667,6 +488,49 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   if(!frame)frame=requestAnimationFrame(tick)
  }
  const motion=new WeakMap(),delayed=new Set()
+ // Paving stands a little above the terrain it follows. Shoes, chairs and
+ // wheels rest on its surface instead of sinking into it.
+ const paving=new Map()
+ function paved(x,z){
+  const k=Math.floor(x*8)+8192*Math.floor(z*8)
+  let h=paving.get(k)
+  if(h==null){
+   const at={x:(Math.floor(x*8)+.5)/8,z:(Math.floor(z*8)+.5)/8}
+   let best=.95,road
+   if(grid.space)grid.space.near(at,o=>{
+    if(!o.road)return
+    const d=Math.hypot(o.l.x-at.x,o.l.z-at.z)
+    if(d<best){best=d;road=o.cell}
+   })
+   else road=camp.cells[grid.nearest?.(at.x,at.z)]
+   h=road&&isStreet(road.id)?liftOf(road.id)+.004:0
+   if(paving.size>6000)paving.clear()
+   paving.set(k,h)
+  }
+  return h
+ }
+ // Leave a corridor on either side of the moving chair, and greet it. Only
+ // the displayed figure moves: its trip and simulated progress stay.
+ function courtesy(p,trip,now){
+  const chair=camera.userData.chair
+  if(!chair||p.sit)return p
+  const dx=p.x-chair.x,dz=p.z-chair.z,u=Math.sin(chair.yaw),v=Math.cos(chair.yaw)
+  const cross=dx*v-dz*u,along=dx*u+dz*v,radius=trip.cargo?.34:.195
+  const near=Math.hypot(dx,dz)<1.1&&!trip.cargo&&!trip.vehicle
+  if(Math.abs(cross)>=radius||Math.abs(along)>=.68)return near&&trip.person%3?{...p,signal:calm?.5:.51+.49*Math.sin(now*.007+trip.person)}:p
+  const shift=((cross<0?-1:1)*radius-cross)*(1-T.MathUtils.smoothstep(Math.abs(along),.22,.68))
+  return {...p,x:p.x+shift*v,z:p.z-shift*u,signal:near&&trip.person%3?.51:p.signal}
+ }
+ // Sparse points over natural water, plus every garden and fountain.
+ const lakes=[]
+ for(let k=0;k<camp.field.water.length;k+=3)if(camp.field.water[k]){const x=X(k),z=Y(k);if((Math.abs(x)+Math.abs(z)*2)%4<2)lakes.push(x,sample(x,z),z)}
+ let basins=[]
+ function watery(){
+  const seen=(x,y,z,edge)=>{point.set(x,y,z).project(camera);return Math.abs(point.x)<edge&&Math.abs(point.y)<edge&&point.z<1}
+  const edge=1.02+camera.zoom*(renderFrame?0:.55)
+  for(let k=0;k<lakes.length;k+=3)if(seen(lakes[k],lakes[k+1],lakes[k+2],edge))return true
+  return basins.some(p=>seen(p.x,p.y,p.z,1.2))||springs.some(p=>seen(p.x,p.y,p.z,1.1))
+ }
  const eyeMatrix=new T.Matrix4(),projection=new T.Matrix4()
  let moved=-Infinity,shown=null
  function show(rebuild=false,light=false){
@@ -679,7 +543,13 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   }
   if(linked||previous<0)status()
   if(rebuild){
-   waves=!renderFrame&&!!surf?.update(camera)
+   const surfing=!renderFrame&&!!surf?.update(camera),brisk=!renderFrame&&!!brook?.update(camera),lively=!renderFrame&&!!paint.canals?.update(camera),shore=surfing||brisk||lively
+   // Reflections and ripples are only compiled in while water is in view.
+   const pool=watery()||lively
+   // Water, leaves and crops move whenever the machine can afford it.
+  waves=shore||!calm&&background.rich&&(pool||camera.zoom>.2)
+   sky.liquid.value=pool||climate.wet.value>0||sky.falling.value>0
+   if(pool&&background.rich)sky.vapour.value??=noiseMap()
    if((waves||climate.active()||climate.linked()&&!paused)&&!frame)frame=requestAnimationFrame(tick)
    fast=light;onscreen=[]
    if(camera.zoom>.74)for(const seat of diners){
@@ -712,7 +582,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   shown=document.timeline.currentTime
   const old=visible
   const actors=[]
-  visible=0;people.begin(!!climate.rain.value)
+  visible=0;people.begin(!!climate.rain.value,climate.snow.value>.12)
   const now=performance.now(),dry=climate.rain.value?1:0
   wetness=wetness==null?dry:wetness+Math.sign(dry-wetness)*Math.min(Math.abs(dry-wetness),Math.min(1,(now-soaked)/1000)/14)
   soaked=now
@@ -722,16 +592,18 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
    point.set(p.x,p.y,p.z).project(camera)
    if(renderFrame&&(point.z< -1||point.z>1))continue
    if(Math.abs(point.x)>1.08||Math.abs(point.y)>1.08||visible>=maxActors)continue
-   people.actor({...p,sit:0,stride:time*.34,yaw:p.yaw+(phase>1?Math.PI:0)},p.y,{person:k,purpose:'guard'},camera.zoom)
+   people.actor({...p,sit:0,stride:time*.34,yaw:p.yaw+(phase>1?Math.PI:0)},p.y,route.watch??={person:k,purpose:'guard'},camera.zoom)
    visible++
   }
   if(camera.zoom>.245&&!heat)for(const [j,i] of plan.posts){
    if(visible>=maxActors)break
-   const {x,z}=grid.lots[j],door=grid.lots[i],y=sample(x,z)+.013
+   // A guard steps back from the middle of the lane to let the chair pass.
+   const lot=grid.lots[j],door=grid.lots[i],aside=camera.userData.chair?.27:0
+   const x=lot.x+(door.x-lot.x)*aside,z=lot.z+(door.z-lot.z)*aside,y=sample(x,z)+Math.max(.013,paved(x,z))
    point.set(x,y,z).project(camera)
    if(Math.abs(point.x)>1.04||Math.abs(point.y)>1.04)continue
    const yaw=Math.atan2(x-door.x,z-door.z)+.53*Math.sin(time*.79+i)
-   people.actor({x,z,yaw,stride:0,sit:0,signal:calm?.5:.51+.49*Math.sin(time*2.3+j)},y,{person:j,purpose:'guard'},camera.zoom)
+   people.actor({x,z,yaw,stride:0,sit:0,signal:calm?.5:.51+.49*Math.sin(time*2.3+j)},y,{person:j,purpose:'guard',post:true},camera.zoom)
    visible++
   }
   const active=night?plan.night:plan
@@ -779,13 +651,13 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
     }
     p.covered=wetness>.1&&roofs.size&&covered(p.x,p.z)
     const detailed=renderFrame&&(p.x-camera.position.x)**2+(p.z-camera.position.z)**2<16
-    people.actor(p,(p.deck??sample(p.x,p.z))+.012,detailed?{...trip,windowDetail:true}:trip,camera.zoom)
+    people.actor(detailed?courtesy(p,trip,now):p,p.deck!=null?p.deck+.012:sample(p.x,p.z)+Math.max(.012,paved(p.x,p.z)),detailed?{...trip,owner:trip,windowDetail:true}:trip,camera.zoom)
    }
   }
   if(!heat&&!light)for(const seat of onscreen){
    if(visible>=maxActors)break
    if(wetness>.1+.85*(seat.seed*.618%1))continue
-   if(night?seat.venue==='bar'?seat.seed%3!==0:seat.venue==='restaurant'&&time<cycle*.4&&seat.seed%3===0:occupiedSeat(seat,clockHour(time))){people.diner(seat,time);visible++}
+   if(night?seat.venue==='bar'?seat.seed%3!==0:seat.venue==='restaurant'&&time<cycle*.4&&seat.seed%3===0:occupiedSeat(seat,clockHour(time))){people.diner(seat,time,!!renderFrame&&(seat.x-camera.position.x)**2+(seat.z-camera.position.z)**2<9);visible++}
   }
   if(!heat&&!light&&wetness>.1)for(const spot of waiting){
    if(visible>=maxActors)break
@@ -800,19 +672,25 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   sound?.spatial(camera)
   const near=heat?0:Math.max(0,Math.min(1,(camera.zoom-.245)/.07))
   grazing=herd.show(animals,camera,sample,pastureTime,{rest:sleep(),grow:near*near*(3-2*near)})
+  if(fun&&!heat)grazing+=fun.step(now,camera)
   visible+=grazing
   if(!renderer.shadowMap.needsUpdate&&!waves&&!climate.active()&&sky.disc.value.z===0&&!old&&!visible&&!rebuild)return
   if(renderFrame){
    people.finish()
-   background.direct(scene,overlay,camera)
+   if(background.rich){
+    if(stale){background.capture(scene,camera);stale=false}else background.drift()
+    renderer.render(overlay,camera)
+   }else background.direct(scene,overlay,camera)
    renderFrame(renderer,climate.dark.value)
    return
   }
   const panorama=sky.horizon.value<1&&(sky.disc.value.z>0||climate.dark.value>.4)
-  if(!waves&&!visible&&!climate.active()&&!panorama&&!plan.trips.length&&!plan.night.trips.length&&!diners.length&&!springs.length&&!rounds.length&&!animals.length){renderer.render(scene,camera);stale=true;return}
+  if(!background.rich&&!waves&&!visible&&!climate.active()&&!panorama&&!plan.trips.length&&!plan.night.trips.length&&!diners.length&&!springs.length&&!rounds.length&&!animals.length){renderer.render(scene,camera);stale=true;return}
   people.finish()
-  if(stale&&!panorama&&!sky.skyMode.value&&!sky.bankHeight.value&&performance.now()-moved<250)return background.direct(scene,overlay,camera)
-  if(stale){background.capture(scene,camera);stale=false}
+  // A capable GPU composes every frame, so nothing changes when the view
+  // settles. A slower one keeps the single plain pass while it moves.
+  if(stale&&!background.rich&&!panorama&&!sky.skyMode.value&&!sky.bankHeight.value&&performance.now()-moved<250)return background.direct(scene,overlay,camera)
+  if(stale){background.capture(scene,camera);stale=false}else background.drift()
   renderer.render(overlay,camera)
  }
  // The herd lies down at nightfall and gets up with the light.
@@ -820,7 +698,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  let pace=16.7,previousFrame=0
  function tick(t){
   frame=0
-  if(!climate.active()&&(paused||!climate.linked()&&!waves&&!plan.trips.length&&!plan.night.trips.length&&!plan.posts.size&&!diners.length&&!springs.length&&!rounds.length&&!wetness&&!animals.length))return
+  if(!fun?.busy(t)&&!climate.active()&&(paused||!climate.linked()&&!waves&&!plan.trips.length&&!plan.night.trips.length&&!plan.posts.size&&!diners.length&&!springs.length&&!rounds.length&&!wetness&&!animals.length))return
   frame=requestAnimationFrame(tick)
   // Figures move at 60 fps while frames keep pace, and fall back to
   // 30 fps on a loaded or hot machine. The town stays cached.
@@ -836,8 +714,13 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   const dt=last?Math.min(.125,(t-last)/1000):0
   last=t
   if(fast||document.hidden||document.querySelector(demo?'dialog[open]:not(.management)':'.studio,dialog[open]:not(.inspecting)'))return
-  if(waves)surf.step(t)
+  if(waves){surf?.step(t);brook?.step(t);paint.canals?.step(t)}
+  // Four slow seconds in a row are not a hiccup: keep the plain picture.
+  sluggish=pace>42&&background.rich?sluggish+dt:0
+  if(sluggish>4){background.simplify();stale=true}
   if(climate.active())climate.step(dt)
+  // In calm weather only leaves and crops need the clock of the wind.
+  else if(!calm)sky.skyTime.value+=dt*.7
   if(!paused){
    if(!calm)pastureTime+=dt*(1-sleep())
    const delta=dt*hoursPerSecond(game.pace,cycle)
@@ -852,7 +735,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   }
   // The full pass includes the figures, whichever callback runs first.
   if(shown===document.timeline.currentTime||drawPending())return
-  if(climate.active()||camera.zoom>.245&&!heat)show()
+  if(climate.active()||fun?.busy(t)||camera.zoom>.245&&!heat)show()
  }
  get('.run').onclick=()=>{
   paused=!paused;draw();get('.run').textContent=paused?'▶':'Ⅱ'
@@ -895,7 +778,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  }
  connections()
  return {
-  muffle:sound?.muffle,
+  muffle:sound?.muffle,heel:sound?.heel,stage:overlay,paved,
   lens(next,frame){camera=next||orbit;renderFrame=frame;stale=true;sound?.muffle(!!next)},
   // After the GPU drops and restores the context, the cached town is empty.
   restore(){stale=true;previous=-1;if(!frame)frame=requestAnimationFrame(tick)},
@@ -908,6 +791,14 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
    records.push(snapshot())
    return true
   },
+  // Night falls for the show if the player asks for it in daylight.
+  celebrate(){
+   if(climate.dark.value<.6&&climate.linked())climate.setHour(22)
+   fun?.celebrate(performance.now())
+   if(!frame){last=previousFrame=0;frame=requestAnimationFrame(tick)}
+   draw()
+  },
+  moved:()=>fun?.moved(),
   graze(list){animals=list;stale=true;if(list.length&&!frame)frame=requestAnimationFrame(tick)},
   overlay(key){
    if(key==='flow'){if(!heat||atlas.value)get('.density').click()}
@@ -958,10 +849,11 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
    return ''
   },
   dispose(){
+   gone=true
    cancelAnimationFrame(frame);hud.remove();clearQuestions()
    if(pending)(idle?cancelIdleCallback:clearTimeout)(pending)
    for(const s of signs)s.label.remove()
-   sound?.dispose();people.dispose();herd.dispose();background.dispose();climate.dispose();surf?.dispose()
+   sound?.dispose();fun?.dispose();people.dispose();herd.dispose();background.dispose();climate.dispose();surf?.dispose();brook?.dispose()
   }
  }
 }

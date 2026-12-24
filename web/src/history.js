@@ -7,7 +7,7 @@ export function edits(c){
  const subset=obj=>lot==null?obj??{}:Object.fromEntries((Array.isArray(lot)?lot:[lot]).map(i=>[i,obj?.[i]??null]))
  const snapshot=()=>structuredClone({
   cells:subset(c.cells),
-  free:subset(c.free?.lots),corners:lot==null?c.corners??{}:{},zones:lot==null?c.zones??{}:{},squares:lot==null?c.squares??{}:{},yards:lot==null?c.yards??{}:{},
+  free:subset(c.free?.lots),corners:lot==null?c.corners??{}:{},zones:lot==null?c.zones??{}:{},squares:lot==null?c.squares??{}:{},canals:lot==null?c.canals??{}:{},yards:lot==null?c.yards??{}:{},
   stock:c.stock,pop:c.pop,style:c.style
  })
  function begin(i,raw,proposal){
@@ -33,7 +33,7 @@ export function edits(c){
   intermediate=before=null
  }
  function record(before,after){
-  for(const type of ['cells','zones','corners','free','squares','yards']){
+  for(const type of ['cells','zones','corners','free','squares','yards','canals']){
    for(const k of new Set([...Object.keys(before[type]),...Object.keys(after[type])])){
     if(JSON.stringify(before[type][k])===JSON.stringify(after[type][k])){
      delete before[type][k];delete after[type][k]
@@ -42,7 +42,7 @@ export function edits(c){
     }
    }
   }
-  if(Object.keys(before.free).length||Object.keys(before.corners).length||Object.keys(before.squares).length||Object.keys(before.yards).length||Object.keys(before.cells).length||Object.keys(before.zones).length||before.style!==after.style){
+  if(Object.keys(before.free).length||Object.keys(before.corners).length||Object.keys(before.squares).length||Object.keys(before.yards).length||Object.keys(before.canals).length||Object.keys(before.cells).length||Object.keys(before.zones).length||before.style!==after.style){
    past.push({before,after,tunnel});future.length=0
    if(past.length>60)past.shift()
   }
@@ -54,12 +54,15 @@ export function edits(c){
   if(!entry)return false
   const state=structuredClone(redo?entry.after:entry.before)
   c.zones??={};c.corners??={};c.squares??={};c.yards??={}
-  for(const type of ['cells','zones','corners','free','squares','yards'])for(const [key,value] of Object.entries(state[type])){
+  // Tables of the waterways live as long as their list: always replace it.
+  c.canals={...c.canals}
+  for(const type of ['cells','zones','corners','free','squares','yards','canals'])for(const [key,value] of Object.entries(state[type])){
    const target=type==='free'?(c.free??={v:1,lots:{}}).lots:c[type]
    if(value!=null)target[key]=value
    else delete target[key]
   }
   if(c.free&&!Object.keys(c.free.lots).length)delete c.free
+  if(!Object.keys(c.canals).length)delete c.canals
   c.stock=state.stock;c.pop=state.pop;c.style=state.style
   ;(redo?past:future).push(entry)
   return true
@@ -71,7 +74,7 @@ export function edits(c){
    const {before,after}=stack[i]
    if(before.style!==id&&after.style!==id)continue
    for(const state of [before,after])if(state.style===id)state.style=fallback
-   if(before.style===after.style&&['cells','corners','zones','free','squares','yards'].every(k=>!Object.keys(before[k]??{}).length))stack.splice(i,1)
+   if(before.style===after.style&&['cells','corners','zones','free','squares','yards','canals'].every(k=>!Object.keys(before[k]??{}).length))stack.splice(i,1)
   }
  }
  return {begin,end,move,forgetStyle,get restore(){return restore},clear(){past.length=future.length=0;intermediate=before=null}}

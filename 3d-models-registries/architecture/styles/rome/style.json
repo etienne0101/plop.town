@@ -1,0 +1,29 @@
+{
+ "id": "rome",
+ "name": {"en":"Roman ochre palazzo","fr":"Palazzo romain ocre"},
+ "title": "Roman ochre palazzo",
+ "text": "Burnt orange, ochre and rose plaster, travertine frames, heavy portals, a deep cornice, and ivy or laundry across the lanes of Trastevere.",
+ "references": {"commons":["Facades in Rome"],"wikipedia":"Trastevere"},
+ "where": {"regions":["IT-RM","IT-LT","IT-VT"],"countries":[],"cities":[]},
+ "alternatives": ["tuscan","ligure"],
+ "like": "tuscan",
+ "since": 2,
+ "build": {"wall":"#d98a54","roof":"#b5633f","trim":"#5a4a3a","rise":0.24,"kind":"lime","gable":false,"terraced":true,"cover":"pantile","details":["cornice","quoins","shutters","vine","pediments"]},
+ "variants": [
+  {"wall":"#da8f5b","trim":"#5a4c3b","roof":"#b3613f","door":"#493628","storeys":4,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#e0a067","trim":"#4f5642","roof":"#ad5b3c","door":"#38423c","storeys":5,"bays":3,"form":"hip","window":"arched","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#d4865e","trim":"#655642","roof":"#b56544","door":"#573c2a","storeys":4,"bays":4,"form":"flat","window":"casement","doorway":"arched","steps":"none","ground":"arcade"},
+  {"wall":"#e4af7a","trim":"#5b4c3a","roof":"#af5d3e","door":"#405745","storeys":5,"bays":3,"form":"eaves","window":"arched","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#da9b78","trim":"#54503e","roof":"#a9573a","door":"#3d2e25","storeys":4,"bays":3,"form":"hip","window":"casement","doorway":"arched","steps":"none","ground":"door"}
+ ],
+ "paints": [
+  ["#d98a54","#5a4a3a","#b5633f"],
+  ["#e5a96a","#4a5a45","#a9573a"],
+  ["#cf7a5a","#6b5a45","#b96a48"],
+  ["#ecc58c","#5c4a38","#ad5c3e"],
+  ["#d9a088","#51503f","#a35036"]
+ ],
+ "doors": ["#4a3426","#35433f","#5c3b28"],
+ "traits": {"shutter":"LOUVRE","eave":"#e5d6b2","lintel":"#e5dbc4","vine":[0.5,["#6f8f45","#c22f80"]],"laundry":0.2,"box":[0.35,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Casale","width":16,"depth":12,"storeys":2,"form":"hip","features":["tower","annex","vine"]}
+}

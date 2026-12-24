@@ -1,0 +1,29 @@
+{
+ "id": "yemen",
+ "name": {"en":"Sana'a tower house","fr":"Maison-tour de Sanaa"},
+ "title": "Sana'a tower house",
+ "text": "Tall family towers of stone and fired brick, with bands of white gypsum patterns, coloured glass fanlights called qamariya and a sitting room on the top floor.",
+ "references": {"commons":["Facades in Yemen","Architecture of Yemen"],"wikipedia":"Old City of Sanaa"},
+ "where": {"regions":[],"countries":["YE"],"cities":[{"name":"Sana'a","lon":44.21,"lat":15.35,"km":40},{"name":"Shibam","lon":48.63,"lat":15.93,"km":20}]},
+ "alternatives": ["maghreb","adobe"],
+ "like": "maghreb",
+ "since": 2,
+ "build": {"wall":"#b5784f","roof":"#a88a62","trim":"#f6efdc","rise":0.15,"kind":"brick","gable":false,"terraced":false,"cover":"terrace","details":["gypsum","parapet","oriel","stonebase"]},
+ "variants": [
+  {"wall":"#b4784f","trim":"#f6efdd","roof":"#a78962","door":"#573f31","storeys":6,"bays":2,"form":"crenel","window":"qamariya","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#aa6b46","trim":"#f9f3e2","roof":"#a0835d","door":"#335c66","storeys":7,"bays":3,"form":"crenel","window":"qamariya","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#bf875c","trim":"#f6efdd","roof":"#ab8f65","door":"#48362c","storeys":6,"bays":2,"form":"crenel","window":"lattice","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#9f6542","trim":"#f5edda","roof":"#9c7f5d","door":"#335848","storeys":7,"bays":3,"form":"crenel","window":"qamariya","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#b98155","trim":"#fbf4e5","roof":"#a58960","door":"#3f6990","storeys":6,"bays":2,"form":"crenel","window":"qamariya","doorway":"arched","steps":"none","ground":"door"}
+ ],
+ "paints": [
+  ["#b5784f","#f6efdc","#a88a62"],
+  ["#a3623f","#faf4e4","#9c7f5a"],
+  ["#c99468","#f6efdc","#b09468"],
+  ["#8f5638","#f4ecd8","#94785a"],
+  ["#bf8a5a","#fdf6e8","#a58a60"]
+ ],
+ "doors": ["#5c3b28","#2f5f6b","#4a2f22"],
+ "traits": {"lintel":"#f6efdc","eave":"#f6efdc","oriel":0.35,"painted":1},
+ "house": {"title":"Garden tower","width":10,"depth":10,"storeys":4,"form":"crenel","features":["gypsum","court"]}
+}

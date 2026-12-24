@@ -1,0 +1,30 @@
+{
+ "id": "alsace",
+ "name": {"en":"Alsatian timber frame","fr":"Colombages alsaciens"},
+ "title": "Alsatian half-timbering",
+ "text": "Bright limewashed panels between dark oak posts, carved corner beams, steep roofs of flat beaver-tail tiles with several rows of attic windows, and geraniums on every sill.",
+ "references": {"commons":["Timber framed houses in Colmar"],"wikipedia":"Colmar"},
+ "where": {"regions":["FR-67","FR-68"],"countries":[],"cities":[]},
+ "alternatives": ["fachwerk","loire"],
+ "build": {"wall":"#f2c68a","roof":"#ad5236","trim":"#59352a","rise":0.56,"kind":"frame","gable":true,"terraced":true,"cover":"tile","details":["frame","jetty","dormers","oriel","shutters"]},
+ "variants": [
+  {"wall":"#ecc38e","trim":"#58352a","roof":"#ad5236","door":"#56382d","storeys":3,"bays":2,"form":"gable","window":"cross","doorway":"arched","steps":"step","ground":"shop"},
+  {"wall":"#e7b77c","trim":"#593526","roof":"#ad5236","door":"#395a48","storeys":4,"bays":3,"form":"eaves","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#dea584","trim":"#523127","roof":"#ad5236","door":"#56382d","storeys":3,"bays":2,"form":"gable","window":"cross","doorway":"arched","steps":"step","ground":"shop"},
+  {"wall":"#bebaab","trim":"#4e3428","roof":"#ad5236","door":"#395a48","storeys":4,"bays":3,"form":"gable","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#ecd4b1","trim":"#5a372a","roof":"#ad5236","door":"#56382d","storeys":3,"bays":2,"form":"eaves","window":"cross","doorway":"arched","steps":"step","ground":"shop"}
+ ],
+ "paints": [
+  ["#f2c68a","#59352a"],
+  ["#e9b06a","#5a3524"],
+  ["#d98f78","#4f2f26"],
+  ["#9fb6c0","#4a3428"],
+  ["#f3e6cb","#5b382b"],
+  ["#a9b98a","#4d3527"],
+  ["#c9705a","#46291f"],
+  ["#e8d28c","#56362a"]
+ ],
+ "doors": ["#59352a","#355f4c"],
+ "traits": {"cross":0.75,"box":[0.85,["#d2353c","#e0526a","#f0a3b5"]],"shutter":"LOUVRE"},
+ "house": {"title":"Winegrower house","width":11,"depth":9,"storeys":2,"form":"gable","features":["frame","annex","gallery"]}
+}

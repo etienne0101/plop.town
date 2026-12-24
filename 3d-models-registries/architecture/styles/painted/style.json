@@ -1,0 +1,29 @@
+{
+ "id": "painted",
+ "name": {"en":"San Francisco painted lady","fr":"Painted lady de San Francisco"},
+ "title": "San Francisco painted lady",
+ "text": "Redwood Victorian and Edwardian row houses in several pastel colours, with stacked bay windows, spindlework, fish-scale shingles and garage doors cut in the slope.",
+ "references": {"commons":["Victorian houses in San Francisco"],"wikipedia":"Painted ladies"},
+ "where": {"regions":[],"countries":[],"cities":[{"name":"San Francisco","lon":-122.44,"lat":37.76,"km":35}]},
+ "alternatives": ["cottage","adobe"],
+ "like": "maritime",
+ "since": 2,
+ "build": {"wall":"#9fb9c9","roof":"#5b6068","trim":"#f6f0e2","rise":0.5,"kind":"board","gable":true,"terraced":true,"cover":"shingle","details":["boards","oriel","lace","brackets","scales","corners"]},
+ "variants": [
+  {"wall":"#a4b9c4","trim":"#f6f0e2","roof":"#5b6066","door":"#75313d","storeys":3,"bays":2,"form":"gable","window":"sash","doorway":"double","steps":"stoop","ground":"door"},
+  {"wall":"#dec6aa","trim":"#f4ecd9","roof":"#685b54","door":"#314961","storeys":3,"bays":2,"form":"crown","window":"arched","doorway":"glass","steps":"straight","ground":"door"},
+  {"wall":"#acb9a0","trim":"#f4efe0","roof":"#585c5f","door":"#58312c","storeys":3,"bays":2,"form":"gable","window":"sash","doorway":"double","steps":"stoop","ground":"door"},
+  {"wall":"#d2a8a4","trim":"#f6efe2","roof":"#5f5b60","door":"#374f6b","storeys":3,"bays":2,"form":"gable","window":"arched","doorway":"glass","steps":"straight","ground":"door"},
+  {"wall":"#dbce95","trim":"#f6f0e0","roof":"#61605d","door":"#315847","storeys":3,"bays":2,"form":"crown","window":"sash","doorway":"double","steps":"stoop","ground":"door"}
+ ],
+ "paints": [
+  ["#9fb9c9","#f6f0e2","#5b6068"],
+  ["#e9c9a8","#f4ecd8","#6b5a50"],
+  ["#a9b99a","#f4efe0","#565b5e"],
+  ["#d9a3a0","#f6efe2","#5f5a60"],
+  ["#e5d38c","#f6f0e0","#62605c"]
+ ],
+ "doors": ["#7a2f3b","#2f4a63","#5a2f28"],
+ "traits": {"porch":0.5,"eave":"lace","oriel":0.8,"carved":1,"bed":[0.4,["#d98a9c","#b8404e","#f0dcc8"]]},
+ "house": {"title":"Queen Anne house","width":11,"depth":12,"storeys":2,"form":"tower","features":["oriel","lace","porch"]}
+}

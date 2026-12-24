@@ -1,0 +1,29 @@
+{
+ "id": "barcelona",
+ "name": {"en":"Barcelona Modernisme","fr":"Modernisme barcelonais"},
+ "title": "Barcelona Modernisme",
+ "text": "Chamfered blocks of the Eixample with sgraffito walls, floral ironwork, glazed galleries, ceramic crests and tall patterned apartments.",
+ "references": {"commons":["Illa de la Discordia","Modernisme in Barcelona"],"wikipedia":"Eixample"},
+ "where": {"regions":[],"countries":[],"cities":[{"name":"Barcelona","lon":2.17,"lat":41.39,"km":16}]},
+ "alternatives": ["catalan","south"],
+ "like": "paris",
+ "since": 2,
+ "build": {"wall":"#e5c998","roof":"#8c7a5a","trim":"#6b4a35","rise":0.2,"kind":"ashlar","gable":false,"terraced":true,"cover":"terrace","details":["sgraffito","balcony","oriel","lace","cornice","tiles"]},
+ "variants": [
+  {"wall":"#e2c698","trim":"#674b39","roof":"#8a795a","door":"#483226","storeys":6,"bays":3,"form":"crest","window":"french","doorway":"double","steps":"none","ground":"shop"},
+  {"wall":"#dcb490","trim":"#51594b","roof":"#80735a","door":"#32473b","storeys":5,"bays":4,"form":"parapet","window":"arched","doorway":"glass","steps":"none","ground":"door"},
+  {"wall":"#d3c9a5","trim":"#714b39","roof":"#897b5f","door":"#563b2b","storeys":6,"bays":3,"form":"crest","window":"tall","doorway":"double","steps":"none","ground":"arcade"},
+  {"wall":"#e8d2ac","trim":"#434f5e","roof":"#83765a","door":"#304b60","storeys":5,"bays":4,"form":"crest","window":"french","doorway":"glass","steps":"none","ground":"shop"},
+  {"wall":"#d6a67f","trim":"#564f3f","roof":"#867759","door":"#3c2e26","storeys":6,"bays":3,"form":"parapet","window":"arched","doorway":"double","steps":"none","ground":"door"}
+ ],
+ "paints": [
+  ["#e5c998","#6b4a35","#8c7a5a"],
+  ["#d9a98a","#4a5f50","#7a6f5a"],
+  ["#c9cfb0","#7a4a35","#8a7d62"],
+  ["#f0e0bc","#35506e","#80745a"],
+  ["#cf8f6a","#51503f","#857658"]
+ ],
+ "doors": ["#4a2f22","#2f4a3c","#5c3b28"],
+ "traits": {"lintel":"#efe0bc","eave":"#efe0bc","oriel":0.5,"tiles":[0.4,["#2f6aa0","#2f7d6a","#c08a2c"]],"balcony":{"share":0.5,"code":"LACE","color":"#27292c"}},
+ "house": {"title":"Modernist villa","width":13,"depth":11,"storeys":2,"form":"crest","features":["oriel","tiles","garden"]}
+}

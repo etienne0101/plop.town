@@ -1,0 +1,28 @@
+{
+ "id": "provence",
+ "name": {"en":"Ochre plaster and clay tile","fr":"Enduit ocré et tuile canal"},
+ "title": "Provençal render and canal tiles",
+ "text": "Ochre limewash, louvred shutters, low roofs of canal tiles over a génoise cornice of stacked tiles, plane trees and climbing vines in front.",
+ "references": {"commons":["Mas (Provençal farmhouse)"],"wikipedia":"Mas (Mediterranean farmhouse)"},
+ "where": {"regions":["FR-06","FR-04","FR-13","FR-83","FR-84","FR-30","FR-34","FR-11","FR-26","FR-07","FR-2A","FR-2B","FR-66","IT-PA","IT-ME","IT-CT","IT-AG","IT-TP","IT-SR","IT-NA","IT-SA","ES-V","ES-CS","ES-A","ES-PM","ES-MU"],"countries":[],"cities":[]},
+ "alternatives": ["tuscan","south"],
+ "build": {"wall":"#eac187","roof":"#c66a42","trim":"#51756b","rise":0.23,"kind":"lime","gable":false,"terraced":true,"cover":"pantile","details":["shutters","genoise","vine","balcony"]},
+ "variants": [
+  {"wall":"#e9bf88","trim":"#577870","roof":"#c66a42","door":"#53746d","storeys":3,"bays":2,"form":"eaves","window":"casement","doorway":"panel","steps":"none","ground":"shop"},
+  {"wall":"#e5b17d","trim":"#6b8a85","roof":"#c66a42","door":"#5b7c97","storeys":4,"bays":2,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#ecc998","trim":"#749199","roof":"#c66a42","door":"#745242","storeys":3,"bays":3,"form":"eaves","window":"casement","doorway":"panel","steps":"none","ground":"door"},
+  {"wall":"#e0a980","trim":"#5e7c6c","roof":"#c66a42","door":"#53746d","storeys":4,"bays":2,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"shop"},
+  {"wall":"#eac396","trim":"#7d7f91","roof":"#c66a42","door":"#5b7c97","storeys":3,"bays":2,"form":"eaves","window":"casement","doorway":"panel","steps":"none","ground":"door"}
+ ],
+ "paints": [
+  ["#eac187","#51756b"],
+  ["#e2a873","#6f8f8a"],
+  ["#f0d3a4","#7d9aa8"],
+  ["#d99a78","#5c7a64"],
+  ["#ecc9a0","#8b7f9c"],
+  ["#f3e2c4","#5b7fa0"]
+ ],
+ "doors": ["#51756b","#5b7fa0","#7a4a35"],
+ "traits": {"shutter":"LOUVRE","eave":"#b5694a","vine":[0.4,["#c22f80","#a8347e","#d8486a"]],"balcony":{"share":0.3,"code":"RAILING","color":"#27292c"},"laundry":0.15,"box":[0.35,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Mas","width":18,"depth":8,"storeys":2,"form":"hip","features":["annex","vine","court"]}
+}

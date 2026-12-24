@@ -8,6 +8,7 @@ import {distance,heading,mix,move,project,turn} from './stroke.js'
 import {isStreet} from './streets.js'
 import {roundabout,squareNodes} from './roundabouts.js'
 import {crossings} from './footprints.js'
+import {mergedOutline,inside} from './merged.js'
 
 const right=Math.PI/2
 export const rank={path:0,cycleway:1,pedestrian:2,roman:3,avenue:4,boulevard:5}
@@ -115,16 +116,44 @@ export function junctions(grid,cells,rings=[]){
   }
   g.points.push(h)
  }
+ // Junctions too close for each to keep a kerb of its own share one outline.
+ const joined=new Map(),chief=g=>{while(joined.has(g))g=joined.get(g);return g}
+ const spread=(g,h)=>Math.max(...g.points.flatMap(a=>h.points.map(b=>distance(a.p,b.p))))
+ let marks=new Map(),crowded=[]
+ for(let pass=0;;pass++){
+  plan()
+  let merged=false
+  for(const [a,b] of crowded){
+   const g=chief(a),h=chief(b)
+   if(g===h||spread(g,h)>2.7||g.square?.r>=1&&h.square?.r>=1)continue
+   const [to,from]=(h.square?.r??0)>(g.square?.r??0)||!g.square&&h.points.length>g.points.length?[h,g]:[g,h]
+   to.points.push(...from.points);joined.set(from,to);groups.splice(groups.indexOf(from),1);merged=true
+  }
+  if(!merged)break
+ }
+ for(const [i,list] of cover){
+  list.sort((a,b)=>a[0]-b[0])
+  const out=[]
+  for(const s of list)if(out.length&&s[0]<=out.at(-1)[1]+1e-4)out.at(-1)[1]=Math.max(out.at(-1)[1],s[1]);else out.push(s)
+  cover.set(i,out)
+ }
+ return {nodes,cover,around}
+
  // Position of every junction along each lot.
- const marks=new Map()
+ function plan(){
+ marks=new Map();crowded=[];nodes.length=0;cover.clear();around.clear()
  for(const g of groups){
+  g.square=undefined
   if(g.points.length>1){
    let x=0,z=0
    for(const {p} of g.points){x+=p.x;z+=p.z}
    g.p={x:x/g.points.length,z:z/g.points.length}
   }
-  const ring=rings.find(n=>distance(n.p,g.p)<near)
+  // The widest square or roundabout among the merged points leads.
+  let ring
+  for(const n of rings)if((!ring||n.r>ring.r)&&(distance(n.p,g.p)<near||g.points.some(h=>distance(h.p,n.p)<near)))ring=n
   if(ring){g.p=ring.p;g.square=ring}
+  g.wide=g.points.some(h=>distance(h.p,g.p)>.3)
   for(const {p,lots} of g.points)for(const i of lots){
    const [a,b]=axis(i),u=distance(a,project(p,a,b))/(distance(a,b)||1)
    if(!marks.has(i))marks.set(i,[])
@@ -132,7 +161,9 @@ export function junctions(grid,cells,rings=[]){
   }
  }
  // 2. Walk every street away from the junction, up to the next one.
- const conceal=(i,u,v)=>{
+ for(const g of groups)settle(g)
+ }
+ function conceal(i,u,v){
   if(v-u<1e-6)return
   if(!cover.has(i))cover.set(i,[])
   cover.get(i).push([Math.max(0,u),Math.min(1,v)])
@@ -161,27 +192,27 @@ export function junctions(grid,cells,rings=[]){
    i=j;dir=side===2?1:-1;u=dir>0?0:1
   }
  }
- const section=(arm,d)=>{
+ function section(arm,d){
   const part=arm.parts.findLast(s=>s.from<=d+1e-6)??arm.parts[0],{i,dir}=part,s=shape(i)
   const u=Math.max(0,Math.min(1,part.u+dir*(d-part.from)/(s.span||1)))
   const l=s.at(u,dir>0?0:1),r=s.at(u,dir>0?1:0),p=mix(l,r)
   // side is +1 towards increasing headings, share 1 the outer kerb.
   return {i,u,dir,p,t:heading(l,r)-right,w:distance(l,r)/2,at:(side,share)=>mix(l,r,.5+.5*side*share)}
  }
- for(const g of groups){
-  const arms=[],mine=new Map()
+ function settle(g){
+  const arms=[],mine=new Map(),bays=[]
   for(const [i,list] of g.points.flatMap(h=>h.lots).map(i=>[i,marks.get(i).filter(m=>m.g===g)])){
    if(mine.has(i))continue
    const us=list.map(m=>m.u)
    mine.set(i,[Math.min(...us),Math.max(...us)])
   }
   for(const [i,[lo,hi]] of mine){
-   conceal(i,lo,hi)
+   conceal(i,lo,hi);if(hi-lo>1e-3)bays.push([i,lo,hi])
    for(const dir of [-1,1]){
     const w=walk(g,i,dir,dir>0?hi:lo)
     if(w.next===g){
      // A street passing twice through the same junction, or its next bay.
-     if(w.len<1.2)for(const s of w.parts)conceal(s.i,Math.min(s.u,s.end),Math.max(s.u,s.end))
+     if(w.len<(g.wide?3.2:1.2))for(const s of w.parts){const bay=[s.i,Math.min(s.u,s.end),Math.max(s.u,s.end)];conceal(...bay);bays.push(bay)}
      continue
     }
     if(w.len<.02)continue
@@ -199,14 +230,14 @@ export function junctions(grid,cells,rings=[]){
   }
   for(const a of arms){
    a.room=Math.max(.02,a.next?a.len/2-.004:a.end?a.len-.002:Math.min(a.len,farthest)-.002)
-   const s=section(a,Math.min(a.room,.5))
+   const s=section(a,Math.min(a.room,g.wide?1.1:.5))
    a.t=distance(s.p,g.p)>.12?heading(g.p,s.p):s.t
   }
   arms.sort((a,b)=>a.t-b.t)
-  if(arms.length<2)continue
+  if(arms.length<2)return
   const ring=g.square&&roundabout(g.square.r,g.square.arms)
-  const node={p:g.p,arms,square:g.square,ring,corners:[],r:g.square?.r>=.3?g.square.r:0}
-  outline(node)
+  const node={p:g.p,arms,square:g.square,ring,corners:[],r:g.square?.r>=.3?g.square.r:0,wide:g.wide,bays}
+  outline(node,g)
   for(const a of arms)for(const s of a.parts){
    const reach=(a.cut-s.from)/(shape(s.i).span||1),far=reach+.5/(shape(s.i).span||1)
    if(reach>0)conceal(s.i,s.dir>0?s.u:Math.max(s.end,s.u-reach),s.dir>0?Math.min(s.end,s.u+reach):s.u)
@@ -214,17 +245,58 @@ export function junctions(grid,cells,rings=[]){
   }
   nodes.push(node)
  }
- for(const [i,list] of cover){
-  list.sort((a,b)=>a[0]-b[0])
-  const out=[]
-  for(const s of list)if(out.length&&s[0]<=out.at(-1)[1]+1e-4)out.at(-1)[1]=Math.max(out.at(-1)[1],s[1]);else out.push(s)
-  cover.set(i,out)
- }
- return {nodes,cover,around}
 
- function outline(node){
-  const {arms,p,ring,r}=node,n=arms.length
-  const gap=k=>n===1?Math.PI*2:(arms[(k+1)%n].t-arms[k].t+Math.PI*2)%(Math.PI*2)||Math.PI*2
+ // The last spot along an arm where one of its edges still lies on another
+ // street. Merged junctions have no single centre to measure from.
+ function leave(a,side,arms){
+  let d=0
+  for(const b of arms){
+   if(b===a)continue
+   const line=b.line??=Array.from({length:Math.ceil(Math.min(b.room,3.2)/.1)+1},(_,k)=>section(b,Math.min(b.room,k*.1)).p)
+   for(let k=Math.floor(a.room/.08);k*.08>d;k--){
+    const q=section(a,k*.08).at(side,1)
+    if(line.some((m,j)=>j&&distance(q,project(q,line[j-1],m))<b.half)){d=k*.08;break}
+   }
+  }
+  return d
+ }
+ function merge(node){
+  const {arms,p,r,ring}=node,cut=a=>a.end&&a.len-a.cut<.25?a.cut=a.len:a.cut
+  const list=arms.map(a=>{
+   const to=cut(a),far=Math.min(a.len,to+.9),n=Math.max(1,Math.ceil(far/.3))
+   const line=Array.from({length:n+1},(_,k)=>{const d=far*k/n,s=section(a,d);return {x:s.p.x,z:s.p.z,w:s.w,d}})
+   // Merged paving starts from the shared centre, whatever the offset.
+   return {line,cut:to+(a.end&&to===a.len?0:.03),far,round:a.end&&to===a.len?9:0,lead:Math.max(...arms.map(b=>b===a?0:b.half)),share:a.share}
+  })
+  // Bays between the merged crossings are part of the paving too.
+  const widest=Math.max(...arms.map(a=>a.half))
+  for(const [i,u,v] of node.bays)if(v-u>1e-3){
+   const s=shape(i),at=k=>{const q=s.at(u+(v-u)*k,.5);return {x:q.x,z:q.z,w:s.w0+(s.w1-s.w0)*(u+(v-u)*k),d:(v-u)*s.span*k}}
+   const l=(v-u)*s.span;list.push({line:[at(0),at(.5),at(1)],cut:l,far:l,lead:widest,round:widest,share:1-2*kerbShare(cells[i].id)})
+  }
+  const disc=ring||r>.3?{x:p.x,z:p.z,r}:null
+  const key=list.map(a=>a.line.map(q=>Math.round(q.x*500)+','+Math.round(q.z*500)+','+Math.round(q.w*500)).join()+a.cut.toFixed(3)+a.round).join('|')+(disc?.r??0)+p.x+p.z
+  const cache=grid.merges??=new Map()
+  let hit=cache.get(key)
+  if(!hit){
+   const boulevard=arms.some(a=>a.id==='boulevard')
+   for(const R of [boulevard?.5:.4,.2,.1]){
+    hit=mergedOutline(list,disc,R)
+    if(clearOf(grid.space,hit.outer.flatMap(r=>r.loops.flat())))break
+   }
+   if(cache.size>64)cache.delete(cache.keys().next().value)
+   cache.set(key,hit)
+  }
+  if(!hit.outer.length||!hit.inner.length)return
+  node.merged=hit
+  for(const a of arms)a.section=section(a,a.cut),a.inner=a.section.w*a.share
+  node.reach=Math.max(...hit.outer.flatMap(r=>r.loops.flat()).map(q=>distance(q,p)))+.5
+ }
+ function outline(node,g){
+  const {arms,p,ring,r,wide}=node,n=arms.length
+  for(const a of arms)a.section=section(a,Math.min(a.room,wide?1.1:r+.4))
+  const facing=k=>wide?arms[k].section.t:arms[k].t
+  const gap=k=>n===1?Math.PI*2:(facing((k+1)%n)-facing(k)+Math.PI*2)%(Math.PI*2)||Math.PI*2
   // 3. How far from the centre each pair needs its cuts, then the
   // corners. A house in the way asks for a tighter kerb.
   const wish=arms.map((a,k)=>{
@@ -242,7 +314,6 @@ export function junctions(grid,cells,rings=[]){
    const s=a.section,q=s.at(side,share)
    return {t:s.t,w:side*((q.z-p.z)*Math.cos(s.t)-(q.x-p.x)*Math.sin(s.t))}
   }
-  for(const a of arms)a.section=section(a,Math.min(a.room,r+.4))
   const need=(k,R)=>{
    const g=gap(k),a=arms[k],b=arms[(k+1)%n]
    if(ring){
@@ -253,9 +324,18 @@ export function junctions(grid,cells,rings=[]){
     if(e.th+f.th<=turned-.03)return [e.reach+.03,f.reach+.03]
    }
    const step=Math.abs(a.half-b.half)
+   if(wide){
+    const t=g<2.7?Math.min(1.6,(R*.8+.02)/Math.tan(g/2)):.03
+    return [(a.left??=leave(a,1,arms))+.08+t,(b.right??=leave(b,-1,arms))+.08+t]
+   }
    if(g>2.7||step>.1&&g>2.3)return [.06+step*1.1,.06+step*1.1].map((v,j)=>v+(g<2.7?Math.tan((Math.PI-g)/2)*(j?b:a).half:0))
    const s=Math.sin(g),c=Math.cos(g),t=(R*.8+.02)/Math.tan(g/2)
    return [(b.half+a.half*c)/s+t,(a.half+b.half*c)/s+t]
+  }
+  // A neighbour that leaves no room for the tightest kerb joins in.
+  for(let k=0;k<n;k++){
+   const tight=need(k,.06)
+   for(const [a,v] of [[arms[k],tight[0]],[arms[(k+1)%n],tight[1]]])if(a.next&&v>a.room+.01)crowded.push([g,a.next])
   }
   for(let pass=0;pass<5;pass++){
    for(const a of arms)a.cut=.05
@@ -272,8 +352,13 @@ export function junctions(grid,cells,rings=[]){
    })
    if(!again)break
   }
+  node.reach=Math.max(r,...node.corners.flatMap(c=>c.outer.map(q=>distance(q,p))))+.5
+  // One traced outline where separate corners cannot do.
+  const stub=arms.some(a=>a.end&&a.len-a.cut<.03)
+  const fold=n===2&&Math.min(gap(0),gap(1))<1.25
+  if((wide||stub||fold||tangled(node.corners))&&!arms.some(a=>a.cell.graded))merge(node)
   // Room left for the paved disc in the middle.
-  node.clear=Math.min(...node.corners.flatMap(c=>c.inner.map(q=>distance(q,p))))
+  node.clear=Math.min(...(node.merged?node.merged.inner.flatMap(r=>r.loops.flat()):node.corners.flatMap(c=>c.inner)).map(q=>distance(q,p)))
 
   function corner(a,b,R,g){
    const line=(share,widen)=>{
@@ -307,6 +392,12 @@ export function junctions(grid,cells,rings=[]){
       return [A,...arc(o,radius,from,turn(heading(o,v)-from),10),B]
      }
     }
+    // Two streets at so sharp an angle that their edges still cross here:
+    // the kerbs part further out, the paving closes between them.
+    if(inside){
+     const m=mix(A,B,.5),cross=(B.x-A.x)*Math.sin(ta)-(B.z-A.z)*Math.cos(ta)
+     if(cross>0&&g<1.2)return [m,m]
+    }
     // The outside of a bend, the far kerb of a tee or a change of width.
     const phi=Math.abs(turn(tb-ta-Math.PI)),d=distance(A,B)
     const h=phi<.05?d/3:Math.min(d,4/3*Math.tan(phi/4)*d/(2*Math.sin(phi/2)))
@@ -323,6 +414,20 @@ export function junctions(grid,cells,rings=[]){
    return {a,b,gap:g,outer:fit(outer),inner:fit(inner)}
   }
  }
+}
+
+// Do the kerbs of a junction cross each other anywhere?
+function tangled(corners){
+ const ps=corners.flatMap(c=>c.outer).filter((p,k,l)=>!k||distance(p,l[k-1])>1e-4),n=ps.length
+ const side=(p,q,r)=>(q.x-p.x)*(r.z-p.z)-(q.z-p.z)*(r.x-p.x),e=1e-6
+ for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){
+  if(!i&&j===n-1)continue
+  const a=ps[i],b=ps[i+1],c=ps[j],d=ps[(j+1)%n]
+  if(Math.max(a.x,b.x)<Math.min(c.x,d.x)||Math.max(c.x,d.x)<Math.min(a.x,b.x))continue
+  const u=side(a,b,c),v=side(a,b,d),w=side(c,d,a),x=side(c,d,b)
+  if((u>e&&v<-e||u<-e&&v>e)&&(w>e&&x<-e||w<-e&&x>e))return true
+ }
+ return false
 }
 
 // Where two streets run on into each other the paving keeps its courses.
@@ -344,6 +449,7 @@ export function inJunction(node,q,margin=.05){
   const x=(q.x-p.x)*Math.cos(t)+(q.z-p.z)*Math.sin(t),z=(q.z-p.z)*Math.cos(t)-(q.x-p.x)*Math.sin(t)
   if(x>=0&&x<.34+margin&&Math.abs(z)<w+margin)return true
  }
+ if(node.merged)return node.merged.outer.some(({loops})=>loops.reduce((odd,ps)=>odd!==inside(ps,q),false))
  let odd=false
  for(const {outer} of node.corners)for(let k=0;k<outer.length;k++){
   // The gap between two corners is the cut across a street.
@@ -355,7 +461,8 @@ export function inJunction(node,q,margin=.05){
 
 // Ground the rounded corners add beyond the street plots, as triangles.
 export function* aprons(nodes){
- for(const {corners} of nodes)for(const {a,b,gap,outer} of corners){
+ for(const {merged} of nodes)if(merged)for(const {faces} of merged.outer)yield* faces
+ for(const {corners,merged} of nodes)if(!merged)for(const {a,b,gap,outer} of corners){
   if(gap>2.7||outer.length<6)continue
   const A=outer[0],B=outer.at(-1),C=meet(A,a.section.t,B,b.section.t)
   if(!C)continue

@@ -1,0 +1,27 @@
+{
+ "id": "castile",
+ "name": {"en":"Castilian earth","fr":"Terre de Castille"},
+ "title": "Castilian earth and iron",
+ "text": "Adobe, brick and timber behind plain ochre plaster, wrought iron window cages, wide portals for carts and arcaded main squares.",
+ "references": {"commons":["Houses in Castile and León","Architecture of Castile and León"],"wikipedia":"Plaza Mayor"},
+ "where": {"regions":["ES-*"],"countries":[],"cities":[]},
+ "alternatives": ["south","catalan"],
+ "build": {"wall":"#c79a68","roof":"#974625","trim":"#513b31","rise":0.32,"kind":"lime","gable":false,"terraced":false,"cover":"pantile","details":["grilles","balcony","cornice","frame"]},
+ "variants": [
+  {"wall":"#c99c6b","trim":"#513c31","roof":"#984727","door":"#513c31","storeys":3,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"arcade"},
+  {"wall":"#d3a875","trim":"#4c3c2f","roof":"#9d4a2a","door":"#663f2a","storeys":3,"bays":3,"form":"eaves","window":"casement","doorway":"double","steps":"none","ground":"shop"},
+  {"wall":"#c29062","trim":"#5a4233","roof":"#924426","door":"#503628","storeys":4,"bays":2,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#d9b483","trim":"#454a3f","roof":"#a24f32","door":"#435745","storeys":3,"bays":3,"form":"eaves","window":"casement","doorway":"double","steps":"none","ground":"arcade"},
+  {"wall":"#ce9b6d","trim":"#583c2b","roof":"#97492b","door":"#513c31","storeys":3,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"shop"}
+ ],
+ "paints": [
+  ["#c79a68","#513b31","#974625"],
+  ["#d9b07a","#4a3a2e","#a04c2a"],
+  ["#b98458","#5f4433","#8c4024"],
+  ["#e3c594","#3f4f45","#a9553a"],
+  ["#d0986c","#5c3b28","#96492c"]
+ ],
+ "doors": ["#513b31","#6b3f28"],
+ "traits": {"grille":0.7,"eave":"#b98d61","balcony":{"share":0.4,"code":"RAILING","color":"#27292c"},"box":[0.25,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Casa de labranza","width":18,"depth":10,"storeys":2,"form":"eaves","features":["court","annex"]}
+}

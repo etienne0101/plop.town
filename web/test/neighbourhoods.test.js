@@ -31,7 +31,7 @@ test('the toolbar covers every tool once and separates crops from gardens',()=>{
  assert.deepEqual(new Set(list.map(toolId)),new Set(Object.keys(catalog)))
  for(const k of [...Object.keys(gardens),...Object.keys(monuments)])assert.ok(list.includes(k))
  assert.deepEqual(toolsFor('garden',c,catalog),['wild','formal','flowerDeck','woodDeck'])
- assert.deepEqual(toolsFor('farms',c,catalog),['vegetable','pasture','vineyard'])
+ assert.deepEqual(toolsFor('farms',c,catalog),['crops','vegetable','pasture','vineyard'])
  assert.ok(toolsFor('services',c,catalog).includes('parish'))
  assert.ok(!toolsFor('services',{...c,code:'JP'},catalog).includes('abbey'))
  assert.ok(toolsFor('farms',{...c,center:[-71,-34]},catalog).includes('vineyard'))

@@ -399,6 +399,17 @@
       "by": "player",
       "text": "Real-size bays on long shop, monument and corner facades, basements and roofs.",
       "fr": "Des travées à vraie taille aussi pour les longues façades de commerces, monuments et angles, les soubassements et les toits."
+    },
+    {
+      "id": "breton-longeres",
+      "category": "look",
+      "status": "done",
+      "done": "2026-12-23",
+      "commit": "36b9c07",
+      "asked": "2026-12-23",
+      "by": "player",
+      "text": "White longères with broad gable chimneys beside granite houses in Brittany.",
+      "fr": "Des longères blanches à large cheminée de pignon à côté des maisons de granit en Bretagne."
     }
   ]
 }

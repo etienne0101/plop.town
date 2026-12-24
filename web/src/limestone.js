@@ -1,6 +1,8 @@
 // Reserve the underlying lots, never the building grid. Editing any one
 // of these lots invalidates the owning 12-unit sector in updateForest.
 import {N,S} from './land.js'
+import {CROWN} from './foliage.js'
+import {rock,stones,talus} from './stones.js'
 export function limestoneSites(grid,scape,links,anchor,h){
  const sites=new Map(),taken=new Set()
  const {ground,coast,seed}=scape
@@ -33,25 +35,19 @@ export function ledges(emit,p,sample,rand,detailed){
  const angle=r(1)*3.14,cs=Math.cos(angle),sn=Math.sin(angle)
  const size=r(2)>.52?1:.52+.34*r(3)
  const height=.27+.15*r(4)
- emit(5,x,sample(x,z)-.15,z,3.23*size,height+.17,2.78*size,chalk[0],angle,0,'far')
+ // One long scarp of karst, then a staggered fan of detached blocks.
+ rock(emit,'scarp',x,sample(x,z)-.12,z,2.5*size,height*1.7+.12,1.05*size,chalk[0],angle)
  if(!detailed)return
- // One fractured spine, then a staggered fan of detached shelves.
- const count=size===1?5:3
- for(let k=0;k<count;k++){
-  const theta=k*2.4+r(18+k)*.64
-  const a=k?Math.cos(theta)*size:0,b=k?Math.sin(theta)*size:0
-  const u=x+cs*a+sn*b,v=z-sn*a+cs*b
-  const h=height*(k?.42+.58*r(21+k):1.09),y=sample(u,v)
-  const w=(k?1.34+.63*r(31+k):2.62)*size,d=(k?.92+.49*r(41+k):2.04)*size
-  const turn=angle+(r(51+k)-.5)*.66
-  emit(5,u,y-.18,v,w,h+.19,d,chalk[k],turn,.14*(r(k)-.5),'near',true)
-  if(k===0||k===2)emit(5,u+.13,y+h*.48,v-.12,w*.87,h*.72,d*.81,chalk[1],turn,-.07,'near',true)
+ for(let k=0;k<(size===1?4:2);k++){
+  const theta=k*2.4+r(18+k)*.64,a=Math.cos(theta)*size*.95,b=Math.sin(theta)*size*.95,u=x+cs*a+sn*b,v=z-sn*a+cs*b,w=(.62+.4*r(31+k))*size
+  emit(stones[k%2?'tor':'block'],u,sample(u,v)-.1,v,w,height*(.7+.6*r(21+k))+.1,w*.8,chalk[k],angle+(r(51+k)-.5),0,'near',true)
  }
+ talus(emit,x,z,1.5*size,.24*size,7,k=>chalk[k%5],sample,k=>r(90+k))
  for(let k=0;k<3;k++){
   const theta=k*2.4+r(18+k)*.64
   const a=k?Math.cos(theta)*size:.25*size,b=k?Math.sin(theta)*size:-.28*size
   const u=x+cs*a+sn*b,v=z-sn*a+cs*b,s=.26+.32*r(78+k)
   const crown=height*(k?.42+.58*r(21+k):1.09)
-  emit(5,u,sample(u,v)+crown*(k===1?.68:.86),v,s,s*.71,s*.88,leaves[k],angle+k,0,'near')
+  emit(CROWN,u,sample(u,v)+crown*.1,v,s,s*.71,s*.88,leaves[k],angle+k,0,'near')
  }
 }

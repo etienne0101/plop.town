@@ -1,0 +1,27 @@
+{
+ "id": "south",
+ "name": {"en":"Andalusian house","fr":"Maison andalouse"},
+ "title": "Andalusian white house",
+ "text": "Whitewash renewed every spring, iron grilles full of flower pots, glazed tile dados and a shaded patio with a fountain behind the street door.",
+ "references": {"commons":["Patios in Córdoba, Spain"],"wikipedia":"White Towns of Andalusia"},
+ "where": {"regions":["ES-GR","ES-SE","ES-CO","ES-AL","ES-CA","ES-H","ES-MA","ES-J","ES-CE","ES-ML"],"countries":["PT"],"cities":[]},
+ "alternatives": ["castile","catalan"],
+ "build": {"wall":"#fff5e3","roof":"#bf6144","trim":"#306153","rise":0.21,"kind":"lime","gable":false,"terraced":true,"cover":"pantile","details":["grilles","tiles","flowers","balcony","whitewash","vine"]},
+ "variants": [
+  {"wall":"#fff4e0","trim":"#355e52","roof":"#bf6144","door":"#335e52","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#fff6e4","trim":"#355c76","roof":"#bf6144","door":"#573f2f","storeys":3,"bays":2,"form":"flat","window":"arched","doorway":"double","steps":"none","ground":"shop"},
+  {"wall":"#fdf3de","trim":"#534436","roof":"#bf6144","door":"#335c7e","storeys":2,"bays":3,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#fae8c3","trim":"#355e52","roof":"#bf6144","door":"#335e52","storeys":3,"bays":2,"form":"flat","window":"arched","doorway":"double","steps":"none","ground":"shop"},
+  {"wall":"#fff4e0","trim":"#714439","roof":"#bf6144","door":"#573f2f","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"door"}
+ ],
+ "paints": [
+  ["#fff5e3","#306153"],
+  ["#fff8ea","#2f5f8a"],
+  ["#fdf3df","#5c3b28"],
+  ["#f6dfae","#306153"],
+  ["#fff5e3","#8a3a2e"]
+ ],
+ "doors": ["#306153","#5c3b28","#2f5f8a"],
+ "traits": {"grille":0.65,"tiles":[0.55,["#2f6aa0","#2f7d6a","#c08a2c"]],"balcony":{"share":0.4,"code":"RAILING","color":"#27292c"},"box":[0.6,["#d2353c","#e0526a","#f0a3b5"]],"vine":[0.3,["#c22f80","#a8347e","#d8486a"]]},
+ "house": {"title":"Cortijo","width":18,"depth":12,"storeys":2,"form":"eaves","features":["court","tower","arcade"]}
+}

@@ -1,0 +1,29 @@
+{
+ "id": "amsterdam",
+ "name": {"en":"Amsterdam canal house","fr":"Maison de canal d'Amsterdam"},
+ "title": "Amsterdam canal house",
+ "text": "Very narrow brick houses on piles, leaning slightly forward, with neck and bell gables, white sash windows that grow smaller with height, a hoist beam and a high stoop.",
+ "references": {"commons":["Neck gables in Amsterdam"],"wikipedia":"Canal house"},
+ "where": {"regions":[],"countries":[],"cities":[{"name":"Amsterdam","lon":4.9,"lat":52.37,"km":18},{"name":"Haarlem","lon":4.64,"lat":52.38,"km":9},{"name":"Leiden","lon":4.49,"lat":52.16,"km":9},{"name":"Delft","lon":4.36,"lat":52.01,"km":8},{"name":"Utrecht","lon":5.12,"lat":52.09,"km":11}]},
+ "alternatives": ["flamand","brique"],
+ "like": "flamand",
+ "since": 2,
+ "build": {"wall":"#5f3a30","roof":"#8c4a34","trim":"#f6f0e2","rise":0.57,"kind":"brick","gable":true,"terraced":true,"cover":"pantile","details":["hoist","bands","brickart","cornice"]},
+ "variants": [
+  {"wall":"#6a4539","trim":"#eee8da","roof":"#894934","door":"#223a34","storeys":4,"bays":3,"form":"neck","window":"sash","doorway":"fan","steps":"stoop","ground":"door"},
+  {"wall":"#824e3d","trim":"#ece4d2","roof":"#814432","door":"#2c3d55","storeys":5,"bays":2,"form":"bell","window":"sash","doorway":"double","steps":"step","ground":"shop"},
+  {"wall":"#59453e","trim":"#eee8da","roof":"#77402f","door":"#254331","storeys":4,"bays":3,"form":"spout","window":"sash","doorway":"fan","steps":"stoop","ground":"door"},
+  {"wall":"#925e47","trim":"#e9e0cb","roof":"#8c4c37","door":"#512725","storeys":5,"bays":2,"form":"neck","window":"sash","doorway":"double","steps":"step","ground":"door"},
+  {"wall":"#ad957f","trim":"#6c746c","roof":"#7f4533","door":"#22313a","storeys":4,"bays":3,"form":"stepped","window":"sash","doorway":"fan","steps":"stoop","ground":"shop"}
+ ],
+ "paints": [
+  ["#5f3a30","#f6f0e2","#8c4a34"],
+  ["#8a4a38","#f3ead6","#7d4231"],
+  ["#3f3a3a","#f6f0e2","#6b3b2c"],
+  ["#a8674a","#efe4cc","#91503a"],
+  ["#d8cbb0","#33403c","#7a4433"]
+ ],
+ "doors": ["#1f3b33","#2c3f5c","#5a2320"],
+ "traits": {"lintel":"#f6f0e2","eave":"#f6f0e2","rail":"#27292c","box":[0.25,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Canal warehouse","width":9,"depth":16,"storeys":4,"form":"spout","features":["hoist","brickart"]}
+}

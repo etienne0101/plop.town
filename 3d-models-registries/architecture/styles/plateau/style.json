@@ -1,0 +1,27 @@
+{
+ "id": "plateau",
+ "name": {"en":"Plateau greystone with mansard","fr":"Pierre grise et mansarde du Plateau"},
+ "title": "Plateau greystone",
+ "text": "Rough-faced grey limestone in front of a brick body, a slate mansard with coloured dormers, bay windows, carved lintels and a curved iron stair.",
+ "references": {"commons":["Square Saint-Louis"],"wikipedia":"Saint-Louis Square"},
+ "where": {"regions":[],"countries":[],"cities":[],"note":"Greater Montréal"},
+ "alternatives": ["montreal","quebec","cottage"],
+ "build": {"wall":"#bab6ab","roof":"#4b535d","trim":"#2d6796","rise":0.42,"kind":"ashlar","gable":false,"terraced":false,"cover":"slate","details":["dormers","oriel","lace","crown","garden"]},
+ "variants": [
+  {"wall":"#b9b4aa","trim":"#3a668a","roof":"#4b535d","door":"#35638c","storeys":3,"bays":2,"form":"mansard","window":"sash","doorway":"glass","steps":"curved","ground":"door"},
+  {"wall":"#b0aca3","trim":"#894244","roof":"#525862","door":"#933838","storeys":3,"bays":3,"form":"tower","window":"arched","doorway":"double","steps":"straight","ground":"door"},
+  {"wall":"#bfb9ac","trim":"#635180","roof":"#47525c","door":"#654a80","storeys":3,"bays":2,"form":"mansard","window":"sash","doorway":"glass","steps":"spiral","ground":"door"},
+  {"wall":"#aba79f","trim":"#3c6a5a","roof":"#4e555f","door":"#366853","storeys":3,"bays":3,"form":"mansard","window":"arched","doorway":"double","steps":"curved","ground":"door"},
+  {"wall":"#bab5a9","trim":"#a1874a","roof":"#4a525f","door":"#3b516d","storeys":3,"bays":2,"form":"tower","window":"sash","doorway":"glass","steps":"straight","ground":"door"}
+ ],
+ "paints": [
+  ["#bab6ab","#2d6796","#4b535d"],
+  ["#aaa79f","#a3312c","#565b66"],
+  ["#c6bfb0","#6a4886","#43505a"],
+  ["#a19e98","#2f6d4e","#4f5560"],
+  ["#bdb7aa","#c89a35","#495160"]
+ ],
+ "doors": ["#2d6796","#a3312c","#6a4886","#2f6d4e","#35506e"],
+ "traits": {"lintel":"#d4cfc3","eave":"#2d6796","balcony":{"share":0.4,"code":"LACE","color":"#27292c"}},
+ "house": {"title":"Greystone villa","width":10,"depth":13,"storeys":3,"form":"tower","features":["oriel","dormers","garden"]}
+}

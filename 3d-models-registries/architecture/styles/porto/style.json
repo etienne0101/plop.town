@@ -1,0 +1,29 @@
+{
+ "id": "porto",
+ "name": {"en":"Porto tiled house","fr":"Maison à azulejos de Porto"},
+ "title": "Porto tiled house",
+ "text": "Narrow granite-framed fronts covered with glazed azulejo tiles in blue, green or yellow, iron balconies on every floor and a glazed lantern on the roof.",
+ "references": {"commons":["Facades in Porto","Azulejos in Porto"],"wikipedia":"Azulejo"},
+ "where": {"regions":[],"countries":[],"cities":[{"name":"Porto","lon":-8.61,"lat":41.15,"km":40},{"name":"Aveiro","lon":-8.65,"lat":40.64,"km":14},{"name":"Coimbra","lon":-8.43,"lat":40.21,"km":14},{"name":"Lisbon","lon":-9.14,"lat":38.72,"km":40}]},
+ "alternatives": ["south","provence"],
+ "like": "south",
+ "since": 2,
+ "build": {"wall":"#7fa3c4","roof":"#b5603c","trim":"#2f4a63","rise":0.24,"kind":"lime","gable":false,"terraced":true,"cover":"pantile","details":["tiledfront","balcony","cornice","lintel","laundry"]},
+ "variants": [
+  {"wall":"#87a5be","trim":"#304a61","roof":"#b45f3c","door":"#75312d","storeys":4,"bays":2,"form":"eaves","window":"french","doorway":"double","steps":"none","ground":"shop"},
+  {"wall":"#d5bd6e","trim":"#305849","roof":"#aa573b","door":"#315846","storeys":5,"bays":3,"form":"eaves","window":"sash","doorway":"glass","steps":"none","ground":"door"},
+  {"wall":"#93b39d","trim":"#563e30","roof":"#b76746","door":"#5a3c2b","storeys":4,"bays":2,"form":"hip","window":"french","doorway":"double","steps":"none","ground":"shop"},
+  {"wall":"#d9d8cc","trim":"#305c82","roof":"#ae5b3c","door":"#315c83","storeys":5,"bays":3,"form":"eaves","window":"sash","doorway":"glass","steps":"none","ground":"shop"},
+  {"wall":"#bb856d","trim":"#354443","roof":"#a65237","door":"#26292d","storeys":4,"bays":2,"form":"eaves","window":"french","doorway":"double","steps":"none","ground":"door"}
+ ],
+ "paints": [
+  ["#7fa3c4","#2f4a63","#b5603c"],
+  ["#e3c25e","#2f5a46","#a8553a"],
+  ["#8fb59a","#5c3b28","#b96a48"],
+  ["#e9e4d6","#2f5f8a","#ad5a3c"],
+  ["#c27a5c","#35433f","#a34f35"]
+ ],
+ "doors": ["#7a2f2b","#2f5a46","#5c3b28","#2f5f8a"],
+ "traits": {"lintel":"#cfc8ba","eave":"#e5dfd2","tiles":[1,["#2f6aa0","#2f7d6a","#c9a23c"]],"balcony":{"share":0.6,"code":"RAILING","color":"#27292c"},"laundry":0.3,"box":[0.3,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Quinta","width":14,"depth":10,"storeys":2,"form":"hip","features":["tiledfront","court","tower"]}
+}

@@ -1,0 +1,35 @@
+{
+ "id": "red",
+ "name": {"en":"Nordic red wood","fr":"Bois rouge nordique"},
+ "title": "Falu red timber",
+ "text": "Boards painted with the red pigment of the Falun copper mine, white corner boards and window frames, clay tile or turf roofs, and yellow ochre for the richer houses.",
+ "references": {"commons":["Falu red buildings","Falu red"],"wikipedia":"Falun red"},
+ "where": {"regions":[],"countries":["NO","SE","FI","IS","FO","DK"],"cities":[]},
+ "alternatives": ["fjord","cabin"],
+ "build": {"wall":"#973e2f","roof":"#453f3a","trim":"#f9ecd2","rise":0.43,"kind":"board","gable":true,"terraced":false,"cover":"pantile","details":["boards","corners","lace","porch"]},
+ "variants": [
+  {"wall":"#984838","trim":"#f5e9d1","roof":"#453f3a","door":"#416c54","storeys":2,"bays":3,"form":"eaves","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#c2924e","trim":"#f4e9d4","roof":"#453f3a","door":"#305d78","storeys":2,"bays":3,"form":"gable","window":"casement","doorway":"double","steps":"step","ground":"shop"},
+  {"wall":"#ddcebf","trim":"#6c7a7b","roof":"#453f3a","door":"#d3b96f","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"panel","steps":"step","ground":"door"},
+  {"wall":"#83888c","trim":"#f1ece0","roof":"#453f3a","door":"#416c54","storeys":2,"bays":3,"form":"gable","window":"casement","doorway":"double","steps":"step","ground":"shop"},
+  {"wall":"#606b58","trim":"#f0e8d4","roof":"#453f3a","door":"#305d78","storeys":2,"bays":3,"form":"eaves","window":"casement","doorway":"panel","steps":"step","ground":"door"}
+ ],
+ "paints": [
+  ["#973e2f","#f9ecd2"],
+  ["#8c3729","#f6ead0"],
+  ["#a2452f","#f3e4c6"],
+  ["#93402e","#fbf1dc"],
+  ["#9b3b2c","#f9ecd2"],
+  ["#86352a","#efe2c7"],
+  ["#9f4632","#f7e9cd"],
+  ["#cd9c4b","#f7ecd6"],
+  ["#d6ac5c","#faf2de"],
+  ["#efe9dc","#55676b"],
+  ["#f3ecdf","#7a4a35","#9a4a33"],
+  ["#7c909b","#f4efe4"],
+  ["#4f6b58","#f2ead6"]
+ ],
+ "doors": ["#3f6b52","#2c5a7a","#e0c070"],
+ "traits": {"bed":[0.35,["#d98a9c","#b8404e","#f0dcc8"]],"box":[0.3,["#d2353c","#e0526a","#f0a3b5"]],"eave":"lace"},
+ "house": {"title":"Stuga","width":10,"depth":7,"storeys":1,"form":"eaves","features":["porch","corners","annex"]}
+}

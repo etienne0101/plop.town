@@ -172,6 +172,31 @@ export function ambience(input,grid,camp,coast,focus,camera,climate,water,sample
   bubble.onended=()=>{bubble.disconnect();env.disconnect()}
   sleepIfMuted()
  }
+ // One stiletto on paving: a dry click, a short hollow knock, then the sole.
+ // It keeps the beat of the walk, so a step is never dropped or delayed.
+ let grit
+ function heel(force=1){
+  if(!+effects.value||document.hidden||signal.aborted)return
+  start()
+  const now=ctx.currentTime+.004,level=.0011*effects.value*force*(.85+Math.random()*.3),tone=.93+Math.random()*.14
+  if(!grit){
+   grit=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.05),ctx.sampleRate)
+   const d=grit.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=(Math.random()*2-1)*Math.exp(-k/(ctx.sampleRate*.0055))
+  }
+  // The street answers softly, a moment later.
+  for(const [wait,gain,pitch] of [[0,1,2900],[.058,.3,1500],[.105,.13,1900]]){
+   const noise=ctx.createBufferSource(),band=ctx.createBiquadFilter(),env=ctx.createGain()
+   noise.buffer=grit;band.type='bandpass';band.frequency.value=pitch*tone;band.Q.value=1.6;env.gain.value=level*gain*3
+   noise.connect(band).connect(env).connect(ctx.destination);noise.start(now+wait)
+   noise.onended=()=>{noise.disconnect();band.disconnect();env.disconnect()}
+  }
+  const knock=ctx.createOscillator(),env=ctx.createGain()
+  knock.type='triangle';knock.frequency.setValueAtTime(410*tone,now);knock.frequency.exponentialRampToValueAtTime(170*tone,now+.035)
+  env.gain.setValueAtTime(level*.8,now);env.gain.exponentialRampToValueAtTime(.0001,now+.055)
+  knock.connect(env).connect(ctx.destination);knock.start(now);knock.stop(now+.06)
+  knock.onended=()=>{knock.disconnect();env.disconnect()}
+  sleepIfMuted()
+ }
  function mix(){
   if(!ctx||ctx.state!=='running'||document.hidden||!+input.value)return
   if(document.querySelector('.studio,dialog[open]:not(.inspecting)')){
@@ -183,7 +208,7 @@ export function ambience(input,grid,camp,coast,focus,camera,climate,water,sample
   const {voices,hooves}=neighbourhoodSound(bins,coast,focus,zoom,actors,paused,visible,near)
   const i=raster(focus.x,focus.z)
   player??=soundPlayer(ctx,master,camp)
-  player.mix({near,bins,focus,camera:listener,zoom,voices,hooves,paused,weather:weather.value,town:bins.size>0,
+  player.mix({near,bins,focus,camera:listener,zoom,voices,hooves,paused,weather:({shower:'rain',drizzle:'rain'})[climate.kind]??climate.kind,town:bins.size>0,
    hour:climate.hour,night:climate.dark.value>.5,sea:clamp(1-coast[i]/7),lake:clamp(1-water[i]/7)})
  }
  function silence(){
@@ -209,7 +234,7 @@ export function ambience(input,grid,camp,coast,focus,camera,climate,water,sample
  }
  effects.onchange=()=>{remember();plop('home')}
  return {
-  plop,spatial(cam){listener=cam;player?.spatial(cam,focus)},
+  plop,heel,spatial(cam){listener=cam;player?.spatial(cam,focus)},
   muffle(closed){
    indoor=closed
    if(ctx){target(wall.frequency,closed?850:20000,.09);visibility()}

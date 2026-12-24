@@ -1,0 +1,26 @@
+{
+ "id": "andes",
+ "name": {"en":"Andean stone","fr":"Pierre andine"},
+ "title": "Andean stone and balcony",
+ "text": "Large Inca or colonial stone courses at street level, white plaster above, carved and painted wooden balconies and red tile roofs.",
+ "references": {"commons":["Houses in Cusco","Balconies in Cusco"],"wikipedia":"Cusco"},
+ "where": {"regions":[],"countries":["PE","BO","EC","CL"],"cities":[]},
+ "alternatives": [],
+ "build": {"wall":"#c4a27b","roof":"#98432f","trim":"#795738","rise":0.36,"kind":"stone","gable":true,"terraced":false,"cover":"pantile","details":["stonebase","oriel","balcony","cornice"]},
+ "variants": [
+  {"wall":"#c8a881","trim":"#456c93","roof":"#98432f","door":"#416d9a","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"door"},
+  {"wall":"#ede0c5","trim":"#456c93","roof":"#a04932","door":"#416d9a","storeys":2,"bays":3,"form":"eaves","window":"arched","doorway":"double","steps":"step","ground":"shop"},
+  {"wall":"#ecddc0","trim":"#456952","roof":"#91402d","door":"#416954","storeys":3,"bays":2,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"arcade"},
+  {"wall":"#d8b68d","trim":"#76583c","roof":"#9c4933","door":"#5b3e2e","storeys":2,"bays":3,"form":"eaves","window":"arched","doorway":"double","steps":"step","ground":"door"},
+  {"wall":"#e5cea4","trim":"#844034","roof":"#94432e","door":"#853d33","storeys":2,"bays":2,"form":"eaves","window":"casement","doorway":"arched","steps":"none","ground":"shop"}
+ ],
+ "paints": [
+  ["#c4a27b","#3f6fa0"],
+  ["#f4ead2","#3f6fa0"],
+  ["#f2e6cc","#3f6b52"],
+  ["#d9b48a","#795738"]
+ ],
+ "doors": ["#3f6fa0","#5c3b28","#3f6b52"],
+ "traits": {"oriel":0.5,"lintel":"#d9c4a0","box":[0.3,["#d2353c","#e0526a","#f0a3b5"]]},
+ "house": {"title":"Patio house","width":16,"depth":14,"storeys":2,"form":"eaves","features":["court","arcade","stonebase"]}
+}
