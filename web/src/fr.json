@@ -189,6 +189,8 @@
  "My style": "Mon style",
  "Discard unsaved style changes?": "Abandonner les modifications du style ?",
  "Enter a style name.": "Saisir un nom de style.",
+ "Another tab changed the game. This style is unsaved.": "Partie modifiée dans un autre onglet. Ce style n’est pas enregistré.",
+ "Export game with this style": "Exporter la partie avec ce style",
  "Style could not be saved.": "Enregistrement du style impossible.",
  "Style applied to this town.": "Style appliqué à cette cité.",
  "Style saved in this browser.": "Style enregistré dans ce navigateur.",

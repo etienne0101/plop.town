@@ -542,11 +542,13 @@ async function sendPostcard(){
  dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
  document.body.append(dialog);dialog.showModal()
 }
-async function download(){
- const archive=!!g.designs?.length
- const text=JSON.stringify(JSON.parse(serialize()),(k,v)=>k==='cloudId'||k==='broadcast'?undefined:v)
+function download(){return downloadCopy(g.designs)}
+async function downloadCopy(designs){
+ const copy=JSON.parse(serialize())
+ copy.designs=designs
+ const text=JSON.stringify(copy,(k,v)=>k==='cloudId'||k==='broadcast'?undefined:v)
  let payload=text
- if(archive){
+ if(designs?.length){
   try{payload=(await import('./designArchive.js')).packGame(text)}
   catch{payload=text}
  }
@@ -1363,19 +1365,20 @@ function manage(section='general'){
   saveDesign(d,apply){
    const previous=g.designs,old=current?.style
    const list=[d,...(previous??[]).filter(p=>p.id!==d.id)]
-   if(!validDesigns(list))return false
+   if(!validDesigns(list))return {saved:false}
    g.designs=list
    if(apply&&current){historyLog.begin();current.style=d.id}
    if(!saveNow()){
     g.designs=previous
     if(apply&&current){current.style=old;historyLog.end()}
-    return false
+    // Keep the draft out of the live library, even when the player exports it.
+    return {saved:false,exportCopy:slot.stale?()=>downloadCopy(list):null}
    }
    if(apply&&current)historyLog.end()
    installDesigns(list)
    unexported=true
    if(current?.style===d.id){model.refresh();model.redraw();render()}
-   return true
+   return {saved:true}
   },
   get style(){return current?.style||(current?local(current)[0]:'alsace')},
   projects:()=>current?projects(current):'',

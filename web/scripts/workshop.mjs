@@ -173,6 +173,26 @@ try{
  await click('[data-back]')
  await click('#tab-settings')
  assert.notEqual(await page.inputValue('#architecture'),d.id)
+ // Simulate a newer save before the storage event reaches the workshop.
+ await click('#tab-workshop')
+ await click('[data-design]')
+ await page.fill('[data-name]','Granit')
+ const newer=await page.evaluate(()=>{
+  const key='mapzero.solo.1',game=JSON.parse(sessionStorage.getItem(key))
+  game.day++
+  sessionStorage.setItem(key,JSON.stringify(game))
+  return sessionStorage.getItem(key)
+ })
+ await click('[data-apply]')
+ assert.match(await page.locator('.design-save output').innerText(),/autre onglet/)
+ await page.fill('[data-name]','Granit bleu')
+ assert.equal(await page.locator('[data-export-style]').count(),0)
+ await click('[data-save]')
+ const [backup]=await Promise.all([page.waitForEvent('download'),click('[data-export-style]')])
+ const copy=readSave(unpackGame(readFileSync(await backup.path())))
+ assert.equal(copy.designs[0].name,'Granit bleu')
+ assert.equal(copy.day+1,JSON.parse(newer).day)
+ assert.equal(await page.evaluate(()=>sessionStorage.getItem('mapzero.solo.1')),newer)
  assert.deepEqual(errors,[])
  console.log('Style editing, two geographic areas, mobile layout and ZIP round trip passed.')
 }catch(e){await shot('error');throw e}
