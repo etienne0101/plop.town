@@ -29,7 +29,7 @@ function general(host,ctx){
     <button type="button" disabled>${t('Subscribe')} <small>${t('Soon')}</small></button></div>
   </div></div>`
  for(const button of host.querySelectorAll('[data-lang]'))button.onclick=()=>{
-  if(button.dataset.lang!==language&&!ctx.languageChanged(button.dataset.lang))alert(t('Storage full'))
+  if(button.dataset.lang!==language&&!ctx.languageChanged(button.dataset.lang))alert(ctx.saveError())
  }
  host.querySelector('#export').onclick=ctx.download
  if(ctx.forget){

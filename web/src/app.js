@@ -2,6 +2,7 @@ import {isShop} from './commerce.js'
 import {commitFree,detached} from './drawing.js'
 import {dig,fillIn,isWaterway,navigable,waterways} from './waterways.js'
 import {validShores} from './shores.js'
+import {saveSlot} from './saveSlot.js'
 import {replaced} from './release.js'
 import {preferences,readView,takeResume,viewKey} from './resume.js'
 import {realStreets,nameStreets} from './streetNames.js'
@@ -61,8 +62,8 @@ const restoreButton=()=>btn('restore',english?'Open a save':'Ouvrir une sauvegar
 const trial=new URLSearchParams(location.search).has('essai')
 const storage=trial?sessionStorage:localStorage
 let forecourts=storage.getItem('plop.forecourts')==='1'
-const store='mapzero.solo.1'
-const savedGame=JSON.parse(storage.getItem(store)||'null',revive)
+const slot=saveSlot(storage)
+const savedGame=JSON.parse(slot.text||'null',revive)
 const g=migrate(savedGame??initial())
 installDesigns(g.designs??[])
 localize(g)
@@ -498,7 +499,7 @@ function offerReload(){
  const [reload,close]=box.querySelectorAll('button')
  reload.onclick=()=>{
   if(saveNow()){remember();reloading=true;location.reload()}
-  else say(english?'Storage is full. Export your town before reloading.':'Stockage saturé. Exporte ta cité avant de recharger.')
+  else say(slot.stale?conflict:english?'Storage is full. Export your town before reloading.':'Stockage saturé. Exporte ta cité avant de recharger.')
  }
  close.onclick=()=>{box.remove();rescueShown=false}
  document.body.append(box)
@@ -556,7 +557,26 @@ async function download(){
  a.click();metrics.track('save_exported');setTimeout(()=>URL.revokeObjectURL(url),30000)
  unexported=false
 }
+const conflict=english?'Another tab changed the game. Saving stopped here. Export before reloading.':'Partie modifiée dans un autre onglet. Sauvegarde suspendue ici. Exporte avant de recharger.'
+const saveError=()=>slot.stale?conflict:label('Storage full')
+let warned=false
+function warnConflict(){
+ if(warned){say(conflict);return}
+ warned=true
+ const box=document.createElement('div')
+ box.className='rescue';box.setAttribute('role','alert')
+ box.style.width='92vw'
+ box.innerHTML='<p>'+conflict+'</p><button type="button" class="gold">'+label('Export game')+'</button>'+
+  '<button type="button" class="close" aria-label="'+(english?'Close':'Fermer')+'">'+icon('close',16)+'</button>'
+ box.querySelector('.gold').onclick=download
+ box.querySelector('.close').onclick=()=>box.remove()
+ document.body.append(box)
+}
+addEventListener('storage',event=>{
+ if(!reloading&&slot.onStorage(event))warnConflict()
+})
 function openSave(){
+ if(slot.stale){alert(conflict);return}
  const input=document.createElement('input')
  input.type='file';input.accept='.json,.zip,application/json,application/zip'
  input.onchange=async()=>{
@@ -580,7 +600,7 @@ function openSave(){
   try{
    const imported=JSON.parse(text)
    for(const c of imported.camps){delete c.cloudId;delete c.broadcast}
-   storage.setItem(store,JSON.stringify(imported))
+   if(!slot.write(JSON.stringify(imported))){alert(conflict);return}
   }
   catch{metrics.track('save_import_failed',{reason:'storage'});alert(english?'Not enough storage. Your game is unchanged.':'Stockage insuffisant. Ta partie reste intacte.');return}
   metrics.track('save_imported')
@@ -596,7 +616,7 @@ function leaveCamp(){
  if(saveNow()){remember();return true}
  const en=language==='en'
  dialog.className='confirm'
- dialog.innerHTML='<form method="dialog"><header><h1>'+(offline?(en?'Leave this town?':'Quitter cette cité ?'):(en?'Return to the globe?':'Retour au globe ?'))+'</h1></header><section><p>'+(en?'Storage is full. Download a copy before leaving?':'Stockage saturé. Télécharger une copie avant de quitter ?')+'</p></section><footer><button value="cancel">Annuler</button><button value="leave">'+(en?'Leave':'Quitter')+'</button><button class="gold" value="export">'+(en?'Export &amp; leave':'Exporter et quitter')+'</button></footer></form>'
+ dialog.innerHTML='<form method="dialog"><header><h1>'+(offline?(en?'Leave this town?':'Quitter cette cité ?'):(en?'Return to the globe?':'Retour au globe ?'))+'</h1></header><section><p>'+(slot.stale?conflict:en?'Storage is full. Download a copy before leaving?':'Stockage saturé. Télécharger une copie avant de quitter ?')+'</p></section><footer><button value="cancel">'+label('Cancel')+'</button><button value="leave">'+(en?'Leave':'Quitter')+'</button><button class="gold" value="export">'+(en?'Export &amp; leave':'Exporter et quitter')+'</button></footer></form>'
  dialog.returnValue=''
  return new Promise(resolve=>{
   dialog.onclose=async()=>{
@@ -625,7 +645,7 @@ function saveNow(){
  clearTimeout(saving);saving=0
  try{
   if(syncDays?.active())for(const c of g.camps)c.cloudId??=crypto.randomUUID()
-  storage.setItem(store,serialize())
+  if(slot.stale||!slot.write(serialize())){warnConflict();return}
   if(syncDays)syncDays.push()
   else startHistory()
   for(const c of g.camps)if(c.broadcast)broadcast(g,c)
@@ -1306,7 +1326,7 @@ function manage(section='general'){
  flushDays()
  document.body.classList.remove('extras-open')
  management(dialog,g,current,section,{
-  saveNow,esc,num,metrics,download,guide,guideLink,settings,nextDay,
+  saveNow,saveError,esc,num,metrics,download,guide,guideLink,settings,nextDay,
   activity:current?model.activity:null,
   sun(on){g.solarCycle=on;if(!on&&g.pace===4){g.pace=0;render()}model?.syncSun();saveNow()},
   atlasHelp:offline&&!current&&!atlasStatus?atlasHelp():'',
@@ -1461,7 +1481,7 @@ function settings(section,close){
    historyLog.begin();current.style=choice;historyLog.end()
    model.refresh();model.redraw();save();render()
   }
-  if(!saveNow()){status.textContent=label('Storage full');return}
+  if(!saveNow()){status.textContent=saveError();return}
   delete form.dataset.edited
   edited=false;status.textContent=label('Settings saved');return true
  }
@@ -1469,10 +1489,10 @@ function settings(section,close){
 // Where the player was: camp and camera, or the globe view. Restored after a
 // reload (also after an update of the game) instead of starting on the globe.
 function remember(){
- if(reloading)return
+ if(reloading||slot.stale)return
  try{
   const map=world?.overviewActive?null:world?.map
-  storage.setItem(viewKey,JSON.stringify({
+  slot.writeView(JSON.stringify({
    camp:current?g.camps.indexOf(current):null,
    camera:current?model?.view?.():null,
    globe:map?{center:map.getCenter().toArray(),zoom:map.getZoom()}:readView(storage).globe
@@ -1485,7 +1505,7 @@ const lastView=readView(storage)
 async function renew(camp){
  if(!await replaced()||!saveNow())return false
  remember()
- try{if(camp!==undefined)storage.setItem(viewKey,JSON.stringify({...readView(storage),camp,camera:null}))}catch{}
+ try{if(camp!==undefined)slot.writeView(JSON.stringify({...readView(storage),camp,camera:null}))}catch{}
  reloading=true;location.reload()
  return true
 }
