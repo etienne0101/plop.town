@@ -74,3 +74,46 @@ test('A timer cannot replace the view of a different save before the storage eve
  assert.equal(tab.writeView('old camera'),false)
  assert.equal(tab.stale,true)
 })
+
+test('After a view-only change, the tab that advances the game can resume its own town',()=>{
+ const view='mapzero.view.1'
+ const data=new Map([[key,'day one'],[view,'globe']])
+ const storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)}
+ const list=saveSlot(storage),player=saveSlot(storage)
+ assert.equal(list.writeView('town list'),true)
+ assert.equal(player.writeView('town'),false)
+ assert.equal(player.write('day two'),true)
+ assert.equal(data.get(view),'town list')
+ assert.equal(player.writeView('town'),true)
+ assert.equal(list.write('day one'),false)
+ assert.equal(list.writeView('town list'),false)
+ assert.equal(data.get(key),'day two')
+ assert.equal(data.get(view),'town')
+})
+
+test('A failed save does not give a tab permission to overwrite the other view',()=>{
+ const view='mapzero.view.1'
+ const data=new Map([[key,'town'],[view,'first']])
+ const storage={getItem:k=>data.get(k),setItem(k,v){
+  if(k===key)throw new DOMException('Full','QuotaExceededError')
+  data.set(k,v)
+ }}
+ const tab=saveSlot(storage)
+ data.set(view,'new camera')
+ assert.throws(()=>tab.write('day two'),{name:'QuotaExceededError'})
+ assert.equal(tab.writeView('first'),false)
+ assert.equal(data.get(view),'new camera')
+})
+
+test('Reading camera preferences is optional even when saving a new day',()=>{
+ const storage=store('day one'),tab=saveSlot(storage)
+ const read=storage.getItem
+ storage.getItem=k=>{
+  if(k!==key)throw new DOMException('Blocked','SecurityError')
+  return read(k)
+ }
+ assert.equal(tab.write('day two'),true)
+ assert.equal(read(key),'day two')
+ storage.getItem=read
+ assert.equal(tab.writeView('unknown camera'),false)
+})

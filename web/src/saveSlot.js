@@ -5,8 +5,10 @@ import {viewKey} from './resume.js'
 // Separate localStorage calls do not lock simultaneous writers.
 export function saveSlot(storage){
  const key='mapzero.solo.1'
- let text=storage.getItem(key),stale=false,view
- try{view=storage.getItem(viewKey)}catch{}
+ function currentView(){
+  try{return storage.getItem(viewKey)}catch{return undefined}
+ }
+ let text=storage.getItem(key),stale=false,view=currentView()
  function changed(){
   if(!stale&&storage.getItem(key)!==text)stale=true
   return stale
@@ -25,9 +27,13 @@ export function saveSlot(storage){
    return true
   },
   write(next){
+   // Only a successful change to the game lets this tab resume tracking
+   // its own camera. An unchanged autosave must leave another view alone.
+   const baseline=next===text?view:currentView()
    if(changed())return false
    storage.setItem(key,next)
    text=next
+   view=baseline
    return true
   }
  }
