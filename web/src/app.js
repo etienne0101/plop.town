@@ -1260,10 +1260,10 @@ document.addEventListener('keydown',e=>{
    quarry.click()
    return
   }
-  const action=shortcuts[Number(k)-1]||({c:'focus',t:'overview',q:'district',a:'left',d:'right','+':'plus','=':'plus','-':'minus',g:'choose:remove'})[k]
+  const action=shortcuts[Number(k)-1]||({p:'pause',c:'focus',t:'overview',q:'district',a:'left',d:'right','+':'plus','=':'plus','-':'minus',g:'choose:remove'})[k]
   if(action&&!e.repeat){e.preventDefault();document.querySelector('[data-act="'+action+'"]')?.click()}
   if(k==='x'&&!e.repeat&&!folded&&!porchMode&&g.catalog[selected]){e.preventDefault();linear=!linear;model.refresh();render()}
-  if(k==='f'||k==='p')if(!e.repeat)document.querySelector('#village '+(k==='f'?'.density':'.run'))?.click()
+  if(k==='f'&&!e.repeat)$('#village .density')?.click()
  }
  if((e.metaKey||e.ctrlKey)&&['z','y'].includes(k)){
   e.preventDefault()
