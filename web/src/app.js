@@ -1515,7 +1515,9 @@ async function renew(camp){
 addEventListener('pagehide',()=>{saveNow();remember();metrics.flush()})
 addEventListener('beforeunload',e=>{
  saveNow();remember()
- if(unexported&&!reloading&&g.camps.length){e.preventDefault();e.returnValue=true}
+ // Workshop drafts are separate from the game, even after a successful autosave.
+ const draft=dialog.open&&dialog.querySelector('.studio[data-edited]')
+ if(!reloading&&(draft||(unexported&&g.camps.length))){e.preventDefault();e.returnValue=true}
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveNow();remember();metrics.flush()}})
 setInterval(remember,4000)
