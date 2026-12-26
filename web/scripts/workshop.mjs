@@ -84,7 +84,27 @@ try{
  for(let n=0;n<2;n++){await click('.maplibregl-ctrl-zoom-out');await page.waitForTimeout(460)}
  await shot('world')
  await click('[data-accept]')
+ // Refuse the first write of the draft, then let the player retry it.
+ const original=await page.evaluate(()=>{
+  const set=Storage.prototype.setItem
+  Storage.prototype.setItem=function(key,value){
+   if(this===sessionStorage&&key==='mapzero.solo.1'&&JSON.parse(value).designs?.length){
+    Storage.prototype.setItem=set
+    throw new DOMException('Storage full','QuotaExceededError')
+   }
+   return set.call(this,key,value)
+  }
+  return sessionStorage.getItem('mapzero.solo.1')
+ })
  await click('[data-apply]')
+ assert.doesNotMatch(await page.locator('.design-save output').innerText(),/autre onglet/)
+ const [rescue]=await Promise.all([page.waitForEvent('download'),click('[data-export-style]')])
+ const recovered=readSave(unpackGame(readFileSync(await rescue.path())))
+ assert.equal(recovered.designs[0].name,'Granite & mer')
+ assert.equal(recovered.camps[0].style,JSON.parse(original).camps[0].style)
+ assert.equal(await page.evaluate(()=>sessionStorage.getItem('mapzero.solo.1')),original)
+ await click('[data-apply]')
+ assert.equal(await page.locator('[data-export-style]').count(),0)
  await page.waitForTimeout(300)
  assert.match(await page.locator('.design-save output').innerText(),/appliqué/)
  await page.setViewportSize({width:375,height:750})
@@ -97,6 +117,7 @@ try{
  assert.match(save.suggestedFilename(),/\.zip$/)
  const bytes=readFileSync(await save.path())
  const data=readSave(unpackGame(bytes))
+ assert.deepEqual(data.designs,recovered.designs)
  const d=data.designs[0]
  assert.equal(d.name,'Granite & mer')
  assert.equal(d.variants.length,1)
@@ -116,6 +137,15 @@ try{
  await click('[data-design]')
  assert.equal(await page.inputValue('[data-name]'),d.name)
  assert.equal(await page.inputValue('[data-part=kind]'),'brick')
+ // A freshly imported game has no pending export. Only a dirty draft should warn.
+ const wouldWarn=()=>page.evaluate(()=>!window.dispatchEvent(new Event('beforeunload',{cancelable:true})))
+ assert.equal(await wouldWarn(),false)
+ await page.fill('[data-name]','Unfinished style')
+ assert.equal(await wouldWarn(),true)
+ await click('[data-back]')
+ assert.equal(await wouldWarn(),false)
+ await click('[data-design]')
+ assert.equal(await page.inputValue('[data-name]'),d.name)
  await click('[data-map]')
  await page.waitForSelector('.map-pane canvas')
  await page.waitForTimeout(250)
@@ -173,6 +203,26 @@ try{
  await click('[data-back]')
  await click('#tab-settings')
  assert.notEqual(await page.inputValue('#architecture'),d.id)
+ // Simulate a newer save before the storage event reaches the workshop.
+ await click('#tab-workshop')
+ await click('[data-design]')
+ await page.fill('[data-name]','Granit')
+ const newer=await page.evaluate(()=>{
+  const key='mapzero.solo.1',game=JSON.parse(sessionStorage.getItem(key))
+  game.day++
+  sessionStorage.setItem(key,JSON.stringify(game))
+  return sessionStorage.getItem(key)
+ })
+ await click('[data-apply]')
+ assert.match(await page.locator('.design-save output').innerText(),/autre onglet/)
+ await page.fill('[data-name]','Granit bleu')
+ assert.equal(await page.locator('[data-export-style]').count(),0)
+ await click('[data-save]')
+ const [backup]=await Promise.all([page.waitForEvent('download'),click('[data-export-style]')])
+ const copy=readSave(unpackGame(readFileSync(await backup.path())))
+ assert.equal(copy.designs[0].name,'Granit bleu')
+ assert.equal(copy.day+1,JSON.parse(newer).day)
+ assert.equal(await page.evaluate(()=>sessionStorage.getItem('mapzero.solo.1')),newer)
  assert.deepEqual(errors,[])
  console.log('Style editing, two geographic areas, mobile layout and ZIP round trip passed.')
 }catch(e){await shot('error');throw e}

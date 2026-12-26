@@ -332,7 +332,20 @@ export function styleEditor(root,camp,view,palette,plan,reset,ctx,floorState){
    const record=structuredClone(draft)
    record.name=record.name.trim()
    const apply=action.apply!=null
-   if(!ctx.saveDesign(record,apply)){$('output').textContent=t('Style could not be saved.');return}
+   const result=ctx.saveDesign(record,apply)
+   if(!result.saved){
+    const status=$('output')
+    status.textContent=t(result.conflict?'Another tab changed the game. This style is unsaved.':'Style could not be saved.')
+    if(result.exportCopy){
+     const backup=document.createElement('button')
+     backup.type='button'
+     backup.dataset.exportStyle=''
+     backup.textContent=t('Export game with this style')
+     backup.onclick=result.exportCopy
+     status.append(' ',backup)
+    }
+    return
+   }
    saved=[record,...saved.filter(d=>d.id!==record.id)]
    oldStyle=record.id
    delete root.dataset.edited
