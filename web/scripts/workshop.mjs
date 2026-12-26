@@ -84,7 +84,27 @@ try{
  for(let n=0;n<2;n++){await click('.maplibregl-ctrl-zoom-out');await page.waitForTimeout(460)}
  await shot('world')
  await click('[data-accept]')
+ // Refuse the first write of the draft, then let the player retry it.
+ const original=await page.evaluate(()=>{
+  const set=Storage.prototype.setItem
+  Storage.prototype.setItem=function(key,value){
+   if(this===sessionStorage&&key==='mapzero.solo.1'&&JSON.parse(value).designs?.length){
+    Storage.prototype.setItem=set
+    throw new DOMException('Storage full','QuotaExceededError')
+   }
+   return set.call(this,key,value)
+  }
+  return sessionStorage.getItem('mapzero.solo.1')
+ })
  await click('[data-apply]')
+ assert.doesNotMatch(await page.locator('.design-save output').innerText(),/autre onglet/)
+ const [rescue]=await Promise.all([page.waitForEvent('download'),click('[data-export-style]')])
+ const recovered=readSave(unpackGame(readFileSync(await rescue.path())))
+ assert.equal(recovered.designs[0].name,'Granite & mer')
+ assert.equal(recovered.camps[0].style,JSON.parse(original).camps[0].style)
+ assert.equal(await page.evaluate(()=>sessionStorage.getItem('mapzero.solo.1')),original)
+ await click('[data-apply]')
+ assert.equal(await page.locator('[data-export-style]').count(),0)
  await page.waitForTimeout(300)
  assert.match(await page.locator('.design-save output').innerText(),/appliqué/)
  await page.setViewportSize({width:375,height:750})
@@ -97,6 +117,7 @@ try{
  assert.match(save.suggestedFilename(),/\.zip$/)
  const bytes=readFileSync(await save.path())
  const data=readSave(unpackGame(bytes))
+ assert.deepEqual(data.designs,recovered.designs)
  const d=data.designs[0]
  assert.equal(d.name,'Granite & mer')
  assert.equal(d.variants.length,1)

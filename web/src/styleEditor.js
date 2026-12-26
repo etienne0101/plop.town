@@ -335,15 +335,14 @@ export function styleEditor(root,camp,view,palette,plan,reset,ctx,floorState){
    const result=ctx.saveDesign(record,apply)
    if(!result.saved){
     const status=$('output')
-    status.textContent=t('Style could not be saved.')
+    status.textContent=t(result.conflict?'Another tab changed the game. This style is unsaved.':'Style could not be saved.')
     if(result.exportCopy){
-     status.textContent=t('Another tab changed the game. This style is unsaved.')+' '
      const backup=document.createElement('button')
      backup.type='button'
      backup.dataset.exportStyle=''
      backup.textContent=t('Export game with this style')
      backup.onclick=result.exportCopy
-     status.append(backup)
+     status.append(' ',backup)
     }
     return
    }

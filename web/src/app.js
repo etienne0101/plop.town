@@ -1372,7 +1372,7 @@ function manage(section='general'){
     g.designs=previous
     if(apply&&current){current.style=old;historyLog.end()}
     // Keep the draft out of the live library, even when the player exports it.
-    return {saved:false,exportCopy:slot.stale?()=>downloadCopy(list):null}
+    return {saved:false,conflict:slot.stale,exportCopy:()=>downloadCopy(list)}
    }
    if(apply&&current)historyLog.end()
    installDesigns(list)
