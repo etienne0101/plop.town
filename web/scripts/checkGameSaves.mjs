@@ -1,10 +1,14 @@
 // Disposable Postgres only. Never connects to a hosted database.
 // Pass PGLITE_MODULE to use a separate installation of @electric-sql/pglite.
 const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite')
-import {readFileSync} from 'node:fs'
+import {readdirSync,readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {townFixture} from './townFixture.mjs'
 const migration=name=>readFileSync(new URL('../supabase/migrations/'+name+'.sql',import.meta.url),'utf8')
+// Keep a single migration matching the applied version. A stale copy would be pending.
+const saves='20261227165703_private_game_saves'
+const files=readdirSync(new URL('../supabase/migrations/',import.meta.url))
+assert.deepEqual(files.filter(f=>f.endsWith('_private_game_saves.sql')),[saves+'.sql'])
 // Use the actual owner and visit functions, with isolated auth fixtures.
 const old=migration('20261220035654_private_cloud')
 const pg=new PGlite()
@@ -22,7 +26,7 @@ grant usage on schema auth to anon,authenticated;
 ${old.slice(0,old.indexOf('create table public.plop_sounds'))}
 ${old.slice(old.indexOf('create table plop_private.visits'),old.indexOf('grant execute on function public.plop_refresh(uuid,text) to authenticated;'))}
 grant execute on function public.plop_refresh(uuid,text) to authenticated;
-${migration('20261227151000_private_game_saves')}
+${migration(saves)}
 insert into plop_private.owner(email) values ('test@example.invalid');
 insert into auth.users values ('${owner}','test@example.invalid',now(),null,null), ('${other}','other@example.invalid',now(),null,null);
 insert into auth.sessions values ('${session}','${owner}');
@@ -49,7 +53,7 @@ const {game,c,cells}=townFixture(18,24)
 c.name='Harbour'
 await pg.exec('begin')
 const before=await size()
-let parent=null,bytes=0
+let parent=null,bytes=0,lastPayload
 for(let day=1;day<=10;day++){
  game.day=day
  const text=JSON.stringify(game,(_,v)=>ArrayBuffer.isView(v)?Array.from(v,x=>Math.round(x*10)/10):v)
@@ -57,8 +61,18 @@ for(let day=1;day<=10;day++){
  await write(owner,revision,parent,text)
  bytes+=Buffer.byteLength(text)
  parent=revision
+ lastPayload=text
 }
 assert.equal((await rows())[0].used_bytes,bytes)
+assert.deepEqual(await activeVisits(),[])
+// Switch to another owner session in this disposable transaction.
+// The full save should be readable without creating any public visit.
+const secondSession=uuid()
+await pg.exec(`reset role;insert into auth.sessions values ('${secondSession}','${owner}');
+ set test.sid='${secondSession}';set role authenticated`)
+const history=await rows()
+assert.equal(history[0].revision,parent)
+assert.equal(await read(parent),lastPayload)
 assert.deepEqual(await activeVisits(),[])
 console.log({cells,versions:10,bytes,allocated:await size()-before})
 await pg.exec('rollback')
@@ -130,5 +144,5 @@ assert.equal((await read(head)).length,16777216)
 await pg.exec('reset role;delete from auth.sessions;set role authenticated')
 assert.equal((await rows()).length,0)
 await assert.rejects(write(owner,uuid(),id2,'revoked'),{code:'42501'})
-console.log('OK: byte and version budgets, private versions, stale head, size, RLS, owner, other, anonymous, visit, revoke, expired session')
+console.log('OK: two owner sessions, byte and version budgets, private versions, stale head, size, RLS, owner, other, anonymous, visit, revoke, expired session')
 await pg.close()
