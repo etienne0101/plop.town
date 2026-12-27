@@ -14,7 +14,7 @@ import {published,loadStyles,keepStyle,regionalChoices} from './regionStyles.js'
 import {applies,designById,designFor,installDesigns,validDesigns} from './designs.js'
 import {chooseLanguage,cityName,label} from './labels.js'
 import {baseStyle,setStyle,stylable} from './localStyles.js'
-import {defaultChoices,chosenStyles,customChoices,initialConstructionStyle,setChoices} from './architectureChoices.js'
+import {defaultChoices,chosenStyles,initialConstructionStyle,setChoices,exposedStyles} from './architectureChoices.js'
 import {parseLocalSave} from './saves.js'
 import {checkImport} from './saveImport.js'
 import {keySlot,configuredStyle} from './atlasKey.js'
@@ -116,8 +116,9 @@ function withoutAtlas(status=0){
  request++;proposal=null;busy=false
  render()
 }
+const publishedHere=c=>published.filter(r=>r.state!=='pending'&&applies(r.design,c.center)).map(r=>r.design.id)
 function architectureOptions(c,selected){
- const localIds=new Set(recommendedFor(c)),choices=localChoices(c)
+ const localIds=new Set([...recommendedFor(c),...publishedHere(c)]),choices=localChoices(c)
  const option=({id,name})=>{
   const source=published.find(r=>r.design.id===id&&applies(r.design,c.center))
   const suffix=source?' · '+(source.state==='default'?label('Regional default'):'Cloud'):''
@@ -142,7 +143,7 @@ const localChoices=(c,ids=local(c))=>regionalChoices(published,c.center,g.design
 // unlocked, the rest of the world.
 function styleChoices(c,world=allStyles()){
  const ids=chosenStyles(c),base=baseStyle(c),list=localChoices(c,ids)
- const near=list.filter(d=>!styles[d.id]||ids.includes(d.id)||!customChoices(c)&&d.id===base)
+ const near=exposedStyles(c,list,publishedHere(c))
  if(!near.some(d=>d.id===base)&&!styles[base]&&designById(base))near.unshift(designById(base))
  const seen=new Set(near.map(d=>d.id))
  return {near,far:world?Object.entries(styles).filter(([id])=>!seen.has(id)).map(([id,s])=>({...s,id})):[]}

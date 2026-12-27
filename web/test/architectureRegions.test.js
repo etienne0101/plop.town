@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {locate,ring,styles,options,era,recommended,recommendedFor,regionalCountry} from '../src/styles.js'
-import {chosenStyles,defaultChoices,initialConstructionStyle,setChoices} from '../src/architectureChoices.js'
+import {chosenStyles,defaultChoices,initialConstructionStyle,setChoices,exposedStyles} from '../src/architectureChoices.js'
 import {lookFor,styleOf} from '../src/localStyles.js'
 import {parseLocalSave,readSave} from '../src/saves.js'
 import {townFixture} from '../scripts/townFixture.mjs'
@@ -127,4 +127,21 @@ test('Architecture settings survive a validated file import without changing an 
  assert.equal(restored.era,2)
  assert.equal(restored.style,'loire')
  assert.deepEqual(restored.cells,before)
+})
+
+test('Published built-in and personal designs survive default recommendations, unless the player explicitly removes a built-in',()=>{
+ const old={code:'GB-HCK',center:[-.05,51.54],era:2,style:'england',cells:{1:{id:'home',h:1}}}
+ const candidates=[...defaultChoices(old),'montreal','alpine','custom-published','custom-personal'].map(id=>({id}))
+ const list=()=>exposedStyles(old,candidates,['montreal','custom-published']).map(d=>d.id)
+ assert.ok(defaultChoices(old).length>=5)
+ assert.ok(list().includes('england'),'saved active base remains')
+ assert.ok(list().includes('montreal'),'published regional offer remains')
+ assert.ok(!list().includes('alpine'),'unrelated built-in is not shown by default')
+ assert.ok(list().includes('custom-published')&&list().includes('custom-personal'))
+ assert.equal(setChoices(old,['englandStock']),true)
+ assert.deepEqual(list(),['englandStock','custom-published','custom-personal'])
+ assert.equal(styleOf(old,old.cells[1]),'england','existing home still follows saved base')
+ assert.equal(initialConstructionStyle(old),'englandStock')
+ assert.equal(setChoices(old,defaultChoices(old)),true)
+ assert.ok(list().includes('montreal'),'reset restores published offer')
 })

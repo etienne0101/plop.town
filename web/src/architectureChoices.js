@@ -27,3 +27,11 @@ export function setChoices(camp,ids){
  else camp.architectureChoices=next
  return true
 }
+
+// Keep published regional defaults and custom designs beyond the built-in
+// recommendation cap. An explicit reduced list overrides built-in offers,
+// but never hides custom designs or rewrites the town's existing base.
+export function exposedStyles(camp,candidates,publishedIds=[]){
+ const selected=new Set(chosenStyles(camp)),explicit=customChoices(camp),base=baseStyle(camp),published=new Set(publishedIds)
+ return candidates.filter(d=>!valid(d.id)||selected.has(d.id)||!explicit&&(d.id===base||published.has(d.id)))
+}
