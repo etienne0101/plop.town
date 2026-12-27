@@ -14,6 +14,28 @@ export function revive(k,v){
  return k==='h'?Float32Array.from(v):v
 }
 
+// The local slot needs the same bottom-up conversions as revive, but a
+// JSON.parse reviver also calls into JS for every terrain sample. Walk only
+// containers after parsing. File and cloud imports keep their full validation.
+export function parseLocalSave(text){
+ function restore(key,value){
+  if(Array.isArray(value)){
+   for(let i=0;i<value.length;i++){
+    const item=value[i]
+    if(item&&typeof item==='object')value[i]=restore('',item)
+   }
+  }else{
+   for(const k of Object.keys(value)){
+    const item=value[k]
+    if(item&&typeof item==='object')value[k]=restore(k,item)
+   }
+  }
+  return revive(key,value)
+ }
+ const game=JSON.parse(text)
+ return game&&typeof game==='object'?restore('',game):game
+}
+
 const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
 const vector=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(Number.isFinite)
 function requireValid(ok){
