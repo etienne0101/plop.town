@@ -32,6 +32,16 @@ function general(host,ctx){
   if(button.dataset.lang!==language&&!ctx.languageChanged(button.dataset.lang))alert(ctx.saveError())
  }
  host.querySelector('#export').onclick=ctx.download
+ if(import.meta.env.VITE_SUPABASE_URL)import('./cloud.js').then(async({db,result})=>{
+  if(!(await result(db.auth.getSession())).session||!await result(db.rpc('plop_admin'))||!host.isConnected)return
+  const tools=host.querySelector('.save-tools'),backup=document.createElement('details')
+  backup.innerHTML='<summary>'+(language==='fr'?'Copies de secours':'Backup files')+'</summary>'
+  const button=document.createElement('button')
+  button.className='gold'
+  button.textContent=language==='fr'?'Sauvegardes cloud':'Cloud saves'
+  button.onclick=()=>{sessionStorage.setItem('plop.panel','0');document.querySelector('#tab-cloud').click()}
+  tools.before(button,backup);backup.append(tools)
+ }).catch(()=>{})
  if(ctx.forget){
   const button=document.createElement('button')
   button.textContent=t('Forget MapTiler key')
@@ -203,7 +213,7 @@ export function management(root,g,current,initial,ctx){
   if(id==='cloud'){
    try{
     const {cloudPanel}=await import('./cloudPanel.js')
-    if(host.isConnected)dispose=cloudPanel(host,g,current,ctx.saveNow)
+    if(host.isConnected)dispose=cloudPanel(host,g,current,ctx)
    }catch{host.textContent=t('Cloud unavailable')}
   }
   if(id==='general')general(host,ctx)

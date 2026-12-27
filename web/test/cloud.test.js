@@ -108,3 +108,21 @@ test('Erasing a painted area is local and a newer brush stroke can repair it',()
  assert.equal(contains(strokes,[3,46]),true)
  assert.equal(contains([...strokes,brush],[2,46]),true)
 })
+
+import {townFixture} from '../scripts/townFixture.mjs'
+import {newDesign} from '../src/designs.js'
+test('A public visit keeps drawn plots but excludes the private regional map',()=>{
+ const {game,c,grid}=townFixture(2,1)
+ c.name='Bay'
+ const design=newDesign('Stone')
+ design.areas.features.push({private:'other location'})
+ design.owner='private account'
+ design.variants=[{parts:design.parts,source:'another town'}]
+ game.designs=[design];c.style=design.id
+ const i=grid.base
+ c.free={v:1,lots:{[i]:[0,0,1,0,1,1,0,1]}}
+ c.cells[i]={id:'home',h:1}
+ const json=snapshot(game,c)
+ for(const key of ['other location','private account','another town'])assert.ok(!json.includes(key))
+ assert.deepEqual(readSave(json).camps[0].free,c.free)
+})

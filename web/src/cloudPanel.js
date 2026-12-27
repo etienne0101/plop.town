@@ -1,11 +1,12 @@
 import {icon} from './hud.js'
 import {db,result} from './cloud.js'
+import {checkpoints} from './cloudCheckpoints.js'
 import {share} from './visits.js'
 import {language,cityName} from './labels.js'
 import './cloud.css'
 
 export const tr=(fr,en)=>language==='fr'?fr:en
-export function cloudPanel(host,g,current,save){
+export function cloudPanel(host,g,current,ctx){
  host.translate=false
  let cleanup,epoch=0
  const $=q=>host.querySelector(q)
@@ -71,7 +72,7 @@ export function cloudPanel(host,g,current,save){
         return
        }
        await result(db.auth.setSession(login))
-       save()
+       ctx.saveNow()
        if(n===epoch)await render()
       }catch{message.textContent=tr('Code invalide ou expiré. Réessayez.','Invalid or expired code. Try again.')}
       finally{submit.disabled=false}
@@ -99,7 +100,7 @@ export function cloudPanel(host,g,current,save){
   const account=$('.cloud-row')
   nav.append(account)
   let view=0
-  for(const [i,title] of [tr('Partager une ville','Share a town'),tr('Atelier sonore','Sound studio'),tr('Utilisateurs','Users'),tr('Liste d’attente','Waitlist'),tr('Styles régionaux','Regional styles')].entries()){
+  for(const [i,title] of [tr('Sauvegardes et partage','Saves and sharing'),tr('Atelier sonore','Sound studio'),tr('Utilisateurs','Users'),tr('Liste d’attente','Waitlist'),tr('Styles régionaux','Regional styles')].entries()){
    const b=document.createElement('button')
    b.innerHTML=icon(['network','audio','people','post','buildings'][i])+title;account.before(b)
    b.onclick=async()=>{
@@ -111,7 +112,13 @@ export function cloudPanel(host,g,current,save){
     const area=document.createElement('div'),id=++view
     $('section').replaceChildren(area);$('output').textContent=''
     try{
-     if(!i)await sharing(area,g,current,save)
+     if(!i){
+      const saves=document.createElement('div'),visits=document.createElement('div')
+      area.append(saves,visits)
+      checkpoints(saves,session.user.id,ctx,tr)
+      await sharing(visits,g,current,ctx.saveNow)
+      if(area.isConnected)await otherVisits(area,g)
+     }
      if(i===1){
       const {studio}=await import('./soundStudio.js')
       if(n===epoch&&view===id)cleanup=studio(area,g,current||g.camps[0],session.user.id)
@@ -151,13 +158,40 @@ async function sharing(area,g,current,save){
    if(link){
     const input=document.createElement('input');input.readOnly=true;input.value=link;row.append(input)
     button(tr('Copier le lien','Copy link'),async()=>{input.select();try{await navigator.clipboard.writeText(link);status.textContent=tr('Lien copié','Copied')}catch{}})
+    if(!c.broadcast){
+     status.textContent=tr('Le lien est actif, mais les mises à jour sont suspendues.','The link is active, but updates are paused.')
+     button(tr('Reprendre le partage','Resume sharing'),()=>update('start'))
+    }
     button(tr('Arrêter le partage','Stop sharing'),()=>update('stop'))
-   }else button(tr('Créer un lien de visite','Create visit link'),()=>update('start'))
+   }else button(tr('Créer un lien public en lecture seule','Create public read-only link'),()=>update('start'))
   }catch{status.textContent=tr('Partage indisponible','Sharing unavailable')}
   finally{select.disabled=false}
  }
  select.onchange=()=>update()
  await update()
+}
+
+// A device can hold a game from before a link was created. Keep those
+// links revocable without restoring or publishing any more towns.
+async function otherVisits(area,g){
+ const active=await result(db.rpc('plop_active_visits'))
+ for(const {city,link} of active){
+  if(g.camps.some(c=>c.cloudId===city))continue
+  const row=document.createElement('div')
+  row.className='cloud-row'
+  const input=document.createElement('input'),button=document.createElement('button')
+  input.readOnly=true;input.value=location.origin+'/#visit='+link
+  button.textContent=tr('Révoquer ce lien','Revoke link')
+  row.append(tr('Autre ville partagée','Other shared town'),input,button)
+  area.append(row)
+  button.onclick=async()=>{
+   button.disabled=true
+   try{
+    await result(db.rpc('plop_share',{town:city,stop:true}))
+    row.remove()
+   }catch{button.disabled=false;button.textContent=tr('Réessayer','Retry')}
+  }
+ }
 }
 
 async function users(area,page=1){
