@@ -1,65 +1,76 @@
 import * as T from 'three'
 import {HALF} from './diorama.js'
 
-// Outside the square model only the frame of the terrain carries on: a grid
-// over the surveyed heights, flattened so that it never hides the town. It
-// is black on white by day, white on black at night, softer with distance.
+// The centre remains the exact playable model. The eight adjacent squares
+// are one visual-only ring, with a single shared edge between each pair.
+export const CONTEXT_HALF=3*HALF, CONTEXT_STEPS=24
+// At the overview limit, even a portrait viewport can fit the whole ring.
+export const contextMinZoom=(width,height)=>Math.min(.036,8*Math.min(1,width/height)/(2*CONTEXT_HALF+12))
 export const wirelandGLSL=`
  uniform bool framed;
  bool beyond(vec2 p){return max(abs(p.x),abs(p.y))>${HALF.toFixed(2)};}
 `
-// Heights come in town units. The ground is level beside the plinth.
-export function wireGeometry(height,floor){
- const axis=[0]
- for(let r=8;r<=560;r+=r<64?8:r<160?2:r<260?4:10)axis.push(r)
- axis.unshift(...axis.slice(1).reverse().map(x=>-x))
- const w=axis.length,pos=new Float32Array(w*w*3),index=[]
- let low=Infinity
- for(const z of axis)for(const x of axis)if(Math.max(Math.abs(x),Math.abs(z))<430)low=Math.min(low,height(x,z))
- for(let j=0,k=0;j<w;j++)for(let i=0;i<w;i++,k++){
-  const x=axis[i],z=axis[j],r=Math.max(Math.abs(x),Math.abs(z))
-  const rise=T.MathUtils.smoothstep(r,HALF+6,HALF+95)
-  pos[3*k]=x;pos[3*k+1]=floor+(r<HALF?-.6:0)+rise*.34*(height(x,z)-low);pos[3*k+2]=z
-  if(i&&j&&r>=64&&Math.max(Math.abs(axis[i-1]),Math.abs(axis[j-1]),r)>HALF)index.push(k-w-1,k-1,k,k-w-1,k,k-w)
+// The original 145-cell survey and the existing wide survey (6× the
+// spacing) meet at the model edge. Blend only outside the playable square;
+// do not flatten the surveyed relief or shift its vertical datum.
+export function contextHeight(local,wide){
+ return (x,z)=>{
+  const r=Math.max(Math.abs(x),Math.abs(z))
+  const edge=local(T.MathUtils.clamp(x,-HALF,HALF),T.MathUtils.clamp(z,-HALF,HALF))
+  return T.MathUtils.lerp(edge,wide(x,z),T.MathUtils.smoothstep(r,HALF,HALF+18))
+ }
+}
+export function wireGeometry(height){
+ const total=3*CONTEXT_STEPS,w=total+1
+ const axis=Array.from({length:w},(_,i)=>i===CONTEXT_STEPS?-HALF:i===2*CONTEXT_STEPS?HALF:(i/CONTEXT_STEPS-1.5)*2*HALF)
+ const pos=[],indices=[],used=new Map()
+ function vertex(i,j){
+  const k=j*w+i
+  if(!used.has(k)){
+   const x=axis[i],z=axis[j]
+   used.set(k,pos.length/3)
+   pos.push(x,height(x,z),z)
+  }
+  return used.get(k)
+ }
+ for(let j=0;j<total;j++)for(let i=0;i<total;i++){
+  // No centre triangles, even at oblique camera angles.
+  if(i>=CONTEXT_STEPS&&i<2*CONTEXT_STEPS&&j>=CONTEXT_STEPS&&j<2*CONTEXT_STEPS)continue
+  const a=vertex(i,j),b=vertex(i,j+1),c=vertex(i+1,j+1),d=vertex(i+1,j)
+  indices.push(a,b,c,a,c,d)
  }
  const geo=new T.BufferGeometry()
- geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setIndex(index);geo.computeVertexNormals()
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(indices);geo.computeVertexNormals()
  return geo
 }
 export function wireMaterial(paint,shore){
- return new T.ShaderMaterial({uniforms:{shore:{value:shore},wideShore:paint.wideShore,night:paint.night,thrown:paint.cast},
+ // Draw over the existing sky as a translucent survey. Writing depth
+ // keeps the town compositor's clouds and sky behind the relief.
+ return new T.ShaderMaterial({transparent:true,depthWrite:true,uniforms:{shore:{value:shore},wideShore:paint.wideShore,night:paint.night},
  vertexShader:`varying vec3 spot,up;
   void main(){spot=position;up=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`varying vec3 spot,up;
   uniform float night;
-  uniform vec3 thrown;
   uniform sampler2D shore,wideShore;
-  float box(vec2 p,float r){vec2 q=abs(p)-r;return length(max(q,0.))+min(max(q.x,q.y),0.);}
-  float inkLine(vec2 q,float w,float soft){
-   vec2 u=max(fwidth(q),1.e-5),g=abs(fract(q-.5)-.5)/u;
-   float s=.5+2.4*soft;
-   return (1.-.42*soft)*(1.-smoothstep(max(0.,w-s),w+s,min(g.x,g.y)))*(1.-smoothstep(.22,.55,max(u.x,u.y)));
-  }
   void main(){
    vec2 p=spot.xz;
-   float d=box(p,${(HALF+1.1).toFixed(2)});
-   vec3 n=normalize(up);
    float radius=max(abs(p.x),abs(p.y));
-   float water=smoothstep(.45,.55,mix(texture2D(shore,p/145.+.5).r,texture2D(wideShore,p/870.+.5).r,smoothstep(72.,98.,radius)));
-   // Crisp beside the model, a little out of focus towards the far ends.
-   float soft=smoothstep(16.,95.,d);
-   float ink=max(.3*inkLine(p,.55,soft),max(.55*inkLine(p/5.,.7,soft),.8*inkLine(p/25.,.95,soft)));
-   float shade=clamp(.95-.7*(1.-n.y)+.5*dot(n.xz,vec2(-.62,.5)),.34,1.);
-   float w=max(fwidth(p.y*2.5),1.e-5);
-   float wave=(1.-smoothstep(.0,1.,abs(fract(p.y*2.5)-.5)/w))*(1.-smoothstep(.22,.55,w));
-   ink=mix(ink,.34*wave,water*smoothstep(4.,18.,d));shade=mix(shade,.86,water);
-   // The plinth rests on the sheet, and the whole model throws a shadow.
-   shade*=1.-.5*exp(-max(0.,d)/1.6)-.16*exp(-max(0.,d)/9.);
-   float dark=1.-smoothstep(-6.,9.,box(p-thrown.xy*.5,${HALF.toFixed(1)}));
-   shade*=1.-.3*thrown.z*dark;
-   ink*=1.-smoothstep(260.,520.,d);
-   shade=mix(shade,.86,smoothstep(260.,520.,d));
-   gl_FragColor=vec4(mix(mix(vec3(shade),vec3(.045),ink),mix(vec3(.012,.013,.017)+.03*shade,vec3(.6),ink),night),1.);
+   vec3 n=normalize(up);
+   // Use the same two coastline surveys as the central terrain. Fade
+   // from the exact local shoreline to the lower-resolution atlas.
+   float water=smoothstep(.45,.55,mix(texture2D(shore,p/145.+.5).r,texture2D(wideShore,p/870.+.5).r,smoothstep(${HALF.toFixed(2)},${(HALF+18).toFixed(2)},radius)));
+   float shade=clamp(.86+.3*dot(n,normalize(vec3(-.5,.8,.4))),.46,1.12);
+   // A fine guide on the eight square boundaries, not a build grid.
+   vec2 grid=p/${(2*HALF).toFixed(2)}+.5;
+   vec2 delta=abs(fract(grid+.5)-.5)/max(fwidth(grid),vec2(1.e-5));
+   float line=1.-smoothstep(.1,1.25,min(delta.x,delta.y));
+   vec3 land=mix(vec3(.57,.65,.46),vec3(.43,.62,.69),water)*shade;
+   vec3 dark=mix(vec3(.14,.18,.13),vec3(.09,.18,.24),water)*shade;
+   vec3 color=mix(land,dark,night);
+   color=mix(color,mix(vec3(.39,.44,.35),vec3(.52,.61,.65),night),line*.34);
+   float alpha=.52*(1.-smoothstep(${(CONTEXT_HALF-16).toFixed(2)},${CONTEXT_HALF.toFixed(2)},radius));
+   if(alpha<.012)discard;
+   gl_FragColor=vec4(color,alpha);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
   }`})
