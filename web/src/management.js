@@ -32,6 +32,12 @@ function general(host,ctx){
   if(button.dataset.lang!==language&&!ctx.languageChanged(button.dataset.lang))alert(ctx.saveError())
  }
  host.querySelector('#export').onclick=ctx.download
+ if(ctx.recoverLocalCopy){
+  const button=document.createElement('button')
+  button.type='button';button.textContent=language==='fr'?'Ouvrir la copie locale conservée':'Open the preserved local copy'
+  button.onclick=ctx.recoverLocalCopy
+  host.querySelector('.save-tools').append(button)
+ }
  if(import.meta.env.VITE_SUPABASE_URL)import('./cloud.js').then(async({db,result})=>{
   if(!(await result(db.auth.getSession())).session||!await result(db.rpc('plop_admin'))||!host.isConnected)return
   const tools=host.querySelector('.save-tools'),backup=document.createElement('details')

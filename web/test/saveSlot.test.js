@@ -117,3 +117,110 @@ test('Reading camera preferences is optional even when saving a new day',()=>{
  storage.getItem=read
  assert.equal(tab.writeView('unknown camera'),false)
 })
+
+const compactKey='mapzero.solo.compact.1'
+const sized=(chars,name)=>JSON.stringify({camps:[{name,terrain:'1234567890'.repeat(Math.ceil(chars/10)).slice(0,chars-100)}]})
+function quotaStore(initial,extra=0){
+ const data=new Map([[key,initial],['other','x'.repeat(extra)]])
+ let limit=5*1024*1024
+ return {
+  data,setLimit(n){limit=n},
+  getItem:k=>data.get(k)??null,
+  setItem(k,v){
+   const total=2*(k.length+String(v).length+[...data].filter(([other])=>other!==k).reduce((sum,[other,value])=>sum+other.length+value.length,0))
+   if(total>limit)throw new DOMException('Full','QuotaExceededError')
+   data.set(k,v)
+  }
+ }
+}
+
+test('A larger mobile restore uses a compact sidecar and retains the complete legacy game',()=>{
+ const old=sized(1350000,'Older town'),next=sized(3300000,'New œ town')
+ const storage=quotaStore(old),writer=saveSlot(storage),previous=saveSlot(storage)
+ assert.equal(writer.write(next),true)
+ assert.equal(storage.getItem(key),old)
+ assert.equal(writer.text,next)
+ assert.equal(saveSlot(storage).text,next)
+ assert.ok(storage.getItem(compactKey))
+ assert.equal(previous.write('stale'),false)
+ assert.equal(previous.onStorage({storageArea:storage,key:compactKey}),true)
+ const reopened=saveSlot(storage),later=sized(3300000,'Edited new œ town')
+ assert.equal(reopened.write(later),true)
+ assert.equal(storage.getItem(key),old)
+ assert.equal(saveSlot(storage).text,later)
+ assert.equal(writer.write('stale'),false)
+ assert.equal(reopened.write(old),true)
+ assert.equal(saveSlot(storage).text,old)
+ assert.equal(storage.getItem(key),old)
+})
+
+test('Exhaustion never deletes the old raw or the last compact copy',()=>{
+ const old=sized(1350000,'Old'),next=sized(3300000,'Next')
+ const storage=quotaStore(old),tab=saveSlot(storage)
+ storage.setLimit(2*(old.length+key.length+10))
+ assert.throws(()=>tab.write(next),{name:'QuotaExceededError'})
+ assert.equal(storage.getItem(key),old)
+ assert.equal(storage.getItem(compactKey),null)
+ assert.equal(tab.text,old)
+ storage.setLimit(5*1024*1024)
+ assert.equal(tab.write(next),true)
+ const prior=storage.getItem(compactKey)
+ storage.setLimit(1)
+ assert.throws(()=>tab.write(sized(3300000,'Later')),{name:'QuotaExceededError'})
+ assert.equal(tab.text,next)
+ assert.equal(storage.getItem(key),old)
+ assert.equal(storage.getItem(compactKey),prior)
+ assert.equal(saveSlot(storage).text,next)
+})
+
+test('An older app can read the unchanged plain JSON, and a divergent legacy write preserves both copies',()=>{
+ const old=sized(1350000,'Before'),next=sized(3300000,'Cloud'),newLegacy=sized(1350000,'Rollback edit')
+ const storage=quotaStore(old),tab=saveSlot(storage)
+ assert.equal(tab.write(next),true)
+ assert.equal(JSON.parse(storage.getItem(key)).camps[0].name,'Before')
+ const compact=storage.getItem(compactKey)
+ storage.setItem(key,newLegacy)
+ const reopened=saveSlot(storage)
+ assert.equal(reopened.text,newLegacy)
+ assert.equal(reopened.stale,true)
+ assert.equal(reopened.write('newer'),false)
+ assert.equal(storage.getItem(key),newLegacy)
+ assert.equal(storage.getItem(compactKey),compact)
+ assert.equal(reopened.recovery.conflict,true)
+ assert.equal(reopened.resolveCompact(false),true)
+ assert.equal(saveSlot(storage).text,newLegacy)
+ assert.equal(saveSlot(storage).stale,false)
+ assert.equal(saveSlot(storage).recovery.conflict,false)
+ const rawTab=saveSlot(storage)
+ const edited=sized(1350000,'Post-rollback edit')
+ assert.equal(rawTab.write(edited),true)
+ assert.equal(saveSlot(storage).text,edited)
+ assert.equal(rawTab.resolveCompact(true),true)
+ assert.equal(saveSlot(storage).text,next)
+ assert.equal(storage.getItem(key),edited)
+})
+
+test('A damaged compact sidecar is not cleared or silently replaced',()=>{
+ const old=sized(1350000,'Before'),next=sized(3300000,'Cloud')
+ const storage=quotaStore(old)
+ assert.equal(saveSlot(storage).write(next),true)
+ const record=JSON.parse(storage.getItem(compactKey)),bytes=atob(record.text)
+ record.text=btoa(bytes.slice(0,-8)+String.fromCharCode(bytes.charCodeAt(bytes.length-8)^1)+bytes.slice(-7))
+ const broken=JSON.stringify(record)
+ storage.setItem(compactKey,broken)
+ const tab=saveSlot(storage)
+ assert.equal(tab.stale,true)
+ assert.equal(tab.text,old)
+ assert.equal(tab.write('replacement'),false)
+ assert.equal(storage.getItem(key),old)
+ assert.equal(storage.getItem(compactKey),broken)
+})
+
+test('Storage security failures are not treated as quota or retried elsewhere',()=>{
+ const old=sized(1350000,'Old'),next=sized(3300000,'Next')
+ const storage=quotaStore(old),tab=saveSlot(storage)
+ storage.setItem=()=>{throw new DOMException('Denied','SecurityError')}
+ assert.throws(()=>tab.write(next),{name:'SecurityError'})
+ assert.equal(storage.getItem(compactKey),null)
+ assert.equal(tab.text,old)
+})

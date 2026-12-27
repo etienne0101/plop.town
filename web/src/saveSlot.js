@@ -1,4 +1,5 @@
 import {viewKey} from './resume.js'
+import {compactKey,readCompact,compactBase,compactCopy} from './compactSave.js'
 
 // Track the exact bytes this tab opened or successfully wrote. A storage
 // event can arrive after pagehide, so also compare at the point of writing.
@@ -8,16 +9,55 @@ export function saveSlot(storage){
  function currentView(){
   try{return storage.getItem(viewKey)}catch{return undefined}
  }
- let text=storage.getItem(key),stale=false,view=currentView()
+ function currentCompact(){
+  try{return storage.getItem(compactKey)}catch{return null}
+ }
+ let legacy=storage.getItem(key),encoded=currentCompact(),copy=null,stale=false,view=currentView()
+ try{copy=readCompact(encoded)}catch{stale=true}
+ // An old version may have written the legacy slot in the meantime.
+ // Keep both copies, open the legacy one and stop saving until the
+ // player explicitly chooses which copy to continue with.
+ let divergent=!!(copy?.active&&copy.legacy!==legacy)
+ if(divergent)stale=true
+ let text=copy?.active&&!divergent?copy.text:legacy
  function changed(){
-  if(!stale&&storage.getItem(key)!==text)stale=true
+  if(!stale&&(storage.getItem(key)!==legacy||currentCompact()!==encoded))stale=true
   return stale
+ }
+ function writeCompact(next,quotaError){
+  const base=copy?copy.base:compactBase(legacy)
+  const packed=compactCopy(base,next)
+  // If the two copies together cost more than replacing the raw slot,
+  // this fallback cannot help a quota measured in characters.
+  if(quotaError&&packed.length+(legacy?.length??0)>=next.length)throw quotaError
+  if(changed())return false
+  // A quota or storage failure is atomic: the previous raw/compact copies
+  // remain intact. Never remove or overwrite the legacy slot to make room.
+  storage.setItem(compactKey,packed)
+  encoded=packed;copy={active:true,base,legacy,text:next}
+  return !changed()
  }
  return {
   get text(){return text},
   get stale(){return stale},
+  get damaged(){return encoded!==null&&!copy},
+  get recovery(){return copy&&(divergent||!copy.active)?{conflict:divergent}:null},
+  // Only an explicit player choice may select after an older version
+  // wrote the raw slot. Neither choice deletes either save.
+  resolveCompact(useCompact){
+   if(!copy||(!divergent&&copy.active)||storage.getItem(key)!==legacy||currentCompact()!==encoded)return false
+   const packed=useCompact?compactCopy(compactBase(legacy),copy.text):JSON.stringify({...JSON.parse(encoded),active:false})
+   if(storage.getItem(key)!==legacy||currentCompact()!==encoded)return false
+   const checked=readCompact(packed)
+   storage.setItem(compactKey,packed)
+   encoded=packed;copy=checked
+   if(storage.getItem(key)!==legacy||currentCompact()!==encoded){stale=true;return false}
+   divergent=stale=false
+   text=useCompact?copy.text:legacy
+   return true
+  },
   onStorage(event){
-   return event.storageArea===storage&&(event.key===key||event.key===null)&&changed()
+   return event.storageArea===storage&&(event.key===key||event.key===compactKey||event.key===null)&&changed()
   },
   // A camera change alone must not disable saving the game.
   writeView(next){
@@ -31,7 +71,18 @@ export function saveSlot(storage){
    // its own camera. An unchanged autosave must leave another view alone.
    const baseline=next===text?view:currentView()
    if(changed())return false
-   storage.setItem(key,next)
+   if(next===text)return true
+   if(copy?.active){
+    if(!writeCompact(next))return false
+   }else{
+    try{
+     storage.setItem(key,next)
+     legacy=next
+    }catch(error){
+     if(copy||error?.name!=='QuotaExceededError'&&error?.name!=='NS_ERROR_DOM_QUOTA_REACHED')throw error
+     if(!writeCompact(next,error))return false
+    }
+   }
    text=next
    view=baseline
    return true

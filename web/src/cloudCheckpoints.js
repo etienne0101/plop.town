@@ -49,8 +49,10 @@ export function checkpoints(host,user,ctx,tr){
    if(action==='load'){
     const text=await client.read(select.value)
     if(!text)throw Error('Version unavailable')
-    if(host.isConnected)await ctx.restoreCloud(text)
-    status.textContent=''
+    if(host.isConnected){
+     const opened=await ctx.restoreCloud(text)
+     status.textContent=opened?'':tr('Version non ouverte. Vos sauvegardes sont conservées.','Version not opened. Your saved copies are preserved.')
+    }
    }else if(action==='save'){
     const text=ctx.checkpoint()
     if(!text){status.textContent=ctx.saveError();return}
