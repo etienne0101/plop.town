@@ -1,0 +1,1148 @@
+{
+ "description": "Ranked game suggestions, not legal boundaries or a census of vernacular buildings. Existing style fiches are the evidence for the named forms. Every country group limits the suggested analogues; omitted countries explicitly use the neutral fallback. A local style may always be selected manually.",
+ "sources": [
+  "https://www.naturalearthdata.com/about/terms-of-use/",
+  "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/",
+  "https://whc.unesco.org/en/activities/1294"
+ ],
+ "groups": [
+  {
+   "countries": [
+    "FR"
+   ],
+   "defaults": [
+    "loire",
+    "normand",
+    "paris"
+   ],
+   "allowed": [
+    "loire",
+    "normand",
+    "paris",
+    "breton",
+    "alsace",
+    "basque",
+    "provence",
+    "alpine",
+    "brique",
+    "flamand",
+    "po",
+    "romanTile",
+    "fachwerk",
+    "ligure"
+   ],
+   "note": "French regional masonry, timber and roof traditions; use more specific references at their existing regional codes."
+  },
+  {
+   "countries": [
+    "BE",
+    "NL",
+    "LU"
+   ],
+   "defaults": [
+    "flamand",
+    "brique",
+    "local"
+   ],
+   "allowed": [
+    "flamand",
+    "brique",
+    "local",
+    "brussels",
+    "amsterdam",
+    "fachwerk",
+    "baltic",
+    "paris"
+   ],
+   "note": "Low Countries brick and gables; municipal references remain local."
+  },
+  {
+   "countries": [
+    "DE"
+   ],
+   "defaults": [
+    "fachwerk",
+    "bavaria",
+    "baltic"
+   ],
+   "allowed": [
+    "fachwerk",
+    "bavaria",
+    "baltic",
+    "brique",
+    "danube",
+    "alpine",
+    "flamand",
+    "gdansk",
+    "local"
+   ],
+   "note": "Central European timber frame, brick and farmhouse traditions."
+  },
+  {
+   "countries": [
+    "CH",
+    "LI",
+    "AT",
+    "AD"
+   ],
+   "defaults": [
+    "alpine",
+    "bavaria",
+    "local"
+   ],
+   "allowed": [
+    "alpine",
+    "bavaria",
+    "local",
+    "fachwerk",
+    "vienna",
+    "danube"
+   ],
+   "note": "Alpine and adjacent Central European forms, not Atlantic houses."
+  },
+  {
+   "countries": [
+    "IT",
+    "SM",
+    "VA",
+    "MC"
+   ],
+   "defaults": [
+    "tuscan",
+    "po",
+    "ligure"
+   ],
+   "allowed": [
+    "tuscan",
+    "po",
+    "ligure",
+    "alpine",
+    "apulia",
+    "provence",
+    "rome",
+    "venice",
+    "local"
+   ],
+   "note": "Italian and nearby Mediterranean forms, with Alpine areas and named city centres."
+  },
+  {
+   "countries": [
+    "ES"
+   ],
+   "defaults": [
+    "castile",
+    "catalan",
+    "south"
+   ],
+   "allowed": [
+    "castile",
+    "catalan",
+    "south",
+    "basque",
+    "breton",
+    "provence",
+    "barcelona",
+    "romanTile",
+    "local"
+   ],
+   "note": "Iberian inland, Atlantic, Basque and Mediterranean traditions."
+  },
+  {
+   "countries": [
+    "PT"
+   ],
+   "defaults": [
+    "south",
+    "porto",
+    "local"
+   ],
+   "allowed": [
+    "south",
+    "porto",
+    "local",
+    "castile",
+    "breton"
+   ],
+   "note": "Portuguese tiled houses and Iberian masonry; regional option rather than a universal historical claim."
+  },
+  {
+   "countries": [
+    "GB"
+   ],
+   "defaults": [
+    "england",
+    "edinburgh",
+    "thatch"
+   ],
+   "allowed": [
+    "england",
+    "englandStock",
+    "englandGeorgian",
+    "englandVictorian",
+    "englandPolychrome",
+    "englandStucco",
+    "edinburgh",
+    "thatch",
+    "local"
+   ],
+   "note": "English terraces, Scottish stone and Atlantic cottage forms; the existing English subdivision rules remain the entry point."
+  },
+  {
+   "countries": [
+    "IE"
+   ],
+   "defaults": [
+    "thatch",
+    "england",
+    "local"
+   ],
+   "allowed": [
+    "thatch",
+    "england",
+    "local",
+    "edinburgh"
+   ],
+   "note": "Irish thatch and neighboring Georgian and stone forms."
+  },
+  {
+   "countries": [
+    "NO",
+    "SE",
+    "FI",
+    "IS",
+    "FO",
+    "DK"
+   ],
+   "defaults": [
+    "red",
+    "local",
+    "cabin"
+   ],
+   "allowed": [
+    "red",
+    "local",
+    "cabin",
+    "fjord",
+    "stockholm",
+    "baltic",
+    "east"
+   ],
+   "note": "Northern European timber, cold-weather construction and coastal forms; city references stay ranked by locality."
+  },
+  {
+   "countries": [
+    "LT",
+    "LV",
+    "EE",
+    "PL"
+   ],
+   "defaults": [
+    "east",
+    "baltic",
+    "local"
+   ],
+   "allowed": [
+    "east",
+    "baltic",
+    "local",
+    "gdansk",
+    "fachwerk",
+    "danube"
+   ],
+   "note": "Baltic brick and timber, including regional urban forms."
+  },
+  {
+   "countries": [
+    "BY",
+    "UA",
+    "RU"
+   ],
+   "defaults": [
+    "east",
+    "local",
+    "cabin"
+   ],
+   "allowed": [
+    "east",
+    "local",
+    "cabin",
+    "baltic",
+    "danube"
+   ],
+   "note": "Eastern European and high-latitude timber analogues, not a nationwide inventory."
+  },
+  {
+   "countries": [
+    "CZ",
+    "SK",
+    "HU",
+    "SI",
+    "HR",
+    "RO",
+    "MD",
+    "RS",
+    "BG",
+    "BA",
+    "ME",
+    "AL",
+    "MK",
+    "XK"
+   ],
+   "defaults": [
+    "danube",
+    "local"
+   ],
+   "allowed": [
+    "danube",
+    "local",
+    "vienna",
+    "prague",
+    "fachwerk",
+    "east",
+    "alpine",
+    "greek"
+   ],
+   "note": "Central/Southeast European regional archetypes with local fallback."
+  },
+  {
+   "countries": [
+    "GR",
+    "CY",
+    "MT"
+   ],
+   "defaults": [
+    "greek",
+    "local"
+   ],
+   "allowed": [
+    "greek",
+    "local",
+    "south",
+    "provence"
+   ],
+   "note": "Mediterranean masonry and limewash; artistic analogues, not an inventory of each island."
+  },
+  {
+   "countries": [
+    "TR"
+   ],
+   "defaults": [
+    "istanbul",
+    "local",
+    "greek"
+   ],
+   "allowed": [
+    "istanbul",
+    "local",
+    "greek"
+   ],
+   "note": "Ottoman wood and Aegean limewash; avoid automatically treating inland Turkey as Mediterranean France."
+  },
+  {
+   "countries": [
+    "MA",
+    "DZ",
+    "TN"
+   ],
+   "defaults": [
+    "maghreb",
+    "local"
+   ],
+   "allowed": [
+    "maghreb",
+    "local",
+    "savanna"
+   ],
+   "note": "North African courtyard tradition; climate edges can use the regional earthen analogue."
+  },
+  {
+   "countries": [
+    "LY",
+    "EG"
+   ],
+   "defaults": [
+    "maghreb",
+    "local"
+   ],
+   "allowed": [
+    "maghreb",
+    "local"
+   ],
+   "note": "North African courtyard analogue; no dedicated Egyptian or Libyan catalogue yet."
+  },
+  {
+   "countries": [
+    "SA",
+    "AE",
+    "OM",
+    "JO",
+    "YE"
+   ],
+   "defaults": [
+    "local",
+    "yemen",
+    "maghreb"
+   ],
+   "allowed": [
+    "local",
+    "yemen",
+    "maghreb"
+   ],
+   "note": "Arabian courtyard and tower analogues; distinct regional models are presently missing outside Yemen."
+  },
+  {
+   "countries": [
+    "ML",
+    "BF",
+    "NE",
+    "SN",
+    "GM",
+    "GN",
+    "GW",
+    "CI",
+    "GH",
+    "TG",
+    "BJ"
+   ],
+   "defaults": [
+    "savanna",
+    "local"
+   ],
+   "allowed": [
+    "savanna",
+    "local"
+   ],
+   "note": "West African earthen architecture analogue, strongest in Sahel; otherwise neutral fallback."
+  },
+  {
+   "countries": [
+    "CA"
+   ],
+   "defaults": [
+    "cottage",
+    "cabin",
+    "maritime"
+   ],
+   "allowed": [
+    "cottage",
+    "cabin",
+    "maritime",
+    "prairie",
+    "westcoast",
+    "quebec",
+    "montreal",
+    "plateau",
+    "local"
+   ],
+   "note": "Canadian regional wood, stone and plex forms; climate reference depends on province."
+  },
+  {
+   "countries": [
+    "US"
+   ],
+   "defaults": [
+    "cottage",
+    "cabin",
+    "maritime"
+   ],
+   "allowed": [
+    "cottage",
+    "cabin",
+    "maritime",
+    "prairie",
+    "westcoast",
+    "adobe",
+    "creole",
+    "brownstone",
+    "painted",
+    "local"
+   ],
+   "note": "Regional US styles and existing metropolitan references."
+  },
+  {
+   "countries": [
+    "GL"
+   ],
+   "defaults": [
+    "local",
+    "cabin"
+   ],
+   "allowed": [
+    "local",
+    "cabin",
+    "red"
+   ],
+   "note": "Cold-weather wood analogue, no Inuit-specific representation."
+  },
+  {
+   "countries": [
+    "MX"
+   ],
+   "defaults": [
+    "adobe",
+    "local"
+   ],
+   "allowed": [
+    "adobe",
+    "local"
+   ],
+   "note": "Earth and masonry analogue; Pueblo-style model is not a complete Mexican survey."
+  },
+  {
+   "countries": [
+    "BZ",
+    "CR",
+    "SV",
+    "GT",
+    "HN",
+    "NI",
+    "PA"
+   ],
+   "defaults": [
+    "local",
+    "creole",
+    "adobe"
+   ],
+   "allowed": [
+    "local",
+    "creole",
+    "adobe",
+    "cartagena"
+   ],
+   "note": "Regional warm-weather masonry analogues, not an inventory of indigenous traditions."
+  },
+  {
+   "countries": [
+    "CU"
+   ],
+   "defaults": [
+    "havana",
+    "creole",
+    "local"
+   ],
+   "allowed": [
+    "havana",
+    "creole",
+    "local",
+    "cartagena"
+   ],
+   "note": "Cuban colonial arcade and nearby Caribbean gallery."
+  },
+  {
+   "countries": [
+    "DO",
+    "HT",
+    "BS",
+    "JM",
+    "TT",
+    "BB",
+    "GD",
+    "LC",
+    "VC",
+    "DM",
+    "AG",
+    "KN",
+    "PR",
+    "GP",
+    "MQ",
+    "BQ",
+    "CW",
+    "AW",
+    "SX",
+    "MF",
+    "BL"
+   ],
+   "defaults": [
+    "creole",
+    "local"
+   ],
+   "allowed": [
+    "creole",
+    "local",
+    "havana",
+    "cartagena"
+   ],
+   "note": "Caribbean gallery, shutters and masonry analogues; no European or North American cottage default."
+  },
+  {
+   "countries": [
+    "CO",
+    "VE"
+   ],
+   "defaults": [
+    "local",
+    "creole",
+    "andes"
+   ],
+   "allowed": [
+    "local",
+    "creole",
+    "andes",
+    "cartagena"
+   ],
+   "note": "Andean highland and Caribbean coastal analogues; named coastal city references."
+  },
+  {
+   "countries": [
+    "PE",
+    "BO",
+    "EC",
+    "CL"
+   ],
+   "defaults": [
+    "andes",
+    "local"
+   ],
+   "allowed": [
+    "andes",
+    "local"
+   ],
+   "note": "Andean stone and balcony and neutral regional fallback; no imported French default."
+  },
+  {
+   "countries": [
+    "AR",
+    "UY"
+   ],
+   "defaults": [
+    "local",
+    "buenosaires"
+   ],
+   "allowed": [
+    "local",
+    "buenosaires",
+    "adobe"
+   ],
+   "note": "Río de la Plata urban model where relevant; generic fallback elsewhere."
+  },
+  {
+   "countries": [
+    "BR",
+    "GY",
+    "SR",
+    "PY"
+   ],
+   "defaults": [
+    "local"
+   ],
+   "allowed": [
+    "local"
+   ],
+   "note": "Distinct vernaculars are not represented; do not mislabel a Louisiana gallery or Pueblo house as local."
+  },
+  {
+   "countries": [
+    "JP"
+   ],
+   "defaults": [
+    "jp",
+    "hokkaido",
+    "okinawa"
+   ],
+   "allowed": [
+    "jp",
+    "hokkaido",
+    "okinawa"
+   ],
+   "note": "Japanese latitude bands preserve the existing primary and local regional alternatives."
+  },
+  {
+   "countries": [
+    "KR"
+   ],
+   "defaults": [
+    "hanok",
+    "local"
+   ],
+   "allowed": [
+    "hanok",
+    "local",
+    "huizhou",
+    "jp"
+   ],
+   "note": "Korean timber forms and neutral alternative, nearby regional archetypes are secondary."
+  },
+  {
+   "countries": [
+    "CN",
+    "TW"
+   ],
+   "defaults": [
+    "huizhou",
+    "local"
+   ],
+   "allowed": [
+    "huizhou",
+    "local"
+   ],
+   "note": "Huizhou example, not a comprehensive Chinese inventory."
+  },
+  {
+   "countries": [
+    "SG",
+    "MY"
+   ],
+   "defaults": [
+    "shophouse",
+    "local"
+   ],
+   "allowed": [
+    "shophouse",
+    "local",
+    "hoian"
+   ],
+   "note": "Straits shophouse and neighboring Southeast Asian forms."
+  },
+  {
+   "countries": [
+    "VN",
+    "LA",
+    "KH",
+    "TH",
+    "MM"
+   ],
+   "defaults": [
+    "hoian",
+    "shophouse",
+    "local"
+   ],
+   "allowed": [
+    "hoian",
+    "shophouse",
+    "local",
+    "huizhou"
+   ],
+   "note": "Southeast Asian merchant-house analogues; neutral fallback for other forms."
+  },
+  {
+   "countries": [
+    "IN",
+    "PK"
+   ],
+   "defaults": [
+    "haveli",
+    "local"
+   ],
+   "allowed": [
+    "haveli",
+    "local"
+   ],
+   "note": "Rajasthan and adjacent courtyard example, not a national architectural inventory."
+  }
+ ],
+ "neighbors": {
+  "paris": [
+   "loire",
+   "brique",
+   "flamand",
+   "normand"
+  ],
+  "loire": [
+   "normand",
+   "paris",
+   "romanTile",
+   "po"
+  ],
+  "breton": [
+   "normand",
+   "loire",
+   "local"
+  ],
+  "normand": [
+   "breton",
+   "loire",
+   "paris"
+  ],
+  "alsace": [
+   "fachwerk",
+   "loire",
+   "brique"
+  ],
+  "basque": [
+   "castile",
+   "catalan",
+   "loire"
+  ],
+  "provence": [
+   "romanTile",
+   "po",
+   "tuscan",
+   "south"
+  ],
+  "alpine": [
+   "bavaria",
+   "fachwerk",
+   "po",
+   "local"
+  ],
+  "brique": [
+   "flamand",
+   "fachwerk",
+   "paris"
+  ],
+  "flamand": [
+   "brique",
+   "amsterdam",
+   "brussels"
+  ],
+  "po": [
+   "tuscan",
+   "romanTile",
+   "alpine"
+  ],
+  "tuscan": [
+   "po",
+   "ligure",
+   "rome"
+  ],
+  "ligure": [
+   "tuscan",
+   "provence",
+   "po"
+  ],
+  "apulia": [
+   "tuscan",
+   "provence",
+   "local"
+  ],
+  "catalan": [
+   "castile",
+   "provence",
+   "barcelona"
+  ],
+  "castile": [
+   "south",
+   "catalan",
+   "basque"
+  ],
+  "south": [
+   "castile",
+   "catalan",
+   "porto"
+  ],
+  "bavaria": [
+   "alpine",
+   "fachwerk",
+   "danube"
+  ],
+  "fachwerk": [
+   "bavaria",
+   "baltic",
+   "brique"
+  ],
+  "baltic": [
+   "fachwerk",
+   "flamand",
+   "gdansk",
+   "east"
+  ],
+  "red": [
+   "fjord",
+   "local",
+   "cabin",
+   "stockholm"
+  ],
+  "east": [
+   "baltic",
+   "local",
+   "cabin",
+   "danube"
+  ],
+  "danube": [
+   "prague",
+   "vienna",
+   "east",
+   "local"
+  ],
+  "greek": [
+   "local",
+   "south"
+  ],
+  "england": [
+   "thatch",
+   "edinburgh",
+   "local"
+  ],
+  "edinburgh": [
+   "england",
+   "thatch",
+   "local"
+  ],
+  "thatch": [
+   "england",
+   "edinburgh",
+   "local"
+  ],
+  "quebec": [
+   "montreal",
+   "plateau",
+   "cottage"
+  ],
+  "montreal": [
+   "plateau",
+   "quebec",
+   "cottage"
+  ],
+  "plateau": [
+   "montreal",
+   "quebec",
+   "cottage"
+  ],
+  "cottage": [
+   "maritime",
+   "cabin",
+   "prairie"
+  ],
+  "cabin": [
+   "cottage",
+   "prairie",
+   "local"
+  ],
+  "westcoast": [
+   "cabin",
+   "cottage",
+   "local"
+  ],
+  "maritime": [
+   "cottage",
+   "cabin",
+   "local"
+  ],
+  "prairie": [
+   "cabin",
+   "cottage",
+   "local"
+  ],
+  "adobe": [
+   "local",
+   "cottage"
+  ],
+  "creole": [
+   "local",
+   "havana",
+   "cartagena"
+  ],
+  "andes": [
+   "local"
+  ],
+  "jp": [
+   "okinawa",
+   "hokkaido"
+  ],
+  "hokkaido": [
+   "jp",
+   "okinawa"
+  ],
+  "okinawa": [
+   "jp",
+   "hokkaido"
+  ],
+  "fjord": [
+   "red",
+   "local",
+   "cabin"
+  ],
+  "maghreb": [
+   "local",
+   "savanna"
+  ],
+  "savanna": [
+   "local"
+  ],
+  "romanTile": [
+   "loire",
+   "po",
+   "provence"
+  ],
+  "porto": [
+   "south",
+   "local"
+  ],
+  "amsterdam": [
+   "flamand",
+   "brique"
+  ],
+  "brussels": [
+   "brique",
+   "flamand"
+  ],
+  "vienna": [
+   "danube",
+   "bavaria",
+   "alpine"
+  ],
+  "prague": [
+   "danube",
+   "fachwerk"
+  ],
+  "gdansk": [
+   "baltic",
+   "east"
+  ],
+  "stockholm": [
+   "red",
+   "local"
+  ],
+  "venice": [
+   "po",
+   "ligure",
+   "tuscan"
+  ],
+  "rome": [
+   "tuscan",
+   "po"
+  ],
+  "barcelona": [
+   "catalan",
+   "castile",
+   "south"
+  ],
+  "istanbul": [
+   "local",
+   "greek"
+  ],
+  "brownstone": [
+   "cottage",
+   "maritime"
+  ],
+  "painted": [
+   "cottage",
+   "adobe"
+  ],
+  "havana": [
+   "creole",
+   "local"
+  ],
+  "cartagena": [
+   "creole",
+   "local",
+   "andes"
+  ],
+  "buenosaires": [
+   "local"
+  ],
+  "yemen": [
+   "local",
+   "maghreb"
+  ],
+  "haveli": [
+   "local"
+  ],
+  "shophouse": [
+   "hoian",
+   "local"
+  ],
+  "hoian": [
+   "shophouse",
+   "local"
+  ],
+  "huizhou": [
+   "local"
+  ],
+  "hanok": [
+   "local",
+   "jp",
+   "huizhou"
+  ],
+  "englandStock": [
+   "englandGeorgian",
+   "englandVictorian",
+   "englandPolychrome",
+   "englandStucco"
+  ],
+  "englandGeorgian": [
+   "englandStock",
+   "englandVictorian",
+   "englandPolychrome",
+   "englandStucco"
+  ],
+  "englandVictorian": [
+   "englandStock",
+   "englandGeorgian",
+   "englandPolychrome",
+   "englandStucco"
+  ],
+  "englandPolychrome": [
+   "englandStock",
+   "englandGeorgian",
+   "englandVictorian",
+   "englandStucco"
+  ],
+  "englandStucco": [
+   "englandStock",
+   "englandGeorgian",
+   "englandVictorian",
+   "englandPolychrome"
+  ]
+ },
+ "subdivisions": {
+  "GB-ABD": "edinburgh",
+  "GB-ABE": "edinburgh",
+  "GB-AGB": "edinburgh",
+  "GB-ANS": "edinburgh",
+  "GB-CLK": "edinburgh",
+  "GB-DGY": "edinburgh",
+  "GB-DND": "edinburgh",
+  "GB-EAY": "edinburgh",
+  "GB-EDH": "edinburgh",
+  "GB-EDU": "edinburgh",
+  "GB-ELN": "edinburgh",
+  "GB-ELS": "edinburgh",
+  "GB-ERW": "edinburgh",
+  "GB-FAL": "edinburgh",
+  "GB-FIF": "edinburgh",
+  "GB-GLG": "edinburgh",
+  "GB-HLD": "edinburgh",
+  "GB-IVC": "edinburgh",
+  "GB-MLN": "edinburgh",
+  "GB-MRY": "edinburgh",
+  "GB-NAY": "edinburgh",
+  "GB-NLK": "edinburgh",
+  "GB-ORK": "edinburgh",
+  "GB-PKN": "edinburgh",
+  "GB-RFW": "edinburgh",
+  "GB-SAY": "edinburgh",
+  "GB-SCB": "edinburgh",
+  "GB-SLK": "edinburgh",
+  "GB-STG": "edinburgh",
+  "GB-WDU": "edinburgh",
+  "GB-WLN": "edinburgh",
+  "GB-ZET": "edinburgh",
+  "GB-ANT": "thatch",
+  "GB-ARD": "thatch",
+  "GB-ARM": "thatch",
+  "GB-BFS": "thatch",
+  "GB-BLA": "thatch",
+  "GB-BLY": "thatch",
+  "GB-BNB": "thatch",
+  "GB-CGV": "thatch",
+  "GB-CKF": "thatch",
+  "GB-CKT": "thatch",
+  "GB-CLR": "thatch",
+  "GB-CSR": "thatch",
+  "GB-DGN": "thatch",
+  "GB-DOW": "thatch",
+  "GB-DRY": "thatch",
+  "GB-FER": "thatch",
+  "GB-LMV": "thatch",
+  "GB-LRN": "thatch",
+  "GB-LSB": "thatch",
+  "GB-MFT": "thatch",
+  "GB-MYL": "thatch",
+  "GB-NDN": "thatch",
+  "GB-NTA": "thatch",
+  "GB-NYM": "thatch",
+  "GB-OMH": "thatch",
+  "GB-STB": "thatch",
+  "FR-31": "romanTile",
+  "FR-81": "romanTile",
+  "FR-82": "romanTile"
+ },
+ "territories": {
+  "FR-GP": "GP",
+  "FR-MQ": "MQ",
+  "FR-GF": "GF",
+  "FR-RE": "RE",
+  "FR-YT": "YT"
+ }
+}

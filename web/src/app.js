@@ -11,9 +11,10 @@ import {paces} from './rhythm.js'
 import {broadcast} from './visits.js'
 import {daysPending,flushDays,recordDay} from './dayRecorder.js'
 import {published,loadStyles,keepStyle,regionalChoices} from './regionStyles.js'
-import {applies,designFor,installDesigns,validDesigns} from './designs.js'
+import {applies,designById,designFor,installDesigns,validDesigns} from './designs.js'
 import {chooseLanguage,cityName,label} from './labels.js'
 import {baseStyle,setStyle,stylable} from './localStyles.js'
+import {defaultChoices,chosenStyles,customChoices,initialConstructionStyle,setChoices} from './architectureChoices.js'
 import {parseLocalSave} from './saves.js'
 import {checkImport} from './saveImport.js'
 import {keySlot,configuredStyle} from './atlasKey.js'
@@ -38,7 +39,7 @@ import {places} from './places.js'
 import {berth,portLevel,portOf} from './ports.js'
 import {brittany} from './brittany.js'
 import {survey} from './tiles'
-import {region,optionsOf,styles,era} from './styles.js'
+import {region,optionsOf,styles,era,recommendedFor} from './styles.js'
 import {logistics} from './logistics.js'
 import {management} from './management.js'
 import {naturalPath,navigateWater} from './navigation.js'
@@ -116,14 +117,17 @@ function withoutAtlas(status=0){
  render()
 }
 function architectureOptions(c,selected){
- return localChoices(c).map(({id,name})=>{
+ const localIds=new Set(recommendedFor(c)),choices=localChoices(c)
+ const option=({id,name})=>{
   const source=published.find(r=>r.design.id===id&&applies(r.design,c.center))
   const suffix=source?' · '+(source.state==='default'?label('Regional default'):'Cloud'):''
   return '<option value="'+id+'" '+(id===selected?'selected':'')+'>'+esc(name+suffix)+'</option>'
- }).join('')
+ }
+ const near=choices.filter(d=>localIds.has(d.id)||!styles[d.id]),far=choices.filter(d=>!near.includes(d))
+ return '<optgroup label="'+label('Recommended styles')+'">'+near.map(option).join('')+'</optgroup><optgroup label="'+label('Other styles')+'">'+far.map(option).join('')+'</optgroup>'
 }
 function variants(c){
- return '<label class="local"><small>Architecture · '+esc(c.code||'Locale')+'</small><select id="architecture">'+architectureOptions(c,c.style||local(c)[0])+'</select></label>'
+ return '<label class="local"><small>'+label('Town base architecture')+' · '+esc(c.code||'Locale')+'</small><select id="architecture">'+architectureOptions(c,c.style||local(c)[0])+'</select></label><p class="architecture-note">'+label('Changing the town base style also changes buildings that follow it.')+'</p>'
 }
 let historyLog,dragging=false,firstHouse=false
 const finish={woodDeck:0,flowerDeck:0}
@@ -137,11 +141,23 @@ const localChoices=(c,ids=local(c))=>regionalChoices(published,c.center,g.design
 // The town's own style first, then the other local ones, then, once
 // unlocked, the rest of the world.
 function styleChoices(c,world=allStyles()){
- const list=localChoices(c,optionsOf(c)),base=baseStyle(c),seen=new Set(list.map(d=>d.id))
- list.sort((a,b)=>(b.id===base)-(a.id===base))
- if(!seen.has(base)&&styles[base]){list.unshift(styles[base]);seen.add(base)}
- return {near:list,far:world?Object.entries(styles).filter(([id])=>!seen.has(id)).map(([id,s])=>({...s,id})):[]}
+ const ids=chosenStyles(c),base=baseStyle(c),list=localChoices(c,ids)
+ const near=list.filter(d=>!styles[d.id]||ids.includes(d.id)||!customChoices(c)&&d.id===base)
+ if(!near.some(d=>d.id===base)&&!styles[base]&&designById(base))near.unshift(designById(base))
+ const seen=new Set(near.map(d=>d.id))
+ return {near,far:world?Object.entries(styles).filter(([id])=>!seen.has(id)).map(([id,s])=>({...s,id})):[]}
 }
+const constructionStyle=c=>houseStyle||initialConstructionStyle(c)
+function paletteSettings(c){
+ const defaults=defaultChoices(c),chosen=chosenStyles(c),recommended=new Set(recommendedFor(c)),all=Object.keys(styles)
+ const checkbox=id=>'<label><input type="checkbox" data-architecture-choice value="'+id+'" '+(chosen.includes(id)?'checked':'')+'><span>'+esc(translate(styles[id].name))+'</span></label>'
+ const primary=defaults.filter(id=>recommended.has(id)),other=all.filter(id=>!primary.includes(id))
+ return '<fieldset class="architecture-choices"><legend>'+label('Styles for future construction')+'</legend><p>'+label('Choose the styles shown in the building menu for this town. Existing buildings are unchanged.')+'</p>'+
+  (recommended.size===1&&recommended.has('local')?'<p class="architecture-note">'+label('No specific regional model yet. The neutral style is suggested.')+'</p>':'')+
+  '<div class="architecture-choices-grid">'+primary.map(checkbox).join('')+'</div><details '+(chosen.some(id=>other.includes(id))?'open':'')+'><summary>'+label('Other styles')+'</summary><div class="architecture-choices-grid">'+other.map(checkbox).join('')+'</div></details>'+
+  '<button type="button" data-architecture-reset>'+label('Reset recommended styles')+'</button><output aria-live="polite"></output></fieldset>'
+}
+
 const openPerimeter=async()=>{
  const c=current,town=model
  if(!c||perimeter)return
@@ -151,7 +167,7 @@ const openPerimeter=async()=>{
  if(current!==c||perimeter)return
  const {near,far}=styleChoices(c)
  town.refresh()
- perimeter=stylePerimeter({root:$('#village'),camp:c,grid:town.grid,view:town.perimeterView,start:houseStyle||(near[1]??near[0]).id,
+ perimeter=stylePerimeter({root:$('#village'),camp:c,grid:town.grid,view:town.perimeterView,start:constructionStyle(c)||(near[1]??near[0]).id,
   choices:[...near,...far].map(d=>({id:d.id,name:esc(translate(d.name)),image:preview('home',lookOf(d,c.center))})),
   apply(list,id){
    if(!keepStyle(g,id,published)){say(label('Style could not be saved.'));return false}
@@ -221,7 +237,7 @@ function picture(c,look){
   ['quay','port'].includes(selected)?{k:+freePier}:terrace(selected)?{profile:finish[selected]}:profiles[selected]?{profile}:{})
 }
 const herd=(c,k)=>herdFor(k,climate(...c.center),0)
-const styleLook=c=>lookOf(designFor(c)??styles[c.style]??styles[local(c)[0]]??styles.local,c.center)
+const styleLook=c=>{const id=stylable({id:selected})?constructionStyle(c):baseStyle(c);return lookOf(designById(id)??styles[id]??designFor(c)??styles.local,c.center)}
 // Every option shows what it changes, in the colours of the town.
 function toolOptions(c,look){
  const crossing=selected==='bridge'||selected==='quay',profile=streetStyles[selected]??0,street={street:selected,profile}
@@ -249,8 +265,8 @@ function toolOptions(c,look){
  const homes=arches&&!porchMode&&stylable({id:selected})
  let architecture=[]
  if(homes){
-  const {near,far}=styleChoices(c),shown=moreStyles?[...near,...far]:near,base=baseStyle(c)
-  architecture=[...shown.map(d=>tile('houseStyle:'+d.id,esc(translate(d.name)),preview(selected,lookOf(d,c.center)),(houseStyle||base)===d.id)),
+  const {near,far}=styleChoices(c),shown=moreStyles?[...near,...far]:near
+  architecture=[...shown.map(d=>tile('houseStyle:'+d.id,esc(translate(d.name)),preview(selected,lookOf(d,c.center)),constructionStyle(c)===d.id)),
    !!far.length&&tile('moreStyles',label(moreStyles?'Fewer styles':'More styles'),'<i class="glyph">'+icon(moreStyles?'prev':'plus',22)+'</i>',false),
    tile('perimeter',label('Style by area'),'<i class="glyph">'+icon('brush',22)+'</i>',false)]
  }
@@ -1031,10 +1047,10 @@ async function enter(c,source='open'){
   }
   if(plan?.building){
    for(const j of i){
-    const kept=c.cells[j]?.style
+    const existing=c.cells[j],kept=existing?.style
     c.cells[j]=plan.next.cells[j]
     if(kept)c.cells[j].style=kept
-    else if(houseStyle&&stylable(c.cells[j]))setStyle(c,c.cells[j],houseStyle)
+    else if(!existing&&stylable(c.cells[j]))setStyle(c,c.cells[j],constructionStyle(c))
     if(selected==='pasture'&&streetStyles.pasture)c.cells[j].profile=streetStyles.pasture
    }
    firstHouse=false
@@ -1057,9 +1073,10 @@ async function enter(c,source='open'){
   if(action==='remove'&&zone&&!confirm(translate('Retirer toute la zone « '+zoneName(zone)+' » ('+zone.lots.length+' cases) sans remboursement ?')))return null
   let changed=false
   for(const j of Array.isArray(i)?i:[i]){
+   const before=c.cells[j]
    const error=j<0?'Hors du périmètre.':build(g,c,j,action,false,grid,edge,fortPart,erase)
    if(error){say(error);break}
-   if(houseStyle&&!existing&&stylable(c.cells[j])&&c.cells[j].h===1)setStyle(c,c.cells[j],houseStyle)
+   if(!before&&stylable(c.cells[j])&&c.cells[j].h===1)setStyle(c,c.cells[j],constructionStyle(c))
    if(streetStyles[action]&&c.cells[j]?.id===action)c.cells[j].profile=streetStyles[action]
    changed=true
   }
@@ -1095,7 +1112,7 @@ async function enter(c,source='open'){
   if(result!==null)metrics.build(args[4]?'remove':action,result,g.day,freeTool()?'free':'grid')
   if(!dragging)historyLog.end()
   return result
- },false,()=>dialog.classList.contains('inspecting')?{id:'nav'}:({id:selected,style:houseStyle||undefined,fillSlope,bore:bore&&isStreet(selected),fortified,fortPart,profile:streetStyles[selected]??0,routeMode,finish:finish[selected],place:routeMode==='place',sketch:!elevated&&routeMode!=='trail'&&!porchMode&&!!g.catalog[selected],points:linear&&routeMode!=='place',isolated:canArch({id:selected})&&placement()==='alone',elevated:elevated&&isStreet(selected)&&!['bridge','quay'].includes(selected),fill:porchMode===2,porch:!!porchMode&&!folded&&!!g.catalog[selected]&&canArch({id:selected}),kind:selected==='bridge'?bridgeKind:variant,free:freeTool(),linear:touchUI.matches||linear||selected==='pedestrian'&&streetStyles.pedestrian===3||!!routeMode||selected==='cycleway',unit:g.catalog[selected]?.cost,price,quote:plan=>quoteLine(g,c,selected,plan)}),{
+ },false,()=>dialog.classList.contains('inspecting')?{id:'nav'}:({id:selected,style:constructionStyle(c),fillSlope,bore:bore&&isStreet(selected),fortified,fortPart,profile:streetStyles[selected]??0,routeMode,finish:finish[selected],place:routeMode==='place',sketch:!elevated&&routeMode!=='trail'&&!porchMode&&!!g.catalog[selected],points:linear&&routeMode!=='place',isolated:canArch({id:selected})&&placement()==='alone',elevated:elevated&&isStreet(selected)&&!['bridge','quay'].includes(selected),fill:porchMode===2,porch:!!porchMode&&!folded&&!!g.catalog[selected]&&canArch({id:selected}),kind:selected==='bridge'?bridgeKind:variant,free:freeTool(),linear:touchUI.matches||linear||selected==='pedestrian'&&streetStyles.pedestrian===3||!!routeMode||selected==='cycleway',unit:g.catalog[selected]?.cost,price,quote:plan=>quoteLine(g,c,selected,plan)}),{
   game:g,save,forecourts:()=>forecourts,
   scenery:offline||c.generated?null:async()=>{
    const style=world?.style??configuredStyle()
@@ -1161,7 +1178,7 @@ document.addEventListener('click',async e=>{
  case 'campPanel':return manage()
  case 'houseStyle':
   if(!keepStyle(g,id,published)){say(label('Style could not be saved.'));break}
-  houseStyle=id===baseStyle(current)?'':id;model.refresh();render();break
+  houseStyle=id;model.refresh();render();break
  case 'moreStyles':moreStyles=!moreStyles;render();break
  case 'perimeter':return openPerimeter()
  case 'finish':finish[selected]=+id;model.refresh();render();break
@@ -1508,7 +1525,7 @@ function settings(section,close){
   list.map(([id,b])=>'<tr><td><input name="'+id+'" maxlength="25" required value="'+esc(translate(b.name))+'"></td><td>'+check(id+'en',b.enabled)+'</td><td>'+check(id+'open',b.open)+'</td><td>'+input(id+'pop',b.pop)+'</td><td><select name="'+id+'req"><option value="">Aucun</option>'+
    list.filter(([k])=>k!==id).map(([k,item])=>'<option value="'+k+'" '+(b.requires===k?'selected':'')+'>'+esc(item.name)+'</option>').join('')+'</select></td>'+
    b.cost.map((v,j)=>'<td>'+input(id+j,v)+'</td>').join('')+'<td>'+(b.yielding?input(id+'rate',b.yielding[1])+' '+keys[b.yielding[0]]:'·')+'</td></tr>').join('')+'</table>'
- section.innerHTML='<form class="rules">'+(current?variants(current):'')+
+ section.innerHTML='<form class="rules">'+(current?paletteSettings(current)+variants(current):'')+
   '<label class="unlock">'+check('allStyles',allStyles())+' '+label('Unlock every architectural style in the building menu')+'</label>'+
   card('Réserves locales','farms',supplies)+
   card('Cités et population','district',fields(['area','slope','range','goldCost','settlers','expand','housing','floors'])+'<label>'+check('expandFree',g.expandFree)+' Autoriser les nouvelles cités sans condition</label>','Les limites géographiques et la population de départ concernent les prochaines cités.')+
@@ -1532,9 +1549,18 @@ function settings(section,close){
   for(let p=e.target;p!==form;p=p.parentElement)if(p.matches('details'))p.open=true
  },true)
  let edited=false,timer
+ const palette=form.querySelector('.architecture-choices'),paletteInputs=()=>[...form.querySelectorAll('[data-architecture-choice]')],paletteValues=()=>paletteInputs().filter(b=>b.checked).map(b=>b.value)
+ if(palette)palette.querySelector('[data-architecture-reset]').onclick=()=>{
+  const defaults=defaultChoices(current)
+  for(const b of paletteInputs())b.checked=defaults.includes(b.value)
+  palette.querySelector('output').textContent=''
+  form.dataset.edited='1';form.flush()
+ }
  form.oninput=e=>{
+  const isChoice=e.target.hasAttribute('data-architecture-choice')
+  if(isChoice){const output=palette.querySelector('output');if(!paletteValues().length){e.target.checked=true;output.textContent=label('Keep at least one style.');return}output.textContent=''}
   if(e.target.name)edited=true
-  if(edited||e.target.id==='architecture'){
+  if(edited||e.target.id==='architecture'||isChoice){
    form.dataset.edited='1'
    clearTimeout(timer)
    timer=setTimeout(()=>{if(form.isConnected)form.flush()},650)
@@ -1547,6 +1573,7 @@ function settings(section,close){
   if(!form.dataset.edited)return true
   if(!form.reportValidity())return false
   const f=new FormData(form),status=form.querySelector('[role=status]')
+  if(palette&&!paletteValues().length){status.textContent=label('Keep at least one style.');return false}
   if(f.has('allStyles')!==allStyles()){
    if(f.has('allStyles'))storage.setItem(styleKey,'1')
    else{storage.removeItem(styleKey);moreStyles=false}
@@ -1581,7 +1608,20 @@ function settings(section,close){
    historyLog.begin();current.style=choice;historyLog.end()
    model.refresh();model.redraw();save();render()
   }
-  if(!saveNow()){status.textContent=saveError();return}
+  const before=current?.architectureChoices,previous=houseStyle
+  if(palette){
+   const selected=paletteValues(),existing=chosenStyles(current)
+   if(selected.length!==existing.length||selected.some(id=>!existing.includes(id))){
+    // Preserve existing order for already selected styles and append new
+    // choices in the visible order. Reordering does not restyle anything.
+    setChoices(current,[...existing.filter(id=>selected.includes(id)),...selected])
+    houseStyle='';moreStyles=false;model.refresh();render()
+   }
+  }
+  if(!saveNow()){
+   if(palette){if(before===undefined)delete current.architectureChoices;else current.architectureChoices=before;houseStyle=previous;model.refresh();render()}
+   status.textContent=saveError();return
+  }
   delete form.dataset.edited
   edited=false;status.textContent=label('Settings saved');return true
  }

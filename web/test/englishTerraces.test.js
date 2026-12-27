@@ -14,11 +14,11 @@ const families=['englandStock','englandGeorgian','englandVictorian','englandPoly
 test('New English boroughs offer five families and legacy Georgian brick, without changing old towns',()=>{
  const examples=[['GB-HCK',51.54,-.05],['GB-CMD',51.53,-.16],['GB-MAN',53.48,-2.24],['GB-BNH',50.84,-.11],['GB-WSM',51.5,-.13]]
  for(const [i,args] of examples.entries()){
-  assert.equal(options(...args,era)[0],families[i])
-  assert.deepEqual(new Set(options(...args,era)),new Set([...families,'england']))
+  assert.equal(options(...args,3)[0],families[i])
+  assert.deepEqual(new Set(options(...args,3)),new Set([...families,'england']))
   for(const age of [1,2])assert.equal(options(...args,age)[0],'england')
  }
- for(const args of [['GB-EDH',55.91,-3.26],['GB-CRF',51.5,-3.18],['GB-BFS',54.6,-5.94],['FR-29',48.2,-4],['CA-QC',45.5,-73.6]])assert.deepEqual(options(...args,era),options(...args,2))
+ for(const args of [['GB-EDH',55.91,-3.26],['GB-CRF',51.5,-3.18],['GB-BFS',54.6,-5.94],['FR-29',48.2,-4],['CA-QC',45.5,-73.6]])assert.deepEqual(options(...args,3),options(...args,2))
 })
 test('English terrace variants have true geometry, localised labels and bounded LOD',()=>{
  const en=JSON.parse(readFileSync(new URL('../src/en.json',import.meta.url),'utf8'))
@@ -81,9 +81,9 @@ test('Every English code in the local region catalogue has a new default and no 
  const england=Object.keys(local).filter(k=>k.startsWith('GB-')&&!other.has(k))
  assert.equal(england.length,151)
  assert.deepEqual(Object.keys(areas.third).filter(k=>k==='GB'||k.startsWith('GB-')).sort(),england.sort())
- for(const code of england){const [x,y]=local[code];assert.ok(families.includes(options(code,y,x,era)[0]),code)}
- for(const code of other){const [x,y]=local[code];assert.deepEqual(options(code,y,x,era),options(code,y,x,2),code)}
- assert.equal(options('GB-BRC',51.4,-.77,era)[0],'englandStock')
+ for(const code of england){const [x,y]=local[code];assert.ok(families.includes(options(code,y,x,3)[0]),code)}
+ for(const code of other){const [x,y]=local[code];assert.deepEqual(options(code,y,x,3),options(code,y,x,2),code)}
+ assert.equal(options('GB-BRC',51.4,-.77,3)[0],'englandStock')
 })
 test('Distant English meshes share party wall combinations without changing placement metrics',()=>{
  for(const id of families){

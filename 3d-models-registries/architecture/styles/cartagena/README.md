@@ -52,7 +52,7 @@ Saturated colours on thick walls, long wooden balconies overflowing with bougain
 
 ## Where
 
-Cartagena, Santa Marta, Mompox, Coro.
+Colombia, Cartagena, Santa Marta, Mompox, Coro.
 
 ## References
 

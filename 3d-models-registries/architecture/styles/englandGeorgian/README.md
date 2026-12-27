@@ -52,7 +52,7 @@ Three- and four-storey townhouses with symmetrical sash rhythms, fanlights, rece
 
 ## Where
 
-English borough and county defaults for new towns only; other UK nations keep their existing defaults., North Yorkshire, City of London, City of York, Rutland, Northamptonshire, London Borough of Camden, London Borough of Islington, Oxfordshire, Bath and North East Somerset.
+English borough and county defaults for new towns only; other UK nations keep their existing defaults., City of London, London Borough of Islington, London Borough of Camden, City of York, Bath and North East Somerset, Rutland, Northamptonshire, Oxfordshire, North Yorkshire.
 
 ## References
 

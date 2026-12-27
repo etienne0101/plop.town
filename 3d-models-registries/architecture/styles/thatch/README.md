@@ -52,7 +52,7 @@ Low limewashed stone, small deep windows, a half door painted in a strong colour
 
 ## Where
 
-Ireland.
+Ireland, Moyle District Council, Carrickfergus Borough Council, North Down, Castlereagh, Belfast, Newtownabbey Borough Council, Larne Borough Council, Craigavon Borough Council, Ards, Derry, Ballymoney, Banbridge, Lisburn, Borough of Coleraine, Magherafelt District Council, Limavady Borough Council, Antrim, Cookstown District Council, Down District Council, Armagh City and District Council, Ballymena Borough, Dungannon and South Tyrone Borough Council, Strabane, Newry and Mourne, Omagh District Council, Fermanagh District Council.
 
 ## References
 

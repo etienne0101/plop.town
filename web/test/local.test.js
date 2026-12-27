@@ -8,9 +8,12 @@ import {density,groundFog} from '../src/groundFog.js'
 import {insights} from '../src/insights.js'
 import regions from '../src/localRegions.json' with {type:'json'}
 import source from '../public/regions.json' with {type:'json'}
+import countrySource from '../public/architecture-countries.json' with {type:'json'}
 
 test('every regional code is available without downloading the atlas',()=>{
- assert.deepEqual(Object.keys(regions).sort(),[...new Set(source.map(r=>r[0]))].sort())
+ const legacy=new Set(source.map(r=>r[0])),country=new Set([...legacy].map(code=>code.split('-')[0]))
+ const extra=countrySource.countries.map(r=>r[0]).filter(code=>!country.has(code))
+ assert.deepEqual(Object.keys(regions).sort(),[...new Set([...legacy,...extra])].sort())
 })
 test('country choices keep a local climate and suggest each regional style once',()=>{
  const france=localStyles('FR')

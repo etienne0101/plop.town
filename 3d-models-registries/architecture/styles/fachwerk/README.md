@@ -52,7 +52,7 @@ Timber frames filled with pale plaster or slate, jettied storeys, crossed braces
 
 ## Where
 
-Rhineland-Palatinate, Luxembourg, Saarland, North Rhine-Westphalia, Baden-Württemberg, Hesse, Thuringia.
+Saarland, Luxembourg, Thuringia, Rhineland-Palatinate, Hesse, Baden-Württemberg, North Rhine-Westphalia.
 
 ## References
 

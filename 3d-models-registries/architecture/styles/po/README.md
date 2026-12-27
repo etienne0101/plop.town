@@ -52,7 +52,7 @@ Warm brick or yellow render, a long two-storey range with a tall arcade and hay 
 
 ## Where
 
-Varese, Turin, Haute-Garonne, Venice, Padua, Rovigo, Ferrara, Ravenna, Bergamo, Brescia, Cremona, Mantua, Milan, Monza and Brianza, Lodi, Pavia, Novara, Vicenza, Verona, Treviso, Piacenza, Parma, Reggio Emilia, Modena, Bologna, Tarn-et-Garonne, Tarn.
+Venice, Monza and Brianza, Lodi, Varese, Novara, Milan, Cremona, Rovigo, Ravenna, Padua, Mantua, Reggio Emilia, Treviso, Modena, Piacenza, Ferrara, Bergamo, Vicenza, Pavia, Verona, Parma, Bologna, Brescia, Turin.
 
 ## References
 

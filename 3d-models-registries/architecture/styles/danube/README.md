@@ -52,7 +52,7 @@ Pastel plaster gables with white stucco scrolls, one after another around a vill
 
 ## Where
 
-Czechia, Saxony, North Macedonia, Albania, Kosovo, Romania, Hungary, Slovakia, Serbia, Croatia, Slovenia, Bulgaria, Montenegro, Bosnia & Herzegovina, Moldova, Saxony-Anhalt.
+Slovenia, Croatia, Montenegro, Kosovo, Saxony, Saxony-Anhalt, North Macedonia, Albania, Moldova, Bosnia & Herzegovina, Slovakia, Serbia, Czechia, Hungary, Bulgaria, Romania.
 
 ## References
 

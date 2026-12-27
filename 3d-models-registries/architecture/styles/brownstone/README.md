@@ -52,7 +52,7 @@ Rows of brown sandstone houses from the nineteenth century, with a high stoop to
 
 ## Where
 
-New York, Boston.
+New York, New York, Boston.
 
 ## References
 

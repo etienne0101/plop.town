@@ -1,0 +1,130 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {locate,ring,styles,options,era,recommended,recommendedFor,regionalCountry} from '../src/styles.js'
+import {chosenStyles,defaultChoices,initialConstructionStyle,setChoices} from '../src/architectureChoices.js'
+import {lookFor,styleOf} from '../src/localStyles.js'
+import {parseLocalSave,readSave} from '../src/saves.js'
+import {townFixture} from '../scripts/townFixture.mjs'
+import {places} from '../../3d-models-registries/scripts/geo.mjs'
+import {load,folder,json} from '../../3d-models-registries/scripts/lib/registry.mjs'
+import {regionalSets} from '../src/registry.js'
+const data={...JSON.parse(readFileSync(new URL('../public/architecture-regions.json',import.meta.url))),...JSON.parse(readFileSync(new URL('../public/architecture-countries.json',import.meta.url)))}
+const near=(x,y)=>locate([x,y],data.fine,0)||locate([x,y],data.countries,0)||locate([x,y],data.fine)||locate([x,y],data.countries)
+const checks=[
+ ['Bangladesh',90.4,23.8,'BD','local',['provence']],
+ ['Georgia',44.8,41.7,'GE','local',['provence']],
+ ['Indonesia',106.8,-6.2,'ID','local',['provence','jp']],
+ ['Peru',-71.9,-13.5,'PE','andes',['provence']],
+ ['Jamaica',-77.3,18.1,'JM','creole',['cottage','adobe']],
+ ['Swiss Alps',7.4,46.9,'CH','alpine',['breton']],
+ ['Edinburgh',-3.2,55.95,'GB-EDH','edinburgh',['breton']],
+ ['Belfast',-5.94,54.6,'GB-BFS','thatch',['breton']],
+ ['London',-.05,51.54,'GB-HCK','englandStock',['local','provence']],
+ ['Montréal',-73.6,45.5,'CA-QC','montreal',[]],
+ ['Québec',-71.2,46.81,'CA-QC','quebec',[]],
+ ['Vancouver',-123.1,49.3,'CA-BC','westcoast',['maritime']],
+ ['San Francisco',-122.44,37.76,'US-CA','painted',['maritime']],
+ ['Amsterdam',4.9,52.37,'NL','amsterdam',[]],
+ ['Aomori',140.74,40.82,'JP','jp',[]],
+ ['Hakodate',140.73,41.77,'JP','hokkaido',[]],
+ ['Okinawa',127.68,26.21,'JP','okinawa',[]],
+ ['Sydney',151.2,-33.9,'AU','local',['provence']],
+ ['New Zealand',174.76,-36.85,'NZ','local',['provence']],
+ ['Sanaa',44.21,15.35,'YE','yemen',[]],
+ ['Djenne',-4.55,13.91,'ML','savanna',['provence']],
+ ['Singapore',103.82,1.35,'SG','shophouse',[]],
+ ['Lille near Belgium',3.16,50.68,'FR-59','flamand',[]],
+ ['Belgian side near Lille',3.22,50.72,'BE','brique',[]],
+ ['Martinique',-61.02,14.64,'FR-MQ','creole',['loire','provence']],
+ ['French Guiana',-52.33,4.92,'FR-GF','local',['loire','provence']],
+ ['Reunion',55.5,-21.1,'FR-RE','local',['loire','provence']]
+]
+test('Representative points use the finer region, supported local families and neutral fallbacks',()=>{
+ for(const [name,x,y,code,id,excluded] of checks){
+  const actual=near(x,y)
+  assert.equal(actual,code,name)
+  const list=recommended(actual,y,x)
+  assert.equal(list[0],id,name)
+  for(const wrong of excluded)assert.ok(!list.includes(wrong),name+' '+wrong)
+ }
+ assert.equal(near(-140,-30),'')
+ assert.deepEqual(recommended('',-30,-140),['local'])
+})
+test('Overlaps are deterministic and boundary and island lookup do not depend on feature order',()=>{
+ const inside=[['AA',0,0,10,10,[0,0,10,0,10,10,0,10,0,0]],['BB',1,1,2,2,[1,1,2,1,2,2,1,2,1,1]]]
+ assert.equal(locate([1.5,1.5],inside,0),'BB')
+ assert.equal(locate([1.5,1.5],[...inside].reverse(),0),'BB')
+ for(const [name,x,y] of checks){
+  assert.equal(locate([x,y],data.fine,0),locate([x,y],[...data.fine].reverse(),0),name)
+  assert.equal(locate([x,y],data.countries,0),locate([x,y],[...data.countries].reverse(),0),name)
+ }
+})
+test('Every country and subdivision contour has a valid ranked catalogue of up to five recognized choices',()=>{
+ for(const row of [...data.fine,...data.countries]){
+  const [code,w,s,e,n,encoded,[x,y]]=row,points=ring(encoded)
+  assert.match(code,/^[A-Z]{2}(?:-[A-Z0-9]+)?$/)
+  assert.ok(w>=-180&&e<=180&&s>=-90&&n<=90&&e>w&&n>s,code)
+  assert.ok(points.length>=8&&points.length%2===0&&points.every(Number.isFinite),code)
+  const list=recommended(code,y,x),rule=regionalSets[regionalCountry(code)]
+  assert.ok(list.length>=1&&list.length<=5,code)
+  assert.equal(new Set(list).size,list.length)
+  assert.ok(list.every(id=>styles[id]),code)
+  if(rule)assert.ok(list.every(id=>rule[1].includes(id)||id==='local'),code)
+  else assert.deepEqual(list,['local'],code)
+ }
+})
+test('All 73 GeoJSON maps show alternatives with explicit rank, valid rings and match generated regional memberships',async()=>{
+ const where=await places(),expected=new Set()
+ for(const [code,p] of where)for(const [key,rings] of p.coverage)expected.add(code+':'+key)
+ const actual=new Set()
+ for(const s of load()){
+  const map=json(folder(s.id)+s.id+'.geojson')
+  assert.equal(map.type,'FeatureCollection');assert.ok(map.features.length,s.id)
+  for(const f of map.features){
+   const {code,rank,role}=f.properties
+   assert.ok(rank>=1&&rank<=5,s.id)
+   if(code)actual.add(code+':'+s.id+':'+(rank-1))
+   assert.ok(['default','fallback','alternative','city'].includes(role))
+   const polygons=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates
+   for(const [r] of polygons){assert.ok(r.length>=4);assert.deepEqual(r[0],r.at(-1));assert.ok(r.every(q=>q.length===2&&q.every(Number.isFinite)&&Math.abs(q[0])<=180&&Math.abs(q[1])<=90))}
+  }
+ }
+ assert.deepEqual(actual,expected)
+})
+test('Settings affect future style only, preserve old inherited and explicit architecture and round trip save',()=>{
+ const old={name:'Old',code:'GB-HCK',center:[-.05,51.54],era:3,style:'england',cells:{1:{id:'home',h:1},2:{id:'home',h:2,style:'englandVictorian'}}}
+ const untouched=structuredClone(old.cells)
+ assert.equal(options(old.code,51.54,-.05,3)[0],'englandStock')
+ assert.equal(options(old.code,51.54,-.05,2)[0],'england')
+ assert.equal(era,4)
+ assert.equal(initialConstructionStyle(old),'england')
+ assert.ok(defaultChoices(old).includes('england'))
+ assert.equal(setChoices(old,[]),false)
+ assert.equal(setChoices(old,['englandGeorgian','montreal','montreal','unknown']),true)
+ assert.deepEqual(chosenStyles(old),['englandGeorgian','montreal'])
+ assert.equal(initialConstructionStyle(old),'englandGeorgian')
+ assert.equal(styleOf(old,old.cells[1]),'england');assert.equal(styleOf(old,old.cells[2]),'englandVictorian')
+ assert.equal(lookFor(old,old.cells[1]).standard.id,'england')
+ assert.deepEqual(old.cells,untouched)
+ const restored=parseLocalSave(JSON.stringify({camps:[old]})).camps[0]
+ assert.deepEqual(chosenStyles(restored),['englandGeorgian','montreal'])
+ assert.equal(setChoices(restored,defaultChoices(restored)),true)
+ assert.equal(restored.architectureChoices,undefined)
+ assert.equal(initialConstructionStyle(restored),'england')
+ assert.deepEqual(restored.cells,untouched)
+ assert.deepEqual(chosenStyles({...old,architectureChoices:['__proto__','not-a-style']}),defaultChoices(old))
+})
+
+test('Architecture settings survive a validated file import without changing an old town',()=>{
+ const {game,c}=townFixture(3,2)
+ c.name='Old town';c.era=2;c.code='FR-45';c.style='loire'
+ const before=structuredClone(c.cells)
+ assert.equal(setChoices(c,['paris','englandGeorgian']),true)
+ const raw=JSON.stringify(game,(_,v)=>ArrayBuffer.isView(v)?[...v]:v)
+ const restored=readSave(raw).camps[0]
+ assert.deepEqual(restored.architectureChoices,['paris','englandGeorgian'])
+ assert.equal(restored.era,2)
+ assert.equal(restored.style,'loire')
+ assert.deepEqual(restored.cells,before)
+})

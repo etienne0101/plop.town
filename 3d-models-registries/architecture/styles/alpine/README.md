@@ -52,7 +52,7 @@ A masonry base for the animals, storeys of squared logs above, a wide shallow ro
 
 ## Where
 
-Province of Aosta, Switzerland, Verbano-Cusio-Ossola, Sondrio, South Tyrol, Liechtenstein, Hautes-Alpes, Savoie, Haute-Savoie, Belluno, Andorra, Doubs, Jura, Trentino, Isère.
+Liechtenstein, Andorra, Verbano-Cusio-Ossola, Sondrio, Province of Aosta, Belluno, Haute-Savoie, Jura, Doubs, Hautes-Alpes, Savoie, Trentino, South Tyrol, Isère, Switzerland.
 
 ## References
 

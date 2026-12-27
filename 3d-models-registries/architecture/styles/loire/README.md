@@ -52,7 +52,7 @@ White tuffeau limestone from the banks of the Loire, blue slate roofs, tall dorm
 
 ## Where
 
-French Guiana, Ardennes, Meuse, Meurthe-et-Moselle, Moselle, Hautes-Pyrénées, Ariège, Territoire de Belfort, Ain, Landes, Gironde, Charente-Maritime, Vendée, Loire-Atlantique, Martinique, Guadeloupe, Réunion, Mayotte, Gers, Haute-Vienne, Corrèze, Aveyron, Lot, Indre-et-Loire, Indre, Loir-et-Cher, Creuse, Mayenne, Sarthe, Haute-Marne, Marne, Dordogne, Rhône, Vosges, Loire, Puy-de-Dôme, Allier, Loiret, Maine-et-Loire, Aube, Val-d'Oise, Yvelines, Charente, Cher, Eure-et-Loir, Haute-Loire, Cantal, Lot-et-Garonne, Lozère, Nièvre, Côte-d’Or, Oise, Haute-Saône, Saône-et-Loire, Deux-Sèvres, Vienne, Yonne, Essonne, Seine-et-Marne.
+Hautes-Pyrénées, Vendée, Charente-Maritime, Territoire de Belfort, Val-d'Oise, Essonne, Yvelines, Rhône, Ariège, Loire, Haute-Loire, Lot, Lozère, Meurthe-et-Moselle, Mayenne, Haute-Vienne, Creuse, Haute-Saône, Ardennes, Cantal, Ain, Corrèze, Charente, Eure-et-Loir, Deux-Sèvres, Seine-et-Marne, Oise, Indre-et-Loire, Vosges, Aube, Sarthe, Moselle, Meuse, Loir-et-Cher, Haute-Marne, Loire-Atlantique, Nièvre, Loiret, Indre, Vienne, Allier, Maine-et-Loire, Cher, Yonne, Puy-de-Dôme, Aveyron, Marne, Saône-et-Loire, Côte-d’Or, Dordogne, Landes, Gironde.
 
 ## References
 

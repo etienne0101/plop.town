@@ -521,5 +521,13 @@
  "Too steep for locks: try a ditch": "Trop raide pour des écluses : essaie une rigole",
  "Stops where the ground is too high": "S’arrête là où le terrain est trop haut",
  "Stops before the steep slope": "S’arrête avant la pente trop raide",
- "Fields within 50 m yield a quarter more.": "Les champs à moins de 50 m donnent un quart de récolte en plus."
+ "Fields within 50 m yield a quarter more.": "Les champs à moins de 50 m donnent un quart de récolte en plus.",
+ "Recommended styles": "Styles recommandés",
+ "Town base architecture": "Architecture de base de la cité",
+ "Changing the town base style also changes buildings that follow it.": "Changer le style de base modifie aussi les bâtiments qui le suivent.",
+ "Styles for future construction": "Styles pour les prochaines constructions",
+ "Choose the styles shown in the building menu for this town. Existing buildings are unchanged.": "Choisis les styles affichés dans le menu de construction de cette cité. Les bâtiments existants restent inchangés.",
+ "No specific regional model yet. The neutral style is suggested.": "Pas encore de modèle régional spécifique. Le style neutre est proposé.",
+ "Reset recommended styles": "Rétablir les styles recommandés",
+ "Keep at least one style.": "Garde au moins un style."
 }

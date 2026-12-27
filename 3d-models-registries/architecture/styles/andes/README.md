@@ -52,7 +52,7 @@ Large Inca or colonial stone courses at street level, white plaster above, carve
 
 ## Where
 
-Chile, Bolivia, Peru, Ecuador.
+Chile, Peru, Ecuador, Bolivia.
 
 ## References
 
