@@ -1,3 +1,4 @@
+import {candidate,stageDistrict,districtLoader,commitDistrict,adjacentDistricts} from './districtPromotion.js'
 import {isShop} from './commerce.js'
 import {commitFree,detached} from './drawing.js'
 import {dig,fillIn,isWaterway,navigable,waterways} from './waterways.js'
@@ -436,6 +437,7 @@ async function linkCamps(){
 function confirmDrop(k){
  const c=g.camps[k]
  if(!c||current)return
+ if(c.district){say(english?'Linked districts cannot be deleted individually.':'Les quartiers liés ne peuvent pas être supprimés individuellement.');return}
  const built=Object.values(c.cells).filter(v=>v.zone==null).length
  const links=[...g.roads,...(g.shipping??[])].filter(r=>r.a===k||r.b===k).length
  const trips=[...(g.transit??[]),...g.mail].filter(m=>(m.a===k||m.b===k)&&!m.received).length
@@ -517,10 +519,10 @@ document.addEventListener('webglcontextlost',e=>{if(e.target.isConnected)awaitRe
 document.addEventListener('webglcontextrestored',e=>clearTimeout(rescueTimers.get(e.target)),true)
 // Offer it once per visit for a script error, which may not have broken the view.
 addEventListener('error',e=>{if(!errorOffered&&e.filename?.startsWith(location.origin+'/')){errorOffered=true;offerReload()}})
-function serialize(){
+function serialize(game=g,revision=false){
   flushDays()
   const parts=[]
-  const text=JSON.stringify(g,(k,v)=>ArrayBuffer.isView(v)?'\u0001'+(parts.push(arrayText(v))-1)+'\u0001':v)
+  const text=JSON.stringify(game,(k,v)=>revision&&k==='solarHour'?undefined:ArrayBuffer.isView(v)?'\u0001'+(parts.push(arrayText(v))-1)+'\u0001':v)
   return text.replace(/"\\u0001(\d+)\\u0001"/g,(_,i)=>parts[i])
 }
 async function sendPostcard(){
@@ -1097,9 +1099,10 @@ async function enter(c,source='open'){
   return result
  },false,()=>dialog.classList.contains('inspecting')?{id:'nav'}:({id:selected,style:houseStyle||undefined,fillSlope,bore:bore&&isStreet(selected),fortified,fortPart,profile:streetStyles[selected]??0,routeMode,finish:finish[selected],place:routeMode==='place',sketch:!elevated&&routeMode!=='trail'&&!porchMode&&!!g.catalog[selected],points:linear&&routeMode!=='place',isolated:canArch({id:selected})&&placement()==='alone',elevated:elevated&&isStreet(selected)&&!['bridge','quay'].includes(selected),fill:porchMode===2,porch:!!porchMode&&!folded&&!!g.catalog[selected]&&canArch({id:selected}),kind:selected==='bridge'?bridgeKind:variant,free:freeTool(),linear:touchUI.matches||linear||selected==='pedestrian'&&streetStyles.pedestrian===3||!!routeMode||selected==='cycleway',unit:g.catalog[selected]?.cost,price,quote:plan=>quoteLine(g,c,selected,plan)}),{
   game:g,save,forecourts:()=>forecourts,
+  districts:adjacentDistricts(g,c),
   scenery:offline||c.generated?null:async()=>{
    const style=world?.style??configuredStyle()
-   if(style&&current===c)return survey(c.center,style,true)
+   if(style&&current===c)return survey(c.center,style,true,null,c.district?{latitude:c.district.origin[1]}:null)
   },
   resourceHint,
   blocked(){metrics.build(selected,false,g.day,freeTool()?'free':'grid')},
@@ -1245,6 +1248,7 @@ document.addEventListener('click',async e=>{
  case 'found':return found()
  case 'next':return nextDay()
  case 'post':return manage('connections')
+ case 'district':return promoteDistrict(id)
  case 'expand':{
   try{
    const owner=current,site=owner.site
@@ -1479,7 +1483,7 @@ function manage(section='general'){
   },
   get style(){return current?.style||(current?local(current)[0]:'alsace')},
   projects:()=>current?projects(current):'',
-  expand:()=>btn('expand','Agrandir · +0,20 km²　◆ '+g.rules.goldCost),
+  expand:()=>btn('expand','Agrandir · +0,20 km²　◆ '+g.rules.goldCost)+districtActions(current),
   async connections(host){
    if(!world&&g.camps.some(c=>!c.generated))await loadAtlas()
    if(!host.isConnected)return
@@ -1490,6 +1494,64 @@ function manage(section='general'){
   }
  })
 }
+
+let districtPending=false
+const directionNames={east:['East','Est'],west:['West','Ouest'],north:['North','Nord'],south:['South','Sud']}
+function districtActions(c){
+ if(!c||c.generated||offline)return ''
+ const claims=Object.keys(directionNames).filter(dir=>{try{candidate(g,c,dir);return true}catch{return false}})
+ const nearby=adjacentDistricts(g,c)
+ if(!claims.length&&!nearby.length)return ''
+ return '<h3>'+(english?'Surrounding districts':'Quartiers environnants')+'</h3><p>'+(english?'Expand into a neighboring square once the city reaches its edge. Each district is separately playable.':'Agrandis vers un carré voisin lorsque la cité atteint son bord. Chaque quartier est jouable séparément.')+'</p>'+
+ claims.map(dir=>btn('district:'+dir,(english?'Unlock ':'Débloquer ')+directionNames[dir][english?0:1]+' · 0,20 km² ◆ '+g.rules.goldCost,'visit')).join('')+
+ nearby.map(({camp,index})=>btn('camp:'+index,esc(cityName(camp))+' ↗','visit')).join('')
+}
+async function promoteDistrict(direction){
+ const owner=current
+ if(!owner||districtPending||changingSave||reloading)return
+ const style=world?.style??configuredStyle()
+ if(!style?.sources){say(english?'Atlas unavailable.':'Atlas indisponible.');return}
+ try{candidate(g,owner,direction)}catch(e){say(e.message);return}
+ if(!confirm((english?'Unlock a neighboring district for ':'Débloquer un quartier voisin pour ')+g.rules.goldCost+(english?' gold? Up to 60 wood, 30 stone and 10 bricks from your current stock will move with it.':' or ? Jusqu’à 60 bois, 30 pierre et 10 briques de tes réserves y seront transférés.')))return
+ districtPending=true
+ const resumeTraffic=!model.activity.paused()
+ if(resumeTraffic)$('#village .run')?.click()
+ const controller=new AbortController(),progress=document.createElement('dialog')
+ progress.className='confirm'
+ progress.innerHTML='<form method="dialog"><p role="status">'+(english?'Surveying the adjacent terrain…':'Relevé du terrain voisin…')+'</p><button value="cancel">'+label('Cancel')+'</button></form>'
+ progress.addEventListener('close',()=>controller.abort())
+ document.body.append(progress)
+ progress.showModal()
+ try{
+  const before=serialize(g,true)
+  const staged=await stageDistrict(g,owner,direction,districtLoader(style),{signal:controller.signal,revision:before})
+  if(controller.signal.aborted||current!==owner||changingSave||reloading)return
+  // Serialize district mutations across tabs with the browser's Web Lock.
+  // Storage is written once before the active game changes; the existing
+  // save-slot guard also detects the stale raw or compact copy.
+  if(!navigator.locks&&!trial)throw Error('transaction-unavailable')
+  const write=async()=>commitDistrict(staged,{compareAndSwap(revision,next){
+   if(controller.signal.aborted||current!==owner||changingSave||reloading||serialize(g,true)!==revision||slot.stale)return false
+   next.solarHour=g.solarHour
+   const text=serialize(next)
+   if(!slot.write(text))return false
+   Object.assign(owner,next.camps[g.camps.indexOf(owner)])
+   g.camps.push(staged.district)
+   return true
+  }})
+  if(navigator.locks)await navigator.locks.request('plop-town-district-save',write)
+  else await write()
+  unexported=true
+  progress.close();model.dispose();current=null
+  world?.pins(g.camps,g.roads,g.shipping,g.trails)
+  await enter(staged.district,'expand')
+  save();remember()
+  say(english?'District unlocked. Build here or return to your original town from Management.':'Quartier débloqué. Construis ici ou retrouve ta cité d’origine dans Gestion.')
+ }catch(e){
+  if(!controller.signal.aborted)say((english?'District not unlocked. Your town is unchanged. ':'Quartier non débloqué. Ta cité reste intacte. ')+e.message)
+ }finally{if(current===owner&&resumeTraffic&&model.activity.paused())$('#village .run')?.click();districtPending=false;progress.remove()}
+}
+
 function settings(section,close){
  const list=Object.entries(g.catalog)
  const reserves=g.camps.length?g.camps:[{stock:g.stock,name:'Départ'}]

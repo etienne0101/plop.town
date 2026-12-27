@@ -1,58 +1,75 @@
-# Cardinal district purchase prototype
+# Separate playable cardinal districts
 
-Refs #29. This is an isolated prototype, not activated functionality.
-It has no UI, renderer, save-slot or economy integration and must not be
-merged/deployed as though it completes the feature.
+Refs #29 and #31. First playable extension, with separate active districts
+rather than a continuous multi-district simulation.
 
-The stage function accepts the current game, a source camp, a cardinal
-direction and a full-resolution survey loader. The included loader uses
-the existing tile source and cache, with the original root latitude
-reference so the neighboring survey uses the same metric scale. The
-original survey default remains unchanged. Negative wrapped tile pixel
-indices at the antimeridian use a positive local remainder.
+From Management > Gameplay, directional Unlock buttons appear when the
+current playable mask reaches an eligible boundary. Unlocking costs the
+existing 0.20 km² expansion price and moves up to 60 wood, 30 stone and
+10 bricks from the existing town's stock to the new district. It does not
+create free supplies or settlers. The source must have a dry traversable
+seam and sufficient connected land on the new full-resolution survey.
+There is no extra map provider and no payment API.
 
-Once the existing mask reaches a cardinal edge, the prototype checks
-gold and stable district-key duplication, obtains one bounded normal
-survey, checks connected dry land across both survey margins (including
-height and slope), then prepares a connected 1280-cell addition under
-the existing 0.20 km² purchase rule. Other camp overlap aborts the
-purchase. The original structure, cell numbering, bridge metadata,
-mask and field are never rewritten. A new ordinary camp-shaped district
-has zero starting supplies and population in this prototype. The
-root-coordinate metadata is optional to legacy readers. The new
-district is only staged; no actual slot is written.
+The purchased district opens as a regular playable town, with its own
+full-resolution field, lots and existing gameplay tools. The previous
+town is accessible from Management. The terrain context of the active
+town omits any claimed neighboring square from the transparent ring and
+renders it opaque using its actual saved height and water samples. The
+active tile remains the only detailed construction mesh; the peripheral
+opaque tile is a non-picking overview. A player chooses another
+district in Management to construct there. The next 3×3 overview is
+centered on the selected district. Roads and building tools do not yet
+cross the cut. Simulation and inventories are per district.
 
-The versioned transaction adapter requires a true atomic compare-and-swap
-store, so concurrent purchase attempts on the same revision cannot both
-commit. A failed save must leave the old game active. Tests use a fake
-transactional store; production local/cloud storage is not yet connected.
-Cancellation after an in-flight survey blocks the claim, but the existing
-survey loader cannot abort already queued individual tile requests.
+The original 145×145 grid, terrain, cell indices, structures, bridge
+landings and mask are unchanged. Only optional version-1 district
+metadata and the agreed cost/transfer are added to the old camp;
+a regular camp-shaped record is appended without renumbering. Metadata
+keys validate on imported files; older files without them remain valid.
+Linked district deletion is blocked until group deletion/refund semantics
+are designed.
 
-Current tests: four cardinal directions, high latitude and dateline
-coordinate wrap, unchanged old saves and cells, full imported save
-round-trip, exact one-time cost, missing land, boundary not reached,
-insufficient funds, cancellation, source error, other-camp overlap,
-stale stage, failed transaction and duplicate CAS. Synthetic flat and
-wet fields only; no actual location or hardware guarantee.
+The normal save-slot write happens before the in-memory purchase, using
+the existing raw/compact failure guards and an origin Web Lock to
+serialize promotion attempts. It compares a gameplay revision (excluding
+only the volatile visual clock) after the asynchronous survey. The source
+traffic is paused during the survey. The existing save-slot implementation
+does not provide a universal cross-tab transactional lock for unrelated
+ordinary saves; this patch does not claim one. If Web Locks are absent
+in a non-trial session, purchase safely refuses. The existing cloud
+checkpoint mechanism remains explicit and is not made atomic with
+local storage: a local purchase is durable locally and can be uploaded
+via the existing cloud save. A canceled, stale, failed or quota-blocked
+purchase does not change current game or deduct gold. Cancellation
+after an in-flight survey blocks the claim, though already queued
+requests may finish.
 
-Remaining before activation (and before closing issue #29):
+The existing survey's geographic sampling uses the root latitude and
+Web Mercator alignment for districts, unchanged for legacy camps. The
+normal survey reuses existing tile metadata and cache. The context uses
+the existing lazy wide survey centered on the selected district; it
+does not process nine simulations. Negative wrapped tile pixel indices
+at the antimeridian use a positive local remainder.
 
-- Connect the candidate to the real expansion UI and the existing
-  recovery coordinator. Ensure all mutating gameplay and save switches
-  participate in the same versioned transaction, including cross-tab
-  and cloud acknowledgement/failure. Validate optional district metadata
-  in imported saves, and explicitly design root removal and refund rules.
-- Prove margin/coastal seam visual continuity with recorded real survey
-  fixture; the current tests only use synthetic data. Verify overlapping
-  non-axis-aligned holdings at high latitude with the root projection.
-- Render promoted full-resolution terrain opaque and selectable. Extend
-  context around the claimed set with no extra simulations. Preserve
-  current camera/zoom, touch, old camp selection and old bridge landing.
-- Implement shared boundary access/roads, and ensure active district
-  economy has an intentional rule, not an independent free resource farm.
-- Exercise the real entry point desktop/mobile, save/reload, failure/
-  rollback, duplicate click and actual request bounds. Rebenchmark #17.
+## Verification
 
-Until those steps are validated, the original playable square remains
-the only playable square. Keep #29 open.
+Run from web: `node --test test/districtPromotion.test.js test/terrainContext.test.js`.
+The browser script `scripts/districtPromotion.mjs` uses actual local
+game controls with synthetic atlas responses, without a real API key.
+Start Vite, set PORT, CHROMIUM, and optionally MOBILE=1 and SHOT.
+It checks rejected atlas requests, rejected local/compact storage,
+successful purchase, one house construction, opaque adjacent territory,
+switching districts and reload. The unit fixture includes four cardinal
+directions, dateline coordinate wrap, previous save/bridge/building
+preservation, failed and duplicate transaction, and cancellation.
+Synthetic data is not evidence of visual fidelity at a particular
+real-world location, nor is emulation a physical phone benchmark.
+
+## Remaining scope
+
+Issue #29 stays open. Continuous cross-boundary construction, shared
+roads and an integrated simulation/inventory model remain distinct work.
+A production real-world coastline and device check remains necessary,
+including steep relief and opposing sea edges. The current separate
+active district approach is explicitly described in the game UI.
