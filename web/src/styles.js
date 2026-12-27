@@ -24,10 +24,11 @@ export function ring(encoded){
  }
  return p
 }
-export function locate([x,y],regions,tolerance=.055){
+export function locate([x,y],regions,tolerance=.055,legacy=false){
  let nearest=tolerance**2,key='',match='',size=Infinity
+ const margin=legacy?.06:tolerance
  for(const [id,l,b,r,t,encoded] of regions){
-  if(x<l-tolerance||x>r+tolerance||y<b-tolerance||y>t+tolerance)continue
+  if(x<l-margin||x>r+margin||y<b-margin||y>t+margin)continue
   const p=ring(encoded)
   let inside=false
   for(let i=2;i<p.length;i+=2){
@@ -35,9 +36,9 @@ export function locate([x,y],regions,tolerance=.055){
    if((v>y)!==(p[i+1]>y)&&x<a+dx*(y-v)/dy)inside=!inside
    const u=Math.max(0,Math.min(1,((x-a)*dx+(y-v)*dy)/(dx*dx+dy*dy||1)))
    const d=(x-a-u*dx)**2+(y-v-u*dy)**2
-   if(d<nearest||d===nearest&&key&&id<key){nearest=d;key=id}
+   if(d<nearest||!legacy&&d===nearest&&key&&id<key){nearest=d;key=id}
   }
-  if(inside){const a=(r-l)*(t-b);if(a<size||a===size&&id<match){size=a;match=id}}
+  if(inside){if(legacy)return id;const a=(r-l)*(t-b);if(a<size||a===size&&id<match){size=a;match=id}}
  }
  return match||key
 }
@@ -131,13 +132,28 @@ export function arcadeFamily(c,style){
  if(['south','provence','romanTile','greek','tuscan','apulia','ligure','catalan'].includes(id))return 'med'
  return ''
 }
-let data,countryData
-export async function region(center){
+// Legacy imports may omit both the regional code and explicit base style.
+// Resolve exactly as the old release did so reopening cannot restyle them.
+export const locateLegacy=(center,regions)=>locate(center,regions,.055,true)
+let legacyData
+export async function legacyRegion(center){
  try{
-  data??=fetch(import.meta.env.BASE_URL+'architecture-regions.json').then(r=>{if(!r.ok)throw Error('Region data unavailable');return r.json()})
-  const {fine}=await data,exact=locate(center,fine,0)
+  legacyData??=fetch(import.meta.env.BASE_URL+'regions.json').then(r=>r.json())
+  return locateLegacy(center,await legacyData)
+ }catch{legacyData=null;return ''}
+}
+export const regionForCamp=(camp,currentLookup=region,oldLookup=legacyRegion)=>camp.code??((camp.era??1)<4?oldLookup(camp.center):currentLookup(camp.center))
+let data,countryData
+const fetchRegionData=path=>fetch(import.meta.env.BASE_URL+path)
+const fineRegions=load=>data??=load('architecture-regions.json').then(r=>{if(!r.ok)throw Error('Region data unavailable');return r.json()})
+export async function warmRegions(load=fetchRegionData){
+ try{await fineRegions(load)}catch{data=null}
+}
+export async function region(center,load=fetchRegionData){
+ try{
+  const {fine}=await fineRegions(load),exact=locate(center,fine,0)
   if(exact)return exact
-  countryData??=fetch(import.meta.env.BASE_URL+'architecture-countries.json').then(r=>{if(!r.ok)throw Error('Country data unavailable');return r.json()})
+  countryData??=load('architecture-countries.json').then(r=>{if(!r.ok)throw Error('Country data unavailable');return r.json()})
   try{const {countries}=await countryData;return locate(center,countries,0)||locate(center,fine)||locate(center,countries)}
   catch{countryData=null;return locate(center,fine)}
  }catch{data=null;return ''}

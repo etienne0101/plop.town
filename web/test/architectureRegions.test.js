@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {locate,ring,styles,options,era,recommended,recommendedFor,regionalCountry} from '../src/styles.js'
+import {locate,locateLegacy,regionForCamp,warmRegions,region,ring,styles,options,optionsOf,era,recommended,recommendedFor,regionalCountry} from '../src/styles.js'
 import {chosenStyles,defaultChoices,initialConstructionStyle,setChoices,exposedStyles} from '../src/architectureChoices.js'
 import {lookFor,styleOf} from '../src/localStyles.js'
 import {parseLocalSave,readSave} from '../src/saves.js'
@@ -144,4 +144,58 @@ test('Published built-in and personal designs survive default recommendations, u
  assert.equal(initialConstructionStyle(old),'englandStock')
  assert.equal(setChoices(old,defaultChoices(old)),true)
  assert.ok(list().includes('montreal'),'reset restores published offer')
+})
+
+test('An old validated import with neither code nor style uses the original contour resolver on reopen',async()=>{
+ const {game,c}=townFixture(3,2)
+ c.name='Old imported town';c.center=[58.4,23.6];c.era=2
+ delete c.code;delete c.style
+ const restored=readSave(JSON.stringify(game,(_,v)=>ArrayBuffer.isView(v)?[...v]:v)).camps[0]
+ assert.equal(restored.code,undefined)
+ assert.equal(restored.style,undefined)
+ const base=optionsOf(restored)[0],before=structuredClone(restored.cells)
+ const original=JSON.parse(readFileSync(new URL('../public/regions.json',import.meta.url)))
+ const legacy=center=>locateLegacy(center,original),current=([x,y])=>near(x,y)
+ assert.equal(legacy(restored.center),'')
+ assert.equal(current(restored.center),'OM')
+ assert.notEqual(options('OM',23.6,58.4,2)[0],base,'new information would change implicit legacy style')
+ restored.code=await regionForCamp(restored,current,legacy)
+ assert.equal(restored.code,'')
+ assert.equal(optionsOf(restored)[0],base)
+ assert.deepEqual(restored.cells,before)
+ assert.equal(await regionForCamp({...restored,code:undefined,era:4},current,legacy),'OM')
+ assert.equal(await regionForCamp({...restored,code:'FR-29'},current,legacy),'FR-29')
+ const overlap=[['AA',0,0,10,10,[0,0,10,0,10,10,0,10,0,0]],['BB',1,1,2,2,[1,1,2,1,2,2,1,2,1,1]]]
+ assert.equal(locateLegacy([1.5,1.5],overlap),'AA')
+ assert.equal(locateLegacy([1.5,1.5],[...overlap].reverse()),'BB')
+ assert.equal(locate([1.5,1.5],overlap,0),'BB')
+})
+
+test('Saint Vincent legacy imports without location or style preserve the neutral base',async()=>{
+ const {game,c}=townFixture(3,2)
+ c.name='Old island town';c.center=[-61.332998,12.7105];c.era=1
+ delete c.code;delete c.style
+ const old=readSave(JSON.stringify(game,(_,v)=>ArrayBuffer.isView(v)?[...v]:v)).camps[0]
+ const original=JSON.parse(readFileSync(new URL('../public/regions.json',import.meta.url)))
+ const legacy=center=>locateLegacy(center,original),current=([x,y])=>near(x,y)
+ assert.equal(legacy(old.center),'')
+ assert.equal(current(old.center),'VC')
+ assert.equal(optionsOf(old)[0],'local')
+ assert.equal(options('VC',old.center[1],old.center[0],1)[0],'creole')
+ const before=structuredClone(old.cells)
+ old.code=await regionForCamp(old,current,legacy)
+ assert.equal(optionsOf(old)[0],'local')
+ assert.deepEqual(old.cells,before)
+})
+test('Idle warmup fetches fine contours only; country fallback loads on a real missing location',async()=>{
+ const requests=[],load=async path=>{
+  requests.push(path)
+  return {ok:true,json:async()=>path==='architecture-regions.json'?{fine:data.fine}:{countries:data.countries}}
+ }
+ await warmRegions(load)
+ assert.deepEqual(requests,['architecture-regions.json'])
+ assert.equal(await region([2.35,48.86],load),'FR-75')
+ assert.deepEqual(requests,['architecture-regions.json'])
+ assert.equal(await region([58.4,23.6],load),'OM')
+ assert.deepEqual(requests,['architecture-regions.json','architecture-countries.json'])
 })

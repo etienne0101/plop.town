@@ -39,7 +39,7 @@ import {places} from './places.js'
 import {berth,portLevel,portOf} from './ports.js'
 import {brittany} from './brittany.js'
 import {survey} from './tiles'
-import {region,optionsOf,styles,era,recommendedFor} from './styles.js'
+import {region,regionForCamp,warmRegions,optionsOf,styles,era,recommendedFor} from './styles.js'
 import {logistics} from './logistics.js'
 import {management} from './management.js'
 import {naturalPath,navigateWater} from './navigation.js'
@@ -980,7 +980,7 @@ async function enter(c,source='open'){
  const token=request
  busy='Préparation du terrain…';render()
  let parts
- try{parts=await Promise.all([import('./village'),c.code??region(c.center),trueBanks(c)])}
+ try{parts=await Promise.all([import('./village'),regionForCamp(c),trueBanks(c)])}
  catch{
   if(token!==request||await renew(g.camps.indexOf(c))||token!==request)return
   busy=false;render()
@@ -1669,7 +1669,7 @@ function warmTown(){
  warmed=true
  const rest=()=>new Promise(r=>(window.requestIdleCallback??setTimeout)(r,{timeout:4000}))
  rest().then(()=>import('./village')).then(rest).then(async()=>{
-  region([0,0])
+  warmRegions()
   await rest();(await import('./foliage.js')).leafSheet().dispose()
  }).catch(()=>{warmed=false})
 }
