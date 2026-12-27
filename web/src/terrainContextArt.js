@@ -5,8 +5,8 @@ import * as T from 'three'
 import {N,S} from './land.js'
 import {treeline} from './biomes.js'
 
-const palette=[0x9eb983,0x648f65,0xb29d7d,0xd3b98b,0x83a99c,
- 0xa2ac76,0xb3c88c,0xc1c997,0xeef1ea,0x8cbbce].map(c=>new T.Color(c))
+const palette=[0x9bbd79,0x4f8054,0xb29d7d,0xd3b98b,0x83a99c,
+ 0x9da86a,0xb3ca85,0xc1c997,0xeef1ea,0x8cbbce].map(c=>new T.Color(c))
 const alpine=new T.Color(0xc4bfa3), exposed=new T.Color(0xd9cbb3)
 const light=new T.Vector3(-.62,.64,-.45).normalize()
 const lerp=T.MathUtils.lerp,smooth=T.MathUtils.smoothstep
@@ -33,7 +33,7 @@ export function contextArtData(field,latitude){
   }
   const at=i*4
   data[at]=Math.round(shadeColor.r*255);data[at+1]=Math.round(shadeColor.g*255);data[at+2]=Math.round(shadeColor.b*255)
-  data[at+3]=Math.round(255*(water[i]?.64:lerp(.20,.98,(hill+1)*.5)))
+  data[at+3]=Math.round(255*(water[i]?.64:lerp(.12,1.0,smooth(hill,-.45,.95))))
  }
  return data
 }
@@ -60,20 +60,20 @@ export function terrainContextMaterial(paint,shore,half,outer){
     vec4 art=texture2D(contextArt,uv);
     vec3 n=normalize(up);
     float hill=clamp(.60+.56*dot(n,normalize(vec3(-.62,.64,-.45))),.42,1.10);
-    float shade=mix(hill,mix(.45,1.26,art.a),edge*.67);
+    float shade=mix(hill,mix(.26,1.40,art.a),edge*.78);
     vec3 paper=vec3(.91,.90,.82);
     vec3 land=art.rgb;
     // Seasonal snow uses the same climate state as the town. Water stays
     // blue regardless of season; rock and treeline alone are not ice.
     float wintry=clamp(snow*.92+frost*.16,0.,1.);
     land=mix(land,vec3(.88,.92,.93),wintry*smoothstep(.15,.83,n.y));
-    land=mix(land*shade,paper,.12);
+    land=mix(land*shade,paper,.075);
     // Restrained, anti-aliased contour engraving; never draw it on water.
     float elevation=spot.y*.25;
     float bands=abs(fract(elevation+.5)-.5);
     float width=max(fwidth(elevation),.0001);
     float contour=(1.-smoothstep(.25*width,1.1*width,bands))*smoothstep(.004,.055,width)*(1.-smoothstep(.14,.40,width));
-    land=mix(land,vec3(.31,.30,.21),contour*.16);
+    land=mix(land,vec3(.31,.30,.21),contour*.24);
     // Flat water and a delicate engraved shoreline.
     vec3 blue=mix(vec3(.20,.43,.60),vec3(.38,.62,.71),1.-water);
     vec3 ink=mix(land,blue,water);
@@ -85,13 +85,13 @@ export function terrainContextMaterial(paint,shore,half,outer){
     ink+=grain*.026*(1.-smoothstep(.35,1.12,max(fwidth(p.x),fwidth(p.y))*3.));
     // A subdued white veil leaves the geography visible but distinguishes
     // every non-playable tile from the town.
-    ink=mix(ink,paper,.10);
+    ink=mix(ink,paper,.075);
     vec2 grid=p/${(2*half).toFixed(2)}+.5;
     vec2 delta=abs(fract(grid+.5)-.5)/max(fwidth(grid),vec2(1.e-5));
     float line=1.-smoothstep(.10,1.05,min(delta.x,delta.y));
     ink=mix(ink,vec3(.66,.68,.58),line*.19);
     ink=mix(ink,ink*vec3(.28,.39,.52)+vec3(.015,.019,.03),night*.85);
-    float alpha=.82*(1.-smoothstep(${(outer-17).toFixed(2)},${outer.toFixed(2)},radius));
+    float alpha=.87*(1.-smoothstep(${(outer-17).toFixed(2)},${outer.toFixed(2)},radius));
     if(alpha<.012)discard;
     gl_FragColor=vec4(ink,alpha);
     #include <tonemapping_fragment>

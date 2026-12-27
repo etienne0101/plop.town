@@ -142,7 +142,7 @@ try{
   })
   await page.waitForTimeout(800)
   if(process.env.SHOT)await page.screenshot({path:process.env.SHOT})
-  if(process.env.OBLIQUE){await page.evaluate(()=>mapzeroTest.look(0,0,.018,[.3,1,.6]));await page.waitForTimeout(800);await page.screenshot({path:process.env.OBLIQUE})}
+  if(process.env.OBLIQUE){await page.evaluate(()=>mapzeroTest.look(0,0,.018,[.6,.60,1]));await page.waitForTimeout(800);await page.screenshot({path:process.env.OBLIQUE})}
  }
  await page.evaluate(()=>mapzeroTest.look(0,0,.036,[0,1,.05]))
  assert.deepEqual(errors,[])
