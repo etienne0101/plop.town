@@ -158,6 +158,10 @@ async function sharing(area,g,current,save){
    if(link){
     const input=document.createElement('input');input.readOnly=true;input.value=link;row.append(input)
     button(tr('Copier le lien','Copy link'),async()=>{input.select();try{await navigator.clipboard.writeText(link);status.textContent=tr('Lien copié','Copied')}catch{}})
+    if(!c.broadcast){
+     status.textContent=tr('Le lien est actif, mais les mises à jour sont suspendues.','The link is active, but updates are paused.')
+     button(tr('Reprendre le partage','Resume sharing'),()=>update('start'))
+    }
     button(tr('Arrêter le partage','Stop sharing'),()=>update('stop'))
    }else button(tr('Créer un lien public en lecture seule','Create public read-only link'),()=>update('start'))
   }catch{status.textContent=tr('Partage indisponible','Sharing unavailable')}

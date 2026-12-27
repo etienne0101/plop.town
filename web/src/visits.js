@@ -16,26 +16,26 @@ export function snapshot(g,c){
 }
 
 const jobs=new WeakMap(),sent=new WeakMap()
-export async function share(g,c,action){
- const {db,result}=await import('./cloud.js')
+export async function share(g,c,action,connect=()=>import('./cloud.js')){
+ const {db,result}=await connect()
  if(!c.cloudId){
   if(action!=='start')return
   c.cloudId=crypto.randomUUID()
  }
  const town=c.cloudId
  const token=await result(db.rpc('plop_share',{town,stop:action==='stop',payload:action==='start'?snapshot(g,c):null}))
- if(token)c.broadcast=true
- else delete c.broadcast
+ if(token&&action==='start')c.broadcast=true
+ else if(!token||action==='stop')delete c.broadcast
  return token?location.origin+'/#visit='+token:null
 }
 
 // Serialize writes per town. A revoked link can only be recreated explicitly.
-export function broadcast(g,c){
+export function broadcast(g,c,connect=()=>import('./cloud.js')){
  if(!c.broadcast||!c.cloudId)return
  if(jobs.has(c)){jobs.get(c).again=true;return}
  const job={again:false}
  jobs.set(c,job)
- import('./cloud.js').then(async({db,result})=>{
+ connect().then(async({db,result})=>{
   if(!c.broadcast||!g.camps.includes(c)||!(await db.auth.getSession()).data.session)return
   const payload=snapshot(g,c)
   if(sent.get(c)===payload)return
@@ -44,6 +44,6 @@ export function broadcast(g,c){
   if(!updated)delete c.broadcast
  }).catch(()=>window.dispatchEvent(new Event('plop-sync-failed'))).finally(()=>{
   jobs.delete(c)
-  if(job.again)broadcast(g,c)
+  if(job.again)broadcast(g,c,connect)
  })
 }
