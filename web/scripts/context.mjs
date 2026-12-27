@@ -144,6 +144,18 @@ try{
   if(process.env.SHOT)await page.screenshot({path:process.env.SHOT})
   if(process.env.OBLIQUE){await page.evaluate(()=>mapzeroTest.look(0,0,.018,[.6,.60,1]));await page.waitForTimeout(800);await page.screenshot({path:process.env.OBLIQUE})}
  }
+ if(art&&mobile&&first.art){
+  // Exercise the real climate controls and shared material uniforms.
+  const weather=mode=>page.evaluate(mode=>{
+   const el=document.querySelector('.weather select');el.value=mode
+   for(const type of ['input','change'])el.dispatchEvent(new Event(type,{bubbles:true}))
+  },mode)
+  await weather('frost')
+  await page.waitForFunction(()=>mapzeroTest.scene.getObjectByName('frame').material.uniforms.frost.value===1,null,{timeout:15000})
+  await weather('snow')
+  await page.waitForFunction(()=>mapzeroTest.scene.getObjectByName('frame').material.uniforms.snow.value>0,null,{timeout:20000})
+  first.seasonal=true
+ }
  await page.evaluate(()=>mapzeroTest.look(0,0,.036,[0,1,.05]))
  assert.deepEqual(errors,[])
  console.log(JSON.stringify({baseline,mobile,fixture:count,requests,first,frameGapsMs:gaps,errors}))
