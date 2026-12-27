@@ -1,6 +1,7 @@
 // Local integration check: use the actual game entry point and a fabricated
 // atlas response. No real map API key, no network requests to external hosts.
-// BASELINE=1 measures the previous context at the same camera and fixture.
+// BLOCKED=unsupported or BLOCKED=busy checks a refused purchase.
+// MOBILE=1 uses the French touch layout for refusal checks.
 import assert from 'node:assert/strict'
 import {deflateSync} from 'node:zlib'
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright')
@@ -29,7 +30,7 @@ function dem(){
 }
 const png=dem(),requests=[],errors=[]
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/tmp/chromium',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']})
-try{
+async function run(){
  const context=await browser.newContext({viewport:mobile?{width:390,height:740}:{width:1200,height:800},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:.5,reducedMotion:'reduce'})
  const page=await context.newPage()
  page.on('pageerror',e=>errors.push(e.message))
@@ -62,6 +63,50 @@ try{
   localStorage.setItem('mapzero.solo.1',JSON.stringify(game,(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v))
   localStorage.setItem('mapzero.view.1','{"camp":0}')
  })
+ const blocked=process.env.BLOCKED
+ if(blocked){
+  assert.ok(['unsupported','busy'].includes(blocked))
+  if(blocked==='unsupported'){
+   await page.addInitScript(()=>Object.defineProperty(navigator,'locks',{value:undefined}))
+  }else{
+   const writer=await context.newPage()
+   await writer.goto(base+'/guide/')
+   await writer.evaluate(async()=>{
+    const {saveOwnership}=await import('/src/saveOwnership.js')
+    window.writer=saveOwnership(navigator.locks)
+    if(!await writer.ready)throw Error('Expected a writable tab')
+   })
+   await page.bringToFront()
+  }
+  const hit=selector=>mobile?page.locator(selector).tap():page.locator(selector).click()
+  let prompts=0
+  page.on('dialog',async d=>{prompts++;await d.dismiss()})
+  await page.goto(base+'/?lang='+(mobile?'fr':'en'))
+  await hit(mobile?'[data-act=campPanel]':'#admin')
+  await hit('#tab-gameplay')
+  const snapshot=()=>page.evaluate(()=>localStorage.getItem('mapzero.solo.1'))
+  const before=await snapshot(),terrain=requests.filter(path=>path.includes('/mock/dem/13/')).length
+  await hit('[data-act="promoteDistrict:east"]')
+  const notice=await page.locator('#message').innerText()
+  const after=await snapshot()
+  assert.equal(prompts,0)
+  assert.ok(before===after,'Saved town must be unchanged')
+  assert.equal(JSON.parse(after).camps.length,1)
+  assert.equal(JSON.parse(after).camps[0].stock[4],20)
+  assert.equal(requests.filter(path=>path.includes('/mock/dem/13/')).length,terrain)
+  assert.deepEqual(errors,[])
+  console.log(JSON.stringify({blocked,mobile,notice,gold:20,prompts}))
+  const conflict=mobile?'Ferme les autres onglets':'Close the other game tabs'
+  if(blocked==='unsupported'){
+   assert.match(notice,/Web Locks/)
+   assert.ok(notice.includes(mobile?'Aucun or dépensé':'No gold spent'))
+   assert.ok(!notice.includes(conflict))
+  }else{
+   assert.ok(notice.includes(conflict))
+   assert.ok(!notice.includes('Web Locks'))
+  }
+  return
+ }
  await page.goto(base+'/?lang=en')
  await page.locator('[data-act=campPanel]').waitFor()
  const other=await context.newPage()
@@ -105,4 +150,5 @@ try{
  assert.equal((await read(other)).camps[0].stock[4],10)
  console.log(JSON.stringify({nontrial:true,sharedStorage:true,camps:after.camps.length,gold:after.camps[0].stock[4],ordinaryPreserved:true,errors}))
  assert.deepEqual(errors,[])
-}finally{await browser.close()}
+}
+try{await run()}finally{await browser.close()}
