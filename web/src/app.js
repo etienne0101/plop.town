@@ -1540,7 +1540,11 @@ function districtActions(c){
 async function promoteDistrict(direction){
  const owner=current
  if(!owner||districtPending||changingSave||reloading)return
- if(!trial&&(!saveAccess.supported||!saveAccess.writable())){say(english?'This tab cannot safely save a district. Close the other game tabs.':'Cet onglet ne peut pas sauvegarder un quartier en toute sécurité. Ferme les autres onglets du jeu.');return}
+ if(!trial&&!saveAccess.supported){
+  say(english?'Cannot unlock this district because Web Locks is unavailable in this browser. No gold spent.':'Quartier non débloqué, car Web Locks est indisponible dans ce navigateur. Aucun or dépensé.')
+  return
+ }
+ if(!trial&&!saveAccess.writable()){say(english?'This tab cannot safely save a district. Close the other game tabs.':'Cet onglet ne peut pas sauvegarder un quartier en toute sécurité. Ferme les autres onglets du jeu.');return}
  const style=world?.style??configuredStyle()
  if(!style?.sources){say(english?'Atlas unavailable.':'Atlas indisponible.');return}
  try{candidate(g,owner,direction)}catch(e){say(e.message);return}
