@@ -14,7 +14,7 @@ import {published,loadStyles,keepStyle,regionalChoices} from './regionStyles.js'
 import {applies,designFor,installDesigns,validDesigns} from './designs.js'
 import {chooseLanguage,cityName,label} from './labels.js'
 import {baseStyle,setStyle,stylable} from './localStyles.js'
-import {revive} from './saves.js'
+import {parseLocalSave} from './saves.js'
 import {checkImport} from './saveImport.js'
 import {keySlot,configuredStyle} from './atlasKey.js'
 import {insights,consentControl,syncControls} from './insights.js'
@@ -64,7 +64,7 @@ const trial=new URLSearchParams(location.search).has('essai')
 const storage=trial?sessionStorage:localStorage
 let forecourts=storage.getItem('plop.forecourts')==='1'
 const slot=saveSlot(storage)
-const savedGame=JSON.parse(slot.text||'null',revive)
+const savedGame=parseLocalSave(slot.text||'null')
 const g=migrate(savedGame??initial())
 installDesigns(g.designs??[])
 localize(g)
