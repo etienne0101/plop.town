@@ -16,6 +16,7 @@ function fixture(n,name){
  c.broadcast=true
  for(let i=1;i<n;i++){
   const next=structuredClone(c)
+  if(districtOnly)delete next.district
   next.name=name+' '+(i+1);next.center=[2+i*.1,47];next.cloudId=crypto.randomUUID()
   if(districtOnly&&name==='Cloud départ'&&i===1){
    const origin=[...c.center],root=origin.map(n=>n.toFixed(9)).join(',')

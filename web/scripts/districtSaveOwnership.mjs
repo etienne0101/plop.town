@@ -58,7 +58,7 @@ try{
   for(let x=0;x<=M-2;x++)site.mask[C+x]=1
   const c={name:'Original',code:'FR-29',center:[-3,48],site,field,cells:{},stock:[150,50,10,0,20],pop:6,plans:[],books:0}
   game.camps.push(c);game.solarCycle=false;game.pace=0
-  localStorage.setItem('mapzero.maptiler.public','fixture_test_key')
+  sessionStorage.setItem('mapzero.maptiler.public','fixture_test_key')
   localStorage.setItem('mapzero.solo.1',JSON.stringify(game,(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v))
   localStorage.setItem('mapzero.view.1','{"camp":0}')
  })
