@@ -565,13 +565,42 @@ async function downloadCopy(designs){
 const conflict=english?'Another tab changed the game. Saving stopped here. Export before reloading.':'Partie modifiée dans un autre onglet. Sauvegarde suspendue ici. Exporte avant de recharger.'
 const recoveryConflict=english?'Two local saves are available. Saving is paused until you choose a copy. Neither has been deleted.':'Deux parties locales sont disponibles. La sauvegarde est suspendue jusqu’au choix d’une copie. Aucune n’a été supprimée.'
 const damagedCopy=english?'A compact local save could not be read. The previous local copy is kept. Saving is paused to protect both.':'Une copie locale compacte est illisible. La copie locale précédente est conservée. La sauvegarde est suspendue pour protéger les deux.'
-const saveError=()=>slot.stale?(slot.recovery?.conflict?recoveryConflict:slot.damaged?damagedCopy:conflict):label('Storage full')
+const retainedQuota=()=>slot.damaged?(english?'Not enough local storage. The unreadable copy is retained; your last saved game and cloud versions are unchanged.':'Stockage local insuffisant. La copie illisible est conservée, ainsi que la dernière partie enregistrée et les versions cloud.'):(english?'Not enough local storage while retaining both copies. In Management, open the preserved local copy to continue from it, or keep playing the displayed game. Your saved copies and cloud versions are unchanged.':'Stockage local insuffisant pour conserver les deux copies. Dans Gestion, ouvre la copie locale conservée pour reprendre celle-ci, ou continue la partie affichée. Tes copies enregistrées et versions cloud restent intactes.')
+const saveError=()=>slot.stale?(slot.recovery?.conflict?recoveryConflict:slot.damagePaused?damagedCopy:conflict):slot.retainedSidecar?retainedQuota():label('Storage full')
+const resumeCaption=english?'Continue the displayed game':'Continuer la partie affichée'
+// Import and local-copy selection are exclusive, even across desk panels.
+let changingSave=false
+function resumeDamagedLocal(){
+ if(changingSave||reloading)return false
+ if(!confirm(english?'Continue saving the displayed game? The unreadable copy will stay untouched. You will be asked again after reloading.':'Reprendre la sauvegarde de la partie affichée ? La copie illisible restera intacte. Ce choix sera redemandé après rechargement.'))return false
+ try{
+  if(!slot.resumeDamaged()){alert(conflict);return false}
+ }catch{alert(conflict);return false}
+ document.querySelector('.rescue')?.remove()
+ warned=false
+ say(english?'Local saving resumed. The unreadable copy is retained.':'Sauvegarde locale reprise. La copie illisible est conservée.')
+ if(unexported)saveNow()
+ return true
+}
 async function chooseLocalCopy(compact){
- if(!slot.stale&&!saveNow()){alert(saveError());return}
- if(slot.stale&&unexported){
+ if(changingSave||reloading)return false
+ changingSave=true
+ try{return await selectLocalCopy(compact)}finally{changingSave=false}
+}
+async function selectLocalCopy(compact){
+ const saved=!slot.stale&&saveNow()
+ // A retained copy must remain reachable even when the current edits
+ // cannot be saved for lack of space. Confirm and back up those edits
+ // before changing the selected copy. No stored copy is removed.
+ if(!saved&&(unexported||!slot.stale)){
   if(!confirm(english?'Download the unsaved changes before choosing a copy?':'Télécharger les modifications non sauvegardées avant de choisir une copie ?'))return
+  const staleBefore=slot.stale
   try{await download()}catch{alert(saveError());return}
+  // An existing divergence is the reason for recovery; resolveCompact
+  // rechecks both exact stored values. A newly stale tab must stop.
+  if(reloading||(!staleBefore&&slot.stale))return false
  }
+ if(reloading)return false
  try{
   if(slot.resolveCompact(compact)){
    reloading=true;clearTimeout(saving)
@@ -591,6 +620,11 @@ function warnConflict(){
  box.innerHTML='<p>'+saveError()+'</p><button type="button" class="gold">'+label('Export game')+'</button>'+
   '<button type="button" class="close" aria-label="'+(english?'Close':'Fermer')+'">'+icon('close',16)+'</button>'
  box.querySelector('.gold').onclick=download
+ if(slot.damagePaused){
+  box.style.flexWrap='wrap'
+  const b=document.createElement('button');b.type='button';b.textContent=resumeCaption
+  b.onclick=resumeDamagedLocal;box.insertBefore(b,box.querySelector('.close'))
+ }
  if(slot.recovery?.conflict){
   box.style.flexWrap='wrap'
   for(const [compact,caption] of [[false,english?'Keep the displayed local copy':'Garder la copie locale affichée'],[true,english?'Open the preserved copy':'Ouvrir la copie conservée']]){
@@ -605,15 +639,23 @@ addEventListener('storage',event=>{
  if(!reloading&&slot.onStorage(event))warnConflict()
 })
 function openSave(){
+ if(changingSave||reloading)return
  if(slot.stale){alert(saveError());return}
  const input=document.createElement('input')
  input.type='file';input.accept='.json,.zip,application/json,application/zip'
  input.onchange=()=>restoreFile(input.files[0])
  input.click()
 }
+let restoreFailure=''
 async function restoreFile(file,privateGame=false){
-  if(!file||reloading)return
-  if(slot.stale){alert(saveError());return}
+ if(!file||changingSave||reloading)return false
+ changingSave=true
+ try{return await restoreSelectedFile(file,privateGame)}finally{changingSave=false}
+}
+async function restoreSelectedFile(file,privateGame){
+  restoreFailure=''
+  if(reloading)return
+  if(slot.stale){restoreFailure=saveError();alert(restoreFailure);return}
   const progress=document.createElement('dialog'),controller=new AbortController()
   progress.className='confirm'
   progress.innerHTML='<section role="status">'+(english?'Checking save…':'Vérification de la sauvegarde…')+'</section><footer><button type="button">'+label('Cancel')+'</button></footer>'
@@ -630,16 +672,20 @@ async function restoreFile(file,privateGame=false){
    return
   }finally{progress.close();progress.remove()}
   if(!next||controller.signal.aborted||reloading)return
-  if(slot.stale){alert(saveError());return}
+  if(slot.stale){restoreFailure=saveError();alert(restoreFailure);return}
   const summary=(english?'Day ':'Jour ')+next.day+' · '+next.names.map(name=>cityName({name})).join(', ')
   if(g.camps.length){
    if(!confirm(summary+'\n'+(english?'Replace this game? A copy of the current game will download first.':'Remplacer cette partie ? Une copie de la partie actuelle sera téléchargée avant.')))return
    await download()
   }
+  // A backup can yield (e.g. to load the design archive code). Do not
+  // commit a late import after another selection or external save.
+  if(reloading)return false
+  if(slot.stale){restoreFailure=saveError();alert(restoreFailure);return false}
   try{
-   if(!slot.write(next.text)){alert(conflict);return}
+   if(!slot.write(next.text)){restoreFailure=conflict;alert(conflict);return}
   }
-  catch{metrics.track('save_import_failed',{reason:'storage'});alert(english?'Not enough storage. Your game is unchanged.':'Stockage insuffisant. Ta partie reste intacte.');return}
+  catch(error){metrics.track('save_import_failed',{reason:'storage'});restoreFailure=slot.retainedSidecar&&(error?.name==='QuotaExceededError'||error?.name==='NS_ERROR_DOM_QUOTA_REACHED')?retainedQuota():(english?'Not enough storage. Your game is unchanged.':'Stockage insuffisant. Ta partie reste intacte.');alert(restoreFailure);return}
   metrics.track('save_imported')
   reloading=true;clearTimeout(saving)
   storage.removeItem(viewKey)
@@ -687,7 +733,7 @@ function saveNow(){
   for(const c of g.camps)if(c.broadcast)broadcast(g,c)
   return true
  }
- catch{metrics.track('save_failed');say('Stockage local saturé. Les dernières modifications ne sont pas sauvegardées.')}
+ catch{metrics.track('save_failed');say(saveError()+' '+(english?'Latest changes are not saved.':'Les dernières modifications ne sont pas sauvegardées.'))}
 }
 function save(){
  unexported=true
@@ -1375,9 +1421,11 @@ function manage(section='general'){
  management(dialog,g,current,section,{
   saveNow,saveError,esc,num,metrics,download,guide,guideLink,settings,nextDay,
   hasTowns:()=>g.camps.length>0,
-  checkpoint:()=>g.camps.length&&saveNow()?slot.text:null,
+  checkpoint:()=>!changingSave&&!reloading&&g.camps.length&&saveNow()?slot.text:null,
+  restoreError:()=>restoreFailure,
+  resumeDamagedLocal:slot.damagePaused?resumeDamagedLocal:null,
   restoreCloud:text=>restoreFile(new File([text],'cloud.json'),true),
-  recoverLocalCopy:slot.recovery?()=>{if(confirm(english?'Open the preserved local copy? Save or export current changes first. The last plain copy remains stored.':'Ouvrir la copie locale conservée ? Sauvegarde ou exporte les modifications en cours. La dernière copie brute reste enregistrée.'))chooseLocalCopy(true)}:null,
+  recoverLocalCopy:slot.recovery?()=>{if(changingSave||reloading)return false;if(confirm(english?'Open the preserved local copy? Save or export current changes first. The last plain copy remains stored.':'Ouvrir la copie locale conservée ? Sauvegarde ou exporte les modifications en cours. La dernière copie brute reste enregistrée.'))return chooseLocalCopy(true)}:null,
   activity:current?model.activity:null,
   sun(on){g.solarCycle=on;if(!on&&g.pace===4){g.pace=0;render()}model?.syncSun();saveNow()},
   atlasHelp:offline&&!current&&!atlasStatus?atlasHelp():'',
