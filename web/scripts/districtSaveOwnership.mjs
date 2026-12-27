@@ -80,11 +80,15 @@ try{
  })
  assert.equal((await read(page)).day,baseline.day)
  // The actual writable game tab buys the district.
+ await page.bringToFront()
+ const notices=[]
+ await page.exposeFunction('noticeFixture',text=>notices.push(text))
+ await page.evaluate(()=>new MutationObserver(()=>window.noticeFixture(document.querySelector('#message').textContent)).observe(document.querySelector('#message'),{childList:true,characterData:true,subtree:true}))
  page.on('dialog',d=>d.accept())
  await page.locator('#admin').click()
  await page.locator('#tab-gameplay').click()
  await page.locator('[data-act="promoteDistrict:east"]').click()
- await page.waitForFunction(()=>JSON.parse(localStorage.getItem('mapzero.solo.1')).camps.length===2,null,{timeout:120000})
+ try{await page.waitForFunction(()=>JSON.parse(localStorage.getItem('mapzero.solo.1')).camps.length===2,null,{timeout:45000})}catch(e){console.error(JSON.stringify({notices,requests,errors,message:await page.locator('#message').textContent(),dialogs:await page.locator('dialog[open]').count()}));throw e}
  assert.equal((await read(page)).camps[0].stock[4],10)
  await page.close()
  await other.waitForFunction(()=>ownership.writable())
