@@ -1,0 +1,226 @@
+{
+ "id": "englandPolychrome",
+ "name": {
+  "en": "Painted Victorian terrace",
+  "fr": "Rangée victorienne polychrome"
+ },
+ "title": "Polychrome Victorian terraces",
+ "text": "Colourful English terraces with warm brick or muted painted stucco, arched or tall sash windows, contrasted surrounds, decorative gables and varied roof forms.",
+ "references": {
+  "commons": [
+   "Victorian architecture in England"
+  ],
+  "wikipedia": "Terraced houses in the United Kingdom",
+  "sources": [
+   {
+    "name": "Historic England, listed terrace reference",
+    "url": "https://historicengland.org.uk/listing/the-list/list-entry/1302906"
+   },
+   {
+    "name": "Historic England, Conserving Georgian and Victorian terraced housing",
+    "url": "https://historicengland.org.uk/images-books/publications/conserving-georgian-victorian-terraced-housing/"
+   }
+  ]
+ },
+ "where": {
+  "regions": [
+   "GB-BNH",
+   "GB-BMH",
+   "GB-BPL",
+   "GB-BST",
+   "GB-CON",
+   "GB-DEV",
+   "GB-DOR",
+   "GB-ESX",
+   "GB-IOW",
+   "GB-NSM",
+   "GB-PLY",
+   "GB-POL",
+   "GB-POR",
+   "GB-SGC",
+   "GB-STH",
+   "GB-TOB",
+   "GB-WSX"
+  ],
+  "countries": [],
+  "cities": [],
+  "note": "English borough and county defaults for new towns only; other UK nations keep their existing defaults."
+ },
+ "alternatives": [
+  "englandStock",
+  "englandGeorgian",
+  "englandVictorian",
+  "englandStucco",
+  "england"
+ ],
+ "build": {
+  "wall": "#bc7465",
+  "roof": "#464958",
+  "trim": "#f5e9d7",
+  "rise": 0.41,
+  "kind": "lime",
+  "gable": false,
+  "terraced": true,
+  "cover": "slate",
+  "details": [
+   "chimneys",
+   "railings",
+   "cornice",
+   "bands",
+   "lintel"
+  ]
+ },
+ "variants": [
+  {
+   "wall": "#bc7465",
+   "trim": "#f5e9d7",
+   "roof": "#464958",
+   "door": "#304f4e",
+   "storeys": 2,
+   "bays": 2,
+   "form": "gable",
+   "window": "arched",
+   "doorway": "panel",
+   "steps": "step",
+   "ground": "door",
+   "details": [
+    "cantedbay"
+   ],
+   "kind": "brick"
+  },
+  {
+   "wall": "#c8aa6b",
+   "trim": "#f6edde",
+   "roof": "#4d4b53",
+   "door": "#3b5969",
+   "storeys": 2,
+   "bays": 3,
+   "form": "eaves",
+   "window": "sash",
+   "doorway": "fan",
+   "steps": "step",
+   "ground": "door",
+   "details": [
+    "pediments"
+   ]
+  },
+  {
+   "wall": "#d8ccb3",
+   "trim": "#f4eee0",
+   "roof": "#454852",
+   "door": "#633f37",
+   "storeys": 2,
+   "bays": 2,
+   "form": "hip",
+   "window": "arched",
+   "doorway": "arched",
+   "steps": "step",
+   "ground": "door",
+   "details": [
+    "bowbay"
+   ]
+  },
+  {
+   "wall": "#8c9fa7",
+   "trim": "#f3eadc",
+   "roof": "#444854",
+   "door": "#4a5645",
+   "storeys": 2,
+   "bays": 2,
+   "form": "gable",
+   "window": "sash",
+   "doorway": "panel",
+   "steps": "step",
+   "ground": "door",
+   "details": [
+    "cantedbay"
+   ]
+  },
+  {
+   "wall": "#b08b75",
+   "trim": "#f4e5d3",
+   "roof": "#484953",
+   "door": "#3c4058",
+   "storeys": 2,
+   "bays": 3,
+   "form": "parapet",
+   "window": "sash",
+   "doorway": "fan",
+   "steps": "step",
+   "ground": "door",
+   "details": [
+    "pediments"
+   ]
+  }
+ ],
+ "paints": [
+  [
+   "#bc7465",
+   "#f5e9d7",
+   "#464958"
+  ],
+  [
+   "#c8aa6b",
+   "#f6edde",
+   "#4d4b53"
+  ],
+  [
+   "#d8ccb3",
+   "#f4eee0",
+   "#454852"
+  ],
+  [
+   "#8c9fa7",
+   "#f3eadc",
+   "#444854"
+  ],
+  [
+   "#b08b75",
+   "#f4e5d3",
+   "#484953"
+  ]
+ ],
+ "doors": [
+  "#a8302c",
+  "#2c4f8c",
+  "#2f5e3f",
+  "#d9a531",
+  "#5b3a6e",
+  "#2b7578",
+  "#c2562a",
+  "#23262b"
+ ],
+ "traits": {
+  "lintel": "#f5e9d7",
+  "eave": "#f5e9d7",
+  "rail": "#27292c",
+  "bed": [
+   0.25,
+   [
+    "#d98a9c",
+    "#b8404e",
+    "#f0dcc8"
+   ]
+  ],
+  "box": [
+   0.2,
+   [
+    "#d2353c",
+    "#e0526a",
+    "#f0a3b5"
+   ]
+  ]
+ },
+ "house": {
+  "title": "Polychrome Victorian terraces",
+  "width": 10,
+  "depth": 9,
+  "storeys": 2,
+  "form": "gable",
+  "features": [
+   "cantedbay"
+  ]
+ },
+ "doorShare": 0.5,
+ "since": 3
+}

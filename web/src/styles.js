@@ -43,7 +43,7 @@ export function locate([x,y],regions){
 }
 // Towns founded before the registry keep the reference they had: only newer
 // ones look up its cities and later styles.
-export const era=2
+export const era=3
 const book=(table,code,country)=>table[code]??table[country]??table[country+'-*']
 function nearby(lat,lon){
  let best,least=1
@@ -58,6 +58,8 @@ export const optionsOf=c=>options(c.code,c.center?.[1],c.center?.[0],c.cells?c.e
 export function options(code='',lat=0,lon,age=era){
  const [country]=code.split('-')
  const legacy=book(areas.old,code,country),fresh=age>=2?(Number.isFinite(lon)?nearby(lat,lon):undefined)??book(areas.fresh,code,country):undefined
+ const newest=age>=3?book(areas.third,code,country):undefined
+ if(newest)return choicesFor(newest,legacy,lat)
  let id=fresh??legacy
  if(!id&&lon>=-18&&lon<=45){
   const biome=climate(lon,lat)
@@ -78,7 +80,7 @@ export function options(code='',lat=0,lon,age=era){
 function choicesFor(id,legacy,lat,country){
  const kin=country?[...new Set(Object.entries(areas.old).filter(([k])=>k.startsWith(country+'-')).map(([,v])=>v))]:[]
  const extras=alternatives[id]??[...kin,'local',Math.abs(lat)>45?'east':'provence']
- return [...new Set([id,...extras,...(legacy?[legacy]:[])])].slice(0,legacy||['loire','quebec','montreal','plateau'].includes(id)?4:3)
+ return [...new Set([id,...extras,...(legacy?[legacy]:[])])].slice(0,styles[id]?.since===3?6:legacy||['loire','quebec','montreal','plateau'].includes(id)?4:3)
 }
 // A newer style may borrow the façade treatment of an established one.
 export const kin=style=>style.like??style.id

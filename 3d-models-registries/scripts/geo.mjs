@@ -6,8 +6,8 @@ const area=r=>{let a=0;for(let i=1;i<r.length;i++)a+=r[i-1][0]*r[i][1]-r[i][0]*r
 const circle=(lon,lat,km)=>Array.from({length:25},(_,i)=>{const a=i/24*Math.PI*2;return [round(lon+km/111.2/Math.cos(lat*Math.PI/180)*Math.cos(a)),round(lat+km/111.2*Math.sin(a))]})
 export const names=()=>{const n=json(root+'architecture/region-names.json'),en=new Intl.DisplayNames(['en'],{type:'region'}),fr=new Intl.DisplayNames(['fr'],{type:'region'});return code=>n[code]??(/^[A-Z]{2}$/.test(code)?[en.of(code),fr.of(code)]:[code,code])}
 export async function places(){
- const {options}=await import(web+'src/styles.js'),{areas}=await import(web+'src/registry.js'),centres=json(web+'src/localRegions.json'),found=new Map()
- const pick=(code,lon,lat)=>{const list=options(code,lat,lon,2),country=code.split('-')[0];return areas.fresh[code]||areas.fresh[country]||areas.fresh[country+'-*']?list:options(code,lat,lon,1)}
+ const {options,era}=await import(web+'src/styles.js'),{areas}=await import(web+'src/registry.js'),centres=json(web+'src/localRegions.json'),found=new Map()
+ const pick=(code,lon,lat)=>{const list=options(code,lat,lon,era),country=code.split('-')[0];return areas.third[code]||areas.third[country]||areas.third[country+'-*']||areas.fresh[code]||areas.fresh[country]||areas.fresh[country+'-*']?list:options(code,lat,lon,1)}
  for(const [code,rings] of outlines()){
   const [lon,lat]=centres[code],parts=new Map()
   for(const ring of rings){

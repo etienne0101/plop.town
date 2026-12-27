@@ -4,6 +4,9 @@
 // towards the back yard, z upwards. A view turns it into a drawing (see
 // 3d-models-registries/scripts/lib/view.mjs) or into triangles (houseMesh.js).
 export const paper=0xfbf7ec,ink=0x2d2b33
+const englishTerraces=new Set(['englandStock','englandGeorgian','englandVictorian','englandPolychrome','englandStucco'])
+export const isEnglishTerrace=id=>englishTerraces.has(id)
+const mediumEnglish=(view,h)=>view.solid?.level===1&&isEnglishTerrace(h.style.id)
 export const mix=(a,b,t)=>{let v=0;for(const s of [16,8,0])v|=Math.round((a>>s&255)*(1-t)+(b>>s&255)*t)<<s;return v}
 export const rgb=v=>typeof v==='number'?v:parseInt(v.slice(1),16)
 export const tint=(color,light=1,wash=.12)=>mix(mix(color,ink,Math.max(0,.34*(1-light))),paper,wash)
@@ -56,7 +59,7 @@ export function pane(F,c,v,type,s,{scale=1,k=0}={}){
  let [w,h]=sizes[type]??sizes.casement;w=Math.min(w*scale,s.span*.74);h=Math.min(h,s.room-.35)*Math.min(1,scale)
  const {has,trim,surround}=s,o=opening(type,c,w,v,h),fine=s.fine>0,plain=s.fine<0,d=s.d??0
  const shut=has('shutters')&&!['round','lattice','shoji'].includes(type)||type==='shutter',jamb=has('dressed')?.17:.02,sw=Math.min(w*.5,(s.span-w)/2-.03-jamb)
- const deep=F.view.hole?.(F,o,.15,d,s.wall)??0,g=d-deep
+ const deep=(s.recess===false?0:F.view.hole?.(F,o,.15,d,s.wall))??0,g=d-deep
  if(has('dressed'))dress(F,c,w,v,h,s,{d})
  else if(surround!==undefined)F.later(1,()=>F.poly(opening(type==='casement'&&s.kind!=='frame'?'segment':type,c,w+.26,v-.04,h+.17),surround,{d,w:.7,merge:true,ring:deep?o:undefined}))
  F.later(2,()=>F.poly(o,type==='shoji'?0xf2ead6:glass,{d:g,w:1,merge:true,m:type==='shoji'?undefined:'glass'}))
@@ -230,7 +233,7 @@ export function house(style,k,{x=0,fine=0,width,depth=11,storeys,form,villa=fals
  const H=floors.at(-1)[1]+(roof==='flat'||roof==='parapet'?.25:.1),pitch=b.rise
  const across=['gable','bell','stepped','neck','spout','gambrel','crown'].includes(roof)
  const span=across?w:Math.max(depth,reach),R=rises[roof]??Math.max(.9,Math.min(villa?6:7.5,span*pitch*(across?1.15:.85)))
- const wall=rgb(v.wall),trim=rgb(v.trim),pale=['england','amsterdam','brownstone','edinburgh','brique','flamand','stockholm','fjord','red','maritime','painted','prairie','cottage','plateau','montreal'].includes(style.id)&&((trim>>16&255)+(trim>>8&255)+(trim&255)>420)
+ const wall=rgb(v.wall),trim=rgb(v.trim),pale=(style.id.startsWith('england')||['england','amsterdam','brownstone','edinburgh','brique','flamand','stockholm','fjord','red','maritime','painted','prairie','cottage','plateau','montreal'].includes(style.id))&&((trim>>16&255)+(trim>>8&255)+(trim&255)>420)
  const lace=mix(((trim>>16&255)+(trim>>8&255)+(trim&255))>380?trim:0xf4ecd8,0xffffff,.25)
  const surround=details.has('dressed')?kind==='stone'?mix(wall,0xffffff,.4):0xb7aa95:['frame','log'].includes(b.kind)?undefined:b.kind==='board'?lace:['montreal'].includes(style.id)?0xd9cdb6:b.kind==='brick'?mix(trim,0xf0e2c4,.7):details.has('whitewash')?undefined:mix(wall,0xffffff,.42)
  const color=own.color??rgb(v.roof),cover=own.cover??b.cover
@@ -249,12 +252,22 @@ const front=(view,h)=>new Face(view,(u,v,d)=>[h.x+u,h.y-d,v],h.w),rear=(view,h)=
 const left=(view,h)=>new Face(view,(u,v,d)=>[h.x-d,h.y+h.D-u,v],h.D),right=(view,h)=>new Face(view,(u,v,d)=>[h.x+h.w+d,h.y+u,v],h.D)
 const cameraSide=(view,h)=>{if(view.solid)return 1;const e=view.eye?view.eye[1]:-view.f[1]*1e4;return e<h.y+h.D/2?1:-1}
 
+// The medium silhouette retains side and yard openings with a sash bar and
+// lighting, but not individual recessed surrounds on walls that are often
+// occluded by another house. Close meshes and the drawn plates are unchanged.
+function mediumOpening(F,c,lo,hi,span,h,door=false){
+ const w=Math.min(door?1.02:.95,span*.72),a=c-w/2,b=c+w/2,v=lo+(door?.05:.85),top=Math.min(hi-.28,v+(door?2.15:1.55))
+ if(top-v<.3||w<.25)return
+ F.rect(a-.09,v-.05,b+.09,top+.09,h.surround??h.lace,{d:.02,w:.7})
+ F.rect(a,v,b,top,door?h.door:glass,{d:.045,m:door?'planks':'glass'})
+ if(!door)F.line([[a,(v+top)/2],[b,(v+top)/2]],{d:.07,color:h.trim,w:.055*F.view.pixel})
+}
 function shell(view,h){
  for(const [side,F] of [left(view,h),right(view,h)].entries()){
   if(!F.visible)continue
   F.rect(0,0,h.D,h.H,h.wall,{m:'wall'});finish(F,.05,h.D-.05,.1,h.H-.05,{...h,fine:0})
   if(h.ends){if(h.villa||h.sides[side])gableWindows(F,h,side)}
-  else if(h.villa||h.sides[side]){(h.has('stonebase')||h.has('jetty')&&!h.villa)&&F.rect(0,0,h.D,h.floors[0][1],stone,{m:'stone'});if(!h.villa&&h.has('frame'))timbering(F,0,h.D,h.floors,{...h,bays:Math.max(2,Math.round(h.D/2.1)),allTimber:!h.has('jetty')});const n=Math.max(1,Math.round(h.D/(h.villa?3.4:2.7)));for(const [f,[v0,v1]] of h.floors.entries())for(let i=0;i<n;i++)if(h.villa||noise(i,f,h.seed,side)<.72)pane(F,h.D*(i+.5)/n,v0+.9,h.v.window==='french'?'casement':h.v.window,{...h,span:h.D/n,room:v1-v0-.6},{k:i+1});F.flush()}
+  else if(h.villa||h.sides[side]){(h.has('stonebase')||h.has('jetty')&&!h.villa)&&F.rect(0,0,h.D,h.floors[0][1],stone,{m:'stone'});if(!h.villa&&h.has('frame'))timbering(F,0,h.D,h.floors,{...h,bays:Math.max(2,Math.round(h.D/2.1)),allTimber:!h.has('jetty')});const n=Math.max(1,Math.round(h.D/(h.villa?3.4:2.7)));for(const [f,[v0,v1]] of h.floors.entries())for(let i=0;i<n;i++)if(h.villa||noise(i,f,h.seed,side)<.72){if(mediumEnglish(view,h))mediumOpening(F,h.D*(i+.5)/n,v0,v1,h.D/n,h);else pane(F,h.D*(i+.5)/n,v0+.9,h.v.window==='french'?'casement':h.v.window,{...h,span:h.D/n,room:v1-v0-.6},{k:i+1})}F.flush()}
  }
 }
 // A gable with a chimney has few windows: the flue takes the middle.
@@ -483,12 +496,43 @@ function arcade(F,h,v0,v1){
   F.later(3,()=>{F.shift=-deep;F.rect(c-w*.32,v0-h.lift+.05,c+w*.32,v0+2,i===h.k%n?h.door:mix(glass,ink,.25),{w:.8,light:.6,m:i===h.k%n?'planks':'glass'});F.shift=0;if(h.surround!==undefined)F.line(opening(lintel?'rect':shape,c,w+.1,v0-h.lift+.02,top+h.lift+.05).slice(1),{color:tint(h.surround,F.light),w:.13*F.view.pixel})})}
  for(let i=0;i<=n;i++){const c=Math.max(.35,Math.min(h.w-.35,.35+s*i));F.later(4,()=>{F.box(c-.22,0,c+.22,.35,0,.1,h.surround??stone,{w:.9});if(lintel)F.box(c-.15,.35,c+.15,v1-.35,0,.12,h.lace,{w:.9})})}
 }
+// A Victorian bay is a small polygonal room projecting from the wall, not a
+// window decal. Its canted or bowed sides have their own panes and roof.
+function projectingBay(F,h,b,top){
+ const c=.35+h.span*(b+.5),half=h.span*.45,d=Math.min(.85,h.span*.43),lod=F.view.solid?.level??0
+ const points=h.has('bowbay')?(lod===2?[[-1,0],[-.43,.89],[.43,.89],[1,0]]:[[-1,0],[-.83,.53],[-.43,.89],[.43,.89],[.83,.53],[1,0]]):[[-1,0],[-.55,1],[.55,1],[1,0]]
+ const ring=points.map(([u,v])=>[c+u*half,v*d]),wall=mix(h.wall,h.trim,.2),stonework=h.trim
+ for(let i=0;i<ring.length-1;i++){
+  const [a,o]=ring[i],[b,p]=ring[i+1],dx=b-a,dy=p-o,len=Math.hypot(dx,dy)
+  const G=new Face(F.view,(u,z,out)=>F.at(a+(dx*u-dy*out)/len,z,o+(dy*u+dx*out)/len),len)
+  if(G.visible){
+   G.rect(0,0,len,top,wall,{m:'wall'})
+   G.rect(0,.16,len,.38,stonework,{d:.07,w:.8})
+   for(const [j,[lo,hi]] of h.floors.entries()){
+    if(lo>=top-.1)break
+    if(lod===2){
+     const a=len*.13,b=len*.87,low=lo+.8,high=Math.min(top-.24,lo+2.45)
+     if(high>low){G.rect(a,low,b,high,stonework,{d:.02});G.rect(a+.04,low+.06,b-.04,high-.06,glass,{d:.04,m:'glass'})}
+    }else{
+     pane(G,len/2,lo+.8,'sash',{...h,span:len,room:hi-lo-.7,surround:stonework,has:()=>false,garnish:false,recess:i===Math.floor((ring.length-1)/2)},{scale:Math.min(1,len/.95),k:j+i})
+     G.flush()
+    }
+    const edge=Math.min(hi,top)
+    G.rect(0,edge-.2,len,edge,stonework,{d:.09,w:.8})
+   }
+  }
+  const q=[F.at(a,top,o),F.at(b,top,p),F.at(b,top+.28,0),F.at(a,top+.28,0)]
+  slope(F.view,q,h.cover,h.color,{edge:false})
+ }
+}
 function street(view,h){
  const F=front(view,h),{w,H,floors,bays,has,v,k}=h;if(!F.visible)return
  const a0=.35,s=h.span,ctx=h,door=v.ground==='door'?(['neck','bell','spout'].includes(h.roof)||bays<3?k%2?bays-1:0:k%bays):k%bays,plex=has('crown')&&has('balcony')
  F.rect(0,0,w,H,h.wall,{m:'wall'})
+ if(has('whitebasement'))F.rect(0,0,w,floors[0][1],0xf6f0e6,{m:'ashlar',w:.8})
  if(has('stonebase')||has('jetty')||has('rustic'))F.rect(0,0,w,floors[0][1],has('rustic')?mix(h.wall,ink,.12):stone,{w:.9,m:has('rustic')?'ashlar':'stone'})
- finish(F,.04,w-.04,has('stonebase')?floors[0][1]:.2,H-.05,ctx);if(has('stonebase')||has('jetty'))finish(F,.04,w-.04,.1,floors[0][1],{...ctx,kind:'stone',wall:stone,has:()=>false})
+ finish(F,.04,w-.04,has('stonebase')||has('whitebasement')?floors[0][1]:.2,H-.05,ctx);if(has('stonebase')||has('jetty'))finish(F,.04,w-.04,.1,floors[0][1],{...ctx,kind:'stone',wall:stone,has:()=>false})
+ if(has('whitebasement')&&view.solid?.level!==2)for(let z=.44;z<floors[0][1]-.08;z+=.44)F.line([[0,z],[w,z]],{color:0xc9c4ba,w:1.1})
  if(has('rustic'))for(let z=.5;z<floors[0][1];z+=.45)F.line([[0,z],[w,z]],{color:mix(h.wall,ink,.35),w:1.2})
  if(!view.solid)F.rect(0,H-.55,w,H-.02,mix(h.wall,ink,.2),{line:null})
  if(has('frame'))timbering(F,0,w,floors,{...ctx,bays,allTimber:h.villa&&!has('jetty')})
@@ -505,6 +549,7 @@ function street(view,h){
  if(has('niches')&&!h.across)for(let i=0;i<bays;i++)F.poly(opening('pointed',a0+s*(i+.5),s*.9,floors.at(-1)[0]+.2,H-floors.at(-1)[0]-.5),mix(h.wall,0xffffff,.25),{w:.8})
  // Oriels and boxed rooms project over the street.
  const boxed=has('cumba')||has('jharokha')||has('oriel')&&(k%2===0||h.style.id==='painted'||h.style.id==='plateau'),bay=boxed&&floors.length>1?has('cumba')?[a0+s*.5*(bays>2?1:0),w-a0-s*.5*(bays>2?1:0)]:[a0+s*(door===0?bays-1:0)+.05,a0+s*((door===0?bays-1:0)+1)-.05]:null
+ const bayB=(has('cantedbay')||has('bowbay'))&&bays>1&&v.ground==='door'?(door===0?1:door-1):-1, bayLevels=has('doublebay')?Math.min(2,floors.length):1
  const bx=bay&&(h.roof==='tower'?[.35,Math.min(w*.46,3.1)]:bay)
  floors.forEach(([z0,z1],f)=>{
   const top=z1-.12
@@ -516,7 +561,7 @@ function street(view,h){
    // Openings of a long house come where the rooms want them.
    if(has('penty')&&bays>3&&b!==door&&(b-door+bays)%3===2)continue
    const c=a0+s*(b+.5),tall=['french','tall','fanlight','ogee'].includes(v.window)
-   if(bx&&f>0&&c>bx[0]&&c<bx[1])continue
+   if(b===bayB&&f<bayLevels||bx&&f>0&&c>bx[0]&&c<bx[1])continue
    if(f===0&&bays>4&&has('penty')&&b!==door&&(b-door+bays)%bays===bays-2){doorway(F,c,z0,'dutch',{...h,door:h.trim});continue}
    if(f===0&&b===door&&v.ground!=='blind'){doorway(F,c,z0,v.doorway,h);h.doorAt=c;if(plex&&bays>2){doorway(F,c-s*(b?1:-1)*.62,z0,v.doorway,{...h,door:mix(h.door,h.trim,.5)});}continue}
    if(f===0&&b===door+(door?-1:1)&&plex&&bays>2){continue}
@@ -526,6 +571,7 @@ function street(view,h){
   }
  })
  F.flush()
+ if(bayB>=0)projectingBay(F,h,bayB,floors[bayLevels-1][1]-.3)
  if(bx){
   const G=front(view,h),d=has('cumba')?.8:has('jharokha')?.75:1,z0=h.roof==='tower'||h.style.id==='plateau'?.2:floors[1][0]-.1,z1=has('jharokha')||h.roof==='mansard'&&h.style.id!=='plateau'?floors[Math.min(2,floors.length-1)][1]-.2:H-.15
   const paint=h.kind==='brick'?mix(h.trim,h.wall,.35):has('cumba')||h.kind==='board'?h.wall:mix(h.wall,0xffffff,.12)
@@ -540,6 +586,7 @@ function street(view,h){
  }
  // Balconies.
  const kind=['alpine','bavaria','basque','westcoast','cartagena','andes','istanbul'].includes(h.style.id)?'wood':['venice'].includes(h.style.id)?'stone':'iron'
+ if(has('firstbalcony')&&floors.length>1)balcony(F,.1,w-.1,floors[1][0]+.12,.6,h,'iron')
  if(has('balcony')&&floors.length>1){
   if(kind==='wood')for(const [z] of floors.slice(1))balcony(F,.25,w-.25,z,1.05,h,'wood')
   else if(plex)for(const [z] of floors.slice(1))balcony(F,bx?bx[1]+.05:.3,w-.3,z,1.25,h,'iron')
@@ -555,7 +602,16 @@ function street(view,h){
  const z=H
  if(has('cornice')||h.has('brackets')||h.roof==='mansard'||h.roof==='parapet'){F.box(-.05,z-.32,w+.05,z-.12,0,.28,h.surround??h.lace);F.box(-.08,z-.12,w+.08,z+.02,0,.42,h.surround??h.lace);if(has('brackets')||h.fine>0)for(let u=.2;u<w;u+=.62)F.box(u,z-.62,u+.14,z-.32,0,.26,h.surround??h.lace,{w:.7})}
  if(has('genoise'))for(const [i,q] of [.26,.13].entries())for(let u=0;u<w-.1;u+=.26)F.line(arc(u+.13,z-q-.02,.12,.11,Math.PI,0,3),{d:.12+.1*i,color:h.color,w:1.6})
- if(has('balustrade')){F.box(0,z+.05,w,z+.16,-.2,.2,h.lace);for(let u=.1;u<w-.1;u+=.28)F.box(u,z+.16,u+.12,z+.72,-.08,.05,h.lace,{w:.6});F.box(0,z+.72,w,z+.86,-.12,.12,h.lace)}
+ if(has('balustrade')){
+  F.box(0,z+.05,w,z+.16,-.2,.2,h.lace)
+  // At intermediate distance keep the white stone rhythm with the same
+  // rail shader used elsewhere; high above, a light coping preserves the
+  // silhouette. Individual stone balusters remain solid in close views.
+  const lite=has('whitebasement')?view.solid?.level:0
+  if(lite===1)view.railing(F,[[.1,z+.16,.05],[w-.1,z+.16,.05]],.56,h.lace,'wood',false)
+  else if(!lite)for(let u=.1;u<w-.1;u+=.28)F.box(u,z+.16,u+.12,z+.72,-.08,.05,h.lace,{w:.6})
+  F.box(0,z+.72,w,z+.86,-.12,.12,h.lace)
+ }
  if(has('lace')&&!has('cornice')&&h.kind!=='brick'&&!h.across)for(let u=0;u<w-.05;u+=.24)F.poly([[u,z-.1],[u+.24,z-.1],[u+.12,z-.36]],h.lace,{d:h.overhang,w:.6,merge:true})
  // Life along the wall.
  if(has('sundial')&&k===0){F.poly(arc(w*.5,H-1.1,.48,.48,0,6.1,10),h.lace,{d:.03});F.line([[w*.5,H-1],[w*.5+.2,H-1.4]],{w:1.6})}
@@ -578,6 +634,16 @@ function yard(view,h){
  if(!view.solid)F.rect(0,H-.45,w,H-.02,mix(plainWall,ink,.2),{line:null})
  if(has('dressed')&&has('quoins'))quoins(F,0,w,H,h)
  if(!h.rear)return
+ // The common medium model may face an adjacent back wall: keep the rear
+ // windows, but do not project a lean-to into that neighbour. The full
+ // addition remains in the close mesh where the actual rear is free.
+ if(mediumEnglish(view,h)){
+  floors.forEach(([z0,z1],f)=>{for(let b=0;b<bays;b++){
+   const door=f===0&&b===(k+1)%bays
+   if(door||(b+f*2+k)%5!==4)mediumOpening(F,.35+s*(b+.5),z0,z1,s,h,door)
+  }})
+  return
+ }
  if(has('frame'))timbering(F,0,w,floors,h)
  const plain=['horseshoe','pointed','ogee','cusped','qamariya','round','fanlight','french','arched'].includes(h.v.window)?'casement':h.v.window
  floors.forEach(([z0,z1],f)=>{for(let b=0;b<bays;b++){if(f===0&&b===(k+1)%bays){doorway(F,.35+s*(b+.5),z0,'glass',{...h,has:()=>false,fine:0});continue}if((b+f*2+k)%5===4)continue;pane(F,.35+s*(b+.5),z0+.9,(b+f)%3===2?'small':plain,{...h,has:d=>d==='shutters'&&has('shutters'),span:s,room:z1-z0-.7,garnish:false,fine:0},{k:b+f,scale:.9})}})

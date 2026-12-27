@@ -421,6 +421,16 @@
       "by": "player",
       "text": "White longères with broad gable chimneys beside granite houses in Brittany.",
       "fr": "Des longères blanches à large cheminée de pignon à côté des maisons de granit en Bretagne."
+    },
+    {
+      "id": "english-terraces",
+      "category": "look",
+      "status": "doing",
+      "priority": 1,
+      "by": "player",
+      "asked": "2026-12-26",
+      "text": "Five English terrace families with Georgian fanlights, Victorian bays, painted fronts and white stucco.",
+      "fr": "Cinq familles de maisons mitoyennes anglaises : impostes géorgiennes, oriels victoriens, façades peintes et hôtels particuliers à stuc blanc."
     }
   ]
 }

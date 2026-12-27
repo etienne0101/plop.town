@@ -5,25 +5,30 @@
 // fields, like a long-lived save. Run it alone: other programs disturb it.
 // Start Vite on :5180. SIZE=13 gives about 1,200 plots, OUT=x.json keeps the
 // numbers, PROFILE=x.cpuprofile records where the time goes, SHOT=x.png ends
-// with a picture.
+// with a picture. ARCH_COMPARE=1 focuses on four house strokes and zoom/turn/return.
+// ARCH_STYLE=england or english-mixed selects the exact same terrain and roads.
+// SOFTWARE_WEBGL=1 and CHROMIUM=/path/to/chromium allow a software-only comparison.
 import {writeFileSync} from 'node:fs'
 import {player} from './tools.mjs'
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright')
 const base='http://127.0.0.1:'+(process.env.PORT||5180),size=+(process.env.SIZE||13)
-const browser=await chromium.launch({args:['--enable-gpu','--use-angle=metal','--ignore-gpu-blocklist']})
+const style=process.env.ARCH_STYLE??'',compare=process.env.ARCH_COMPARE==='1'
+if(!['','england','english-mixed'].includes(style))throw Error('Unknown architecture comparison style')
+const software=process.env.SOFTWARE_WEBGL==='1'
+const browser=await chromium.launch({...(process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{}),args:software?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']:['--enable-gpu','--use-angle=metal','--ignore-gpu-blocklist']})
 const errors=[]
 try{
  const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:+(process.env.DPR||2)})
  page.on('pageerror',e=>errors.push(e.message))
  await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
  await page.goto(base+'/guide/')
- const town=await page.evaluate(async size=>{
+ const town=await page.evaluate(async ({size,style})=>{
   const load=k=>import('/src/'+k+'.js')
   const [{brittany},{initial},{townMesh},{draft,commitFree},{sample:elevate},{average}]=await Promise.all(['brittany','game','mesh','drawing','mesh','land'].map(load))
   const land=brittany(await (await fetch('/src/brittany.bin')).arrayBuffer())
   const game=initial();game.day=5
   for(const b of Object.values(game.catalog)){b.open=true;b.requires=null}
-  const c={...land,name:'Bretagne Nord',contourGrid:1,stock:Array(5).fill(1e6),books:0,plans:[],pop:900,cells:{},zone:'Europe/Paris'}
+  const c={...land,...(style?{style:style==='english-mixed'?'englandVictorian':style}:{}),name:'Bretagne Nord',contourGrid:1,stock:Array(5).fill(1e6),books:0,plans:[],pop:900,cells:{},zone:'Europe/Paris'}
   game.camps.push(c)
   const grid=townMesh(c),hub=grid.lots[grid.hubs[0]]
   // The heights the game draws: land inside the site is smoothed.
@@ -53,12 +58,16 @@ try{
    for(let x=-reach;x<reach-3;x+=3.4)if(Math.hypot(x+1.7,z)>9)lay(n++%7?'home':shops[n%5],[[x+.6,z+wave(x+.6,k)],[x+2.8,z+wave(x+2.8,k)]])
   }
   for(let k=0;k<4;k++)lay('pasture',[[reach+2,k*5-9],[reach+5,k*5-6]])
+  if(style==='english-mixed'){
+   const choices=['englandStock','englandGeorgian','englandVictorian','englandPolychrome','englandStucco']
+   let k=0;for(const cell of Object.values(c.cells))if(cell.id==='home')cell.style=choices[k++%choices.length]
+  }
   const plain=JSON.stringify(game,(_,v)=>ArrayBuffer.isView(v)?[...v]:v)
   sessionStorage.setItem('mapzero.solo.1',plain)
   sessionStorage.setItem('mapzero.view.1','{"camp":0}')
   const count={};for(const v of Object.values(c.cells))count[v.id]=(count[v.id]??0)+1
   return {plots:Object.keys(c.cells).length,count,hub:[hub.x,hub.z],reach,bytes:plain.length}
- },size)
+ },{size,style})
  console.log(town)
  await page.goto(base+'/?essai&lang=fr')
  await page.waitForFunction(()=>window.mapzeroTest)
@@ -90,12 +99,24 @@ try{
  if(process.env.PROFILE){await cd.send('Profiler.enable');await cd.send('Profiler.setSamplingInterval',{interval:400});await cd.send('Profiler.start')}
  async function step(name,run,wait=1500){
   const before=await lots()
-  await frames();await run();await page.waitForTimeout(wait)
-  const r=await report(name);r.change=await lots()-before;out.push(r);console.log(JSON.stringify(r))
+  await frames();const started=performance.now();await run();const action_ms=Math.round(performance.now()-started);await page.waitForTimeout(wait)
+  const r=await report(name);r.action_ms=action_ms;r.change=await lots()-before;out.push(r);console.log(JSON.stringify(r))
  }
  // Rows stand beside the middle streets, whose axis waves by up to .55.
  const mid=(size-1)/2*3.4-R+1.7,along=(x,k,d)=>[x,mid+(k-(size-1)/2)*3.4+d+.55*Math.sin(x*.42+k*1.7)],m=(size-1)/2
  for(const [x,k,d] of [[-4,m,1.05],[.6,m,1.05],[-4,m,-1.05],[.6,m,-1.05]])await step('houses',()=>stroke([along(x,k,d),along(x+3,k,d)]))
+ if(compare){
+  const zoom=(value,eye=[0,1,.13])=>page.evaluate(([x,z,value,eye])=>mapzeroTest.look(x,z,value,eye),[hx,hz,value,eye])
+  await step('zoom-mid',()=>zoom(.65),1000)
+  await step('zoom-near',()=>zoom(1.3),1000)
+  const [mx,my]=await at(0,0)
+  await step('turn',async()=>{
+   await page.mouse.move(mx,my);await page.mouse.down({button:'right'})
+   for(let i=0;i<12;i++){await page.mouse.move(mx+i*12,my);await page.waitForTimeout(12)}
+   await page.mouse.up({button:'right'})
+  },400)
+  await step('return',()=>zoom(.42),1000)
+ }else{
  const tap=await at(...along(-2.6,m,1.05))
  for(let k=0;k<2;k++)await step('floor',()=>page.mouse.click(...tap))
  await act('ways')
@@ -107,6 +128,7 @@ try{
   for(let i=0;i<90;i++){await page.mouse.move(mx+i*4,my);await page.waitForTimeout(12)}
   await page.mouse.up({button:'right'})
  },300)
+ }
  if(process.env.SHOT)await page.screenshot({path:process.env.SHOT,scale:'css'})
  if(process.env.PROFILE){const {profile}=await cd.send('Profiler.stop');writeFileSync(process.env.PROFILE,JSON.stringify(profile))}
  if(process.env.OUT)writeFileSync(process.env.OUT,JSON.stringify({town,steps:out},null,1))

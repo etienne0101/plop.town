@@ -1,0 +1,218 @@
+{
+ "id": "englandStucco",
+ "name": {
+  "en": "Grand stucco-front townhouse",
+  "fr": "Hôtel particulier à stuc blanc"
+ },
+ "title": "Grand stucco-front townhouses",
+ "text": "Stock-brick upper floors above a white rusticated stucco base, tall sash windows, stepped fanlight doors, ornamental cornices and black iron first-floor balconies.",
+ "references": {
+  "commons": [
+   "Victorian architecture in England"
+  ],
+  "wikipedia": "Terraced houses in the United Kingdom",
+  "sources": [
+   {
+    "name": "Historic England, listed terrace reference",
+    "url": "https://historicengland.org.uk/listing/the-list/list-entry/1357049"
+   },
+   {
+    "name": "Historic England, Conserving Georgian and Victorian terraced housing",
+    "url": "https://historicengland.org.uk/images-books/publications/conserving-georgian-victorian-terraced-housing/"
+   }
+  ]
+ },
+ "where": {
+  "regions": [
+   "GB-HMF",
+   "GB-KEC",
+   "GB-RIC",
+   "GB-WSM",
+   "GB-GLS",
+   "GB-HEF",
+   "GB-HAM",
+   "GB-SOM",
+   "GB-WIL",
+   "GB-SWD",
+   "GB-STS"
+  ],
+  "countries": [],
+  "cities": [],
+  "note": "English borough and county defaults for new towns only; other UK nations keep their existing defaults."
+ },
+ "alternatives": [
+  "englandStock",
+  "englandGeorgian",
+  "englandVictorian",
+  "englandPolychrome",
+  "england"
+ ],
+ "build": {
+  "wall": "#c1aa80",
+  "roof": "#434856",
+  "trim": "#f4f0e6",
+  "rise": 0.26,
+  "kind": "brick",
+  "gable": false,
+  "terraced": true,
+  "cover": "slate",
+  "details": [
+   "whitebasement",
+   "firstbalcony",
+   "cornice",
+   "bands",
+   "chimneys",
+   "railings",
+   "fanlight"
+  ]
+ },
+ "variants": [
+  {
+   "wall": "#c1aa80",
+   "trim": "#f4f0e6",
+   "roof": "#434856",
+   "door": "#284943",
+   "storeys": 4,
+   "bays": 3,
+   "form": "parapet",
+   "window": "french",
+   "doorway": "fan",
+   "steps": "stoop",
+   "ground": "door",
+   "details": [
+    "balustrade"
+   ]
+  },
+  {
+   "wall": "#cbb692",
+   "trim": "#f8f3e8",
+   "roof": "#484b55",
+   "door": "#3b425d",
+   "storeys": 3,
+   "bays": 3,
+   "form": "parapet",
+   "window": "tall",
+   "doorway": "fan",
+   "steps": "stoop",
+   "ground": "door",
+   "details": [
+    "pediments"
+   ]
+  },
+  {
+   "wall": "#bfa17a",
+   "trim": "#f3eee4",
+   "roof": "#4e5058",
+   "door": "#573936",
+   "storeys": 4,
+   "bays": 2,
+   "form": "hip",
+   "window": "french",
+   "doorway": "fan",
+   "steps": "stoop",
+   "ground": "door"
+  },
+  {
+   "wall": "#d0bc9c",
+   "trim": "#f7f2e9",
+   "roof": "#414652",
+   "door": "#294d4c",
+   "storeys": 4,
+   "bays": 3,
+   "form": "parapet",
+   "window": "tall",
+   "doorway": "fan",
+   "steps": "stoop",
+   "ground": "door",
+   "details": [
+    "balustrade"
+   ]
+  },
+  {
+   "wall": "#b39770",
+   "trim": "#f4ede3",
+   "roof": "#4b4d57",
+   "door": "#42413d",
+   "storeys": 3,
+   "bays": 3,
+   "form": "eaves",
+   "window": "french",
+   "doorway": "fan",
+   "steps": "step",
+   "ground": "door",
+   "details": [
+    "pediments"
+   ]
+  }
+ ],
+ "paints": [
+  [
+   "#c1aa80",
+   "#f4f0e6",
+   "#434856"
+  ],
+  [
+   "#cbb692",
+   "#f8f3e8",
+   "#484b55"
+  ],
+  [
+   "#bfa17a",
+   "#f3eee4",
+   "#4e5058"
+  ],
+  [
+   "#d0bc9c",
+   "#f7f2e9",
+   "#414652"
+  ],
+  [
+   "#b39770",
+   "#f4ede3",
+   "#4b4d57"
+  ]
+ ],
+ "doors": [
+  "#a8302c",
+  "#2c4f8c",
+  "#2f5e3f",
+  "#d9a531",
+  "#5b3a6e",
+  "#2b7578",
+  "#c2562a",
+  "#23262b"
+ ],
+ "traits": {
+  "lintel": "#f4f0e6",
+  "eave": "#f4f0e6",
+  "rail": "#27292c",
+  "bed": [
+   0.25,
+   [
+    "#d98a9c",
+    "#b8404e",
+    "#f0dcc8"
+   ]
+  ],
+  "box": [
+   0.2,
+   [
+    "#d2353c",
+    "#e0526a",
+    "#f0a3b5"
+   ]
+  ]
+ },
+ "house": {
+  "title": "Grand stucco-front townhouses",
+  "width": 10,
+  "depth": 9,
+  "storeys": 4,
+  "form": "parapet",
+  "features": [
+   "balustrade"
+  ]
+ },
+ "doorShare": 0.5,
+ "since": 3
+}
