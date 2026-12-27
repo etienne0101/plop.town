@@ -178,7 +178,7 @@ export function management(root,g,current,initial,ctx){
  }
  root.onclick=e=>{
   const act=e.target.closest('[data-act]')?.dataset.act
-  if(act==='expand'||act?.startsWith('camp:'))close()
+  if(act==='expand'||act?.startsWith('promoteDistrict:')||act?.startsWith('camp:'))close()
  }
  panel.addEventListener('click',e=>{
   if(!e.target.closest('[data-advance]'))return

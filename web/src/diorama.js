@@ -1,11 +1,11 @@
 import * as T from 'three'
-import {N,X,Y,ids} from './land.js'
+import {N,X,Y,ids,CUT_HALF} from './land.js'
 
 // The town stands in a square model of its real surroundings: the whole
 // surveyed square is planted and shaded, then cut straight down on four
 // sides like a museum relief. The walls show the soil, the bedrock and, by
 // the sea or a lake, a clear block of water over its bed.
-export const HALF=71.6
+export const HALF=CUT_HALF
 // The slab goes down 125 m below the lowest ground, or below the sea.
 export const DEPTH=10
 const fract=v=>v-Math.floor(v)

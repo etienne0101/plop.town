@@ -4,7 +4,7 @@ import {compactKey,readCompact,compactBase,compactCopy} from './compactSave.js'
 // Track the exact bytes this tab opened or successfully wrote. A storage
 // event can arrive after pagehide, so also compare at the point of writing.
 // Separate localStorage calls do not lock simultaneous writers.
-export function saveSlot(storage){
+export function saveSlot(storage,{canWrite=()=>true}={}){
  const key='mapzero.solo.1'
  function currentView(){
   try{return storage.getItem(viewKey)}catch{return undefined}
@@ -47,7 +47,7 @@ export function saveSlot(storage){
   // this tab and must be made again after reload. Never turn them into a
   // writable compact slot, even if the plain write hits its quota.
   resumeDamaged(){
-   if(!damagePaused||storage.getItem(key)!==legacy||currentCompact()!==encoded)return false
+   if(!canWrite()||!damagePaused||storage.getItem(key)!==legacy||currentCompact()!==encoded)return false
    damagePaused=stale=false
    return true
   },
@@ -55,7 +55,7 @@ export function saveSlot(storage){
   // Only an explicit player choice may select after an older version
   // wrote the raw slot. Neither choice deletes either save.
   resolveCompact(useCompact){
-   if(!copy||(!divergent&&copy.active)||storage.getItem(key)!==legacy||currentCompact()!==encoded)return false
+   if(!canWrite()||!copy||(!divergent&&copy.active)||storage.getItem(key)!==legacy||currentCompact()!==encoded)return false
    const packed=useCompact?compactCopy(compactBase(legacy),copy.text):JSON.stringify({...JSON.parse(encoded),active:false})
    if(storage.getItem(key)!==legacy||currentCompact()!==encoded)return false
    const checked=readCompact(packed)
@@ -71,7 +71,7 @@ export function saveSlot(storage){
   },
   // A camera change alone must not disable saving the game.
   writeView(next){
-   if(changed()||storage.getItem(viewKey)!==view)return false
+   if(!canWrite()||changed()||storage.getItem(viewKey)!==view)return false
    storage.setItem(viewKey,next)
    view=next
    return true
@@ -80,7 +80,7 @@ export function saveSlot(storage){
    // Only a successful change to the game lets this tab resume tracking
    // its own camera. An unchanged autosave must leave another view alone.
    const baseline=next===text?view:currentView()
-   if(changed())return false
+   if(!canWrite()||changed())return false
    if(next===text)return true
    if(copy?.active){
     if(!writeCompact(next))return false

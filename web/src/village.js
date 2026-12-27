@@ -283,7 +283,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   mesh.name='corners';mesh.receiveShadow=true
   scene.add(mesh)
  }
- const surroundings=!preview&&scenery(camp,scene,paint,source,shades,play?.scenery,draw,{sample,river})
+ const surroundings=!preview&&scenery(camp,scene,paint,source,shades,play?.scenery,draw,{sample,river,districts:play?.districts})
  const sun=new T.DirectionalLight(0xffe2af,2.45)
  sun.position.set(-36,67,32)
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)

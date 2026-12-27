@@ -1,5 +1,6 @@
 // Local metric grid. The geographic coordinates refer to cell centres.
 export const N=145, S=12.5, M=(N-1)/2, C=M*N+M
+export const CUT_HALF=71.6
 export const X=i=>i%N-M, Y=i=>Math.floor(i/N)-M
 export const dirs=[1,N,-1,-N], ids=Array.from({length:N*N},(_,i)=>i)
 export function average(h,i){

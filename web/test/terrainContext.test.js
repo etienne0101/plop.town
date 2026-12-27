@@ -138,3 +138,15 @@ test('A river crossing, landing, and coastal samples survive a context visit and
  assert.deepEqual(loaded.site.mask,camp.site.mask);assert.deepEqual(loaded.cells,JSON.parse(before).camps[0].cells)
  assert.equal(townMesh(loaded).base,grid.base)
 })
+
+test('A claimed square is excluded from the transparent ring while the shared edge remains aligned',()=>{
+ const geo=wireGeometry((x,z)=>x*.05+z*.02,[{x:1,y:0}])
+ const p=geo.attributes.position,indices=geo.index.array
+ assert.equal(indices.length,7*CONTEXT_STEPS**2*6)
+ for(let i=0;i<indices.length;i+=3){
+  const ids=[indices[i],indices[i+1],indices[i+2]]
+  const x=ids.reduce((n,j)=>n+p.getX(j)/3,0),z=ids.reduce((n,j)=>n+p.getZ(j)/3,0)
+  assert(!(x>HALF&&x<3*HALF&&Math.abs(z)<HALF))
+ }
+ geo.dispose()
+})

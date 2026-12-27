@@ -21,7 +21,7 @@ export function contextHeight(local,wide){
   return T.MathUtils.lerp(edge,wide(x,z),T.MathUtils.smoothstep(r,HALF,HALF+18))
  }
 }
-export function wireGeometry(height){
+export function wireGeometry(height,claimed=[]){
  const total=3*CONTEXT_STEPS,w=total+1
  const axis=Array.from({length:w},(_,i)=>i===CONTEXT_STEPS?-HALF:i===2*CONTEXT_STEPS?HALF:(i/CONTEXT_STEPS-1.5)*2*HALF)
  const pos=[],indices=[],used=new Map()
@@ -37,6 +37,7 @@ export function wireGeometry(height){
  for(let j=0;j<total;j++)for(let i=0;i<total;i++){
   // No centre triangles, even at oblique camera angles.
   if(i>=CONTEXT_STEPS&&i<2*CONTEXT_STEPS&&j>=CONTEXT_STEPS&&j<2*CONTEXT_STEPS)continue
+  if(claimed.some(t=>t.x===Math.floor(i/CONTEXT_STEPS)-1&&t.y===Math.floor(j/CONTEXT_STEPS)-1))continue
   const a=vertex(i,j),b=vertex(i,j+1),c=vertex(i+1,j+1),d=vertex(i+1,j)
   indices.push(a,b,c,a,c,d)
  }

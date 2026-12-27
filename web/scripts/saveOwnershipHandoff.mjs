@@ -1,0 +1,94 @@
+// Autosave handoff check: use the actual game entry point and a fabricated
+// atlas response. No real map API key, no network requests to external hosts.
+// BASELINE=1 measures the previous context at the same camera and fixture.
+import assert from 'node:assert/strict'
+import {deflateSync} from 'node:zlib'
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright')
+const base='http://127.0.0.1:'+(process.env.PORT||42967)
+const atlas='https://api.maptiler.com/'
+const mobile=process.env.MOBILE==='1'
+const size=64
+const crc=bytes=>{
+ let n=0xffffffff
+ for(const byte of bytes){n^=byte;for(let k=0;k<8;k++)n=n&1?(n>>>1)^0xedb88320:n>>>1}
+ return (n^0xffffffff)>>>0
+}
+function chunk(type,body){
+ const name=Buffer.from(type),b=Buffer.alloc(12+body.length)
+ b.writeUInt32BE(body.length);name.copy(b,4);body.copy(b,8)
+ b.writeUInt32BE(crc(Buffer.concat([name,body])),8+body.length);return b
+}
+function dem(){
+ const h=Buffer.alloc(13);h.writeUInt32BE(size);h.writeUInt32BE(size,4);h[8]=8;h[9]=6
+ const raw=Buffer.alloc(size*(1+size*4))
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const i=y*(1+size*4)+1+x*4,v=100400
+  raw.set([v>>>16,v>>>8&255,v&255,255],i)
+ }
+ return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',h),chunk('IDAT',deflateSync(raw)),chunk('IEND',Buffer.alloc(0))])
+}
+const png=dem(),requests=[],errors=[]
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/tmp/chromium',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']})
+try{
+ const context=await browser.newContext({viewport:mobile?{width:390,height:740}:{width:1200,height:800},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:.5,reducedMotion:'reduce'})
+ const page=await context.newPage()
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('console',m=>{if(m.type()==='error'&&/shader|WebGLProgram/.test(m.text()))errors.push(m.text())})
+ await context.route('**/*',r=>{
+  const url=r.request().url()
+  if(url.startsWith(base+'/'))return r.continue()
+  if(!url.startsWith(atlas))return r.abort()
+  requests.push(new URL(url).pathname)
+  if(url.includes('/tiles.json')){
+   const terrain=url.includes('terrain-rgb')
+   return r.fulfill({json:{tiles:[atlas+'mock/'+(terrain?'dem':'vector')+'/{z}/{x}/{y}']}})
+  }
+  if(url.includes('/mock/dem/'))return r.fulfill({contentType:'image/png',body:png})
+  if(url.includes('/mock/vector/'))return r.fulfill({contentType:'application/x-protobuf',body:Buffer.alloc(0)})
+  return r.abort()
+ })
+ await page.goto(base+'/guide/')
+
+
+ await page.evaluate(async()=>{
+  const {initial,defaults}=await import('/src/game.js')
+  const {N,M,C,shape}=await import('/src/land.js')
+  const game=initial(),h=new Float32Array(N*N).fill(40),water=new Uint8Array(N*N),field={h,water,cover:water.slice(),shores:{areas:[],lines:[]}}
+  const site=shape(field,defaults)
+  for(let x=0;x<=M-2;x++)site.mask[C+x]=1
+  const c={name:'Original',code:'FR-29',center:[-3,48],site,field,cells:{},stock:[150,50,10,0,20],pop:6,plans:[],books:0}
+  game.camps.push(c);game.solarCycle=false;game.pace=0
+  sessionStorage.setItem('mapzero.maptiler.public','fixture_test_key')
+  localStorage.setItem('mapzero.solo.1',JSON.stringify(game,(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v))
+  localStorage.setItem('mapzero.view.1','{"camp":0}')
+ })
+
+ // The initial guide tab owns the actual game save. The second page
+ // opens the same unmodified saved town and temporarily cannot write.
+ await page.evaluate(async()=>{
+  const {saveOwnership}=await import('/src/saveOwnership.js')
+  window.owner=saveOwnership(navigator.locks);if(!await owner.ready)throw Error('owner not acquired')
+ })
+ const other=await context.newPage()
+ other.on('pageerror',e=>errors.push(e.message))
+ await other.goto(base+'/?lang=en')
+ await other.locator('[data-act=campPanel]').waitFor()
+ async function pace(n){
+  await other.locator('.tempo summary').click()
+  await other.locator('[data-act="pace:'+n+'"]').click()
+ }
+ const stored=()=>other.evaluate(()=>JSON.parse(localStorage.getItem('mapzero.solo.1')))
+ await pace(1)
+ await other.waitForFunction(()=>document.querySelector('#message').textContent.includes('not saved'))
+ await other.waitForTimeout(1000)
+ assert.equal((await stored()).pace,0)
+ // Allow the first denied debounce to expire. Once ownership moves,
+ // another edit must schedule a new debounce, not rely on an interval.
+ await page.close()
+ await other.waitForFunction(async()=>{const q=await navigator.locks.query();return q.held.some(l=>l.name==='plop-town-save-owner')&&!q.pending.some(l=>l.name==='plop-town-save-owner')})
+ await pace(2)
+ await other.waitForFunction(()=>JSON.parse(localStorage.getItem('mapzero.solo.1')).pace===2,null,{timeout:8000})
+ assert.equal((await stored()).camps.length,1)
+ assert.deepEqual(errors,[])
+ console.log(JSON.stringify({nontrial:true,deniedEditNotWritten:true,ownershipTransferred:true,newDebouncedEditSaved:true,pace:(await stored()).pace,errors}))
+}finally{await browser.close()}

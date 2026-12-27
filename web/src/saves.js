@@ -1,3 +1,4 @@
+import {validDistrict,districtOrigin} from './districtPromotion.js'
 import {roads} from './streets.js'
 import {validFree} from './footprints.js'
 import {validCanals} from './waterways.js'
@@ -50,7 +51,15 @@ export function readSave(text){
  })
  requireValid(record(game)&&Number.isSafeInteger(game.day)&&game.day>=1&&Array.isArray(game.camps)&&vector(game.stock,5)&&record(game.rules)&&record(game.rates))
  if(game.designs!=null)requireValid(validDesigns(game.designs))
+ const districtKeys=new Set()
  for(const c of game.camps){
+  if(c.district!==undefined){
+   requireValid(validDistrict(c.district))
+   const {root,origin,x,y}=c.district,key=[root,x,y].join('/')
+   requireValid(!districtKeys.has(key));districtKeys.add(key)
+   const expected=districtOrigin(origin,x,y).center
+   requireValid(Math.abs(((expected[0]-c.center[0]+540)%360)-180)<1e-7&&Math.abs(expected[1]-c.center[1])<1e-7)
+  }
   requireValid(!Object.hasOwn(c,'draftDesign'))
   if(c.style?.startsWith?.('custom-'))requireValid(game.designs?.some(d=>d.id===c.style))
   requireValid(typeof c.name==='string'&&vector(c.center,2)&&record(c.cells)&&Number.isFinite(c.pop)&&Array.isArray(c.site?.bridges))

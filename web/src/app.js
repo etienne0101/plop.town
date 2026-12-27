@@ -1,3 +1,5 @@
+import {saveOwnership} from './saveOwnership.js'
+import {candidate,stageDistrict,districtLoader,commitDistrict,adjacentDistricts} from './districtPromotion.js'
 import {isShop} from './commerce.js'
 import {commitFree,detached} from './drawing.js'
 import {dig,fillIn,isWaterway,navigable,waterways} from './waterways.js'
@@ -64,7 +66,8 @@ const restoreButton=()=>btn('restore',english?'Open a save':'Ouvrir une sauvegar
 const trial=new URLSearchParams(location.search).has('essai')
 const storage=trial?sessionStorage:localStorage
 let forecourts=storage.getItem('plop.forecourts')==='1'
-const slot=saveSlot(storage)
+const saveAccess=saveOwnership(trial?null:navigator.locks)
+const slot=saveSlot(storage,{canWrite:saveAccess.writable})
 const savedGame=parseLocalSave(slot.text||'null')
 const g=migrate(savedGame??initial())
 installDesigns(g.designs??[])
@@ -453,6 +456,7 @@ async function linkCamps(){
 function confirmDrop(k){
  const c=g.camps[k]
  if(!c||current)return
+ if(c.district){say(english?'Linked districts cannot be deleted individually.':'Les quartiers liés ne peuvent pas être supprimés individuellement.');return}
  const built=Object.values(c.cells).filter(v=>v.zone==null).length
  const links=[...g.roads,...(g.shipping??[])].filter(r=>r.a===k||r.b===k).length
  const trips=[...(g.transit??[]),...g.mail].filter(m=>(m.a===k||m.b===k)&&!m.received).length
@@ -488,7 +492,7 @@ function resourceHint(text){
  }
  return text+' · '+label('Next day')+' ↗'
 }
-function say(text){text=resourceHint(text);clearTimeout(notice);$('#message').textContent=text;notice=setTimeout(()=>$('#message').textContent='',4600)}
+function say(text){text=resourceHint(text);clearTimeout(notice);$('#message').textContent=text;notice=setTimeout(()=>$('#message').textContent=saveAccess.writable()?'':readOnlyNotice(),4600)}
 // Terrain arrays are large and rarely change: keep their JSON text and
 // reuse it while their bytes are unchanged. Saves after each action are
 // grouped and written when the browser is idle.
@@ -534,10 +538,10 @@ document.addEventListener('webglcontextlost',e=>{if(e.target.isConnected)awaitRe
 document.addEventListener('webglcontextrestored',e=>clearTimeout(rescueTimers.get(e.target)),true)
 // Offer it once per visit for a script error, which may not have broken the view.
 addEventListener('error',e=>{if(!errorOffered&&e.filename?.startsWith(location.origin+'/')){errorOffered=true;offerReload()}})
-function serialize(){
+function serialize(game=g,revision=false){
   flushDays()
   const parts=[]
-  const text=JSON.stringify(g,(k,v)=>ArrayBuffer.isView(v)?'\u0001'+(parts.push(arrayText(v))-1)+'\u0001':v)
+  const text=JSON.stringify(game,(k,v)=>revision&&k==='solarHour'?undefined:ArrayBuffer.isView(v)?'\u0001'+(parts.push(arrayText(v))-1)+'\u0001':v)
   return text.replace(/"\\u0001(\d+)\\u0001"/g,(_,i)=>parts[i])
 }
 async function sendPostcard(){
@@ -657,6 +661,7 @@ addEventListener('storage',event=>{
 })
 function openSave(){
  if(changingSave||reloading)return
+ if(!saveAccess.writable()){say(readOnlyNotice());return}
  if(slot.stale){alert(saveError());return}
  const input=document.createElement('input')
  input.type='file';input.accept='.json,.zip,application/json,application/zip'
@@ -666,6 +671,7 @@ function openSave(){
 let restoreFailure=''
 async function restoreFile(file,privateGame=false){
  if(!file||changingSave||reloading)return false
+ if(!saveAccess.writable()){restoreFailure=readOnlyNotice();say(restoreFailure);return false}
  changingSave=true
  try{return await restoreSelectedFile(file,privateGame)}finally{changingSave=false}
 }
@@ -739,15 +745,20 @@ function startHistory(){
 }
 addEventListener('online',()=>{if(syncDays)saveNow()})
 addEventListener('storage',e=>{if(e.key==='plop.auth'&&e.newValue)startHistory()})
+function readOnlyNotice(){return english?'Changes in this tab are not saved while another game tab owns saving. Close the other tab, then reload this one if your save changed.':'Les modifications de cet onglet ne sont pas enregistrées tant qu’un autre onglet peut sauvegarder. Ferme l’autre onglet, puis recharge celui-ci si la sauvegarde a changé.'}
 function saveNow(){
- if(reloading)return
+ // Even a denied save has consumed its debounced timer. A subsequent
+ // edit after ownership moves must be able to schedule a fresh save.
  clearTimeout(saving);saving=0
+ if(reloading)return
+ if(!saveAccess.writable()){say(readOnlyNotice());return}
  try{
   if(syncDays?.active())for(const c of g.camps)c.cloudId??=crypto.randomUUID()
   if(slot.stale||!slot.write(serialize())){warnConflict();return}
   if(syncDays)syncDays.push()
   else startHistory()
   for(const c of g.camps)if(c.broadcast)broadcast(g,c)
+  if($('#message').textContent===readOnlyNotice())say('')
   return true
  }
  catch{metrics.track('save_failed');say(saveError()+' '+(english?'Latest changes are not saved.':'Les dernières modifications ne sont pas sauvegardées.'))}
@@ -1099,6 +1110,7 @@ async function enter(c,source='open'){
   return changed
  }
  model=village($('#village'),c,(...args)=>{
+  if(!saveAccess.writable()){say(readOnlyNotice());return false}
   if(dialog.classList.contains('inspecting'))return false
   if(!dragging)historyLog.begin(args[3]?.building&&!args[3].levels?args[0]:args[3]?.free&&!args[3].projectPlan&&!args[3].square?[...args[0],...args[3].remove,...(args[3].refit??[]).map(o=>o.i)]:selected==='home'&&!args[3]&&!args[4]&&Number.isInteger(args[0])?args[0]:undefined,args[3]?.intermediate,args[3]?.tunnel??args[3]?.choice)
   const result=modify(...args)
@@ -1115,9 +1127,10 @@ async function enter(c,source='open'){
   return result
  },false,()=>dialog.classList.contains('inspecting')?{id:'nav'}:({id:selected,style:constructionStyle(c),fillSlope,bore:bore&&isStreet(selected),fortified,fortPart,profile:streetStyles[selected]??0,routeMode,finish:finish[selected],place:routeMode==='place',sketch:!elevated&&routeMode!=='trail'&&!porchMode&&!!g.catalog[selected],points:linear&&routeMode!=='place',isolated:canArch({id:selected})&&placement()==='alone',elevated:elevated&&isStreet(selected)&&!['bridge','quay'].includes(selected),fill:porchMode===2,porch:!!porchMode&&!folded&&!!g.catalog[selected]&&canArch({id:selected}),kind:selected==='bridge'?bridgeKind:variant,free:freeTool(),linear:touchUI.matches||linear||selected==='pedestrian'&&streetStyles.pedestrian===3||!!routeMode||selected==='cycleway',unit:g.catalog[selected]?.cost,price,quote:plan=>quoteLine(g,c,selected,plan)}),{
   game:g,save,forecourts:()=>forecourts,
+  districts:adjacentDistricts(g,c),
   scenery:offline||c.generated?null:async()=>{
    const style=world?.style??configuredStyle()
-   if(style&&current===c)return survey(c.center,style,true)
+   if(style&&current===c)return survey(c.center,style,true,null,c.district?{latitude:c.district.origin[1]}:null)
   },
   resourceHint,
   blocked(){metrics.build(selected,false,g.day,freeTool()?'free':'grid')},
@@ -1263,7 +1276,9 @@ document.addEventListener('click',async e=>{
  case 'found':return found()
  case 'next':return nextDay()
  case 'post':return manage('connections')
+ case 'promoteDistrict':return promoteDistrict(id)
  case 'expand':{
+  if(!saveAccess.writable()){say(readOnlyNotice());return}
   try{
    const owner=current,site=owner.site
    if(offline||owner.generated){
@@ -1281,6 +1296,7 @@ document.addEventListener('click',async e=>{
   }catch(error){say(error.message)}
   break}
  case 'buy':{
+  if(!saveAccess.writable()){say(readOnlyNotice());return}
   const {owner,site}=proposal
   if(owner.stock[4]<g.rules.goldCost||g.camps.some(c=>c!==owner&&!c.generated&&overlaps(owner.center,site,c)))return
   owner.stock[4]-=g.rules.goldCost
@@ -1394,6 +1410,7 @@ dock.addEventListener('wheel',e=>{
 },{passive:false})
 $('#admin').onclick=()=>{if(current)navigate();manage()}
 function nextDay(){
+  if(!saveAccess.writable()){say(readOnlyNotice());return}
   tools.classList.remove('shortage');hintUntil=0;clearTimeout(hintTimeout);say('')
   const due=g.mail.filter(m=>!m.received&&m.due===g.day+1)
   if(current)model.mergeHomes()
@@ -1497,7 +1514,7 @@ function manage(section='general'){
   },
   get style(){return current?.style||(current?local(current)[0]:'alsace')},
   projects:()=>current?projects(current):'',
-  expand:()=>btn('expand','Agrandir · +0,20 km²　◆ '+g.rules.goldCost),
+  expand:()=>btn('expand','Agrandir · +0,20 km²　◆ '+g.rules.goldCost)+districtActions(current),
   async connections(host){
    if(!world&&g.camps.some(c=>!c.generated))await loadAtlas()
    if(!host.isConnected)return
@@ -1508,6 +1525,64 @@ function manage(section='general'){
   }
  })
 }
+
+let districtPending=false
+const directionNames={east:['East','Est'],west:['West','Ouest'],north:['North','Nord'],south:['South','Sud']}
+function districtActions(c){
+ if(!c||c.generated||offline)return ''
+ const claims=Object.keys(directionNames).filter(dir=>{try{candidate(g,c,dir);return true}catch{return false}})
+ const nearby=adjacentDistricts(g,c)
+ if(!claims.length&&!nearby.length)return ''
+ return '<h3>'+(english?'Surrounding districts':'Quartiers environnants')+'</h3><p>'+(english?'Expand into a neighboring square once the city reaches its edge. Each district is separately playable.':'Agrandis vers un carré voisin lorsque la cité atteint son bord. Chaque quartier est jouable séparément.')+'</p>'+
+ claims.map(dir=>btn('promoteDistrict:'+dir,(english?'Unlock ':'Débloquer ')+directionNames[dir][english?0:1]+' · 0,20 km² ◆ '+g.rules.goldCost,'visit')).join('')+
+ nearby.map(({camp,index})=>btn('camp:'+index,esc(cityName(camp))+' ↗','visit')).join('')
+}
+async function promoteDistrict(direction){
+ const owner=current
+ if(!owner||districtPending||changingSave||reloading)return
+ if(!trial&&(!saveAccess.supported||!saveAccess.writable())){say(english?'This tab cannot safely save a district. Close the other game tabs.':'Cet onglet ne peut pas sauvegarder un quartier en toute sécurité. Ferme les autres onglets du jeu.');return}
+ const style=world?.style??configuredStyle()
+ if(!style?.sources){say(english?'Atlas unavailable.':'Atlas indisponible.');return}
+ try{candidate(g,owner,direction)}catch(e){say(e.message);return}
+ if(!confirm((english?'Unlock a neighboring district for ':'Débloquer un quartier voisin pour ')+g.rules.goldCost+(english?' gold? Up to 60 wood, 30 stone and 10 bricks from your current stock will move with it.':' or ? Jusqu’à 60 bois, 30 pierre et 10 briques de tes réserves y seront transférés.')))return
+ districtPending=true
+ const resumeTraffic=!model.activity.paused()
+ if(resumeTraffic)$('#village .run')?.click()
+ const controller=new AbortController(),progress=document.createElement('dialog')
+ progress.className='confirm'
+ progress.innerHTML='<form method="dialog"><p role="status">'+(english?'Surveying the adjacent terrain…':'Relevé du terrain voisin…')+'</p><button value="cancel">'+label('Cancel')+'</button></form>'
+ progress.addEventListener('close',()=>controller.abort())
+ document.body.append(progress)
+ progress.showModal()
+ try{
+  const before=serialize(g,true)
+  const staged=await stageDistrict(g,owner,direction,districtLoader(style),{signal:controller.signal,revision:before})
+  if(controller.signal.aborted||current!==owner||changingSave||reloading)return
+  // All current-version game-slot writers share exclusive ownership.
+  // The storage write precedes any active-state mutation, and the byte
+  // guard also detects older clients that do not cooperate with the lease.
+  if(!saveAccess.writable())throw Error('transaction-unavailable')
+  const write=async()=>commitDistrict(staged,{compareAndSwap(revision,next){
+   if(controller.signal.aborted||current!==owner||changingSave||reloading||serialize(g,true)!==revision||slot.stale)return false
+   next.solarHour=g.solarHour
+   const text=serialize(next)
+   if(!slot.write(text))return false
+   Object.assign(owner,next.camps[g.camps.indexOf(owner)])
+   g.camps.push(staged.district)
+   return true
+  }})
+  await write()
+  unexported=true
+  progress.close();model.dispose();current=null
+  world?.pins(g.camps,g.roads,g.shipping,g.trails)
+  await enter(staged.district,'expand')
+  save();remember()
+  say(english?'District unlocked. Build here or return to your original town from Management.':'Quartier débloqué. Construis ici ou retrouve ta cité d’origine dans Gestion.')
+ }catch(e){
+  if(!controller.signal.aborted)say((english?'District not unlocked. Your town is unchanged. ':'Quartier non débloqué. Ta cité reste intacte. ')+e.message)
+ }finally{if(current===owner&&resumeTraffic&&model.activity.paused())$('#village .run')?.click();districtPending=false;progress.remove()}
+}
+
 function settings(section,close){
  const list=Object.entries(g.catalog)
  const reserves=g.camps.length?g.camps:[{stock:g.stock,name:'Départ'}]
@@ -1770,9 +1845,14 @@ if(waitlist){
  entryUrl.searchParams.delete('cloud')
  history.replaceState(history.state,'',entryUrl)
 }
-export const initialView=resume()
+// Release after the existing pagehide save. A restored BFCache page
+// must reacquire ownership before it can write again.
+addEventListener('pagehide',()=>saveAccess.stop())
+addEventListener('pageshow',e=>{if(e.persisted)saveAccess.start()})
+export const initialView=saveAccess.ready.then(resume)
 initialView.then(async()=>{
  if(slot.stale)warnConflict()
+ else if(!saveAccess.writable())say(readOnlyNotice())
  startHistory()
  if(import.meta.env.VITE_SUPABASE_URL&&new URLSearchParams(location.search).has('code')){
   try{await (await import('./cloud.js')).signInCallback();startHistory();manage('cloud')}
