@@ -52,7 +52,7 @@ Rows of small brick houses for miners and weavers, with limestone bands, glazed 
 
 ## Where
 
-Belgium, Aisne, Brandenburg, Somme, Pas-de-Calais, Berlin.
+Berlin, Somme, Pas-de-Calais, Aisne, Belgium, Brandenburg.
 
 ## References
 

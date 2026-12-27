@@ -52,7 +52,7 @@ A plain frame house with a long porch, a red barn beside it, a windmill and rows
 
 ## Where
 
-Alberta, Saskatchewan, North Dakota, Manitoba, South Dakota, Nebraska, Kansas, Oklahoma, Iowa.
+Iowa, Oklahoma, Nebraska, North Dakota, Kansas, South Dakota, Saskatchewan, Manitoba, Alberta.
 
 ## References
 

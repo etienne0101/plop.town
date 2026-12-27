@@ -52,7 +52,7 @@ Stained cedar, heavy exposed posts, wide glazed gables open on the forest and th
 
 ## Where
 
-Washington, British Columbia, Alaska, Oregon.
+Alaska, Washington, British Columbia, Oregon.
 
 ## References
 

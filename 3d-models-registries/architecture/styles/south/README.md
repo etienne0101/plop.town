@@ -52,7 +52,7 @@ Whitewash renewed every spring, iron grilles full of flower pots, glazed tile da
 
 ## Where
 
-Ceuta, Melilla, Portugal, Cádiz, Huelva, Almería, Granada, Málaga, Seville, Córdoba, Jaén.
+Melilla, Portugal, Ceuta, Málaga, Cádiz, Almería, Huelva, Granada, Jaén, Córdoba, Seville.
 
 ## References
 

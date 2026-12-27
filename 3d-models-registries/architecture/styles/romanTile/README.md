@@ -52,7 +52,7 @@ Plain tiled roofs of flat and curved tiles, pale plaster, wooden shutters and ar
 
 ## Where
 
-Agen, Auch, Villeneuve-sur-Lot.
+Tarn-et-Garonne, Lot-et-Garonne, Tarn, Gers, Haute-Garonne, Agen, Auch, Villeneuve-sur-Lot.
 
 ## References
 

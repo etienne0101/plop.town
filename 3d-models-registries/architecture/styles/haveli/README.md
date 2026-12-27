@@ -52,7 +52,7 @@ Golden sandstone merchants' mansions with projecting jharokha balconies, scallop
 
 ## Where
 
-India, Pakistan.
+Pakistan, India.
 
 ## References
 

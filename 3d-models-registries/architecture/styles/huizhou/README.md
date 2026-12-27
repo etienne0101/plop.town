@@ -52,7 +52,7 @@ White walls and dark tiles mirrored in village ponds, horse-head fire gables tha
 
 ## Where
 
-China.
+China, Taiwan.
 
 ## References
 

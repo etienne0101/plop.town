@@ -52,7 +52,7 @@ Pastel stucco fronts, tall shuttered doors, and iron galleries that cover the pa
 
 ## Where
 
-Suriname, Guyana, Costa Rica, Nicaragua, Brazil, Haiti, Dominican Republic, El Salvador, Guatemala, Honduras, Colombia, Belize, Panama, Venezuela, Bahamas, Louisiana, Mississippi, Alabama, Florida, Georgia, South Carolina, Trinidad & Tobago, Grenada, St. Vincent & Grenadines, Barbados, St. Lucia, Dominica, Antigua & Barbuda, St. Kitts & Nevis, Puerto Rico, Jamaica.
+Florida, Panama, Belize, Louisiana, Bahamas, Nicaragua, Mississippi, Honduras, Puerto Rico, Venezuela, St. Vincent & Grenadines, Costa Rica, Haiti, Dominican Republic, Grenada, Barbados, Antigua & Barbuda, Alabama, St. Kitts & Nevis, Georgia, Guadeloupe, Trinidad & Tobago, St. Lucia, Dominica, Martinique, Jamaica, El Salvador, South Carolina, Guatemala.
 
 ## References
 

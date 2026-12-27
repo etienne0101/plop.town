@@ -52,7 +52,7 @@ Four and five storeys of honey or grey sandstone, shared stairs, large sash wind
 
 ## Where
 
-City of Edinburgh, Aberdeen City, Dundee City, Glasgow City.
+Shetland Islands, Argyll and Bute, Outer Hebrides, Orkney Islands, Highland, Dundee City, East Renfrewshire, Glasgow City, Clackmannanshire, Inverclyde, East Dunbartonshire, West Dunbartonshire, Aberdeen City, Renfrewshire, Falkirk, City of Edinburgh, Midlothian, West Lothian, North Lanarkshire, North Ayrshire, East Lothian, South Ayrshire, Fife, East Ayrshire, South Lanarkshire, Angus, Moray, Stirling, Scottish Borders, Perth and Kinross, Dumfries and Galloway, Aberdeenshire.
 
 ## References
 

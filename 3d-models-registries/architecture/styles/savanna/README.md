@@ -52,7 +52,7 @@ Rounded earthen rooms joined by low walls, geometric patterns in black, white an
 
 ## Where
 
-African savannas.
+African savannas, Guinea-Bissau, Gambia, Togo, Benin, Senegal, Guinea, Burkina Faso.
 
 ## References
 

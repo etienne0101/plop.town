@@ -10,6 +10,13 @@ test('Workshop and weather controls use English keys and retain French labels',(
  assert.equal(label('Unknown','fr'),'Unknown')
 })
 
+test('Regional architecture groups are localised in the picker and town settings',()=>{
+ for(const [key,fr] of [['Recommended styles','Styles recommandés'],['Other styles','Autres styles']]){
+  assert.equal(label(key,'en'),key)
+  assert.equal(label(key,'fr'),fr)
+ }
+})
+
 function page(path,localStorage){
  const location=new URL(path,'https://plop.town')
  const history={state:{},replaceState(state,_,url){

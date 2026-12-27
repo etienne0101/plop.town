@@ -52,7 +52,7 @@ Close rows of wooden houses painted in vivid colours above the harbour, white tr
 
 ## Where
 
-Maine, New Brunswick, Rhode Island, Massachusetts, Newfoundland and Labrador, Nova Scotia, Prince Edward Island.
+Newfoundland and Labrador, Maine, Massachusetts, Nova Scotia, Rhode Island, New Brunswick, Prince Edward Island.
 
 ## References
 

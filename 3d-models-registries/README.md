@@ -62,6 +62,8 @@ node scripts/build.mjs paris --force              # redraw one style
 
 ### What a style holds
 
+The [recommendation source](architecture/recommendations.json) holds the current regional sets, separate from historical save eras. [World coverage](architecture/coverage.svg) and each GeoJSON use the same ranking function as the game. Fine contours use the bundled Natural Earth 10m data; country fallback uses Natural Earth 5.1.2 50m, public domain. See [contour audit](architecture/coverage-audit.md).
+
 | Key | Meaning |
 |---|---|
 | `name`, `title`, `text` | Names in English and French, and the description |

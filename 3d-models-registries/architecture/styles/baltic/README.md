@@ -52,7 +52,7 @@ Red brick merchants' houses with stepped gables, blind pointed niches, glazed br
 
 ## Where
 
-Schleswig-Holstein, Lower Saxony, Mecklenburg-Vorpommern, Bremen, Hamburg.
+Lower Saxony, Mecklenburg-Vorpommern, Schleswig-Holstein, Bremen, Hamburg.
 
 ## References
 

@@ -52,7 +52,7 @@ Blind lime walls on the lane, a horseshoe doorway in glazed tiles, lattice windo
 
 ## Where
 
-Morocco, United Arab Emirates, Tunisia, Iraq, Saudi Arabia, Algeria, Jordan, Egypt.
+Egypt, Tunisia, Morocco, Algeria, Libya.
 
 ## References
 

@@ -52,7 +52,7 @@ Bright limewashed panels between dark oak posts, carved corner beams, steep roof
 
 ## Where
 
-Bas-Rhin, Haut-Rhin.
+Haut-Rhin, Bas-Rhin.
 
 ## References
 

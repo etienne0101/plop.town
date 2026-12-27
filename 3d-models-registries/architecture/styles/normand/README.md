@@ -52,7 +52,7 @@ Close vertical studs over a stone plinth, plaster panels, small-paned windows an
 
 ## Where
 
-Manche, Calvados, Eure, Seine-Maritime, Orne.
+Calvados, Manche, Eure, Orne, Seine-Maritime.
 
 ## References
 

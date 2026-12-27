@@ -52,7 +52,7 @@ Colourful English terraces with warm brick or muted painted stucco, arched or ta
 
 ## Where
 
-English borough and county defaults for new towns only; other UK nations keep their existing defaults., East Sussex, Brighton and Hove, West Sussex, City of Portsmouth, City of Southampton, Dorset, Bournemouth, Poole, Devon, Torbay, City of Plymouth, Cornwall, North Somerset, City of Bristol, South Gloucestershire, Blackpool, Isle of Wight.
+English borough and county defaults for new towns only; other UK nations keep their existing defaults., City of Portsmouth, Bournemouth, City of Plymouth, Poole, City of Southampton, Brighton and Hove, Blackpool, Torbay, City of Bristol, North Somerset, Isle of Wight, South Gloucestershire, East Sussex, West Sussex, Dorset, Cornwall, Devon.
 
 ## References
 

@@ -52,7 +52,7 @@ Adobe, brick and timber behind plain ochre plaster, wrought iron window cages, w
 
 ## Where
 
-Huesca, Badajoz, Cáceres, Salamanca, Zamora, Cantabria, Santa Cruz de Tenerife, Las Palmas, Zaragoza, La Rioja, Albacete, Teruel, Cuenca, Toledo, León, Soria, Burgos, Ávila, Palencia, Ciudad Real, Guadalajara, Madrid, Segovia, Valladolid.
+Madrid, Las Palmas, Valladolid, Ciudad Real, Santa Cruz de Tenerife, Burgos, La Rioja, Cantabria, Segovia, Ávila, Palencia, Soria, Zamora, Guadalajara, Salamanca, Albacete, Teruel, Toledo, Huesca, León, Cuenca, Zaragoza, Cáceres, Badajoz.
 
 ## References
 

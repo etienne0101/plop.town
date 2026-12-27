@@ -52,7 +52,7 @@ Ochre limewash, louvred shutters, low roofs of canal tiles over a génoise corni
 
 ## Where
 
-Alpes-Maritimes, Alpes-de-Haute-Provence, Pyrénées-Orientales, Salerno, Naples, Var, Bouches-du-Rhône, Gard, Hérault, Aude, Castellón, Valencia, Alicante, Murcia, Free Municipal Consortium of Trapani, Messina, Palermo, Free Municipal Consortium of Agrigento, Free Municipal Consortium of Syracuse, Catania, Balearic Islands, Haute-Corse, Corse-du-Sud, Drôme, Vaucluse, Ardèche.
+Free Municipal Consortium of Agrigento, Free Municipal Consortium of Trapani, Var, Messina, Balearic Islands, Naples, Vaucluse, Valencia, Free Municipal Consortium of Syracuse, Catania, Corse-du-Sud, Pyrénées-Orientales, Alpes-Maritimes, Haute-Corse, Salerno, Palermo, Bouches-du-Rhône, Alicante, Ardèche, Gard, Hérault, Castellón, Aude, Drôme, Alpes-de-Haute-Provence, Murcia.
 
 ## References
 
