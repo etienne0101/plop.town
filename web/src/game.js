@@ -153,6 +153,26 @@ export function passage(grid,cells,i){
  }
  return best?.path
 }
+function portInUse(g,c){
+ const a=g.camps.indexOf(c)
+ return g.shipping?.some(r=>r.a===a||r.b===a)||atSea(g,a)?'Ferme les lignes et attends la fin des traversées.':''
+}
+// Preflight the entire edit. The ordinary eraser still removes one level
+// and must leave a connected port after each cut.
+export function removePort(g,c){
+ const error=portInUse(g,c)
+ if(error)return error
+ const main=portOf(c)
+ if(main==null)return 'Case vide'
+ const lots=Object.keys(c.cells).filter(i=>c.cells[i].id==='port')
+ for(const i of lots){
+  const cell=c.cells[i]
+  const belongs=+i===main?cell.wing==null:cell.wing===main
+  if(!belongs||c.free?.lots?.[i]||cell.fly||cell.group)return 'Retire d’abord les ailes du port.'
+ }
+ for(const i of lots)delete c.cells[i]
+ return ''
+}
 export function build(g,c,i,id,vertical=false,grid,edge,part=0,demolish=false){
  const line=grid&&isLine(id)
  const plan=line?planEdge(grid,c.cells,edge,id):null
@@ -192,8 +212,8 @@ export function build(g,c,i,id,vertical=false,grid,edge,part=0,demolish=false){
   if(prev.id==='port'&&prev.h===1&&prev.wing!=null&&grid&&dividesPort(c,grid,i))return 'Retire d’abord les extrémités pour garder le port relié.'
   if(prev.id==='port'&&prev.h===1&&prev.wing==null){
    if(Object.values(c.cells).some(p=>p.wing!=null))return 'Retire d’abord les ailes du port.'
-   const a=g.camps.indexOf(c)
-   if(g.shipping?.some(r=>r.a===a||r.b===a)||atSea(g,a))return 'Ferme les lignes et attends la fin des traversées.'
+   const error=portInUse(g,c)
+   if(error)return error
   }
   if(prev.zone!=null){clearZone(c,prev.zone);return ''}
   if(grid&&isLine(prev.id)){

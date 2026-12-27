@@ -2189,13 +2189,45 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   if(id!=='nav'||!hit)draw()
  }
  const inkView=hints(scene,sample,camp)
- let streetChoice,recording
+ let streetChoice,recording,harbourActions
  let strokeState=null,pins=[],placing=false,panKey=false,inkFrame=0,autoFrame=0,keyboard=null
  const cancelInk=()=>{
   streetChoice?.remove();streetChoice=null
+  harbourActions?.remove();harbourActions=null
   status.style.cssText=''
   cancelAnimationFrame(inkFrame);cancelAnimationFrame(autoFrame)
   inkFrame=autoFrame=0;strokeState=null;pins=[];placing=false;inkView.hide()
+ }
+ const harbourTool=()=>['port','quay','marina'].includes(tool().id)
+ function undoHarbourDraft(){
+  if(!harbourTool()||!(pins.length||origin||strokeState))return false
+  if(strokeState||pins.length<2)refresh()
+  else{pins.pop();showPins()}
+  return true
+ }
+ function showPins(t=tool()){
+  tracePreview(pins,t)
+  showHarbourActions()
+ }
+ function showHarbourActions(){
+  if(!harbourTool())return
+  harbourActions?.remove()
+  const bar=harbourActions=document.createElement('div')
+  bar.className='tunnel-choice harbour-actions'
+  function option(title,action){
+   const button=document.createElement('button')
+   button.type='button';button.textContent=label(title);button.onclick=action
+   bar.append(button)
+  }
+  if(pins.length>1){
+   option('Finish',()=>{
+    const plan=tracePreview(pins,tool())
+    if(!plan.error)confirmInk(plan)
+   })
+   option('Undo point',undoHarbourDraft)
+  }
+  option('Cancel',refresh)
+  root.append(bar)
  }
  function inkPoint(e){
   const h=pick(e,true)
@@ -2443,7 +2475,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    if(pins.length&&distance(p,pins.at(-1))<.22){
     confirmInk(tracePreview(pins,t));return
    }
-   pins.push(p);placing=true;tracePreview(pins,t)
+   pins.push(p);placing=true;showPins(t)
   }else if(s.existing!=null&&buildingTool(t)){
    const lots=[...s.raise.keys()]
    refresh()
@@ -2505,14 +2537,14 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     play?.blocked?.();status.textContent='Départ indisponible';return
    }
    origin=end
-   if(routed(id)){highlight(null);return}
+   if(routed(id)){highlight(null);showHarbourActions();return}
    highlight(hit);return
   }
   highlight(hit)
   if(!plan)play?.blocked?.()
   else if(onBuild(hit.i,grid,hit.edge,plan)){
    refresh()
-   if(chain&&routed(id)){origin=end;highlight(null)}
+   if(chain&&routed(id)){origin=end;highlight(null);showHarbourActions()}
   }
  }
  // OrbitControls handles two-finger pan and zoom. Apply only the
@@ -2773,7 +2805,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
      const p=keyboard&&inkPoint(keyboard)
      confirmInk(tracePreview(p&&distance(p,pins.at(-1))>.14?[...pins,p]:pins,t));return
     }
-    if(e.key==='Backspace'&&pins.length){pins.pop();if(!pins.length)refresh();else tracePreview(pins,t);return}
+    if(e.key==='Backspace'&&pins.length){pins.pop();if(!pins.length)refresh();else showPins(t);return}
     if(e.key.startsWith('Arrow')&&!t.points&&!e.shiftKey){keyboard=null}
     else{
     keyboard??={clientX:b.left+b.width/2,clientY:b.top+b.height/2}
@@ -2783,7 +2815,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     const p=inkPoint(keyboard)
     if(!p)return
     e.preventDefault()
-    if((e.key==='Enter'||e.key==='Insert')&&t.points){pins.push(p);placing=true;tracePreview(pins,t)}
+    if((e.key==='Enter'||e.key==='Insert')&&t.points){pins.push(p);placing=true;showPins(t)}
     else if(e.key==='Enter'){
      const hit=pick(keyboard)
      if(canArch({id:t.id})&&buildingTool(t)&&cells[hit?.i]&&!isStreet(cells[hit.i].id)){refresh();onBuild(hit.i,grid)}
@@ -2923,7 +2955,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   stamp(){camera.updateMatrixWorld();const e=camera.matrixWorldInverse.elements;return camera.zoom+'/'+e[0]+'/'+e[5]+'/'+e[12]+'/'+e[13]+'/'+e[14]},
   wheel(e){canvas.dispatchEvent(new WheelEvent('wheel',{deltaX:e.deltaX,deltaY:e.deltaY,deltaMode:e.deltaMode,clientX:e.clientX,clientY:e.clientY,ctrlKey:e.ctrlKey,metaKey:e.metaKey,shiftKey:e.shiftKey,cancelable:true}))}
  }
- return {perimeterView,activity,stroll,photo,redraw,refreshYards,mergeHomes,names(){names?.rebuild(camp,grid);draw()},focus,grid,coast,shoreFocus,cameraStep,view:()=>windowView?.view()||view(),setView,syncSun:()=>climate?.sync(),restoreTunnel,choicePending:()=>!!streetChoice,planning:()=>!!streetChoice||!!courtMenu||!!origin||!!sketch||!!strokeState||placing,district(){
+ return {perimeterView,activity,stroll,photo,redraw,refreshYards,mergeHomes,names(){names?.rebuild(camp,grid);draw()},focus,grid,coast,shoreFocus,cameraStep,view:()=>windowView?.view()||view(),setView,syncSun:()=>climate?.sync(),restoreTunnel,undoHarbourDraft,choicePending:()=>!!streetChoice,planning:()=>!!streetChoice||!!courtMenu||!!origin||!!sketch||!!strokeState||placing,district(){
   focus(false,(districtIndex+1)%grid.hubs.length)
   return (districtIndex+1)+' / '+grid.hubs.length
  },refresh,dispose(){
