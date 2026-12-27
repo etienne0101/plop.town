@@ -12,8 +12,8 @@ export function saveSlot(storage){
  function currentCompact(){
   try{return storage.getItem(compactKey)}catch{return null}
  }
- let legacy=storage.getItem(key),encoded=currentCompact(),copy=null,stale=false,view=currentView()
- try{copy=readCompact(encoded)}catch{stale=true}
+ let legacy=storage.getItem(key),encoded=currentCompact(),copy=null,stale=false,damagePaused=false,view=currentView()
+ try{copy=readCompact(encoded)}catch{stale=damagePaused=true}
  // An old version may have written the legacy slot in the meantime.
  // Keep both copies, open the legacy one and stop saving until the
  // player explicitly chooses which copy to continue with.
@@ -41,6 +41,16 @@ export function saveSlot(storage){
   get text(){return text},
   get stale(){return stale},
   get damaged(){return encoded!==null&&!copy},
+  get damagePaused(){return damagePaused},
+  get retainedSidecar(){return encoded!==null&&!copy?.active},
+  // The unreadable bytes remain exactly as found. This choice is only for
+  // this tab and must be made again after reload. Never turn them into a
+  // writable compact slot, even if the plain write hits its quota.
+  resumeDamaged(){
+   if(!damagePaused||storage.getItem(key)!==legacy||currentCompact()!==encoded)return false
+   damagePaused=stale=false
+   return true
+  },
   get recovery(){return copy&&(divergent||!copy.active)?{conflict:divergent}:null},
   // Only an explicit player choice may select after an older version
   // wrote the raw slot. Neither choice deletes either save.
@@ -79,7 +89,7 @@ export function saveSlot(storage){
      storage.setItem(key,next)
      legacy=next
     }catch(error){
-     if(copy||error?.name!=='QuotaExceededError'&&error?.name!=='NS_ERROR_DOM_QUOTA_REACHED')throw error
+     if(encoded!==null||error?.name!=='QuotaExceededError'&&error?.name!=='NS_ERROR_DOM_QUOTA_REACHED')throw error
      if(!writeCompact(next,error))return false
     }
    }

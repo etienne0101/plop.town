@@ -51,7 +51,7 @@ export function checkpoints(host,user,ctx,tr){
     if(!text)throw Error('Version unavailable')
     if(host.isConnected){
      const opened=await ctx.restoreCloud(text)
-     status.textContent=opened?'':tr('Version non ouverte. Vos sauvegardes sont conservées.','Version not opened. Your saved copies are preserved.')
+     status.textContent=opened?'':ctx.restoreError?.()||tr('Version non ouverte. Vos sauvegardes sont conservées.','Version not opened. Your saved copies are preserved.')
     }
    }else if(action==='save'){
     const text=ctx.checkpoint()
@@ -71,6 +71,14 @@ export function checkpoints(host,user,ctx,tr){
    save.disabled=full||!ready||!ctx.hasTowns()
    select.disabled=load.disabled=!select.length
   }
+ }
+ // Local recovery is available next to the failing cloud restore, not
+ // hidden in a different dialog. They select the local save, not a cloud version.
+ for(const [action,caption,remove] of [[ctx.resumeDamagedLocal,tr('Continuer la partie affichée','Continue the displayed game'),true],[ctx.recoverLocalCopy,tr('Ouvrir la copie locale conservée','Open the preserved local copy'),false]]){
+  if(!action)continue
+  const button=document.createElement('button');button.type='button';button.textContent=caption
+  button.onclick=()=>{if(action()&&remove){button.remove();ctx.resumeDamagedLocal=null}}
+  host.append(button)
  }
  save.onclick=()=>run('save')
  load.onclick=()=>run('load')

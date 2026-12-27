@@ -139,12 +139,15 @@ try{
  const archived=await stored()
  assert.equal(archived.game.camps[0].name,'Changed by old build')
  assert.equal(JSON.parse(archived.copy).active,false)
- // The preserved compact copy remains accessible through management.
- const general=page.locator('#tab-general')
- if(!await general.isVisible())await page.locator('#admin').click()
- await general.click()
- const backups=page.getByText('Copies de secours',{exact:true})
- if(await backups.isVisible())await backups.click()
+ // A third oversized restore cannot overwrite the retained archive.
+ await openCloud()
+ await page.locator('[aria-label="Version"]').selectOption(largeId)
+ await page.locator('[data-load]').tap()
+ await page.getByText('Stockage local insuffisant pour conserver les deux copies.',{exact:false}).waitFor()
+ const failed=await stored()
+ assert.equal(failed.raw,archived.raw)
+ assert.equal(failed.copy,archived.copy)
+ // The preserved copy can be opened directly from the cloud panel.
  const reopen=page.waitForEvent('framenavigated',{predicate:f=>f===page.mainFrame(),timeout:90000})
  await page.getByRole('button',{name:'Ouvrir la copie locale conservée'}).tap()
  await reopen
@@ -153,7 +156,33 @@ try{
  const recovered=await stored()
  assert.equal(recovered.game.camps[0].name,'Earlier cloud 1')
  assert.equal(JSON.parse(recovered.raw).camps[0].name,'Changed by old build')
+ // CRC damage leaves the raw save accessible and pauses for explicit
+ // consent. Resume from the warning, check that the cloud checkpoint
+ // still sends raw JSON, and never overwrite the unreadable bytes.
+ await page.evaluate(()=>{
+  const key='mapzero.solo.compact.1',record=JSON.parse(localStorage.getItem(key)),bytes=atob(record.text)
+  record.text=btoa(bytes.slice(0,-8)+String.fromCharCode(bytes.charCodeAt(bytes.length-8)^1)+bytes.slice(-7))
+  localStorage.setItem(key,JSON.stringify(record))
+ })
+ await page.reload()
+ const broken=await stored()
+ assert.equal(broken.game.camps[0].name,'Changed by old build')
+ await page.getByRole('button',{name:'Continuer la partie affichée'}).tap()
+ await openCloud()
+ await page.locator('[data-cloud-save]').tap()
+ await page.waitForFunction(()=>!document.querySelector('[data-cloud-save]').disabled)
+ assert.equal(JSON.parse(inserted).camps[0].name,'Changed by old build')
+ assert.equal((await stored()).copy,broken.copy)
+ const rawAfter=await stored()
+ await page.locator('[aria-label="Version"]').selectOption(largeId)
+ await page.locator('[data-load]').tap()
+ await page.getByText('Stockage local insuffisant. La copie illisible est conservée',{exact:false}).waitFor()
+ assert.equal((await stored()).copy,broken.copy)
+ assert.equal((await stored()).raw,rawAfter.raw)
+ await page.reload()
+ await page.getByRole('button',{name:'Continuer la partie affichée'}).waitFor()
+ assert.equal((await stored()).copy,broken.copy)
  assert.deepEqual(errors,[])
  console.log({legacyBytes:Buffer.byteLength(original),largeBytes:Buffer.byteLength(large),smallBytes:Buffer.byteLength(small),largeCompactChars:loaded.copy.length,smallCompactChars:earlier.copy.length,cloudSavedBytes:Buffer.byteLength(inserted)})
- console.log('Mobile cloud restore, immutable legacy fallback, raw cloud save and earlier version restore passed.')
+ console.log('Mobile cloud restore, immutable legacy fallback, raw checkpoint, archive quota recovery, damaged CRC consent and reload passed.')
 }finally{await browser.close()}

@@ -32,6 +32,12 @@ function general(host,ctx){
   if(button.dataset.lang!==language&&!ctx.languageChanged(button.dataset.lang))alert(ctx.saveError())
  }
  host.querySelector('#export').onclick=ctx.download
+ if(ctx.resumeDamagedLocal){
+  const button=document.createElement('button')
+  button.type='button';button.textContent=language==='fr'?'Continuer la partie affichée':'Continue the displayed game'
+  button.onclick=()=>{if(ctx.resumeDamagedLocal()){button.remove();ctx.resumeDamagedLocal=null}}
+  host.querySelector('.save-tools').append(button)
+ }
  if(ctx.recoverLocalCopy){
   const button=document.createElement('button')
   button.type='button';button.textContent=language==='fr'?'Ouvrir la copie locale conservée':'Open the preserved local copy'
