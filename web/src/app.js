@@ -492,7 +492,7 @@ function resourceHint(text){
  }
  return text+' · '+label('Next day')+' ↗'
 }
-function say(text){text=resourceHint(text);clearTimeout(notice);$('#message').textContent=text;notice=setTimeout(()=>$('#message').textContent='',4600)}
+function say(text){text=resourceHint(text);clearTimeout(notice);$('#message').textContent=text;notice=setTimeout(()=>$('#message').textContent=saveAccess.writable()?'':readOnlyNotice(),4600)}
 // Terrain arrays are large and rarely change: keep their JSON text and
 // reuse it while their bytes are unchanged. Saves after each action are
 // grouped and written when the browser is idle.
@@ -745,17 +745,20 @@ function startHistory(){
 }
 addEventListener('online',()=>{if(syncDays)saveNow()})
 addEventListener('storage',e=>{if(e.key==='plop.auth'&&e.newValue)startHistory()})
-function readOnlyNotice(){return english?'This tab is read-only. Close the other game tab, then reload this tab if your save changed.':'Cet onglet est en lecture seule. Ferme l’autre onglet du jeu, puis recharge celui-ci si la sauvegarde a changé.'}
+function readOnlyNotice(){return english?'Changes in this tab are not saved while another game tab owns saving. Close the other tab, then reload this one if your save changed.':'Les modifications de cet onglet ne sont pas enregistrées tant qu’un autre onglet peut sauvegarder. Ferme l’autre onglet, puis recharge celui-ci si la sauvegarde a changé.'}
 function saveNow(){
+ // Even a denied save has consumed its debounced timer. A subsequent
+ // edit after ownership moves must be able to schedule a fresh save.
+ clearTimeout(saving);saving=0
  if(reloading)return
  if(!saveAccess.writable()){say(readOnlyNotice());return}
- clearTimeout(saving);saving=0
  try{
   if(syncDays?.active())for(const c of g.camps)c.cloudId??=crypto.randomUUID()
   if(slot.stale||!slot.write(serialize())){warnConflict();return}
   if(syncDays)syncDays.push()
   else startHistory()
   for(const c of g.camps)if(c.broadcast)broadcast(g,c)
+  if($('#message').textContent===readOnlyNotice())say('')
   return true
  }
  catch{metrics.track('save_failed');say(saveError()+' '+(english?'Latest changes are not saved.':'Les dernières modifications ne sont pas sauvegardées.'))}
@@ -1275,6 +1278,7 @@ document.addEventListener('click',async e=>{
  case 'post':return manage('connections')
  case 'promoteDistrict':return promoteDistrict(id)
  case 'expand':{
+  if(!saveAccess.writable()){say(readOnlyNotice());return}
   try{
    const owner=current,site=owner.site
    if(offline||owner.generated){
@@ -1292,6 +1296,7 @@ document.addEventListener('click',async e=>{
   }catch(error){say(error.message)}
   break}
  case 'buy':{
+  if(!saveAccess.writable()){say(readOnlyNotice());return}
   const {owner,site}=proposal
   if(owner.stock[4]<g.rules.goldCost||g.camps.some(c=>c!==owner&&!c.generated&&overlaps(owner.center,site,c)))return
   owner.stock[4]-=g.rules.goldCost
