@@ -3,6 +3,7 @@ import {ids,X,Y,S} from './land.js'
 import {raster,sample} from './mesh.js'
 import {shoreline} from './coast.js'
 import {landscape} from './biomes.js'
+import {contextArtTexture} from './terrainContextArt.js'
 import {diorama,HALF} from './diorama.js'
 import {wireGeometry,contextHeight,CONTEXT_HALF} from './wireland.js'
 
@@ -22,7 +23,7 @@ function generatedContext(camp){
 }
 
 export function scenery(camp,scene,paint,source,shades,load,draw,shore={}){
- let frame,texture,outline,disposed=false,loading=false,visible=false
+ let frame,texture,art,outline,disposed=false,loading=false,visible=false
  const model=diorama({scene,source,water:camp.field.water,shades,colors:paint.tones,night:paint.night,...shore})
  function neutral(){
   // An outline is only a guide while the source is missing, not a
@@ -45,7 +46,7 @@ export function scenery(camp,scene,paint,source,shades,load,draw,shore={}){
   const local=shore.sample??((x,z)=>sample(source,x,z))
   const geo=wireGeometry(contextHeight(local,(x,z)=>(sample(field.h,x/6,z/6)-base)/S))
   releaseOutline()
-  if(frame){frame.geometry.dispose();frame.geometry=geo;texture.dispose()}
+  if(frame){frame.geometry.dispose();frame.geometry=geo;texture.dispose();art.dispose()}
   else{
    frame=new T.Mesh(geo,paint.wire);frame.name='frame'
    // A scenery mesh must never become an expansion or construction hit.
@@ -55,6 +56,8 @@ export function scenery(camp,scene,paint,source,shades,load,draw,shore={}){
   frame.visible=visible
   texture=shoreline(field.water,scape.coast,field)
   paint.wideShore.value=texture
+  art=contextArtTexture(field,camp.center[1])
+  paint.wire.uniforms.contextArt.value=art
  }
  return {
   update(needed){
@@ -79,6 +82,6 @@ export function scenery(camp,scene,paint,source,shades,load,draw,shore={}){
     }).catch(()=>{/* Keep the schematic outline without atlas data. */})
    }
   },
-  dispose(){disposed=true;model.dispose();releaseOutline();if(frame){scene.remove(frame);frame.geometry.dispose();texture.dispose()}}
+  dispose(){disposed=true;model.dispose();releaseOutline();if(frame){scene.remove(frame);frame.geometry.dispose();texture.dispose();art.dispose();paint.wire.uniforms.contextArt.value=null}}
  }
 }

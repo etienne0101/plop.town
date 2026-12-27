@@ -516,7 +516,9 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  if(climate){
   paint.frost=warp.frost=climate.frost
   paint.snow=climate.snow;paint.night=climate.dark;paint.wet=climate.wet
-  if(paint.wire)paint.wire.uniforms.night=climate.dark
+  if(paint.wire){
+   paint.wire.uniforms.night=climate.dark;paint.wire.uniforms.snow=climate.snow;paint.wire.uniforms.frost=climate.frost
+  }
   warp.dark=climate.dark;warp.snow=climate.snow;warp.wet=climate.wet;warp.sheen=paint.sheen
   warp.breeze=paint.breeze;warp.autumn=climate.autumn
  }
