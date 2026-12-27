@@ -4,7 +4,7 @@
 // number of visible triangles stays bounded however large the town grows.
 import * as T from 'three'
 import {houseMesh} from './houseMesh.js'
-import {house} from './houseModel.js'
+import {house,isEnglishTerrace} from './houseModel.js'
 import {houseStyles} from './houseStyles.js'
 import {softenBuildingShadows} from './paving.js'
 import {weatheredGLSL,weatherUniforms,glossOut} from './weathered.js'
@@ -178,20 +178,20 @@ export function houseMaterial(warp){
 
 // Models are shared by all scenes: a plate is only built once per session.
 const models=new Map()
-const englishTerraces=new Set(['englandStock','englandGeorgian','englandVictorian','englandPolychrome','englandStucco'])
-const simpleEnglish=(spec,level)=>level===2&&englishTerraces.has(spec.style.id)
-// At roof height the new terraces can share one roof, facade and plain side
-// shell across adjoining-house visibility combinations. Keep all dimensions,
-// the roof shape, facade variant and steps: their metrics are used to place
-// every LOD on the exact same plot. No annex or party-wall decoration is
-// generated at this distance, including where a neighbouring house is absent.
+const sharedEnglish=(spec,level)=>level>0&&isEnglishTerrace(spec.style.id)
+const distantEnglish=(spec,level)=>level===2&&sharedEnglish(spec,level)
+// At medium and roof height the new terraces share models across party-wall
+// visibility combinations. Medium walls keep their own simple windows;
+// hidden ones are occluded by the adjoining building. At roof height the
+// shell is plain. All dimensions, roof, facade and steps stay identical to
+// the detailed model, so every LOD fits the exact same plot.
 export function modelKey(spec,level){
- if(!simpleEnglish(spec,level))return spec.key+'/'+level
+ if(!sharedEnglish(spec,level))return spec.key+'/'+level
  const o=spec.options,v=o.variant??plateOf(spec.style).variants[spec.k]
- return ['english-roof',spec.style.id,spec.k,o.width,o.depth,o.reach,o.storeys,+o.villa,v.bays,o.form??v.form,v.steps,v.ground,v.door,o.awning??''].join()+'/'+level
+ return ['english-shared',spec.style.id,spec.k,o.width,o.depth,o.reach,o.storeys,+o.villa,v.bays,o.form??v.form,v.steps,v.ground,v.door,o.awning??''].join()+'/'+level
 }
 export function modelOptions(spec,level){
- return simpleEnglish(spec,level)?{...spec.options,sides:[false,false],rear:false}:spec.options
+ return sharedEnglish(spec,level)?{...spec.options,sides:[level===1,level===1],rear:level===1}:spec.options
 }
 // The town asks the distant model for its placement metrics before choosing
 // a visible LOD. Do not triangulate hundreds of unused roof-height meshes for
@@ -212,7 +212,7 @@ export function modelFor(spec,level){
  let m=models.get(key)
  if(m){models.delete(key);models.set(key,m);return m}
  const options=modelOptions(spec,level)
- m=simpleEnglish(spec,level)?lazyEnglishModel(spec,options):houseMesh(plateOf(spec.style),spec.k,options,level)
+ m=distantEnglish(spec,level)?lazyEnglishModel(spec,options):houseMesh(plateOf(spec.style),spec.k,options,level)
  models.set(key,m)
  if(models.size>420)models.delete(models.keys().next().value)
  return m

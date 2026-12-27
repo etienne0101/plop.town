@@ -4,6 +4,9 @@
 // towards the back yard, z upwards. A view turns it into a drawing (see
 // 3d-models-registries/scripts/lib/view.mjs) or into triangles (houseMesh.js).
 export const paper=0xfbf7ec,ink=0x2d2b33
+const englishTerraces=new Set(['englandStock','englandGeorgian','englandVictorian','englandPolychrome','englandStucco'])
+export const isEnglishTerrace=id=>englishTerraces.has(id)
+const mediumEnglish=(view,h)=>view.solid?.level===1&&isEnglishTerrace(h.style.id)
 export const mix=(a,b,t)=>{let v=0;for(const s of [16,8,0])v|=Math.round((a>>s&255)*(1-t)+(b>>s&255)*t)<<s;return v}
 export const rgb=v=>typeof v==='number'?v:parseInt(v.slice(1),16)
 export const tint=(color,light=1,wash=.12)=>mix(mix(color,ink,Math.max(0,.34*(1-light))),paper,wash)
@@ -249,12 +252,22 @@ const front=(view,h)=>new Face(view,(u,v,d)=>[h.x+u,h.y-d,v],h.w),rear=(view,h)=
 const left=(view,h)=>new Face(view,(u,v,d)=>[h.x-d,h.y+h.D-u,v],h.D),right=(view,h)=>new Face(view,(u,v,d)=>[h.x+h.w+d,h.y+u,v],h.D)
 const cameraSide=(view,h)=>{if(view.solid)return 1;const e=view.eye?view.eye[1]:-view.f[1]*1e4;return e<h.y+h.D/2?1:-1}
 
+// The medium silhouette retains side and yard openings with a sash bar and
+// lighting, but not individual recessed surrounds on walls that are often
+// occluded by another house. Close meshes and the drawn plates are unchanged.
+function mediumOpening(F,c,lo,hi,span,h,door=false){
+ const w=Math.min(door?1.02:.95,span*.72),a=c-w/2,b=c+w/2,v=lo+(door?.05:.85),top=Math.min(hi-.28,v+(door?2.15:1.55))
+ if(top-v<.3||w<.25)return
+ F.rect(a-.09,v-.05,b+.09,top+.09,h.surround??h.lace,{d:.02,w:.7})
+ F.rect(a,v,b,top,door?h.door:glass,{d:.045,m:door?'planks':'glass'})
+ if(!door)F.line([[a,(v+top)/2],[b,(v+top)/2]],{d:.07,color:h.trim,w:.055*F.view.pixel})
+}
 function shell(view,h){
  for(const [side,F] of [left(view,h),right(view,h)].entries()){
   if(!F.visible)continue
   F.rect(0,0,h.D,h.H,h.wall,{m:'wall'});finish(F,.05,h.D-.05,.1,h.H-.05,{...h,fine:0})
   if(h.ends){if(h.villa||h.sides[side])gableWindows(F,h,side)}
-  else if(h.villa||h.sides[side]){(h.has('stonebase')||h.has('jetty')&&!h.villa)&&F.rect(0,0,h.D,h.floors[0][1],stone,{m:'stone'});if(!h.villa&&h.has('frame'))timbering(F,0,h.D,h.floors,{...h,bays:Math.max(2,Math.round(h.D/2.1)),allTimber:!h.has('jetty')});const n=Math.max(1,Math.round(h.D/(h.villa?3.4:2.7)));for(const [f,[v0,v1]] of h.floors.entries())for(let i=0;i<n;i++)if(h.villa||noise(i,f,h.seed,side)<.72)pane(F,h.D*(i+.5)/n,v0+.9,h.v.window==='french'?'casement':h.v.window,{...h,span:h.D/n,room:v1-v0-.6},{k:i+1});F.flush()}
+  else if(h.villa||h.sides[side]){(h.has('stonebase')||h.has('jetty')&&!h.villa)&&F.rect(0,0,h.D,h.floors[0][1],stone,{m:'stone'});if(!h.villa&&h.has('frame'))timbering(F,0,h.D,h.floors,{...h,bays:Math.max(2,Math.round(h.D/2.1)),allTimber:!h.has('jetty')});const n=Math.max(1,Math.round(h.D/(h.villa?3.4:2.7)));for(const [f,[v0,v1]] of h.floors.entries())for(let i=0;i<n;i++)if(h.villa||noise(i,f,h.seed,side)<.72){if(mediumEnglish(view,h))mediumOpening(F,h.D*(i+.5)/n,v0,v1,h.D/n,h);else pane(F,h.D*(i+.5)/n,v0+.9,h.v.window==='french'?'casement':h.v.window,{...h,span:h.D/n,room:v1-v0-.6},{k:i+1})}F.flush()}
  }
 }
 // A gable with a chimney has few windows: the flue takes the middle.
@@ -621,6 +634,16 @@ function yard(view,h){
  if(!view.solid)F.rect(0,H-.45,w,H-.02,mix(plainWall,ink,.2),{line:null})
  if(has('dressed')&&has('quoins'))quoins(F,0,w,H,h)
  if(!h.rear)return
+ // The common medium model may face an adjacent back wall: keep the rear
+ // windows, but do not project a lean-to into that neighbour. The full
+ // addition remains in the close mesh where the actual rear is free.
+ if(mediumEnglish(view,h)){
+  floors.forEach(([z0,z1],f)=>{for(let b=0;b<bays;b++){
+   const door=f===0&&b===(k+1)%bays
+   if(door||(b+f*2+k)%5!==4)mediumOpening(F,.35+s*(b+.5),z0,z1,s,h,door)
+  }})
+  return
+ }
  if(has('frame'))timbering(F,0,w,floors,h)
  const plain=['horseshoe','pointed','ogee','cusped','qamariya','round','fanlight','french','arched'].includes(h.v.window)?'casement':h.v.window
  floors.forEach(([z0,z1],f)=>{for(let b=0;b<bays;b++){if(f===0&&b===(k+1)%bays){doorway(F,.35+s*(b+.5),z0,'glass',{...h,has:()=>false,fine:0});continue}if((b+f*2+k)%5===4)continue;pane(F,.35+s*(b+.5),z0+.9,(b+f)%3===2?'small':plain,{...h,has:d=>d==='shutters'&&has('shutters'),span:s,room:z1-z0-.7,garnish:false,fine:0},{k:b+f,scale:.9})}})

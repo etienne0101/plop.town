@@ -91,7 +91,9 @@ test('Distant English meshes share party wall combinations without changing plac
   const a={key:id+'-one',style:{id},k:0,options:opts}
   const b={...a,key:id+'-two',options:{...opts,sides:[false,true],rear:true}}
   assert.equal(modelKey(a,2),modelKey(b,2))
-  assert.notEqual(modelKey(a,1),modelKey(b,1));assert.notEqual(modelKey(a,0),modelKey(b,0))
+  assert.equal(modelKey(a,1),modelKey(b,1));assert.notEqual(modelKey(a,0),modelKey(b,0))
+  assert.deepEqual(modelOptions(a,1).sides,[true,true]);assert.equal(modelOptions(b,1).rear,true)
+  assert.strictEqual(modelFor(a,1),modelFor(b,1))
   assert.deepEqual(modelOptions(a,2).sides,[false,false]);assert.equal(modelOptions(b,2).rear,false)
   const lazy=modelFor(a,2)
   assert.strictEqual(lazy,modelFor(b,2))
@@ -102,6 +104,11 @@ test('Distant English meshes share party wall combinations without changing plac
   const dims=m=>[m.w,m.D,m.H,m.R]
   assert.deepEqual(dims(modelFor(a,2)),dims(modelFor(a,0)),id)
   assert.deepEqual(dims(modelFor(b,2)),dims(modelFor(b,1)),id)
+  const med=modelFor(a,1),glassNormals=[]
+  for(let i=0;i<med.color.length;i+=4)if(med.color[i+3]===code.glass)glassNormals.push([med.normal[i],med.normal[i+1]])
+  assert.ok(glassNormals.some(([x])=>Math.abs(x)>100),id+' medium side windows')
+  assert.ok(glassNormals.some(([,y])=>y>100),id+' medium rear windows')
+  assert.ok(med.position.filter((_,i)=>i%4===1).every(y=>y<=(med.D+1.2)*1000),id+' no rear extension crosses a neighbour at medium distance')
   for(const modified of [{width:7},{depth:8},{storeys:5},{variant:{...v,steps:'none'}},{variant:{...v,bays:4}},{form:'flat'},{villa:true}]){
    const next={...a,options:{...opts,...modified}}
    if(JSON.stringify(next.options)!==JSON.stringify(a.options))assert.notEqual(modelKey(a,2),modelKey(next,2),id)
