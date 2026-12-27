@@ -27,7 +27,15 @@ export function checkpoints(host,user,ctx,tr){
  <button data-load>${tr('Ouvrir cette version','Open this version')}</button></div>`
  const [save,refresh,load]=host.querySelectorAll('button')
  const status=host.querySelector('output'),select=host.querySelector('select')
- let ready=false,full=false
+ let ready=false,full=false,busy=false
+ const recovery=[]
+ function controls(working){
+  busy=working
+  refresh.disabled=working
+  save.disabled=working||full||!ready||!ctx.hasTowns()
+  select.disabled=load.disabled=working||!select.length
+  for(const button of recovery)button.disabled=working
+ }
  function history(rows){
   const bytes=rows[0]?.used_bytes??0,count=rows[0]?.version_count??0
   full=bytes>=64*1024*1024||count>=256
@@ -43,7 +51,8 @@ export function checkpoints(host,user,ctx,tr){
   ready=true
  }
  async function run(action){
-  save.disabled=refresh.disabled=load.disabled=select.disabled=true
+  if(busy)return
+  controls(true)
   status.textContent=action==='save'?tr('Sauvegarde et vérification…','Saving and verifying…'):tr('Chargement…','Loading…')
   try{
    if(action==='load'){
@@ -51,7 +60,7 @@ export function checkpoints(host,user,ctx,tr){
     if(!text)throw Error('Version unavailable')
     if(host.isConnected){
      const opened=await ctx.restoreCloud(text)
-     status.textContent=opened?'':tr('Version non ouverte. Vos sauvegardes sont conservées.','Version not opened. Your saved copies are preserved.')
+     status.textContent=opened?'':ctx.restoreError?.()||tr('Version non ouverte. Vos sauvegardes sont conservées.','Version not opened. Your saved copies are preserved.')
     }
    }else if(action==='save'){
     const text=ctx.checkpoint()
@@ -67,10 +76,21 @@ export function checkpoints(host,user,ctx,tr){
    ready=false
    status.textContent=tr('Opération non confirmée. Actualisez les versions avant de réessayer. Votre partie locale est conservée.','Could not verify the operation. Refresh versions before retrying. Your local game is safe.')
   }finally{
-   refresh.disabled=false
-   save.disabled=full||!ready||!ctx.hasTowns()
-   select.disabled=load.disabled=!select.length
+   controls(false)
   }
+ }
+ // Local recovery is available next to the failing cloud restore, not
+ // hidden in a different dialog. They select the local save, not a cloud version.
+ for(const [action,caption,remove] of [[ctx.resumeDamagedLocal,tr('Continuer la partie affichée','Continue the displayed game'),true],[ctx.recoverLocalCopy,tr('Ouvrir la copie locale conservée','Open the preserved local copy'),false]]){
+  if(!action)continue
+  const button=document.createElement('button');button.type='button';button.textContent=caption
+  button.onclick=async()=>{
+   if(busy)return
+   controls(true)
+   try{if(await action()&&remove){button.remove();ctx.resumeDamagedLocal=null}}
+   finally{controls(false)}
+  }
+  recovery.push(button);host.append(button)
  }
  save.onclick=()=>run('save')
  load.onclick=()=>run('load')
