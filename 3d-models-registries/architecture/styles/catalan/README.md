@@ -52,7 +52,7 @@ A stone farmhouse with a wide central doorway of large voussoirs, a low gable fa
 
 ## Where
 
-Lleida, Girona, Barcelona, Tarragona.
+Girona, Tarragona, Barcelona, Lleida.
 
 ## References
 

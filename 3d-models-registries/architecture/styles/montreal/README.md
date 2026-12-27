@@ -60,7 +60,7 @@ Supplied by the project owner for reference. They are not covered by the licence
 
 ## Where
 
-Greater Montréal.
+Greater Montréal, Quebec.
 
 ## References
 

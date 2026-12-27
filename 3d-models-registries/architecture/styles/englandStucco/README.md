@@ -52,7 +52,7 @@ Stock-brick upper floors above a white rusticated stucco base, tall sash windows
 
 ## Where
 
-English borough and county defaults for new towns only; other UK nations keep their existing defaults., Herefordshire, Gloucestershire, Hampshire, Somerset, City of Westminster, Royal Borough of Kensington and Chelsea, London Borough of Hammersmith and Fulham, London Borough of Richmond upon Thames, Staffordshire, Swindon, Wiltshire.
+English borough and county defaults for new towns only; other UK nations keep their existing defaults., Royal Borough of Kensington and Chelsea, London Borough of Hammersmith and Fulham, City of Westminster, London Borough of Richmond upon Thames, Swindon, Herefordshire, Staffordshire, Gloucestershire, Wiltshire, Somerset, Hampshire.
 
 ## References
 

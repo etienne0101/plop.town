@@ -52,7 +52,7 @@ Tall family towers of stone and fired brick, with bands of white gypsum patterns
 
 ## Where
 
-Sana'a, Shibam.
+Yemen, Sana'a, Shibam.
 
 ## References
 

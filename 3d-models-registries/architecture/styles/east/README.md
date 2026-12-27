@@ -52,7 +52,7 @@ Horizontal logs or clapboard, lace-like window surrounds painted white and blue,
 
 ## Where
 
-Ukraine, Belarus, Lithuania, Russia, Estonia, Latvia, Poland.
+Russia, Estonia, Ukraine, Lithuania, Latvia, Belarus, Poland.
 
 ## References
 

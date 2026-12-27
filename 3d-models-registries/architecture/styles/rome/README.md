@@ -52,7 +52,7 @@ Burnt orange, ochre and rose plaster, travertine frames, heavy portals, a deep c
 
 ## Where
 
-Latina, Rome, Viterbo.
+Latina, Viterbo, Rome.
 
 ## References
 

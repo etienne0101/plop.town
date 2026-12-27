@@ -52,7 +52,7 @@ Round logs notched at the corners, a stone chimney, a deep covered porch and a s
 
 ## Where
 
-Idaho, Montana, Minnesota, Michigan, Vermont, New Hampshire, Yukon, Nunavut, Northwest Territories, Greenland, Wyoming, Colorado, Wisconsin.
+Nunavut, Greenland, Northwest Territories, Yukon, New Hampshire, Vermont, Wisconsin, Idaho, Minnesota, Wyoming, Colorado, Michigan, Montana.
 
 ## References
 

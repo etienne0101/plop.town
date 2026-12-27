@@ -6,7 +6,6 @@ Generated from `web/roadmap.json`: edit it, then run `npm run roadmap` in `web/`
 
 _Regional styles, buildings, colours, materials and visual detail._
 
-- Five English terrace families with Georgian fanlights, Victorian bays, painted fronts and white stucco. *Requested by a player.* *In progress.*
 - Extend workshop components to monument ornaments, gardens, harbour structures and street furniture.
 - Better neighbouring styles in the workshop for Scandinavia, Eastern Europe, Greece, Britain and the Andes.
 - Real-size bays on long arcaded shop, monument and corner facades, basements and roofs. *Requested by a player.*
@@ -50,6 +49,7 @@ _Optional online features for saving and sharing towns._
 
 | Date | Area | Change | Commit |
 |---|---|---|---|
+| 2026-12-27 | Architecture and look | Five English terrace families with Georgian fanlights, Victorian bays, painted fronts and white stucco. *Requested by a player.* | edc7751 |
 | 2026-12-24 | Architecture and look | Houses and shops on wide plots gain bays at real size instead of being stretched. *Requested by a player.* | d99c7cc |
 | 2026-12-23 | Play and interface | Towns redraw after a graphics reset, with a reload button if the view stays stuck. *Requested by a player.* | a566369 |
 | 2026-12-23 | Architecture and look | Long plots repeat windows and doors at real size, with half bays, instead of stretching them. *Requested by a player.* | be88958 |

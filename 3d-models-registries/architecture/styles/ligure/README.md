@@ -52,7 +52,7 @@ Tall fishermen's houses in ochre, salmon and terracotta, with window frames and 
 
 ## Where
 
-Imperia, La Spezia, Genoa, Savona.
+La Spezia, Imperia, Savona, Genoa.
 
 ## References
 

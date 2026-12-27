@@ -52,7 +52,7 @@ Ochre, rust and rose plaster on tall medieval plots, iron wall anchors, small-pa
 
 ## Where
 
-Stockholm, Copenhagen.
+Sweden, Denmark, Stockholm, Copenhagen.
 
 ## References
 

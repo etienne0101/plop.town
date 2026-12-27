@@ -425,8 +425,9 @@
     {
       "id": "english-terraces",
       "category": "look",
-      "status": "doing",
-      "priority": 1,
+      "status": "done",
+      "done": "2026-12-27",
+      "commit": "edc7751",
       "by": "player",
       "asked": "2026-12-26",
       "text": "Five English terrace families with Georgian fanlights, Victorian bays, painted fronts and white stucco.",

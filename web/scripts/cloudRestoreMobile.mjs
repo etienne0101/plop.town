@@ -4,8 +4,10 @@ import assert from 'node:assert/strict'
 import {townFixture} from './townFixture.mjs'
 import {prepareImport} from '../src/prepareImport.js'
 import {compactBase,compactCopy} from '../src/compactSave.js'
+import {districtOrigin} from '../src/districtPromotion.js'
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE??'playwright')
 const base='http://127.0.0.1:'+(process.env.PORT??5183)
+const districtOnly=process.env.DISTRICT_RESTORE_ONLY==='1'
 const serialize=g=>JSON.stringify(g,(_,v)=>ArrayBuffer.isView(v)?Array.from(v,x=>Math.round(x*10)/10):v)
 function fixture(n,name){
  const {game,c}=townFixture(18,12)
@@ -15,6 +17,13 @@ function fixture(n,name){
  for(let i=1;i<n;i++){
   const next=structuredClone(c)
   next.name=name+' '+(i+1);next.center=[2+i*.1,47];next.cloudId=crypto.randomUUID()
+  if(districtOnly&&name==='Cloud départ'&&i===1){
+   const origin=[...c.center],root=origin.map(n=>n.toFixed(9)).join(',')
+   c.district={v:1,root,origin,x:0,y:0}
+   next.district={v:1,root,origin,x:1,y:0}
+   next.center=districtOrigin(origin,1,0).center
+   c.stock[4]=10;next.stock[4]=0
+  }
   game.camps.push(next)
  }
  return serialize(game)
@@ -115,6 +124,17 @@ try{
   assert.deepEqual(after.game.camps.map(c=>[c.name,c.cloudId,c.broadcast]),expected.camps.map(c=>[c.name,c.cloudId,c.broadcast]))
   return after
  }
+ if(districtOnly){
+  const loaded=await restore(largeId,large)
+  const expected=JSON.parse(large).camps
+  assert.deepEqual(loaded.game.camps.slice(0,2).map(c=>c.district),expected.slice(0,2).map(c=>c.district))
+  assert.equal(loaded.game.camps[0].stock[4],10)
+  assert.equal(JSON.parse(loaded.raw).camps[0].name,'Existing local 1')
+  await page.reload();await page.waitForSelector('#admin')
+  assert.deepEqual((await stored()).game.camps.slice(0,2).map(c=>c.district),expected.slice(0,2).map(c=>c.district))
+  assert.deepEqual(errors,[])
+  console.log('Private cloud district restore preserved legacy copy, metadata and gold across reload.')
+ }else{
  let loaded,earlier
  if(!raceOnly){
  loaded=await restore(largeId,large)
@@ -248,4 +268,5 @@ try{
  assert.deepEqual(errors,[])
  console.log({legacyBytes:Buffer.byteLength(original),largeBytes:Buffer.byteLength(large),smallBytes:Buffer.byteLength(small),largeCompactChars:loaded?.copy.length,smallCompactChars:earlier?.copy.length,cloudSavedBytes:Buffer.byteLength(inserted)})
  console.log('Mobile cloud restore, immutable legacy fallback, raw checkpoint, archive quota recovery, damaged CRC consent and reload passed.')
+ }
 }finally{await browser.close()}

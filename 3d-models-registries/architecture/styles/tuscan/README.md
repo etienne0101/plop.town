@@ -52,7 +52,7 @@ Rubble stone or pale ochre plaster, quiet façades with green shutters, a low hi
 
 ## Where
 
-Como, Cuneo, San Marino, Rimini, Pesaro and Urbino, Udine, Monaco, Gorizia, Trieste, Forlì-Cesena, Ancona, Macerata, Fermo, Ascoli Piceno, Teramo, Pescara, Chieti, Province of Campobasso, Province of Matera, Cosenza, Crotone, Catanzaro, Reggio Calabria, Vibo Valentia, Province of Potenza, Caserta, Grosseto, Livorno, Pisa, Lucca, Massa-Carrara, Free Municipal Consortium of Caltanissetta, Free Municipal Consortium of Ragusa, Carbonia-Iglesias, Sassari, Nuoro, Olbia-Tempio, Oristano, Medio Campidano, Cagliari, Ogliastra, Free Municipal Consortium of Enna, Benevento, Asti, Lecco, Siena, Arezzo, Florence, Vercelli, Rieti, Alessandria, Pistoia, Province of Terni, Province of Perugia, Frosinone, Avellino, L'Aquila, Pordenone, Province of Isernia, Biella, Prato.
+Vatican City, Arezzo, Monaco, Free Municipal Consortium of Caltanissetta, Olbia-Tempio, Grosseto, Livorno, San Marino, Carbonia-Iglesias, Sassari, Trieste, Prato, Gorizia, Lecco, Fermo, Biella, Rimini, Pistoia, Vibo Valentia, Ascoli Piceno, Pescara, Massa-Carrara, Como, Medio Campidano, Free Municipal Consortium of Ragusa, Province of Isernia, Asti, Crotone, Lucca, Ogliastra, Benevento, Teramo, Province of Terni, Ancona, Vercelli, Catanzaro, Pordenone, Free Municipal Consortium of Enna, Forlì-Cesena, Pisa, Pesaro and Urbino, Chieti, Caserta, Avellino, Rieti, Macerata, Reggio Calabria, Province of Campobasso, Oristano, Frosinone, Province of Matera, Florence, Alessandria, Nuoro, Siena, Cagliari, Udine, L'Aquila, Province of Potenza, Province of Perugia, Cosenza, Cuneo.
 
 ## References
 

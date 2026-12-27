@@ -52,7 +52,7 @@ Tall and narrow timber warehouses side by side on the quay, in red, ochre and wh
 
 ## Where
 
-Bergen, Stavanger, Trondheim.
+Norway, Bergen, Stavanger, Trondheim.
 
 ## References
 

@@ -52,7 +52,7 @@ Dressed limestone fronts from the renovation of Paris after 1853. One cornice li
 
 ## Where
 
-Paris, Hauts-de-Seine, Seine-Saint-Denis, Val-de-Marne.
+Paris, Hauts-de-Seine, Val-de-Marne, Seine-Saint-Denis.
 
 ## References
 

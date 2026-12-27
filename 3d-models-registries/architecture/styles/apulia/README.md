@@ -52,7 +52,7 @@ Thick limewashed walls, flat or vaulted roofs used as terraces, outside stairs, 
 
 ## Where
 
-Foggia, Barletta-Andria-Trani, Bari, Brindisi, Province of Lecce, Taranto.
+Barletta-Andria-Trani, Brindisi, Taranto, Province of Lecce, Bari, Foggia.
 
 ## References
 

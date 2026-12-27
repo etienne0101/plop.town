@@ -52,7 +52,7 @@ Tall and narrow brick houses that turn a stepped or scrolled gable to the square
 
 ## Where
 
-Nord, Netherlands.
+Netherlands, Nord.
 
 ## References
 

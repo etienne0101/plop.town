@@ -52,7 +52,7 @@ Thick earthen walls with soft edges, projecting roof beams, deep-set turquoise d
 
 ## Where
 
-Argentina, Uruguay, Paraguay, Arizona, Mexico, California, New Mexico, Nevada.
+Mexico, California, Arizona, Nevada, New Mexico.
 
 ## References
 

@@ -91,3 +91,31 @@ test('Existing bridge landings and buildings survive stage and imported reload',
  assert.deepEqual(restored.site.mask,c.site.mask)
  assert.deepEqual(restored.field.water,c.field.water)
 })
+
+test('Malformed versioned metadata and duplicate claimed keys are rejected on file/cloud import',async()=>{
+ const {game,c}=fixture()
+ const next=await stageDistrict(game,c,'east',()=>field())
+ assert.equal(readSave(save(next.game)).camps.length,2)
+ for(const patch of [{v:2},{x:1.5},{root:'invalid'},{origin:[0,0]},{y:70}]){
+  const copy=structuredClone(next.game)
+  Object.assign(copy.camps[1].district,patch)
+  assert.throws(()=>readSave(save(copy)),/Invalid|survey-range/)
+ }
+ const duplicate=structuredClone(next.game)
+ duplicate.camps.push(structuredClone(duplicate.camps[1]))
+ assert.throws(()=>readSave(save(duplicate)),/Invalid/)
+})
+
+test('Private cloud import preserves district keys, paid stock and cloud IDs without resuming broadcasts',async()=>{
+ const {prepareImport}=await import('../src/prepareImport.js')
+ const {game,c}=fixture()
+ const next=await stageDistrict(game,c,'east',()=>field())
+ next.game.camps[0].cloudId='root-fixture';next.game.camps[1].cloudId='child-fixture'
+ next.game.camps[0].broadcast=true;next.game.camps[1].broadcast=true
+ const importResult=await prepareImport(new File([save(next.game)],'cloud.json'),true)
+ const restored=JSON.parse(importResult.text)
+ assert.deepEqual(restored.camps.map(c=>c.district),next.game.camps.map(c=>c.district))
+ assert.deepEqual(restored.camps.map(c=>c.cloudId),['root-fixture','child-fixture'])
+ assert.equal(restored.camps[0].stock[4],10)
+ assert(restored.camps.every(c=>!c.broadcast))
+})

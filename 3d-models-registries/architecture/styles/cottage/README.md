@@ -52,7 +52,7 @@ Painted horizontal boards, white corner posts, a front porch with turned columns
 
 ## Where
 
-Ontario, Ohio, Pennsylvania, New York, Texas, North Carolina, Virginia, District of Columbia, Maryland, Delaware, New Jersey, Connecticut, Hawaii, Utah, Missouri, Illinois, Kentucky, Arkansas, Tennessee, West Virginia, Indiana.
+North Carolina, New York, Maryland, New Jersey, Kentucky, Virginia, Hawaii, Texas, District of Columbia, Ontario, Delaware, Connecticut, West Virginia, Indiana, Tennessee, Ohio, Pennsylvania, Arkansas, Illinois, Missouri, Utah.
 
 ## References
 

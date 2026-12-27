@@ -31,19 +31,22 @@ Linked district deletion is blocked until group deletion/refund semantics
 are designed.
 
 The normal save-slot write happens before the in-memory purchase, using
-the existing raw/compact failure guards and an origin Web Lock to
-serialize promotion attempts. It compares a gameplay revision (excluding
-only the volatile visual clock) after the asynchronous survey. The source
-traffic is paused during the survey. The existing save-slot implementation
-does not provide a universal cross-tab transactional lock for unrelated
-ordinary saves; this patch does not claim one. If Web Locks are absent
-in a non-trial session, purchase safely refuses. The existing cloud
-checkpoint mechanism remains explicit and is not made atomic with
-local storage: a local purchase is durable locally and can be uploaded
-via the existing cloud save. A canceled, stale, failed or quota-blocked
-purchase does not change current game or deduct gold. Cancellation
-after an in-flight survey blocks the claim, though already queued
-requests may finish.
+the existing raw/compact failure guards. Current-version game tabs take
+an origin-wide exclusive Web Lock for their writable lifetime, including
+ordinary autosave, import, cloud restore and recovery. Other tabs remain
+readable and queue for ownership; after ownership moves, the byte-level
+stale guard rejects a snapshot from before the successful purchase.
+This is not a guarantee against an older non-cooperating client racing
+the storage API, but the existing stale and preserved-copy safeguards
+continue to apply. The purchase compares a gameplay revision (excluding
+only the volatile visual clock) after the asynchronous survey. Source
+traffic pauses during the survey. Browsers without Web Locks retain
+legacy ordinary saves, but promotion explicitly refuses without cost.
+Local storage and remote cloud checkpoint are not one transaction;
+upload uses the existing cloud mechanism. A canceled, stale, failed or
+quota-blocked purchase does not change current game or deduct gold.
+Cancellation after an in-flight survey blocks the claim, although
+already queued tile requests may finish.
 
 The existing survey's geographic sampling uses the root latitude and
 Web Mercator alignment for districts, unchanged for legacy camps. The
@@ -58,7 +61,9 @@ Run from web: `node --test test/districtPromotion.test.js test/terrainContext.te
 The browser script `scripts/districtPromotion.mjs` uses actual local
 game controls with synthetic atlas responses, without a real API key.
 Start Vite, set PORT, CHROMIUM, and optionally MOBILE=1 and SHOT.
-It checks rejected atlas requests, rejected local/compact storage,
+The nontrial script `scripts/districtSaveOwnership.mjs` exercises real shared localStorage and a second tab. The existing mocked cloud script with DISTRICT_RESTORE_ONLY=1 verifies private cloud district metadata and reload.
+
+The promotion script checks rejected atlas requests, rejected local/compact storage,
 successful purchase, one house construction, opaque adjacent territory,
 switching districts and reload. The unit fixture includes four cardinal
 directions, dateline coordinate wrap, previous save/bridge/building

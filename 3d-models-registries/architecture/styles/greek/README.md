@@ -52,7 +52,7 @@ White cubes piled along stepped lanes, rounded edges, blue or green joinery, fla
 
 ## Where
 
-Cyprus, Türkiye, Greece, Malta.
+Greece, Malta, Türkiye, Cyprus.
 
 ## References
 

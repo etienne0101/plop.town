@@ -52,7 +52,7 @@ Boards painted with the red pigment of the Falun copper mine, white corner board
 
 ## Where
 
-Norway, Sweden, Finland, Denmark, Iceland, Faroe Islands.
+Norway, Finland, Sweden, Iceland, Faroe Islands, Denmark.
 
 ## References
 

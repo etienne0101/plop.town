@@ -52,7 +52,7 @@ Turmeric yellow walls stained by rain, dark wooden shop fronts, silk lanterns, m
 
 ## Where
 
-Vietnam, Cambodia, Laos, Thailand, Myanmar (Burma).
+Vietnam, Myanmar (Burma), Cambodia, Thailand, Laos.
 
 ## References
 

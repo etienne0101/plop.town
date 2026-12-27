@@ -52,7 +52,7 @@ White limewash, exposed posts painted oxblood or green, a wide low roof shared b
 
 ## Where
 
-Pyrénées-Atlantiques, Navarre, Gipuzkoa, Biscay, Álava.
+Navarre, Gipuzkoa, Biscay, Álava, Pyrénées-Atlantiques.
 
 ## References
 

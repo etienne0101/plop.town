@@ -52,7 +52,7 @@ Joined shops with family rooms above, a covered five-foot way along the street, 
 
 ## Where
 
-Malaysia, Phuket.
+Thailand, Malaysia, Singapore, Phuket.
 
 ## References
 
