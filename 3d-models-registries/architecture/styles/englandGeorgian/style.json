@@ -1,0 +1,203 @@
+{
+ "id": "englandGeorgian",
+ "name": {
+  "en": "Formal Georgian terrace",
+  "fr": "Rangée géorgienne classique"
+ },
+ "title": "Formal Georgian townhouses",
+ "text": "Three- and four-storey townhouses with symmetrical sash rhythms, fanlights, recessed panel doors and modest cornices, street steps, iron area railings and slate roofs.",
+ "references": {
+  "commons": [
+   "Georgian architecture in England"
+  ],
+  "wikipedia": "Terraced houses in the United Kingdom",
+  "sources": [
+   {
+    "name": "Historic England, listed terrace reference",
+    "url": "https://historicengland.org.uk/listing/the-list/list-entry/1357049"
+   },
+   {
+    "name": "Historic England, Conserving Georgian and Victorian terraced housing",
+    "url": "https://historicengland.org.uk/images-books/publications/conserving-georgian-victorian-terraced-housing/"
+   }
+  ]
+ },
+ "where": {
+  "regions": [
+   "GB-BAS",
+   "GB-CMD",
+   "GB-ISL",
+   "GB-LND",
+   "GB-YOR",
+   "GB-OXF",
+   "GB-NYK",
+   "GB-NTH",
+   "GB-RUT"
+  ],
+  "countries": [],
+  "cities": [],
+  "note": "English borough and county defaults for new towns only; other UK nations keep their existing defaults."
+ },
+ "alternatives": [
+  "englandStock",
+  "englandVictorian",
+  "englandPolychrome",
+  "englandStucco",
+  "england"
+ ],
+ "build": {
+  "wall": "#ad7958",
+  "roof": "#424651",
+  "trim": "#e9dfce",
+  "rise": 0.33,
+  "kind": "brick",
+  "gable": false,
+  "terraced": true,
+  "cover": "slate",
+  "details": [
+   "bands",
+   "fanlight",
+   "railings",
+   "chimneys",
+   "cornice"
+  ]
+ },
+ "variants": [
+  {
+   "wall": "#ad7958",
+   "trim": "#e9dfce",
+   "roof": "#424651",
+   "door": "#304d3d",
+   "storeys": 3,
+   "bays": 3,
+   "form": "parapet",
+   "window": "sash",
+   "doorway": "fan",
+   "steps": "stoop",
+   "ground": "door"
+  },
+  {
+   "wall": "#bd9a6e",
+   "trim": "#f5eee0",
+   "roof": "#484a54",
+   "door": "#294a66",
+   "storeys": 4,
+   "bays": 3,
+   "form": "eaves",
+   "window": "sash",
+   "doorway": "fan",
+   "steps": "stoop",
+   "ground": "door"
+  },
+  {
+   "wall": "#945c4b",
+   "trim": "#eee5d7",
+   "roof": "#41454d",
+   "door": "#5b3336",
+   "storeys": 4,
+   "bays": 2,
+   "form": "parapet",
+   "window": "sash",
+   "doorway": "fan",
+   "steps": "step",
+   "ground": "door"
+  },
+  {
+   "wall": "#b79a76",
+   "trim": "#f5eee2",
+   "roof": "#51515a",
+   "door": "#4e4737",
+   "storeys": 3,
+   "bays": 3,
+   "form": "hip",
+   "window": "sash",
+   "doorway": "fan",
+   "steps": "stoop",
+   "ground": "door"
+  },
+  {
+   "wall": "#a37459",
+   "trim": "#f0e7d7",
+   "roof": "#464755",
+   "door": "#39564b",
+   "storeys": 4,
+   "bays": 3,
+   "form": "parapet",
+   "window": "sash",
+   "doorway": "fan",
+   "steps": "stoop",
+   "ground": "door",
+   "details": [
+    "pediments"
+   ]
+  }
+ ],
+ "paints": [
+  [
+   "#ad7958",
+   "#e9dfce",
+   "#424651"
+  ],
+  [
+   "#bd9a6e",
+   "#f5eee0",
+   "#484a54"
+  ],
+  [
+   "#945c4b",
+   "#eee5d7",
+   "#41454d"
+  ],
+  [
+   "#b79a76",
+   "#f5eee2",
+   "#51515a"
+  ],
+  [
+   "#a37459",
+   "#f0e7d7",
+   "#464755"
+  ]
+ ],
+ "doors": [
+  "#a8302c",
+  "#2c4f8c",
+  "#2f5e3f",
+  "#d9a531",
+  "#5b3a6e",
+  "#2b7578",
+  "#c2562a",
+  "#23262b"
+ ],
+ "traits": {
+  "lintel": "#e9dfce",
+  "eave": "#e9dfce",
+  "rail": "#27292c",
+  "bed": [
+   0.25,
+   [
+    "#d98a9c",
+    "#b8404e",
+    "#f0dcc8"
+   ]
+  ],
+  "box": [
+   0.2,
+   [
+    "#d2353c",
+    "#e0526a",
+    "#f0a3b5"
+   ]
+  ]
+ },
+ "house": {
+  "title": "Formal Georgian townhouses",
+  "width": 10,
+  "depth": 9,
+  "storeys": 3,
+  "form": "parapet",
+  "features": []
+ },
+ "doorShare": 0.5,
+ "since": 3
+}

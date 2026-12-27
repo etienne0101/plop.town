@@ -2,7 +2,7 @@
 
 # Architecture wiki
 
-Every style and every region of Plop Town on one page: 68 styles, 679 regions, 48 cities with a style of their own. The drawings come from the same data as the game.
+Every style and every region of Plop Town on one page: 73 styles, 679 regions, 48 cities with a style of their own. The drawings come from the same data as the game.
 
 **Go to** [Styles at a glance](#styles-at-a-glance) · [Styles in detail](#styles-in-detail) · [Regions](#regions) · [Climates and vegetation](#climates-and-vegetation) · [Change something](#change-something) · [Catalogue](README.md)
 
@@ -12,7 +12,7 @@ Every style and every region of Plop Town on one page: 68 styles, 679 regions, 4
 |---|---|---|---|
 | <a href="#paris"><img src="architecture/styles/paris/front.svg" width="220" alt=""></a> | **[Haussmannian](#paris)**<br>Haussmannien | bands, pediments, keystones, dormers | Paris, Hauts-de-Seine, Seine-Saint-Denis, Val-de-Marne |
 | <a href="#loire"><img src="architecture/styles/loire/front.svg" width="220" alt=""></a> | **[Limestone and slate](#loire)**<br>Tuffeau et ardoise | quoins, dormers, keystones, cornice | French Guiana, Ardennes, Meuse, Meurthe-et-Moselle, Moselle and 54 more |
-| <a href="#breton"><img src="architecture/styles/breton/front.svg" width="220" alt=""></a> | **[Breton granite and longères](#breton)**<br>Granit et longères bretonnes | chimneys, gablestack, dressed, quoins | Ourense, Pontevedra, Scottish Borders, Northumberland, Dumfries and Galloway and 39 more |
+| <a href="#breton"><img src="architecture/styles/breton/front.svg" width="220" alt=""></a> | **[Breton granite and longères](#breton)**<br>Granit et longères bretonnes | chimneys, gablestack, dressed, quoins | Ourense, Pontevedra, Scottish Borders, Dumfries and Galloway, Limavady Borough Council and 36 more |
 | <a href="#normand"><img src="architecture/styles/normand/front.svg" width="220" alt=""></a> | **[Norman timber frame](#normand)**<br>Pans de bois normands | frame, jetty, dormers, chimneys | Manche, Calvados, Eure, Seine-Maritime, Orne |
 | <a href="#alsace"><img src="architecture/styles/alsace/front.svg" width="220" alt=""></a> | **[Alsatian timber frame](#alsace)**<br>Colombages alsaciens | frame, jetty, dormers, oriel | Bas-Rhin, Haut-Rhin |
 | <a href="#basque"><img src="architecture/styles/basque/front.svg" width="220" alt=""></a> | **[Basque house](#basque)**<br>Maison basque | frame, shutters, balcony, lintel | Pyrénées-Atlantiques, Navarre, Gipuzkoa, Biscay, Álava |
@@ -34,7 +34,12 @@ Every style and every region of Plop Town on one page: 68 styles, 679 regions, 4
 | <a href="#east"><img src="architecture/styles/east/front.svg" width="220" alt=""></a> | **[Logs and shingles](#east)**<br>Madriers et bardeaux | logs, carved, lace, shutters | Ukraine, Belarus, Lithuania, Russia, Estonia and 2 more |
 | <a href="#danube"><img src="architecture/styles/danube/front.svg" width="220" alt=""></a> | **[Danube house](#danube)**<br>Maison danubienne | stucco, niches, shutters, painted | Czechia, Saxony, North Macedonia, Albania, Kosovo and 11 more |
 | <a href="#greek"><img src="architecture/styles/greek/front.svg" width="220" alt=""></a> | **[Limewash and blue shutters](#greek)**<br>Chaux et volets bleus | whitewash, rounded, vine, balcony | Cyprus, Türkiye, Greece, Malta |
-| <a href="#england"><img src="architecture/styles/england/front.svg" width="220" alt=""></a> | **[Georgian brick](#england)**<br>Brique géorgienne | bands, fanlight, railings, chimneys | Derry, Strabane, Fermanagh District Council, Dungannon and South Tyrone Borough Council, Armagh City and District Council and 187 more |
+| <a href="#england"><img src="architecture/styles/england/front.svg" width="220" alt=""></a> | **[Georgian brick](#england)**<br>Brique géorgienne | bands, fanlight, railings, chimneys | Derry, Strabane, Fermanagh District Council, Dungannon and South Tyrone Borough Council, Armagh City and District Council and 40 more |
+| <a href="#englandStock"><img src="architecture/styles/englandStock/front.svg" width="220" alt=""></a> | **[London stock-brick terrace](#englandStock)**<br>Rangée de briques londoniennes | chimneys, railings, lintel | English borough and county defaults for new towns only; other UK nations keep their existing defaults., Norfolk, Suffolk, Essex, Southend-on-Sea and 42 more |
+| <a href="#englandGeorgian"><img src="architecture/styles/englandGeorgian/front.svg" width="220" alt=""></a> | **[Formal Georgian terrace](#englandGeorgian)**<br>Rangée géorgienne classique | bands, fanlight, railings, chimneys | English borough and county defaults for new towns only; other UK nations keep their existing defaults., North Yorkshire, City of London, City of York, Rutland and 5 more |
+| <a href="#englandVictorian"><img src="architecture/styles/englandVictorian/front.svg" width="220" alt=""></a> | **[Victorian bay-front terrace](#englandVictorian)**<br>Rangée victorienne à oriels | chimneys, railings, cornice | English borough and county defaults for new towns only; other UK nations keep their existing defaults., Cheshire West and Chester, Shropshire, Northumberland, Cumbria and 63 more |
+| <a href="#englandPolychrome"><img src="architecture/styles/englandPolychrome/front.svg" width="220" alt=""></a> | **[Painted Victorian terrace](#englandPolychrome)**<br>Rangée victorienne polychrome | chimneys, railings, cornice, bands | English borough and county defaults for new towns only; other UK nations keep their existing defaults., East Sussex, Brighton and Hove, West Sussex, City of Portsmouth and 13 more |
+| <a href="#englandStucco"><img src="architecture/styles/englandStucco/front.svg" width="220" alt=""></a> | **[Grand stucco-front townhouse](#englandStucco)**<br>Hôtel particulier à stuc blanc | whitebasement, firstbalcony, cornice, bands | English borough and county defaults for new towns only; other UK nations keep their existing defaults., Herefordshire, Gloucestershire, Hampshire, Somerset and 7 more |
 | <a href="#thatch"><img src="architecture/styles/thatch/front.svg" width="220" alt=""></a> | **[Thatch and lime](#thatch)**<br>Chaume et chaux | whitewash, vine, chimneys, flowers | Ireland |
 | <a href="#quebec"><img src="architecture/styles/quebec/front.svg" width="220" alt=""></a> | **[Quebec stone house](#quebec)**<br>Maison québécoise en pierre | dormers, chimneys, shutters, quoins | Quebec |
 | <a href="#montreal"><img src="architecture/styles/montreal/front.svg" width="220" alt=""></a> | **[Montréal brick triplex](#montreal)**<br>Triplex montréalais en brique | crown, balcony, garden, brickart | Greater Montréal |
@@ -153,7 +158,7 @@ Two ways of building stand side by side. Longères and small houses are limewash
 | **D** | `#b9afa0` | `#355772` | `#38414f` | `#445d62` | 2 | eaves | casement | arched | none | door |
 | **E** | `#efe9dd` lime | `#5f8a8c` | `#3a4654` | `#4d7578` | 2 | eaves | casement | panel | none | shop |
 
-**Where:** Ourense, Pontevedra, Scottish Borders, Northumberland, Dumfries and Galloway, Limavady Borough Council, Borough of Coleraine, Moyle District Council, Clackmannanshire, Stirling, Falkirk, West Lothian, Midlothian, East Lothian, North Tyneside, South Ayrshire, North Ayrshire, Inverclyde, Renfrewshire, West Dunbartonshire, Argyll and Bute, Highland, Moray, Aberdeenshire, Angus, Perth and Kinross, Fife, A Coruña, Lugo, Asturias, Morbihan, Finistère, Côtes-d'Armor, Ille-et-Vilaine, Outer Hebrides, Orkney Islands, Shetland Islands, North Lanarkshire, East Dunbartonshire, East Renfrewshire and 4 more on the map.
+**Where:** Ourense, Pontevedra, Scottish Borders, Dumfries and Galloway, Limavady Borough Council, Borough of Coleraine, Moyle District Council, Clackmannanshire, Stirling, Falkirk, West Lothian, Midlothian, East Lothian, South Ayrshire, North Ayrshire, Inverclyde, Renfrewshire, West Dunbartonshire, Argyll and Bute, Highland, Moray, Aberdeenshire, Angus, Perth and Kinross, Fife, A Coruña, Lugo, Asturias, Morbihan, Finistère, Côtes-d'Armor, Ille-et-Vilaine, Outer Hebrides, Orkney Islands, Shetland Islands, North Lanarkshire, East Dunbartonshire, East Renfrewshire, East Ayrshire, South Lanarkshire and 1 more on the map.
 
 **Also offered there:** [Norman timber frame](#normand), [Limestone and slate](#loire).
 
@@ -725,11 +730,141 @@ Regular brick fronts with tall sash windows, white reveals, a panelled door unde
 | **D** | `#9d6650` | `#ece1ca` | `#444652` | `#355842` | 4 | eaves | sash | fan | step | door |
 | **E** | `#b2835e` | `#ede3cc` | `#4d4e59` | `#583b68` | 3 | parapet | sash | fan | stoop | door |
 
-**Where:** Derry, Strabane, Fermanagh District Council, Dungannon and South Tyrone Borough Council, Armagh City and District Council, Newry and Mourne, Flintshire, Cheshire West and Chester, Wrexham County Borough, Shropshire, GB-POW, Herefordshire, Monmouthshire, Gloucestershire, Cumbria, Larne Borough Council, Carrickfergus Borough Council, Newtownabbey Borough Council, Belfast, North Down, Ards, Down District Council, South Tyneside, Sunderland, County Durham, Hartlepool, Redcar and Cleveland, North Yorkshire, East Riding of Yorkshire, City of Kingston upon Hull, North Lincolnshire, North East Lincolnshire, Lincolnshire, Norfolk, Suffolk, Essex, Southend-on-Sea, Thurrock, Kent, Medway and 152 more on the map.
+**Where:** Derry, Strabane, Fermanagh District Council, Dungannon and South Tyrone Borough Council, Armagh City and District Council, Newry and Mourne, Flintshire, Wrexham County Borough, GB-POW, Monmouthshire, Larne Borough Council, Carrickfergus Borough Council, Newtownabbey Borough Council, Belfast, North Down, Ards, Down District Council, Newport, Cardiff, Vale of Glamorgan, Bridgend County Borough, Neath Port Talbot, Swansea, Carmarthenshire, Pembrokeshire, Ceredigion, Gwynedd, Conwy County Borough, Denbighshire, Isle of Anglesey, Caerphilly County Borough, Rhondda Cynon Taf, GB-BGW, Torfaen, Merthyr Tydfil County Borough, Magherafelt District Council, Omagh District Council, Cookstown District Council, Craigavon Borough Council, Banbridge and 5 more on the map.
 
 **Also offered there:** the styles of neighbouring regions.
 
 **References:** [Georgian architecture](https://en.wikipedia.org/wiki/Georgian_architecture) · [Georgian architecture in England](https://commons.wikimedia.org/wiki/Category:Georgian_architecture_in_England) · [Georgian architecture](https://commons.wikimedia.org/wiki/Category:Georgian_architecture)
+
+<a id="englandStock"></a>
+
+### Modest London stock-brick terrace
+
+*London stock-brick terrace · Rangée de briques londoniennes* · `englandStock`
+
+Two-storey terraced homes in warm buff and brown stock brick, low slate eaves, narrow sash windows, painted panel doors and small iron-railed yards.
+
+![Modest London stock-brick terrace, street front](architecture/styles/englandStock/front.svg)
+
+[Fiche](architecture/styles/englandStock/README.md) · [PDF plate](architecture/styles/englandStock/plate.pdf) · [GeoJSON map](architecture/styles/englandStock/englandStock.geojson) · [Yard side](architecture/styles/englandStock/back.svg) · [Roofs](architecture/styles/englandStock/roof.svg) · [From the roof](architecture/styles/englandStock/above.svg) · [Close-up](architecture/styles/englandStock/closeup.svg) · [Section](architecture/styles/englandStock/section.svg) · [Details](architecture/styles/englandStock/details.svg) · [Modest London stock-brick terrace](architecture/styles/englandStock/house.svg)
+
+| | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **A** | `#b8a16d` | `#eae6d9` | `#4a4b54` | `#344f42` | 2 | eaves | sash | panel | step | door |
+| **B** | `#aa8657` | `#ece5d5` | `#464852` | `#22475c` | 2 | eaves | sash | fan | none | door |
+| **C** | `#a27c5b` | `#eee8de` | `#424751` | `#863c38` | 2 | eaves | sash | panel | step | door |
+| **D** | `#c2a978` | `#f4eee1` | `#50505a` | `#434d44` | 2 | parapet | sash | panel | none | door |
+| **E** | `#a76d53` | `#e6ded0` | `#454650` | `#69523b` | 2 | hip | sash | fan | step | door |
+
+**Where:** English borough and county defaults for new towns only; other UK nations keep their existing defaults., Norfolk, Suffolk, Essex, Southend-on-Sea, Thurrock, Kent, Medway, London Borough of Wandsworth, London Borough of Merton, London Borough of Hounslow, London Borough of Ealing, London Borough of Tower Hamlets, London Borough of Enfield, Hertfordshire, London Borough of Barnet, London Borough of Waltham Forest, London Borough of Redbridge, London Borough of Havering, Cambridgeshire, London Borough of Bexley, London Borough of Sutton, City of Milton Keynes, Buckinghamshire, London Borough of Hillingdon, London Borough of Brent, Luton, London Borough of Harrow, Central Bedfordshire, Borough of Bedford, London Borough of Lambeth, London Borough of Southwark, London Borough of Croydon, London Borough of Lewisham, London Borough of Haringey, Royal Borough of Kingston upon Thames, London Borough of Newham, Royal Borough of Greenwich, London Borough of Hackney, London Borough of Barking and Dagenham and 7 more on the map.
+
+**Also offered there:** [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian), [Painted Victorian terrace](#englandPolychrome), [Grand stucco-front townhouse](#englandStucco), [Georgian brick](#england).
+
+**References:** [Terraced houses in the United Kingdom](https://en.wikipedia.org/wiki/Terraced_houses_in_the_United_Kingdom) · [Georgian architecture in England](https://commons.wikimedia.org/wiki/Category:Georgian_architecture_in_England) · [Historic England, listed terrace reference](https://historicengland.org.uk/listing/the-list/list-entry/1488107) · [Historic England, Conserving Georgian and Victorian terraced housing](https://historicengland.org.uk/images-books/publications/conserving-georgian-victorian-terraced-housing/)
+
+<a id="englandGeorgian"></a>
+
+### Formal Georgian townhouses
+
+*Formal Georgian terrace · Rangée géorgienne classique* · `englandGeorgian`
+
+Three- and four-storey townhouses with symmetrical sash rhythms, fanlights, recessed panel doors and modest cornices, street steps, iron area railings and slate roofs.
+
+![Formal Georgian townhouses, street front](architecture/styles/englandGeorgian/front.svg)
+
+[Fiche](architecture/styles/englandGeorgian/README.md) · [PDF plate](architecture/styles/englandGeorgian/plate.pdf) · [GeoJSON map](architecture/styles/englandGeorgian/englandGeorgian.geojson) · [Yard side](architecture/styles/englandGeorgian/back.svg) · [Roofs](architecture/styles/englandGeorgian/roof.svg) · [From the roof](architecture/styles/englandGeorgian/above.svg) · [Close-up](architecture/styles/englandGeorgian/closeup.svg) · [Section](architecture/styles/englandGeorgian/section.svg) · [Details](architecture/styles/englandGeorgian/details.svg) · [Formal Georgian townhouses](architecture/styles/englandGeorgian/house.svg)
+
+| | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **A** | `#ad7958` | `#e9dfce` | `#424651` | `#304d3d` | 3 | parapet | sash | fan | stoop | door |
+| **B** | `#bd9a6e` | `#f5eee0` | `#484a54` | `#294a66` | 4 | eaves | sash | fan | stoop | door |
+| **C** | `#945c4b` | `#eee5d7` | `#41454d` | `#5b3336` | 4 | parapet | sash | fan | step | door |
+| **D** | `#b79a76` | `#f5eee2` | `#51515a` | `#4e4737` | 3 | hip | sash | fan | stoop | door |
+| **E** | `#a37459` | `#f0e7d7` | `#464755` | `#39564b` | 4 | parapet | sash | fan | stoop | door |
+
+**Where:** English borough and county defaults for new towns only; other UK nations keep their existing defaults., North Yorkshire, City of London, City of York, Rutland, Northamptonshire, London Borough of Camden, London Borough of Islington, Oxfordshire, Bath and North East Somerset.
+
+**Also offered there:** [London stock-brick terrace](#englandStock), [Victorian bay-front terrace](#englandVictorian), [Painted Victorian terrace](#englandPolychrome), [Grand stucco-front townhouse](#englandStucco), [Georgian brick](#england).
+
+**References:** [Terraced houses in the United Kingdom](https://en.wikipedia.org/wiki/Terraced_houses_in_the_United_Kingdom) · [Georgian architecture in England](https://commons.wikimedia.org/wiki/Category:Georgian_architecture_in_England) · [Historic England, listed terrace reference](https://historicengland.org.uk/listing/the-list/list-entry/1357049) · [Historic England, Conserving Georgian and Victorian terraced housing](https://historicengland.org.uk/images-books/publications/conserving-georgian-victorian-terraced-housing/)
+
+<a id="englandVictorian"></a>
+
+### Victorian bay-front terrace
+
+*Victorian bay-front terrace · Rangée victorienne à oriels* · `englandVictorian`
+
+Two-storey brick terraces with genuinely projecting canted and five-sided bow bays, pale stone surrounds, sash windows, individual slate bay roofs and sometimes a front gable.
+
+![Victorian bay-front terrace, street front](architecture/styles/englandVictorian/front.svg)
+
+[Fiche](architecture/styles/englandVictorian/README.md) · [PDF plate](architecture/styles/englandVictorian/plate.pdf) · [GeoJSON map](architecture/styles/englandVictorian/englandVictorian.geojson) · [Yard side](architecture/styles/englandVictorian/back.svg) · [Roofs](architecture/styles/englandVictorian/roof.svg) · [From the roof](architecture/styles/englandVictorian/above.svg) · [Close-up](architecture/styles/englandVictorian/closeup.svg) · [Section](architecture/styles/englandVictorian/section.svg) · [Details](architecture/styles/englandVictorian/details.svg) · [Victorian bay-front terrace](architecture/styles/englandVictorian/house.svg)
+
+| | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **A** | `#a95f45` | `#ece7da` | `#404751` | `#33594a` | 2 | eaves | sash | panel | step | door |
+| **B** | `#9b5141` | `#f0eadf` | `#44444b` | `#633d35` | 2 | gable | sash | fan | step | door |
+| **C** | `#b47a59` | `#ede4d6` | `#4a4f58` | `#294b63` | 2 | eaves | sash | panel | step | door |
+| **D** | `#b78e65` | `#f3ede2` | `#454957` | `#65513c` | 2 | hip | sash | arched | step | door |
+| **E** | `#a36a51` | `#eee7dc` | `#3e444e` | `#414f3b` | 2 | gable | sash | panel | step | door |
+
+**Where:** English borough and county defaults for new towns only; other UK nations keep their existing defaults., Cheshire West and Chester, Shropshire, Northumberland, Cumbria, North Tyneside, South Tyneside, Sunderland, County Durham, Hartlepool, Redcar and Cleveland, East Riding of Yorkshire, City of Kingston upon Hull, North Lincolnshire, North East Lincolnshire, Lincolnshire, Wirral, Halton, Knowsley, Liverpool, Sefton, Lancashire, Stockton-on-Tees, Darlington, Middlesbrough, Gateshead, Newcastle upon Tyne, St Helens, Nottinghamshire, City of Peterborough, Doncaster, Leicestershire, Cheshire East, Derbyshire, Rotherham, Sheffield, City of Stoke-on-Trent, Telford and Wrekin, Worcestershire, Warwickshire and 28 more on the map.
+
+**Also offered there:** [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian), [Painted Victorian terrace](#englandPolychrome), [Grand stucco-front townhouse](#englandStucco), [Georgian brick](#england).
+
+**References:** [Terraced houses in the United Kingdom](https://en.wikipedia.org/wiki/Terraced_houses_in_the_United_Kingdom) · [Victorian architecture in England](https://commons.wikimedia.org/wiki/Category:Victorian_architecture_in_England) · [Historic England, listed terrace reference](https://historicengland.org.uk/listing/the-list/list-entry/1226581) · [Historic England, Conserving Georgian and Victorian terraced housing](https://historicengland.org.uk/images-books/publications/conserving-georgian-victorian-terraced-housing/)
+
+<a id="englandPolychrome"></a>
+
+### Polychrome Victorian terraces
+
+*Painted Victorian terrace · Rangée victorienne polychrome* · `englandPolychrome`
+
+Colourful English terraces with warm brick or muted painted stucco, arched or tall sash windows, contrasted surrounds, decorative gables and varied roof forms.
+
+![Polychrome Victorian terraces, street front](architecture/styles/englandPolychrome/front.svg)
+
+[Fiche](architecture/styles/englandPolychrome/README.md) · [PDF plate](architecture/styles/englandPolychrome/plate.pdf) · [GeoJSON map](architecture/styles/englandPolychrome/englandPolychrome.geojson) · [Yard side](architecture/styles/englandPolychrome/back.svg) · [Roofs](architecture/styles/englandPolychrome/roof.svg) · [From the roof](architecture/styles/englandPolychrome/above.svg) · [Close-up](architecture/styles/englandPolychrome/closeup.svg) · [Section](architecture/styles/englandPolychrome/section.svg) · [Details](architecture/styles/englandPolychrome/details.svg) · [Polychrome Victorian terraces](architecture/styles/englandPolychrome/house.svg)
+
+| | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **A** | `#bc7465` brick | `#f5e9d7` | `#464958` | `#304f4e` | 2 | gable | arched | panel | step | door |
+| **B** | `#c8aa6b` | `#f6edde` | `#4d4b53` | `#3b5969` | 2 | eaves | sash | fan | step | door |
+| **C** | `#d8ccb3` | `#f4eee0` | `#454852` | `#633f37` | 2 | hip | arched | arched | step | door |
+| **D** | `#8c9fa7` | `#f3eadc` | `#444854` | `#4a5645` | 2 | gable | sash | panel | step | door |
+| **E** | `#b08b75` | `#f4e5d3` | `#484953` | `#3c4058` | 2 | parapet | sash | fan | step | door |
+
+**Where:** English borough and county defaults for new towns only; other UK nations keep their existing defaults., East Sussex, Brighton and Hove, West Sussex, City of Portsmouth, City of Southampton, Dorset, Bournemouth, Poole, Devon, Torbay, City of Plymouth, Cornwall, North Somerset, City of Bristol, South Gloucestershire, Blackpool, Isle of Wight.
+
+**Also offered there:** [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian), [Grand stucco-front townhouse](#englandStucco), [Georgian brick](#england).
+
+**References:** [Terraced houses in the United Kingdom](https://en.wikipedia.org/wiki/Terraced_houses_in_the_United_Kingdom) · [Victorian architecture in England](https://commons.wikimedia.org/wiki/Category:Victorian_architecture_in_England) · [Historic England, listed terrace reference](https://historicengland.org.uk/listing/the-list/list-entry/1302906) · [Historic England, Conserving Georgian and Victorian terraced housing](https://historicengland.org.uk/images-books/publications/conserving-georgian-victorian-terraced-housing/)
+
+<a id="englandStucco"></a>
+
+### Grand stucco-front townhouses
+
+*Grand stucco-front townhouse · Hôtel particulier à stuc blanc* · `englandStucco`
+
+Stock-brick upper floors above a white rusticated stucco base, tall sash windows, stepped fanlight doors, ornamental cornices and black iron first-floor balconies.
+
+![Grand stucco-front townhouses, street front](architecture/styles/englandStucco/front.svg)
+
+[Fiche](architecture/styles/englandStucco/README.md) · [PDF plate](architecture/styles/englandStucco/plate.pdf) · [GeoJSON map](architecture/styles/englandStucco/englandStucco.geojson) · [Yard side](architecture/styles/englandStucco/back.svg) · [Roofs](architecture/styles/englandStucco/roof.svg) · [From the roof](architecture/styles/englandStucco/above.svg) · [Close-up](architecture/styles/englandStucco/closeup.svg) · [Section](architecture/styles/englandStucco/section.svg) · [Details](architecture/styles/englandStucco/details.svg) · [Grand stucco-front townhouses](architecture/styles/englandStucco/house.svg)
+
+| | Wall | Trim | Roof | Door | Storeys | Roof form | Windows | Doorway | Steps | Ground floor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **A** | `#c1aa80` | `#f4f0e6` | `#434856` | `#284943` | 4 | parapet | french | fan | stoop | door |
+| **B** | `#cbb692` | `#f8f3e8` | `#484b55` | `#3b425d` | 3 | parapet | tall | fan | stoop | door |
+| **C** | `#bfa17a` | `#f3eee4` | `#4e5058` | `#573936` | 4 | hip | french | fan | stoop | door |
+| **D** | `#d0bc9c` | `#f7f2e9` | `#414652` | `#294d4c` | 4 | parapet | tall | fan | stoop | door |
+| **E** | `#b39770` | `#f4ede3` | `#4b4d57` | `#42413d` | 3 | eaves | french | fan | step | door |
+
+**Where:** English borough and county defaults for new towns only; other UK nations keep their existing defaults., Herefordshire, Gloucestershire, Hampshire, Somerset, City of Westminster, Royal Borough of Kensington and Chelsea, London Borough of Hammersmith and Fulham, London Borough of Richmond upon Thames, Staffordshire, Swindon, Wiltshire.
+
+**Also offered there:** [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian), [Painted Victorian terrace](#englandPolychrome), [Georgian brick](#england).
+
+**References:** [Terraced houses in the United Kingdom](https://en.wikipedia.org/wiki/Terraced_houses_in_the_United_Kingdom) · [Victorian architecture in England](https://commons.wikimedia.org/wiki/Category:Victorian_architecture_in_England) · [Historic England, listed terrace reference](https://historicengland.org.uk/listing/the-list/list-entry/1357049) · [Historic England, Conserving Georgian and Victorian terraced housing](https://historicengland.org.uk/images-books/publications/conserving-georgian-victorian-terraced-housing/)
 
 <a id="thatch"></a>
 
@@ -3147,66 +3282,66 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | Ballymena Borough `GB-BLA` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Ballymoney `GB-BLY` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Banbridge `GB-BNB` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Barnsley `GB-BNS` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Bath and North East Somerset `GB-BAS` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Barnsley `GB-BNS` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Bath and North East Somerset `GB-BAS` | [Formal Georgian terrace](#englandGeorgian) | [London stock-brick terrace](#englandStock), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Belfast `GB-BFS` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Birmingham `GB-BIR` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Blackburn with Darwen `GB-BBD` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Blackpool `GB-BPL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Bolton `GB-BOL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Borough of Bedford `GB-BDF` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Birmingham `GB-BIR` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Blackburn with Darwen `GB-BBD` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Blackpool `GB-BPL` | [Painted Victorian terrace](#englandPolychrome) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Bolton `GB-BOL` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Borough of Bedford `GB-BDF` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Borough of Coleraine `GB-CLR` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| Bournemouth `GB-BMH` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Bournemouth `GB-BMH` | [Painted Victorian terrace](#englandPolychrome) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Bracknell Forest `GB-BRC` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Bradford `GB-BRD` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Bradford `GB-BRD` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Bridgend County Borough `GB-BGE` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Brighton and Hove `GB-BNH` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Buckinghamshire `GB-BKM` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Bury `GB-BUR` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Brighton and Hove `GB-BNH` | [Painted Victorian terrace](#englandPolychrome) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Buckinghamshire `GB-BKM` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Bury `GB-BUR` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Caerphilly County Borough `GB-CAY` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Calderdale `GB-CLD` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Cambridgeshire `GB-CAM` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Calderdale `GB-CLD` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Cambridgeshire `GB-CAM` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Cardiff `GB-CRF` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Carmarthenshire `GB-CMN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Carrickfergus Borough Council `GB-CKF` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Castlereagh `GB-CSR` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Central Bedfordshire `GB-CBF` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Central Bedfordshire `GB-CBF` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Ceredigion `GB-CGN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Cheshire East `GB-CHE` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Cheshire West and Chester `GB-CHW` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| City of Bristol `GB-BST` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| City of Derby `GB-DER` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Cheshire East `GB-CHE` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Cheshire West and Chester `GB-CHW` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| City of Bristol `GB-BST` | [Painted Victorian terrace](#englandPolychrome) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| City of Derby `GB-DER` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | City of Edinburgh `GB-EDH` | [Scottish stone tenement](#edinburgh) | [Breton granite and longères](#breton), [Georgian brick](#england) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| City of Kingston upon Hull `GB-KHL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| City of Leicester `GB-LCE` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| City of London `GB-LND` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| City of Milton Keynes `GB-MIK` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| City of Nottingham `GB-NGM` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| City of Peterborough `GB-PTE` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| City of Plymouth `GB-PLY` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| City of Portsmouth `GB-POR` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| City of Southampton `GB-STH` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| City of Stoke-on-Trent `GB-STE` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| City of Westminster `GB-WSM` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| City of Wolverhampton `GB-WLV` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| City of York `GB-YOR` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| City of Kingston upon Hull `GB-KHL` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| City of Leicester `GB-LCE` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| City of London `GB-LND` | [Formal Georgian terrace](#englandGeorgian) | [London stock-brick terrace](#englandStock), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| City of Milton Keynes `GB-MIK` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| City of Nottingham `GB-NGM` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| City of Peterborough `GB-PTE` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| City of Plymouth `GB-PLY` | [Painted Victorian terrace](#englandPolychrome) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| City of Portsmouth `GB-POR` | [Painted Victorian terrace](#englandPolychrome) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| City of Southampton `GB-STH` | [Painted Victorian terrace](#englandPolychrome) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| City of Stoke-on-Trent `GB-STE` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| City of Westminster `GB-WSM` | [Grand stucco-front townhouse](#englandStucco) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| City of Wolverhampton `GB-WLV` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| City of York `GB-YOR` | [Formal Georgian terrace](#englandGeorgian) | [London stock-brick terrace](#englandStock), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Clackmannanshire `GB-CLK` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Conwy County Borough `GB-CWY` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Cookstown District Council `GB-CKT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Cornwall `GB-CON` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| County Durham `GB-DUR` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Coventry `GB-COV` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Cornwall `GB-CON` | [Painted Victorian terrace](#englandPolychrome) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| County Durham `GB-DUR` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Coventry `GB-COV` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Craigavon Borough Council `GB-CGV` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Cumbria `GB-CMA` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Darlington `GB-DAL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Cumbria `GB-CMA` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Darlington `GB-DAL` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Denbighshire `GB-DEN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Derbyshire `GB-DBY` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Derbyshire `GB-DBY` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Derry `GB-DRY` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Devon `GB-DEV` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Doncaster `GB-DNC` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Dorset `GB-DOR` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Devon `GB-DEV` | [Painted Victorian terrace](#englandPolychrome) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Doncaster `GB-DNC` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Dorset `GB-DOR` | [Painted Victorian terrace](#englandPolychrome) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Down District Council `GB-DOW` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Dudley `GB-DUD` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Dudley `GB-DUD` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Dumfries and Galloway `GB-DGY` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Dundee City `GB-DND` | [Scottish stone tenement](#edinburgh) | [Breton granite and longères](#breton), [Georgian brick](#england) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Dungannon and South Tyrone Borough Council `GB-DGN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
@@ -3214,159 +3349,159 @@ Each region has a default style, other styles that suit it, a climate and its tr
 | East Dunbartonshire `GB-EDU` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | East Lothian `GB-ELN` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | East Renfrewshire `GB-ERW` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| East Riding of Yorkshire `GB-ERY` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| East Sussex `GB-ESX` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Essex `GB-ESS` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| East Riding of Yorkshire `GB-ERY` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| East Sussex `GB-ESX` | [Painted Victorian terrace](#englandPolychrome) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Essex `GB-ESS` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Falkirk `GB-FAL` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Fermanagh District Council `GB-FER` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Fife `GB-FIF` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Flintshire `GB-FLN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Gateshead `GB-GAT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Gateshead `GB-GAT` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | GB-BGW `GB-BGW` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | GB-POW `GB-POW` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Glasgow City `GB-GLG` | [Scottish stone tenement](#edinburgh) | [Breton granite and longères](#breton), [Georgian brick](#england) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| Gloucestershire `GB-GLS` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Gloucestershire `GB-GLS` | [Grand stucco-front townhouse](#englandStucco) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Gwynedd `GB-GWN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Halton `GB-HAL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Hampshire `GB-HAM` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Hartlepool `GB-HPL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Herefordshire `GB-HEF` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Hertfordshire `GB-HRT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Halton `GB-HAL` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Hampshire `GB-HAM` | [Grand stucco-front townhouse](#englandStucco) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Hartlepool `GB-HPL` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Herefordshire `GB-HEF` | [Grand stucco-front townhouse](#englandStucco) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Hertfordshire `GB-HRT` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Highland `GB-HLD` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Inverclyde `GB-IVC` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Isle of Anglesey `GB-AGY` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Isle of Wight `GB-IOW` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Kent `GB-KEN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Kirklees `GB-KIR` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Knowsley `GB-KWL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Lancashire `GB-LAN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Isle of Wight `GB-IOW` | [Painted Victorian terrace](#englandPolychrome) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Kent `GB-KEN` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Kirklees `GB-KIR` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Knowsley `GB-KWL` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Lancashire `GB-LAN` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Larne Borough Council `GB-LRN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Leeds `GB-LDS` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Leicestershire `GB-LEC` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Leeds `GB-LDS` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Leicestershire `GB-LEC` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Limavady Borough Council `GB-LMV` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| Lincolnshire `GB-LIN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Lincolnshire `GB-LIN` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Lisburn `GB-LSB` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Liverpool `GB-LIV` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Barking and Dagenham `GB-BDG` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Barnet `GB-BNE` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Bexley `GB-BEX` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Brent `GB-BEN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Bromley `GB-BRY` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Camden `GB-CMD` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Croydon `GB-CRY` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Ealing `GB-EAL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Enfield `GB-ENF` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Hackney `GB-HCK` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Hammersmith and Fulham `GB-HMF` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Haringey `GB-HRY` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Harrow `GB-HRW` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Havering `GB-HAV` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Hillingdon `GB-HIL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Hounslow `GB-HNS` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Islington `GB-ISL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Lambeth `GB-LBH` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Lewisham `GB-LEW` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Merton `GB-MRT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Newham `GB-NWM` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Redbridge `GB-RDB` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Richmond upon Thames `GB-RIC` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Southwark `GB-SWK` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Sutton `GB-STN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Tower Hamlets `GB-TWH` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Waltham Forest `GB-WFT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| London Borough of Wandsworth `GB-WND` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Luton `GB-LUT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Liverpool `GB-LIV` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Barking and Dagenham `GB-BDG` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Barnet `GB-BNE` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Bexley `GB-BEX` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Brent `GB-BEN` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Bromley `GB-BRY` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Camden `GB-CMD` | [Formal Georgian terrace](#englandGeorgian) | [London stock-brick terrace](#englandStock), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Croydon `GB-CRY` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Ealing `GB-EAL` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Enfield `GB-ENF` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Hackney `GB-HCK` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Hammersmith and Fulham `GB-HMF` | [Grand stucco-front townhouse](#englandStucco) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Haringey `GB-HRY` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Harrow `GB-HRW` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Havering `GB-HAV` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Hillingdon `GB-HIL` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Hounslow `GB-HNS` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Islington `GB-ISL` | [Formal Georgian terrace](#englandGeorgian) | [London stock-brick terrace](#englandStock), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Lambeth `GB-LBH` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Lewisham `GB-LEW` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Merton `GB-MRT` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Newham `GB-NWM` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Redbridge `GB-RDB` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Richmond upon Thames `GB-RIC` | [Grand stucco-front townhouse](#englandStucco) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Southwark `GB-SWK` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Sutton `GB-STN` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Tower Hamlets `GB-TWH` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Waltham Forest `GB-WFT` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| London Borough of Wandsworth `GB-WND` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Luton `GB-LUT` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Magherafelt District Council `GB-MFT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Manchester `GB-MAN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Medway `GB-MDW` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Manchester `GB-MAN` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Medway `GB-MDW` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Merthyr Tydfil County Borough `GB-MTY` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Middlesbrough `GB-MDB` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Middlesbrough `GB-MDB` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Midlothian `GB-MLN` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Monmouthshire `GB-MON` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Moray `GB-MRY` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Moyle District Council `GB-MYL` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Neath Port Talbot `GB-NTL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Newcastle upon Tyne `GB-NET` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Newcastle upon Tyne `GB-NET` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Newport `GB-NWP` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Newry and Mourne `GB-NYM` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Newtownabbey Borough Council `GB-NTA` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Norfolk `GB-NFK` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Norfolk `GB-NFK` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | North Ayrshire `GB-NAY` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | North Down `GB-NDN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| North East Lincolnshire `GB-NEL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| North East Lincolnshire `GB-NEL` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | North Lanarkshire `GB-NLK` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| North Lincolnshire `GB-NLN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| North Somerset `GB-NSM` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| North Tyneside `GB-NTY` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| North Yorkshire `GB-NYK` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Northamptonshire `GB-NTH` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Northumberland `GB-NBL` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| Nottinghamshire `GB-NTT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Oldham `GB-OLD` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| North Lincolnshire `GB-NLN` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| North Somerset `GB-NSM` | [Painted Victorian terrace](#englandPolychrome) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| North Tyneside `GB-NTY` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| North Yorkshire `GB-NYK` | [Formal Georgian terrace](#englandGeorgian) | [London stock-brick terrace](#englandStock), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Northamptonshire `GB-NTH` | [Formal Georgian terrace](#englandGeorgian) | [London stock-brick terrace](#englandStock), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Northumberland `GB-NBL` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
+| Nottinghamshire `GB-NTT` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Oldham `GB-OLD` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Omagh District Council `GB-OMH` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Orkney Islands `GB-ORK` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Outer Hebrides `GB-ELS` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| Oxfordshire `GB-OXF` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Oxfordshire `GB-OXF` | [Formal Georgian terrace](#englandGeorgian) | [London stock-brick terrace](#englandStock), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Pembrokeshire `GB-PEM` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Perth and Kinross `GB-PKN` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| Poole `GB-POL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Reading `GB-RDG` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Redcar and Cleveland `GB-RCC` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Poole `GB-POL` | [Painted Victorian terrace](#englandPolychrome) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Reading `GB-RDG` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Redcar and Cleveland `GB-RCC` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Renfrewshire `GB-RFW` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | Rhondda Cynon Taf `GB-RCT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Rochdale `GB-RCH` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Rotherham `GB-ROT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Royal Borough of Greenwich `GB-GRE` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Royal Borough of Kensington and Chelsea `GB-KEC` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Royal Borough of Kingston upon Thames `GB-KTT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Rutland `GB-RUT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Salford `GB-SLF` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Sandwell `GB-SAW` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Rochdale `GB-RCH` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Rotherham `GB-ROT` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Royal Borough of Greenwich `GB-GRE` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Royal Borough of Kensington and Chelsea `GB-KEC` | [Grand stucco-front townhouse](#englandStucco) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Royal Borough of Kingston upon Thames `GB-KTT` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Rutland `GB-RUT` | [Formal Georgian terrace](#englandGeorgian) | [London stock-brick terrace](#englandStock), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Salford `GB-SLF` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Sandwell `GB-SAW` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Scottish Borders `GB-SCB` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| Sefton `GB-SFT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Sheffield `GB-SHF` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Sefton `GB-SFT` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Sheffield `GB-SHF` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Shetland Islands `GB-ZET` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| Shropshire `GB-SHR` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Slough `GB-SLG` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Solihull `GB-SOL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Somerset `GB-SOM` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Shropshire `GB-SHR` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Slough `GB-SLG` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Solihull `GB-SOL` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Somerset `GB-SOM` | [Grand stucco-front townhouse](#englandStucco) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | South Ayrshire `GB-SAY` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| South Gloucestershire `GB-SGC` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| South Gloucestershire `GB-SGC` | [Painted Victorian terrace](#englandPolychrome) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | South Lanarkshire `GB-SLK` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| South Tyneside `GB-STY` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Southend-on-Sea `GB-SOS` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| St Helens `GB-SHN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Staffordshire `GB-STS` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| South Tyneside `GB-STY` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Southend-on-Sea `GB-SOS` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| St Helens `GB-SHN` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Staffordshire `GB-STS` | [Grand stucco-front townhouse](#englandStucco) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Stirling `GB-STG` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| Stockport `GB-SKP` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Stockton-on-Tees `GB-STT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Stockport `GB-SKP` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Stockton-on-Tees `GB-STT` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Strabane `GB-STB` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Suffolk `GB-SFK` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Sunderland `GB-SND` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Surrey `GB-SRY` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Suffolk `GB-SFK` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Sunderland `GB-SND` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Surrey `GB-SRY` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Swansea `GB-SWA` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Swindon `GB-SWD` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Tameside `GB-TAM` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Telford and Wrekin `GB-TFW` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Thurrock `GB-THR` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Torbay `GB-TOB` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Swindon `GB-SWD` | [Grand stucco-front townhouse](#englandStucco) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Tameside `GB-TAM` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Telford and Wrekin `GB-TFW` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Thurrock `GB-THR` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Torbay `GB-TOB` | [Painted Victorian terrace](#englandPolychrome) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Torfaen `GB-TOF` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Trafford `GB-TRF` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Trafford `GB-TRF` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Vale of Glamorgan `GB-VGL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Wakefield `GB-WKF` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Walsall `GB-WLL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Warrington `GB-WRT` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Warwickshire `GB-WAR` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| West Berkshire `GB-WBK` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Wakefield `GB-WKF` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Walsall `GB-WLL` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Warrington `GB-WRT` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Warwickshire `GB-WAR` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| West Berkshire `GB-WBK` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | West Dunbartonshire `GB-WDU` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
 | West Lothian `GB-WLN` | [Breton granite and longères](#breton) | [Norman timber frame](#normand), [Limestone and slate](#loire) | [Boreal forest](#climate-boreal) | spruce, pine, larch |
-| West Sussex `GB-WSX` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Wigan `GB-WGN` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Wiltshire `GB-WIL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Windsor and Maidenhead `GB-WNM` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Wirral `GB-WRL` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Wokingham `GB-WOK` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Worcestershire `GB-WOR` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| West Sussex `GB-WSX` | [Painted Victorian terrace](#englandPolychrome) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Wigan `GB-WGN` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Wiltshire `GB-WIL` | [Grand stucco-front townhouse](#englandStucco) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Windsor and Maidenhead `GB-WNM` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Wirral `GB-WRL` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Wokingham `GB-WOK` | [London stock-brick terrace](#englandStock) | [Formal Georgian terrace](#englandGeorgian), [Victorian bay-front terrace](#englandVictorian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Worcestershire `GB-WOR` | [Victorian bay-front terrace](#englandVictorian) | [London stock-brick terrace](#englandStock), [Formal Georgian terrace](#englandGeorgian) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Wrexham County Borough `GB-WRX` | [Georgian brick](#england) | [Stone and wood](#local), [Logs and shingles](#east) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 
 <a id="region-us"></a>

@@ -52,7 +52,7 @@ Two ways of building stand side by side. Longères and small houses are limewash
 
 ## Where
 
-Ourense, Pontevedra, Scottish Borders, Northumberland, Dumfries and Galloway, Limavady Borough Council, Borough of Coleraine, Moyle District Council, Clackmannanshire, Stirling, Falkirk, West Lothian, Midlothian, East Lothian, North Tyneside, South Ayrshire, North Ayrshire, Inverclyde, Renfrewshire, West Dunbartonshire, Argyll and Bute, Highland, Moray, Aberdeenshire, Angus, Perth and Kinross, Fife, A Coruña, Lugo, Asturias, Morbihan, Finistère, Côtes-d'Armor, Ille-et-Vilaine, Outer Hebrides, Orkney Islands, Shetland Islands, North Lanarkshire, East Dunbartonshire, East Renfrewshire, East Ayrshire, South Lanarkshire, Ballymoney, Newcastle upon Tyne.
+Ourense, Pontevedra, Scottish Borders, Dumfries and Galloway, Limavady Borough Council, Borough of Coleraine, Moyle District Council, Clackmannanshire, Stirling, Falkirk, West Lothian, Midlothian, East Lothian, South Ayrshire, North Ayrshire, Inverclyde, Renfrewshire, West Dunbartonshire, Argyll and Bute, Highland, Moray, Aberdeenshire, Angus, Perth and Kinross, Fife, A Coruña, Lugo, Asturias, Morbihan, Finistère, Côtes-d'Armor, Ille-et-Vilaine, Outer Hebrides, Orkney Islands, Shetland Islands, North Lanarkshire, East Dunbartonshire, East Renfrewshire, East Ayrshire, South Lanarkshire, Ballymoney.
 
 ## References
 

@@ -17,9 +17,9 @@ export function compile(styles=load()){
   traits[s.id]=colours({...s.traits,...(s.doorShare?{}:{door:s.doors})})
   if(s.alternatives.length)alternatives[s.id]=s.alternatives
  }
- const areas={old:{},fresh:{}},cities=[]
+ const areas={old:{},fresh:{},third:{}},cities=[]
  for(const s of styles){
-  const book=areas[s.since?'fresh':'old']
+  const book=areas[s.since===3?'third':s.since?'fresh':'old']
   for(const code of [...s.where.regions,...s.where.countries])book[code]??=s.id
   for(const c of s.where.cities)cities.push([s.id,c.lon,c.lat,c.km])
  }
