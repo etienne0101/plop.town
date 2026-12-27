@@ -1,6 +1,6 @@
 // Checking plot addresses builds a mesh for every town. Keep that work
 // off the rendering thread and return only the preview and storage text.
-export async function checkImport(file,signal){
+export async function checkImport(file,signal,privateGame=false){
  if(file.size>32*1024*1024)throw Error('File too large')
  if(signal.aborted)return null
  let worker,cancel,timer,started=false
@@ -17,7 +17,7 @@ export async function checkImport(file,signal){
    }
    worker.onerror=e=>{e.preventDefault();reject(e)}
    worker.onmessageerror=reject
-   worker.postMessage(file)
+   worker.postMessage({file,privateGame})
   })
  }catch(error){
   // Only fall back when workers cannot start. Never rerun validation
@@ -30,5 +30,5 @@ export async function checkImport(file,signal){
  }
  const {prepareImport}=await import('./prepareImport.js')
  if(signal.aborted)return null
- return prepareImport(file)
+ return prepareImport(file,privateGame)
 }
