@@ -697,10 +697,35 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
  }
  // The herd lies down at nightfall and gets up with the light.
  const sleep=()=>{const v=Math.max(0,Math.min(1,(climate.dark.value-.35)/.35));return v*v*(3-2*v)}
- let pace=16.7,previousFrame=0
+ let pace=16.7,previousFrame=0,clockTimer=0
+ function wakeClock(){
+  clockTimer=0
+  if(!frame)frame=requestAnimationFrame(tick)
+ }
+ function blocked(){
+  return fast||document.hidden||document.querySelector(demo?'dialog[open]:not(.management)':'.studio,dialog[open]:not(.inspecting)')
+ }
+ function advanceTraffic(delta){
+  time=(time+delta*cycle/16)%cycle
+  status()
+ }
  function tick(t){
   frame=0
-  if(!fun?.busy(t)&&!climate.active()&&(paused||!climate.linked()&&!waves&&!plan.trips.length&&!plan.night.trips.length&&!plan.posts.size&&!diners.length&&!springs.length&&!rounds.length&&!wetness&&!animals.length))return
+  if(clockTimer){clearTimeout(clockTimer);clockTimer=0}
+  const quiet=!fun?.busy(t)&&!climate.active()
+  if(quiet&&paused)return
+  // With manual sunlight, even a still town has a running traffic clock.
+  // Wake it four times a second without drawing or sampling GPU pace.
+  if(quiet&&!climate.linked()&&!waves&&!plan.trips.length&&!plan.night.trips.length&&!plan.posts.size
+    &&!diners.length&&!springs.length&&!rounds.length&&!wetness&&!animals.length){
+   if(demo)return
+   clockTimer=setTimeout(wakeClock,250)
+   previousFrame=0
+   const dt=last?Math.min(.3,(t-last)/1000):0
+   last=t
+   if(dt&&!blocked())advanceTraffic(dt*hoursPerSecond(game.pace,cycle))
+   return
+  }
   frame=requestAnimationFrame(tick)
   // Figures move at 60 fps while frames keep pace, and fall back to
   // 30 fps on a loaded or hot machine. The town stays cached.
@@ -715,7 +740,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   if(t-last<interval)return
   const dt=last?Math.min(.125,(t-last)/1000):0
   last=t
-  if(fast||document.hidden||document.querySelector(demo?'dialog[open]:not(.management)':'.studio,dialog[open]:not(.inspecting)'))return
+  if(blocked())return
   if(waves){surf?.step(t);brook?.step(t);paint.canals?.step(t)}
   // Four slow seconds in a row are not a hiccup: keep the plain picture.
   sluggish=pace>42&&background.rich?sluggish+dt:0
@@ -733,7 +758,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
     }
     status()
    }
-   else{time=(time+delta*cycle/16)%cycle;status()}
+   else advanceTraffic(delta)
   }
   // The full pass includes the figures, whichever callback runs first.
   if(shown===document.timeline.currentTime||drawPending())return
@@ -852,7 +877,7 @@ export function life({root,peaks,horizon,focus,camp,game,grid,scene,renderer,cam
   },
   dispose(){
    gone=true
-   cancelAnimationFrame(frame);hud.remove();clearQuestions()
+   clearTimeout(clockTimer);cancelAnimationFrame(frame);hud.remove();clearQuestions()
    if(pending)(idle?cancelIdleCallback:clearTimeout)(pending)
    for(const s of signs)s.label.remove()
    sound?.dispose();fun?.dispose();people.dispose();herd.dispose();background.dispose();climate.dispose();surf?.dispose();brook?.dispose()
