@@ -1,6 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {initial,build,advance,send,production} from '../src/game.js'
+import {edits} from '../src/history.js'
+import {readSave} from '../src/saves.js'
+import {initial,build,advance,send,production,removePort} from '../src/game.js'
 import {berth,openLine,approach,remaining} from '../src/ports.js'
 import {C,ids,X,Y,shape} from '../src/land.js'
 import {townMesh} from '../src/mesh.js'
@@ -142,4 +144,66 @@ test('un seul camp accueille puis rembarque les touristes par la mer',()=>{
  const boats=trafficPlan(c,grid,g,gates).trips.filter(t=>t.boat&&t.visitors)
  assert.equal(boats.length,2)
  assert.ok(boats.find(t=>t.inbound).start<boats.find(t=>!t.inbound).start)
+})
+
+test('Removing a whole harbour is one reversible edit, even with upgraded wings',()=>{
+ const g=initial(),c=camp(43.5)
+ g.camps.push(c)
+ c.stock=[500,500,0,0,0]
+ const wing=dock.neighbors.map(i=>grid.lots[i]).find(l=>l.open&&berth(c,l))
+ for(const l of [dock,wing,wing])assert.equal(build(g,c,l.i,'port',false,grid),'')
+ const home=grid.hubs[0]
+ c.cells[home]={id:'home',h:1}
+ const before=structuredClone(c.cells),stock=c.stock.slice(),history=edits(c)
+ const saved=()=>readSave(JSON.stringify(g,(_,v)=>ArrayBuffer.isView(v)?[...v]:v)).camps[0].cells
+ assert.match(build(g,c,dock.i,'remove',false,grid),/ailes/)
+ history.begin()
+ assert.equal(removePort(g,c),'')
+ history.end()
+ assert.deepEqual(c.cells,{[home]:before[home]})
+ assert.deepEqual(c.stock,stock)
+ assert.deepEqual(saved(),c.cells)
+ assert.ok(history.move())
+ assert.deepEqual(saved(),before)
+ assert.ok(history.move(true))
+ assert.equal(build(g,c,dock.i,'port',false,grid),'')
+ assert.deepEqual(c.cells[home],before[home])
+})
+test('Routes and crossings protect the entire port before any wing is removed',()=>{
+ const g=pair(),[c]=g.camps
+ const wing=dock.neighbors.map(i=>grid.lots[i]).find(l=>l.open&&!c.cells[l.i]&&berth(c,l))
+ c.cells[wing.i]={id:'port',wing:dock.i,h:1}
+ const before=structuredClone(c.cells)
+ g.shipping[0].paused=true
+ assert.ok(removePort(g,c))
+ assert.deepEqual(c.cells,before)
+ g.shipping=[]
+ g.transit.push({sea:true,a:1,b:0,due:g.day})
+ assert.ok(removePort(g,c))
+ assert.deepEqual(c.cells,before)
+})
+
+test('A new connection clears pending demolition redo just like other town edits',()=>{
+ const g=pair(),[c]=g.camps,history=edits(c)
+ g.shipping=[]
+ history.begin()
+ assert.equal(removePort(g,c),'')
+ history.end()
+ assert.ok(history.move())
+ assert.equal(openLine(g,0,1),'')
+ // The connections panel commits its edits outside construction history.
+ history.clear()
+ assert.equal(history.move(true),false)
+ assert.equal(c.cells[dock.i].id,'port')
+ assert.equal(g.shipping.length,1)
+})
+
+test('Ambiguous ownership in a legacy town never erases a second harbour',()=>{
+ const g=initial(),c=camp(43.5)
+ g.camps.push(c)
+ assert.equal(build(g,c,dock.i,'port',false,grid),'')
+ c.cells[grid.hubs[0]]={id:'port',h:1}
+ const before=structuredClone(c.cells)
+ assert.ok(removePort(g,c))
+ assert.deepEqual(c.cells,before)
 })

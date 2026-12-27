@@ -34,7 +34,7 @@ import {isStreet,widthLabel} from './streets.js'
 const touchUI=matchMedia('(pointer: coarse)')
 const compactUI=matchMedia('(max-width: 850px), (max-height: 580px)')
 import {places} from './places.js'
-import {berth,portLevel} from './ports.js'
+import {berth,portLevel,portOf} from './ports.js'
 import {brittany} from './brittany.js'
 import {survey} from './tiles'
 import {region,optionsOf,styles,era} from './styles.js'
@@ -44,7 +44,7 @@ import {naturalPath,navigateWater} from './navigation.js'
 import {bridgeTypes} from './waterfront.js'
 import {landscape,climate} from './biomes.js'
 import {project,room,roomless,suitability,shape,overlaps,extendToward,enlarge} from './land'
-import {initial,migrate,canArch,keys,capacity,production,build,reason,advance,population,bounds,applyRules,quoteLine,removeCamp} from './game'
+import {initial,migrate,canArch,keys,capacity,production,build,reason,advance,population,bounds,applyRules,quoteLine,removeCamp,removePort} from './game'
 const $=q=>document.querySelector(q)
 const layer=$('aside'),tools=$('#tools'),dock=$('#dock'),dialog=$('#editor')
 const english=language==='en'
@@ -174,6 +174,7 @@ function navigate(){
  folded=true;selected='nav';model.refresh();render()
 }
 function undo(redo=false){
+ if(!redo&&model.undoHarbourDraft())return
  if(!redo&&model.choicePending()){model.refresh();return}
  model.refresh()
  if(historyLog.move(redo)){metrics.track(redo?'redo':'undo');model.redraw();render();save();say(redo?'Modification rétablie':'Modification annulée')
@@ -235,6 +236,7 @@ function toolOptions(c,look){
  const shape=[
   isShop(selected)&&!porchMode&&tile('forecourts',label('Shop forecourts'),preview('forecourts',look,{shop:selected}),forecourts),
   ['quay','port'].includes(selected)&&tile('draw','Jetée libre',preview(selected,look,{k:1}),freePier),
+  selected==='port'&&portOf(c)!=null&&btn('removePort','<i class="glyph">'+icon('remove',22)+'</i><span>'+label('Remove port')+'</span>','mode tile'),
   isStreet(selected)&&!crossing&&selected!=='boulevard'&&tile('place',english?'Square':'Place',preview('place',look,street),square),
   ...isStreet(selected)&&!crossing?[tile('elevated',label('Bridge'),preview('elevated',look,street),elevated),
    tile('fillSlope',label('Raised road'),preview('fillSlope',look,street),fillSlope),tile('bore','Tunnel',preview('bore',look,street),bore)]:[],
@@ -1105,6 +1107,17 @@ document.addEventListener('click',async e=>{
  }
  case 'porch':porchMode=porchMode?false:1;model.refresh();render();break
  case 'arch':porchMode=+id+1;model.refresh();render();break
+ case 'removePort':{
+  if(!current||selected!=='port'||dragging||portOf(current)==null)break
+  if(!confirm(label('Remove this port and all its wings without a refund? You can undo this today.')))break
+  historyLog.begin()
+  const error=removePort(g,current)
+  historyLog.end()
+  if(error){say(error);break}
+  model.refresh();model.redraw('remove');save();render()
+  say(label('Port removed. Choose a new shore or undo.'))
+  break
+ }
  case 'draw':if(['quay','port'].includes(selected))freePier=!freePier;model.refresh();render();break
  case 'place':fillSlope=bore=elevated=false;routeMode=routeMode==='place'?'':'place';model.refresh();render();break
  case 'trail':fillSlope=bore=false;routeMode=routeMode?'':'trail';model.refresh();render();break
