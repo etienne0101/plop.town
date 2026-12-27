@@ -4,6 +4,7 @@
 // number of visible triangles stays bounded however large the town grows.
 import * as T from 'three'
 import {houseMesh} from './houseMesh.js'
+import {house} from './houseModel.js'
 import {houseStyles} from './houseStyles.js'
 import {softenBuildingShadows} from './paving.js'
 import {weatheredGLSL,weatherUniforms,glossOut} from './weathered.js'
@@ -177,11 +178,41 @@ export function houseMaterial(warp){
 
 // Models are shared by all scenes: a plate is only built once per session.
 const models=new Map()
+const englishTerraces=new Set(['englandStock','englandGeorgian','englandVictorian','englandPolychrome','englandStucco'])
+const simpleEnglish=(spec,level)=>level===2&&englishTerraces.has(spec.style.id)
+// At roof height the new terraces can share one roof, facade and plain side
+// shell across adjoining-house visibility combinations. Keep all dimensions,
+// the roof shape, facade variant and steps: their metrics are used to place
+// every LOD on the exact same plot. No annex or party-wall decoration is
+// generated at this distance, including where a neighbouring house is absent.
+export function modelKey(spec,level){
+ if(!simpleEnglish(spec,level))return spec.key+'/'+level
+ const o=spec.options,v=o.variant??plateOf(spec.style).variants[spec.k]
+ return ['english-roof',spec.style.id,spec.k,o.width,o.depth,o.reach,o.storeys,+o.villa,v.bays,o.form??v.form,v.steps,v.ground,v.door,o.awning??''].join()+'/'+level
+}
+export function modelOptions(spec,level){
+ return simpleEnglish(spec,level)?{...spec.options,sides:[false,false],rear:false}:spec.options
+}
+// The town asks the distant model for its placement metrics before choosing
+// a visible LOD. Do not triangulate hundreds of unused roof-height meshes for
+// this metadata read. The first bucket that actually needs the buffers builds
+// them once. Enumerable accessors preserve the model's existing interface.
+function lazyEnglishModel(spec,options){
+ const plate=plateOf(spec.style),k=spec.k,h=house(plate,k,{fine:-1,...options})
+ const metrics={w:h.wide,D:h.D,H:h.H,R:h.R}
+ let built
+ for(const name of ['position','normal','color','uv','index'])Object.defineProperty(metrics,name,{enumerable:true,get(){
+  built??=houseMesh(plate,k,options,2)
+  return built[name]
+ }})
+ return metrics
+}
 export function modelFor(spec,level){
- const key=spec.key+'/'+level
+ const key=modelKey(spec,level)
  let m=models.get(key)
  if(m){models.delete(key);models.set(key,m);return m}
- m=houseMesh(plateOf(spec.style),spec.k,spec.options,level)
+ const options=modelOptions(spec,level)
+ m=simpleEnglish(spec,level)?lazyEnglishModel(spec,options):houseMesh(plateOf(spec.style),spec.k,options,level)
  models.set(key,m)
  if(models.size>420)models.delete(models.keys().next().value)
  return m
@@ -192,7 +223,7 @@ export function houses(scene,warp){
  root.name='houses';scene.add(root)
  let list=[],extra=[],dirty=true,last=null
  function bucket(spec,level){
-  const key=spec.key+'/'+level
+  const key=modelKey(spec,level)
   let b=buckets.get(key)
   if(b)return b
   const m=modelFor(spec,level),geo=new T.InstancedBufferGeometry()

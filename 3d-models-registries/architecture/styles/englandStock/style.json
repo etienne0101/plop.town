@@ -24,12 +24,13 @@
  },
  "where": {
   "regions": [
-   "GB-BDG",
    "GB-BDF",
+   "GB-BDG",
    "GB-BEN",
    "GB-BEX",
-   "GB-BNE",
    "GB-BKM",
+   "GB-BNE",
+   "GB-BRC",
    "GB-BRY",
    "GB-CAM",
    "GB-CBF",

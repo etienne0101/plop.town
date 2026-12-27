@@ -85,8 +85,22 @@ try{
   await page.reload()
   await page.waitForFunction(()=>window.mapzeroTest?.camp,null,{timeout:90000})
   assert.deepEqual(await counts(),before)
+  if(!process.env.LEGACY){
+   const press=b=>mobile?b.tap():b.click()
+   await press(page.locator('.identity'))
+   await press(page.locator('#tab-workshop'))
+   const palette=page.locator('.studio header select[aria-label="Style"]')
+   await palette.waitFor({state:'visible',timeout:60000})
+   for(const id of families){
+    await palette.selectOption(id)
+    assert.equal(await palette.inputValue(),id)
+    const name=await palette.locator('option:checked').textContent()
+    const translated=lang==='en'?['London stock-brick terrace','Formal Georgian terrace','Victorian bay-front terrace','Painted Victorian terrace','Grand stucco-front townhouse']:['Rangée de briques londoniennes','Rangée géorgienne classique','Rangée victorienne à oriels','Rangée victorienne polychrome','Hôtel particulier à stuc blanc']
+    assert.equal(name,translated[families.indexOf(id)])
+   }
+  }
   assert.deepEqual(errors,[])
-  console.log(lang,before,'reload preserved every style')
+  console.log(lang,before,'reload preserved every style and workshop options verified')
   await page.close()
  }
 }finally{await browser.close()}

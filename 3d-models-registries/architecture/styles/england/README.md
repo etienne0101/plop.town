@@ -52,7 +52,7 @@ Regular brick fronts with tall sash windows, white reveals, a panelled door unde
 
 ## Where
 
-Derry, Strabane, Fermanagh District Council, Dungannon and South Tyrone Borough Council, Armagh City and District Council, Newry and Mourne, Flintshire, Wrexham County Borough, GB-POW, Monmouthshire, Larne Borough Council, Carrickfergus Borough Council, Newtownabbey Borough Council, Belfast, North Down, Ards, Down District Council, Newport, Cardiff, Vale of Glamorgan, Bridgend County Borough, Neath Port Talbot, Swansea, Carmarthenshire, Pembrokeshire, Ceredigion, Gwynedd, Conwy County Borough, Denbighshire, Isle of Anglesey, Caerphilly County Borough, Rhondda Cynon Taf, GB-BGW, Torfaen, Merthyr Tydfil County Borough, Magherafelt District Council, Omagh District Council, Cookstown District Council, Craigavon Borough Council, Banbridge, Antrim, Lisburn, Ballymena Borough, Castlereagh, Bracknell Forest.
+Derry, Strabane, Fermanagh District Council, Dungannon and South Tyrone Borough Council, Armagh City and District Council, Newry and Mourne, Flintshire, Wrexham County Borough, GB-POW, Monmouthshire, Larne Borough Council, Carrickfergus Borough Council, Newtownabbey Borough Council, Belfast, North Down, Ards, Down District Council, Newport, Cardiff, Vale of Glamorgan, Bridgend County Borough, Neath Port Talbot, Swansea, Carmarthenshire, Pembrokeshire, Ceredigion, Gwynedd, Conwy County Borough, Denbighshire, Isle of Anglesey, Caerphilly County Borough, Rhondda Cynon Taf, GB-BGW, Torfaen, Merthyr Tydfil County Borough, Magherafelt District Council, Omagh District Council, Cookstown District Council, Craigavon Borough Council, Banbridge, Antrim, Lisburn, Ballymena Borough, Castlereagh.
 
 ## References
 

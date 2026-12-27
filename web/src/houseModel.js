@@ -56,7 +56,7 @@ export function pane(F,c,v,type,s,{scale=1,k=0}={}){
  let [w,h]=sizes[type]??sizes.casement;w=Math.min(w*scale,s.span*.74);h=Math.min(h,s.room-.35)*Math.min(1,scale)
  const {has,trim,surround}=s,o=opening(type,c,w,v,h),fine=s.fine>0,plain=s.fine<0,d=s.d??0
  const shut=has('shutters')&&!['round','lattice','shoji'].includes(type)||type==='shutter',jamb=has('dressed')?.17:.02,sw=Math.min(w*.5,(s.span-w)/2-.03-jamb)
- const deep=F.view.hole?.(F,o,.15,d,s.wall)??0,g=d-deep
+ const deep=(s.recess===false?0:F.view.hole?.(F,o,.15,d,s.wall))??0,g=d-deep
  if(has('dressed'))dress(F,c,w,v,h,s,{d})
  else if(surround!==undefined)F.later(1,()=>F.poly(opening(type==='casement'&&s.kind!=='frame'?'segment':type,c,w+.26,v-.04,h+.17),surround,{d,w:.7,merge:true,ring:deep?o:undefined}))
  F.later(2,()=>F.poly(o,type==='shoji'?0xf2ead6:glass,{d:g,w:1,merge:true,m:type==='shoji'?undefined:'glass'}))
@@ -486,20 +486,26 @@ function arcade(F,h,v0,v1){
 // A Victorian bay is a small polygonal room projecting from the wall, not a
 // window decal. Its canted or bowed sides have their own panes and roof.
 function projectingBay(F,h,b,top){
- const c=.35+h.span*(b+.5),half=h.span*.45,d=Math.min(.85,h.span*.43)
- const points=h.has('bowbay')?[[-1,0],[-.83,.53],[-.43,.89],[.43,.89],[.83,.53],[1,0]]:[[-1,0],[-.55,1],[.55,1],[1,0]]
+ const c=.35+h.span*(b+.5),half=h.span*.45,d=Math.min(.85,h.span*.43),lod=F.view.solid?.level??0
+ const points=h.has('bowbay')?(lod===2?[[-1,0],[-.43,.89],[.43,.89],[1,0]]:[[-1,0],[-.83,.53],[-.43,.89],[.43,.89],[.83,.53],[1,0]]):[[-1,0],[-.55,1],[.55,1],[1,0]]
  const ring=points.map(([u,v])=>[c+u*half,v*d]),wall=mix(h.wall,h.trim,.2),stonework=h.trim
  for(let i=0;i<ring.length-1;i++){
   const [a,o]=ring[i],[b,p]=ring[i+1],dx=b-a,dy=p-o,len=Math.hypot(dx,dy)
   const G=new Face(F.view,(u,z,out)=>F.at(a+(dx*u-dy*out)/len,z,o+(dy*u+dx*out)/len),len)
   if(G.visible){
    G.rect(0,0,len,top,wall,{m:'wall'})
-   G.box(0,.16,len,.38,0,.07,stonework,{w:.8})
+   G.rect(0,.16,len,.38,stonework,{d:.07,w:.8})
    for(const [j,[lo,hi]] of h.floors.entries()){
     if(lo>=top-.1)break
-    pane(G,len/2,lo+.8,'sash',{...h,span:len,room:hi-lo-.7,surround:stonework,has:()=>false,garnish:false},{scale:Math.min(1,len/.95),k:j+i})
-    G.flush()
-    G.box(0,Math.min(hi,top)-.2,len,Math.min(hi,top),0,.09,stonework,{w:.8})
+    if(lod===2){
+     const a=len*.13,b=len*.87,low=lo+.8,high=Math.min(top-.24,lo+2.45)
+     if(high>low){G.rect(a,low,b,high,stonework,{d:.02});G.rect(a+.04,low+.06,b-.04,high-.06,glass,{d:.04,m:'glass'})}
+    }else{
+     pane(G,len/2,lo+.8,'sash',{...h,span:len,room:hi-lo-.7,surround:stonework,has:()=>false,garnish:false,recess:i===Math.floor((ring.length-1)/2)},{scale:Math.min(1,len/.95),k:j+i})
+     G.flush()
+    }
+    const edge=Math.min(hi,top)
+    G.rect(0,edge-.2,len,edge,stonework,{d:.09,w:.8})
    }
   }
   const q=[F.at(a,top,o),F.at(b,top,p),F.at(b,top+.28,0),F.at(a,top+.28,0)]
@@ -513,7 +519,7 @@ function street(view,h){
  if(has('whitebasement'))F.rect(0,0,w,floors[0][1],0xf6f0e6,{m:'ashlar',w:.8})
  if(has('stonebase')||has('jetty')||has('rustic'))F.rect(0,0,w,floors[0][1],has('rustic')?mix(h.wall,ink,.12):stone,{w:.9,m:has('rustic')?'ashlar':'stone'})
  finish(F,.04,w-.04,has('stonebase')||has('whitebasement')?floors[0][1]:.2,H-.05,ctx);if(has('stonebase')||has('jetty'))finish(F,.04,w-.04,.1,floors[0][1],{...ctx,kind:'stone',wall:stone,has:()=>false})
- if(has('whitebasement'))for(let z=.44;z<floors[0][1]-.08;z+=.44)F.line([[0,z],[w,z]],{color:0xc9c4ba,w:1.1})
+ if(has('whitebasement')&&view.solid?.level!==2)for(let z=.44;z<floors[0][1]-.08;z+=.44)F.line([[0,z],[w,z]],{color:0xc9c4ba,w:1.1})
  if(has('rustic'))for(let z=.5;z<floors[0][1];z+=.45)F.line([[0,z],[w,z]],{color:mix(h.wall,ink,.35),w:1.2})
  if(!view.solid)F.rect(0,H-.55,w,H-.02,mix(h.wall,ink,.2),{line:null})
  if(has('frame'))timbering(F,0,w,floors,{...ctx,bays,allTimber:h.villa&&!has('jetty')})
@@ -583,7 +589,16 @@ function street(view,h){
  const z=H
  if(has('cornice')||h.has('brackets')||h.roof==='mansard'||h.roof==='parapet'){F.box(-.05,z-.32,w+.05,z-.12,0,.28,h.surround??h.lace);F.box(-.08,z-.12,w+.08,z+.02,0,.42,h.surround??h.lace);if(has('brackets')||h.fine>0)for(let u=.2;u<w;u+=.62)F.box(u,z-.62,u+.14,z-.32,0,.26,h.surround??h.lace,{w:.7})}
  if(has('genoise'))for(const [i,q] of [.26,.13].entries())for(let u=0;u<w-.1;u+=.26)F.line(arc(u+.13,z-q-.02,.12,.11,Math.PI,0,3),{d:.12+.1*i,color:h.color,w:1.6})
- if(has('balustrade')){F.box(0,z+.05,w,z+.16,-.2,.2,h.lace);for(let u=.1;u<w-.1;u+=.28)F.box(u,z+.16,u+.12,z+.72,-.08,.05,h.lace,{w:.6});F.box(0,z+.72,w,z+.86,-.12,.12,h.lace)}
+ if(has('balustrade')){
+  F.box(0,z+.05,w,z+.16,-.2,.2,h.lace)
+  // At intermediate distance keep the white stone rhythm with the same
+  // rail shader used elsewhere; high above, a light coping preserves the
+  // silhouette. Individual stone balusters remain solid in close views.
+  const lite=has('whitebasement')?view.solid?.level:0
+  if(lite===1)view.railing(F,[[.1,z+.16,.05],[w-.1,z+.16,.05]],.56,h.lace,'wood',false)
+  else if(!lite)for(let u=.1;u<w-.1;u+=.28)F.box(u,z+.16,u+.12,z+.72,-.08,.05,h.lace,{w:.6})
+  F.box(0,z+.72,w,z+.86,-.12,.12,h.lace)
+ }
  if(has('lace')&&!has('cornice')&&h.kind!=='brick'&&!h.across)for(let u=0;u<w-.05;u+=.24)F.poly([[u,z-.1],[u+.24,z-.1],[u+.12,z-.36]],h.lace,{d:h.overhang,w:.6,merge:true})
  // Life along the wall.
  if(has('sundial')&&k===0){F.poly(arc(w*.5,H-1.1,.48,.48,0,6.1,10),h.lace,{d:.03});F.line([[w*.5,H-1],[w*.5+.2,H-1.4]],{w:1.6})}

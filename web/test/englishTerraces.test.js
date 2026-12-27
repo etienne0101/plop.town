@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {houseStyles} from '../src/houseStyles.js'
 import {styles,options,optionsOf,era} from '../src/styles.js'
 import {houseMesh,code} from '../src/houseMesh.js'
+import {modelKey,modelFor,modelOptions} from '../src/houses.js'
+import {areas} from '../src/registry.js'
 import {plateIndex} from '../src/rows.js'
 import {parseLocalSave} from '../src/saves.js'
 import {townFixture} from '../scripts/townFixture.mjs'
@@ -65,4 +67,47 @@ test('Saved English style identifiers and edition survive reload and row variant
   assert.equal(new Set(a).size,5)
   assert.deepEqual(a,grid.lots.map((_,i)=>plateIndex(i,grid,cells,houseStyles[id])))
  }
+})
+
+// The local region catalogue includes English counties and boroughs, and the
+// legacy Northern Irish districts plus Scottish and Welsh areas. Require an
+// exact partition, rather than a latitude cutoff that includes other nations.
+test('Every English code in the local region catalogue has a new default and no other nation does',()=>{
+ const local=JSON.parse(readFileSync(new URL('../src/localRegions.json',import.meta.url),'utf8'))
+ const scotland='ABD ABE AGB ANS CLK DGY DND EAY EDH EDU ELN ELS ERW FAL FIF GLG HLD IVC MLN MRY NAY NLK ORK PKN RFW SAY SCB SLK STG WDU WLN ZET'
+ const wales='AGY BGE BGW CAY CGN CMN CRF CWY DEN FLN GWN MON MTY NTL NWP PEM POW RCT SWA TOF VGL WRX'
+ const northernIreland='ANT ARD ARM BFS BLA BLY BNB CGV CKF CKT CLR CSR DGN DOW DRY FER LMV LRN LSB MFT MYL NDN NTA NYM OMH STB'
+ const other=new Set([scotland,wales,northernIreland].flatMap(s=>s.split(' ')).map(k=>'GB-'+k))
+ const england=Object.keys(local).filter(k=>k.startsWith('GB-')&&!other.has(k))
+ assert.equal(england.length,151)
+ assert.deepEqual(Object.keys(areas.third).filter(k=>k==='GB'||k.startsWith('GB-')).sort(),england.sort())
+ for(const code of england){const [x,y]=local[code];assert.ok(families.includes(options(code,y,x,era)[0]),code)}
+ for(const code of other){const [x,y]=local[code];assert.deepEqual(options(code,y,x,era),options(code,y,x,2),code)}
+ assert.equal(options('GB-BRC',51.4,-.77,era)[0],'englandStock')
+})
+test('Distant English meshes share party wall combinations without changing placement metrics',()=>{
+ for(const id of families){
+  const v=houseStyles[id].variants[0],opts={variant:v,width:6.4,depth:9,reach:9,storeys:v.storeys,sides:[true,false],rear:false,villa:false}
+  const a={key:id+'-one',style:{id},k:0,options:opts}
+  const b={...a,key:id+'-two',options:{...opts,sides:[false,true],rear:true}}
+  assert.equal(modelKey(a,2),modelKey(b,2))
+  assert.notEqual(modelKey(a,1),modelKey(b,1));assert.notEqual(modelKey(a,0),modelKey(b,0))
+  assert.deepEqual(modelOptions(a,2).sides,[false,false]);assert.equal(modelOptions(b,2).rear,false)
+  const lazy=modelFor(a,2)
+  assert.strictEqual(lazy,modelFor(b,2))
+  assert.equal(typeof Object.getOwnPropertyDescriptor(lazy,'position').get,'function')
+  const direct=houseMesh(houseStyles[id],0,modelOptions(a,2),2)
+  for(const field of ['position','normal','color','uv','index'])assert.deepEqual(lazy[field],direct[field],id)
+  assert.strictEqual(lazy.index,modelFor(b,2).index)
+  const dims=m=>[m.w,m.D,m.H,m.R]
+  assert.deepEqual(dims(modelFor(a,2)),dims(modelFor(a,0)),id)
+  assert.deepEqual(dims(modelFor(b,2)),dims(modelFor(b,1)),id)
+  for(const modified of [{width:7},{depth:8},{storeys:5},{variant:{...v,steps:'none'}},{variant:{...v,bays:4}},{form:'flat'},{villa:true}]){
+   const next={...a,options:{...opts,...modified}}
+   if(JSON.stringify(next.options)!==JSON.stringify(a.options))assert.notEqual(modelKey(a,2),modelKey(next,2),id)
+  }
+ }
+ const old={key:'england-one',style:{id:'england'},k:0,options:{sides:[true,true],rear:true}}
+ assert.equal(modelKey(old,2),'england-one/2')
+ assert.strictEqual(modelOptions(old,2),old.options)
 })
