@@ -1,12 +1,17 @@
 import {initial} from './game.js'
 
 // Only terrain, construction and the selected style travel with the link.
-const fields='name center code style zone generated gridVersion contourGrid field site meshAngle meshSeed gridBlend hubs corners cells zones pop freeLines lines bridges paths'.split(' ')
+const fields='name center code style zone generated gridVersion contourGrid field site meshAngle meshSeed gridBlend hubs corners cells free canals squares yards zones pop freeLines lines bridges paths'.split(' ')
+function publicStyle(d){
+ const variant=({parts,levels})=>({parts,levels})
+ return {id:d.id,name:'Custom',...variant(d),variants:d.variants?.map(variant),
+  areas:{type:'FeatureCollection',features:[]}}
+}
 export function snapshot(g,c){
  const town={}
  for(const k of fields)if(Object.hasOwn(c,k))town[k]=c[k]
  const view={...initial(),camps:[town],day:g.day,startDate:g.startDate,southernStart:g.southernStart,solarHour:g.solarHour,solarCycle:g.solarCycle,pace:g.pace,
-  designs:g.designs?.filter(d=>d.id===c.style)}
+  designs:g.designs?.filter(d=>d.id===c.style).map(publicStyle)}
  return JSON.stringify(view,(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v)
 }
 

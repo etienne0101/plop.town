@@ -65,3 +65,14 @@ test('A worker failure during validation never reads the file again on the main 
  assert.equal(reads,0)
  assert.ok(stopped)
 })
+
+test('Private restore retains the town handle for revocation without resuming broadcasts',async()=>{
+ const game=fixture()
+ const cloudId=crypto.randomUUID()
+ Object.assign(game.camps[0],{cloudId,broadcast:true})
+ const file=new File([JSON.stringify(game)],'cloud.json')
+ const restored=JSON.parse((await prepareImport(file,true)).text).camps[0]
+ assert.equal(restored.cloudId,cloudId)
+ assert.equal(restored.broadcast,undefined)
+ assert.equal(JSON.parse((await prepareImport(file)).text).camps[0].cloudId,undefined)
+})

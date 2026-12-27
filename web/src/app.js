@@ -582,9 +582,12 @@ function openSave(){
  if(slot.stale){alert(conflict);return}
  const input=document.createElement('input')
  input.type='file';input.accept='.json,.zip,application/json,application/zip'
- input.onchange=async()=>{
-  const file=input.files[0]
-  if(!file)return
+ input.onchange=()=>restoreFile(input.files[0])
+ input.click()
+}
+async function restoreFile(file,privateGame=false){
+  if(!file||reloading)return
+  if(slot.stale){alert(conflict);return}
   const progress=document.createElement('dialog'),controller=new AbortController()
   progress.className='confirm'
   progress.innerHTML='<section role="status">'+(english?'Checking save…':'Vérification de la sauvegarde…')+'</section><footer><button type="button">'+label('Cancel')+'</button></footer>'
@@ -593,7 +596,7 @@ function openSave(){
   progress.showModal()
   let next
   try{
-   next=await checkImport(file,controller.signal)
+   next=await checkImport(file,controller.signal,privateGame)
   }catch{
    if(controller.signal.aborted)return
    metrics.track('save_import_failed',{reason:'invalid'})
@@ -617,8 +620,6 @@ function openSave(){
   // The game may fill the quota. A missing view still opens the camp list.
   try{if(next.names.length===1)storage.setItem(viewKey,JSON.stringify({camp:0}))}catch{}
   location.reload()
- }
- input.click()
 }
 function leaveCamp(){
  if(saveNow()){remember();return true}
@@ -1335,6 +1336,9 @@ function manage(section='general'){
  document.body.classList.remove('extras-open')
  management(dialog,g,current,section,{
   saveNow,saveError,esc,num,metrics,download,guide,guideLink,settings,nextDay,
+  hasTowns:()=>g.camps.length>0,
+  checkpoint:()=>g.camps.length&&saveNow()?slot.text:null,
+  restoreCloud:text=>restoreFile(new File([text],'cloud.json'),true),
   activity:current?model.activity:null,
   sun(on){g.solarCycle=on;if(!on&&g.pace===4){g.pace=0;render()}model?.syncSun();saveNow()},
   atlasHelp:offline&&!current&&!atlasStatus?atlasHelp():'',
