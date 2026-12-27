@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import {townFixture} from './townFixture.mjs'
 import {prepareImport} from '../src/prepareImport.js'
+import {compactBase,compactCopy} from '../src/compactSave.js'
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE??'playwright')
 const base='http://127.0.0.1:'+(process.env.PORT??5183)
 const serialize=g=>JSON.stringify(g,(_,v)=>ArrayBuffer.isView(v)?Array.from(v,x=>Math.round(x*10)/10):v)
@@ -18,10 +19,13 @@ function fixture(n,name){
  }
  return serialize(game)
 }
+const raceOnly=process.env.RACE_ONLY==='1'
 const original=fixture(5,'Existing local'),large=fixture(13,'Cloud départ'),small=fixture(5,'Earlier cloud')
 const smallId=crypto.randomUUID(),largeId=crypto.randomUUID()
 const rows=[{revision:largeId,payload:large},{revision:smallId,payload:small}]
-let inserted
+let inserted,pendingRead=null,pendingBackup=null
+const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r});return {promise,resolve}}
+const waitGate=(promise,label)=>Promise.race([promise,new Promise((_,reject)=>{const timer=setTimeout(()=>reject(Error('Timed out: '+label)),30000);timer.unref()})])
 const browser=await chromium.launch({
  executablePath:process.env.CHROMIUM_EXECUTABLE,
  args:JSON.parse(process.env.CHROMIUM_ARGS??'[]')
@@ -31,7 +35,7 @@ try{
  page.setDefaultTimeout(90000)
  const errors=[],dialogs=[],downloads=[]
  page.on('pageerror',e=>errors.push(e.message))
- page.on('dialog',async d=>{dialogs.push(d.message());await d.accept()})
+ page.on('dialog',async d=>{dialogs.push(d.message());if(pendingBackup&&d.message().includes('Stockage local insuffisant pour conserver les deux copies.'))pendingBackup.completed.resolve();await d.accept()})
  page.on('download',d=>downloads.push(d.suggestedFilename()))
  await page.route('**/*',async r=>{
   const u=new URL(r.request().url())
@@ -48,6 +52,7 @@ try{
    assert.equal(r.request().method(),'GET')
    if(u.searchParams.get('select')==='payload'){
     const id=u.searchParams.get('revision').replace(/^eq\./,'')
+    if(pendingRead){const gate=pendingRead;gate.started.resolve();await gate.release.promise}
     return r.fulfill({json:rows.filter(row=>row.revision===id).map(({payload})=>({payload}))})
    }
    return r.fulfill({json:rows.map((r,i)=>({
@@ -61,10 +66,14 @@ try{
   return r.continue()
  })
  await page.goto(base+'/guide/')
- await page.evaluate(original=>{
-  localStorage.setItem('mapzero.solo.1',original)
+ const seed=JSON.parse(original);if(raceOnly)seed.camps[0].name='Changed by old build'
+ const raw=raceOnly?JSON.stringify(seed):original
+ const sidecar=raceOnly?JSON.stringify({...JSON.parse(compactCopy(compactBase(original),small)),active:false}):null
+ await page.evaluate(({raw,sidecar})=>{
+  localStorage.setItem('mapzero.solo.1',raw)
+  if(sidecar)localStorage.setItem('mapzero.solo.compact.1',sidecar)
   localStorage.setItem('plop.auth',JSON.stringify({user:{id:'fixture',email:'test@example.invalid'},access_token:'fixture',refresh_token:'fixture',expires_at:Date.now()/1000+3600,token_type:'bearer'}))
- },original)
+ },{raw,sidecar})
  await page.addInitScript(()=>{
   const write=Storage.prototype.setItem
   Storage.prototype.setItem=function(k,v){
@@ -106,7 +115,9 @@ try{
   assert.deepEqual(after.game.camps.map(c=>[c.name,c.cloudId,c.broadcast]),expected.camps.map(c=>[c.name,c.cloudId,c.broadcast]))
   return after
  }
- const loaded=await restore(largeId,large)
+ let loaded,earlier
+ if(!raceOnly){
+ loaded=await restore(largeId,large)
  assert.equal(loaded.game.camps.length,13)
  assert.equal(JSON.parse(loaded.raw).camps[0].name,'Existing local 1')
  await openCloud()
@@ -116,7 +127,7 @@ try{
  assert.equal(JSON.parse(inserted).camps.length,13)
  assert.equal(rows[1].payload,large)
  assert.equal(rows[2].payload,small)
- const earlier=await restore(smallId,small)
+ earlier=await restore(smallId,small)
  assert.equal(earlier.game.camps.length,5)
  assert.equal(JSON.parse(earlier.raw).camps[0].name,'Existing local 1')
  assert.equal(downloads.length,2)
@@ -136,16 +147,68 @@ try{
  await choose
  await page.waitForLoadState('domcontentloaded')
  await page.waitForSelector('#admin')
- const archived=await stored()
+ }
+ let archived=await stored()
  assert.equal(archived.game.camps[0].name,'Changed by old build')
  assert.equal(JSON.parse(archived.copy).active,false)
  // A third oversized restore cannot overwrite the retained archive.
  await openCloud()
+ if(raceOnly){
+  // Commit the normal startup migration before measuring exact raw bytes.
+  // This is a synthetic checkpoint, never a real remote save.
+  await page.locator('[data-cloud-save]').tap()
+  await page.waitForFunction(()=>!document.querySelector('[data-cloud-save]').disabled)
+  archived=await stored()
+ }
+ await page.locator('[aria-label="Version"]').selectOption(largeId)
+ pendingRead={started:deferred(),release:deferred()}
+ pendingBackup={completed:deferred()}
+ await page.locator('[data-load]').tap()
+ await waitGate(pendingRead.started.promise,'cloud read')
+ const recover=page.getByRole('button',{name:'Ouvrir la copie locale conservée'})
+ assert.equal(await recover.isDisabled(),true)
+ assert.equal(await page.locator('[data-cloud-save]').isDisabled(),true)
+ // Even direct calls to onclick must not bypass disabled controls.
+ const dialogCount=dialogs.length
+ await page.evaluate(async()=>{
+  const b=[...document.querySelectorAll('button')].find(b=>b.textContent==='Ouvrir la copie locale conservée')
+  await b.onclick();await document.querySelector('[data-load]').onclick();await document.querySelector('[data-cloud-save]').onclick()
+ })
+ assert.equal(dialogs.length,dialogCount)
+ assert.equal((await stored()).copy,archived.copy)
+ // A deterministic browser hook runs another actual management action
+ // at the backup download, before the async import continuation resumes.
+ // This exercises the other panel even if dynamic ZIP code is cached.
+ await page.evaluate(()=>{
+  const click=HTMLAnchorElement.prototype.click
+  HTMLAnchorElement.prototype.click=function(){
+   if(this.download.startsWith('Plop-Town-')){
+    HTMLAnchorElement.prototype.click=click
+    const raw=localStorage.getItem('mapzero.solo.1'),copy=localStorage.getItem('mapzero.solo.compact.1')
+    document.querySelector('#tab-general').click()
+    const alternate=[...document.querySelectorAll('.save-tools button')].find(b=>b.textContent==='Ouvrir la copie locale conservée')
+    const blocked=alternate?.onclick()===false
+    window.raceResult={blocked,rawUnchanged:raw===localStorage.getItem('mapzero.solo.1'),copyUnchanged:copy===localStorage.getItem('mapzero.solo.compact.1')}
+   }
+   return click.apply(this,arguments)
+  }
+ })
+ pendingRead.release.resolve();pendingRead=null
+ await waitGate(pendingBackup.completed.promise,'late import completion');pendingBackup=null
+ assert.deepEqual(await page.evaluate(()=>window.raceResult),{blocked:true,rawUnchanged:true,copyUnchanged:true})
+ assert.equal((await stored()).copy,archived.copy)
+ assert.ok((await stored()).raw===archived.raw,'raw bytes unchanged during concurrent attempt')
+ await page.locator('#tab-cloud').click()
+ await page.locator('[data-load]').waitFor()
+ await page.waitForFunction(()=>!document.querySelector('[data-load]').disabled)
+ await page.waitForFunction(()=>document.querySelector('[data-load]').previousElementSibling.options.length)
+ // The detached card cannot display the original error; the next load
+ // demonstrates the retained quota message and untouched copies again.
  await page.locator('[aria-label="Version"]').selectOption(largeId)
  await page.locator('[data-load]').tap()
  await page.getByText('Stockage local insuffisant pour conserver les deux copies.',{exact:false}).waitFor()
  const failed=await stored()
- assert.equal(failed.raw,archived.raw)
+ assert.ok(failed.raw===archived.raw,'raw bytes unchanged after quota refusal')
  assert.equal(failed.copy,archived.copy)
  // The preserved copy can be opened directly from the cloud panel.
  const reopen=page.waitForEvent('framenavigated',{predicate:f=>f===page.mainFrame(),timeout:90000})
@@ -183,6 +246,6 @@ try{
  await page.getByRole('button',{name:'Continuer la partie affichée'}).waitFor()
  assert.equal((await stored()).copy,broken.copy)
  assert.deepEqual(errors,[])
- console.log({legacyBytes:Buffer.byteLength(original),largeBytes:Buffer.byteLength(large),smallBytes:Buffer.byteLength(small),largeCompactChars:loaded.copy.length,smallCompactChars:earlier.copy.length,cloudSavedBytes:Buffer.byteLength(inserted)})
+ console.log({legacyBytes:Buffer.byteLength(original),largeBytes:Buffer.byteLength(large),smallBytes:Buffer.byteLength(small),largeCompactChars:loaded?.copy.length,smallCompactChars:earlier?.copy.length,cloudSavedBytes:Buffer.byteLength(inserted)})
  console.log('Mobile cloud restore, immutable legacy fallback, raw checkpoint, archive quota recovery, damaged CRC consent and reload passed.')
 }finally{await browser.close()}
