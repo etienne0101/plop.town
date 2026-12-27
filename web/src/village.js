@@ -22,6 +22,7 @@ import {escarpments} from './escarpment.js'
 import {shoreLots,drySoil,CUTS,SEA} from './rivers.js'
 import {scenery} from './scenery.js'
 import {beyondSquare,reliefShade,openCorners} from './diorama.js'
+import {contextMinZoom} from './wireland.js'
 import {groundProfile} from './foundations.js'
 import {limestoneSites,ledges} from './limestone.js'
 import {marineTool,pierPoint,pierPlan,drawPier,marina,lightModel,waterfrontStyle,lighthouse} from './marina.js'
@@ -2868,6 +2869,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   const w=root.clientWidth,h=root.clientHeight
   if(!w||!h)return
   renderer.setSize(w,h)
+  if(!preview)controls.minZoom=contextMinZoom(w,h)
   camera.left=-4*w/h;camera.right=4*w/h
   camera.updateProjectionMatrix();draw()
  }
