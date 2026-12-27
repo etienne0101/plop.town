@@ -14,7 +14,8 @@ import {published,loadStyles,keepStyle,regionalChoices} from './regionStyles.js'
 import {applies,designFor,installDesigns,validDesigns} from './designs.js'
 import {chooseLanguage,cityName,label} from './labels.js'
 import {baseStyle,setStyle,stylable} from './localStyles.js'
-import {readSave,revive} from './saves.js'
+import {revive} from './saves.js'
+import {checkImport} from './saveImport.js'
 import {keySlot,configuredStyle} from './atlasKey.js'
 import {insights,consentControl,syncControls} from './insights.js'
 import {terrainPicker} from './localLand.js'
@@ -586,32 +587,37 @@ function openSave(){
  input.onchange=async()=>{
   const file=input.files[0]
   if(!file)return
-  let text,next
+  const progress=document.createElement('dialog'),controller=new AbortController()
+  progress.className='confirm'
+  progress.innerHTML='<section role="status">'+(english?'Checking save…':'Vérification de la sauvegarde…')+'</section><footer><button type="button">'+label('Cancel')+'</button></footer>'
+  progress.oncancel=progress.querySelector('button').onclick=()=>controller.abort()
+  document.body.append(progress)
+  progress.showModal()
+  let next
   try{
-   if(file.size>32*1024*1024)throw Error()
-   text=/\.zip$/i.test(file.name)?(await import('./designArchive.js')).unpackGame(new Uint8Array(await file.arrayBuffer())):await file.text()
-   next=readSave(text)
+   next=await checkImport(file,controller.signal)
   }catch{
+   if(controller.signal.aborted)return
    metrics.track('save_import_failed',{reason:'invalid'})
    alert(english?'Invalid or incompatible Plop Town save. Your game is unchanged.':'Sauvegarde Plop Town invalide ou incompatible. Ta partie reste intacte.')
    return
-  }
-  const summary=(english?'Day ':'Jour ')+next.day+' · '+next.camps.map(c=>cityName(c)).join(', ')
+  }finally{progress.close();progress.remove()}
+  if(!next||controller.signal.aborted||reloading)return
+  if(slot.stale){alert(conflict);return}
+  const summary=(english?'Day ':'Jour ')+next.day+' · '+next.names.map(name=>cityName({name})).join(', ')
   if(g.camps.length){
    if(!confirm(summary+'\n'+(english?'Replace this game? A copy of the current game will download first.':'Remplacer cette partie ? Une copie de la partie actuelle sera téléchargée avant.')))return
    await download()
   }
   try{
-   const imported=JSON.parse(text)
-   for(const c of imported.camps){delete c.cloudId;delete c.broadcast}
-   if(!slot.write(JSON.stringify(imported))){alert(conflict);return}
+   if(!slot.write(next.text)){alert(conflict);return}
   }
   catch{metrics.track('save_import_failed',{reason:'storage'});alert(english?'Not enough storage. Your game is unchanged.':'Stockage insuffisant. Ta partie reste intacte.');return}
   metrics.track('save_imported')
   reloading=true;clearTimeout(saving)
   storage.removeItem(viewKey)
   // The game may fill the quota. A missing view still opens the camp list.
-  try{if(next.camps.length===1)storage.setItem(viewKey,JSON.stringify({camp:0}))}catch{}
+  try{if(next.names.length===1)storage.setItem(viewKey,JSON.stringify({camp:0}))}catch{}
   location.reload()
  }
  input.click()
