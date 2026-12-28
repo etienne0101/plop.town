@@ -36,10 +36,24 @@ async function readTile(url,dem){
  if(cache.size>16)cache.delete(cache.keys().next().value)
  return result
 }
+export function surveyRefused(error){
+ return [401,402,403,429].includes(error?.status)
+}
+// A transient error can arrive before an access or quota refusal in the
+// same batch. Only failed wide surveys need to wait for their siblings.
+function batch(requests,wide){
+ const result=Promise.all(requests)
+ if(!wide)return result
+ return result.catch(async error=>{
+  const results=await Promise.allSettled(requests)
+  const refusal=results.find(r=>r.status==='rejected'&&surveyRefused(r.reason))
+  throw refusal?.reason??error
+ })
+}
 export async function survey(center,style,wide=false,suggestion=null,projection=null){
  let best
  const zoom=wide?11:13,tiles=2**zoom
- const [height,vector]=await Promise.all(['terrain_rgb','maptiler_planet_v4'].map(k=>json(style.sources[k].url)))
+ const [height,vector]=await batch(['terrain_rgb','maptiler_planet_v4'].map(k=>json(style.sources[k].url)),wide)
  const lat=center[1]*Math.PI/180, cx=(center[0]+180)/360*tiles,cy=(1-Math.asinh(Math.tan(lat))/Math.PI)*tiles/2
  if(Math.abs(center[1])>79)throw Error('Hors de la zone de relevé disponible.')
  // District surveys use the root camp scale so their cut margins share a lattice.
@@ -54,7 +68,7 @@ export async function survey(center,style,wide=false,suggestion=null,projection=
  const heightTiles=new Map(), tasks=[], mapped=[]
  const margin=N/2/scale+.005
  for(let x=Math.floor(cx-margin);x<=cx+margin;x++)for(let y=Math.floor(cy-margin);y<=cy+margin;y++)tasks.push((async()=>{
-  const [dem,tile]=await Promise.all([load(height.tiles[0],x,y,true,zoom),load(vector.tiles[0],x,y,false,zoom)])
+  const [dem,tile]=await batch([load(height.tiles[0],x,y,true,zoom),load(vector.tiles[0],x,y,false,zoom)],wide)
   if(suggestion)best=nearbyName(tile.layers.place_label,x-cx,y-cy,scale*S,suggestion.locale,best)
   heightTiles.set(x+','+y,dem);mapped.push({tile,x,y})
   for(const [name,targets] of Object.entries(layers)){
@@ -73,7 +87,7 @@ export async function survey(center,style,wide=false,suggestion=null,projection=
    }
   }
  })())
- await Promise.all(tasks)
+ await batch(tasks,wide)
  const pixels=canvases.map(c=>c.getImageData(0,0,N,N).data)
  const size=heightTiles.values().next().value.width
  function sample(x,y){

@@ -64,6 +64,8 @@ function vector(tx,ty){
  },name)
  return Buffer.from(tile.finish())
 }
+// RECOVERY=1 simulates one unavailable metadata response, then a healthy atlas.
+const recovery=process.env.RECOVERY==='1'
 const png=dem(),requests=[],errors=[]
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/tmp/chromium',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--no-sandbox']})
 try{
@@ -75,6 +77,7 @@ try{
   if(url.startsWith(base+'/'))return r.continue()
   if(!url.startsWith(atlas))return r.abort()
   requests.push(new URL(url).pathname)
+  if(recovery&&requests.length===1)return r.fulfill({status:503,body:''})
   if(url.includes('/tiles.json')){
    const terrain=url.includes('terrain-rgb')
    return r.fulfill({json:{tiles:[atlas+'mock/'+(terrain?'dem':'vector')+'/{z}/{x}/{y}']}})
@@ -99,7 +102,26 @@ try{
  await page.goto(base+'/?essai&lang='+(mobile?'fr':'en'))
  await page.waitForFunction(()=>window.mapzeroTest,null,{timeout:120000})
  await page.evaluate(()=>mapzeroTest.look(0,0,.036,[0,1,.05]))
- await page.waitForFunction(()=>mapzeroTest.scene.getObjectByName('frame'),null,{timeout:120000})
+ let before
+ if(recovery){
+  await page.waitForFunction(()=>mapzeroTest.scene.getObjectByName('context-outline')?.visible)
+  await page.waitForTimeout(700)
+  assert.equal(requests.length,2)
+  before=await page.evaluateHandle(()=>JSON.stringify([mapzeroTest.camp.cells,mapzeroTest.camp.field,mapzeroTest.camp.site.mask]))
+  // Leave the context without switching to close-up building detail.
+  // Let the camera settle before starting the next atlas request.
+  await page.evaluate(()=>mapzeroTest.look(0,0,.16,[0,1,.05]))
+  await page.waitForFunction(()=>mapzeroTest.scene.getObjectByName('context-outline')?.visible===false)
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+  assert.equal(requests.length,2)
+  await page.evaluate(()=>mapzeroTest.look(0,0,.036,[0,1,.05]))
+ }
+ await page.waitForFunction(()=>mapzeroTest.scene.getObjectByName('frame')?.visible,null,{timeout:120000})
+ if(recovery){
+  assert(await page.evaluate(before=>!mapzeroTest.scene.getObjectByName('context-outline')&&
+   JSON.stringify([mapzeroTest.camp.cells,mapzeroTest.camp.field,mapzeroTest.camp.site.mask])===before,before))
+  assert.equal(requests.length,11)
+ }
  await page.waitForTimeout(1200)
  const summarize=()=>page.evaluate(()=>{
   const f=mapzeroTest.scene.getObjectByName('frame'),g=f.geometry

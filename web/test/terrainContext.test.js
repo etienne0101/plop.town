@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {HALF} from '../src/diorama.js'
 import {CONTEXT_HALF,CONTEXT_STEPS,wireGeometry,wireMaterial,contextHeight,contextMinZoom} from '../src/wireland.js'
+import {survey} from '../src/tiles.js'
 import {scenery} from '../src/scenery.js'
 import {N,X,Y,C,ids,shape,enlarge,surfaceHeight} from '../src/land.js'
 import {defaults,initial} from '../src/game.js'
@@ -85,6 +86,83 @@ test('Atlas failure stays a neutral outline, and a closed town cannot receive la
  const cancelled=scenery(camp,scene,paint,source,shades,()=>new Promise(done=>{resolve=done}),()=>assert.fail())
  cancelled.update(true);cancelled.dispose();resolve(camp.field);await tick()
  assert.equal(scene.children.length,0)
+})
+
+for(const failure of ['rejected','empty'])test(`Survey recovery (${failure}) succeeds only on re-entry and stays cached`,async()=>{
+ const {camp,scene,paint,source,shades}=fixture()
+ let calls=0,draws=0,finish
+ const load=()=>{
+  if(++calls===1)return failure==='empty'?Promise.resolve():Promise.reject(Error('unavailable'))
+  return new Promise(resolve=>{finish=resolve})
+ }
+ const open=()=>scenery(camp,scene,paint,source,shades,load,()=>draws++)
+ const view=open()
+ view.update(true);await tick()
+ view.update(true);view.update(true);await tick()
+ assert.equal(calls,1);assert(scene.getObjectByName('context-outline').visible)
+ view.update(false);view.update(true);view.update(false);view.update(true)
+ assert.equal(calls,2)
+ finish(camp.field);await tick()
+ assert.equal(draws,1);assert(scene.getObjectByName('frame').visible)
+ assert(!scene.getObjectByName('context-outline'))
+ view.dispose()
+ const next=open()
+ next.update(true);assert(scene.getObjectByName('frame'));assert.equal(calls,2)
+ next.dispose()
+})
+
+test('Repeated visits cannot loop on failures, refused requests or unavailable geography',async()=>{
+ for(const [status,limit] of [[503,2],[401,1],[403,1],[429,1],['offline',0],['generated',0]]){
+  const {camp,scene,paint,source,shades}=fixture()
+  let calls=0
+  if(status==='generated')camp.generated=true
+  const load=status==='offline'?null:async()=>{calls++;throw Object.assign(Error(),{status})}
+  const view=scenery(camp,scene,paint,source,shades,load,()=>assert.fail())
+  for(let n=0;n<4;n++){view.update(false);view.update(true);await tick()}
+  assert.equal(calls,limit)
+  assert(scene.getObjectByName(status==='generated'?'frame':'context-outline').visible)
+  view.dispose()
+ }
+})
+
+for(const stage of ['metadata','tiles'])test(`A late quota refusal in parallel ${stage} stops recovery`,async t=>{
+ const {camp,scene,paint,source,shades}=fixture()
+ const style={sources:{terrain_rgb:{url:stage+'/dem'},maptiler_planet_v4:{url:stage+'/vector'}}}
+ let calls=0,requests=0,refuse
+ const original=globalThis.OffscreenCanvas
+ if(stage==='tiles'){
+  globalThis.OffscreenCanvas=class{getContext(){return {}}}
+  t.after(()=>{if(original)globalThis.OffscreenCanvas=original;else delete globalThis.OffscreenCanvas})
+ }
+ t.mock.method(globalThis,'fetch',async url=>{
+  if(stage==='tiles'&&!url.startsWith('mock/'))return {ok:true,json:()=>({tiles:['mock/'+url+'/{z}/{x}/{y}']})}
+  if(++requests===2)return new Promise(resolve=>{refuse=()=>resolve({ok:false,status:429})})
+  return {ok:false,status:503}
+ })
+ const load=()=>{calls++;return survey([2,47],style,true)}
+ const view=scenery(camp,scene,paint,source,shades,load,()=>assert.fail())
+ t.after(()=>view.dispose())
+ view.update(true);await tick()
+ const initial=requests
+ assert(initial>=2)
+ view.update(false);view.update(true)
+ assert.equal(calls,1)
+ refuse();await tick()
+ view.update(false);view.update(true);await tick()
+ assert.equal(calls,1);assert.equal(requests,initial)
+ assert(scene.getObjectByName('context-outline').visible)
+})
+
+test('Closing the view during recovery discards the late survey',async()=>{
+ const {camp,scene,paint,source,shades}=fixture()
+ let calls=0,draws=0,finish
+ const load=()=>++calls===1?Promise.resolve():new Promise(resolve=>{finish=resolve})
+ const view=scenery(camp,scene,paint,source,shades,load,()=>draws++)
+ view.update(true);await tick()
+ view.update(false);view.update(true)
+ assert.equal(calls,2)
+ view.dispose();finish(camp.field);await tick()
+ assert.equal(draws,0);assert.equal(scene.children.length,0)
 })
 
 test('The same saved square grows only by the existing expansion rule',()=>{

@@ -2,6 +2,7 @@ import * as T from 'three'
 import {ids,X,Y,S} from './land.js'
 import {raster,sample} from './mesh.js'
 import {shoreline} from './coast.js'
+import {surveyRefused} from './tiles.js'
 import {landscape} from './biomes.js'
 import {contextArtTexture} from './terrainContextArt.js'
 import {diorama,HALF} from './diorama.js'
@@ -23,7 +24,7 @@ function generatedContext(camp){
 }
 
 export function scenery(camp,scene,paint,source,shades,load,draw,shore={}){
- let frame,texture,art,outline,disposed=false,loading=false,visible=false
+ let frame,texture,art,outline,disposed=false,visible=false,pending=false,attempts=0
  const claimed=shore.districts??[],opaque=[]
  const model=diorama({scene,source,water:camp.field.water,shades,colors:paint.tones,night:paint.night,...shore})
  function attachClaimed(){
@@ -88,16 +89,32 @@ export function scenery(camp,scene,paint,source,shades,load,draw,shore={}){
   paint.wire.uniforms.contextArt.value=art
   paint.wire.uniforms.datum.value=base
  }
+ async function request(){
+  pending=true
+  attempts++
+  try{
+   const field=await load()
+   if(!field||disposed)return
+   attach(field)
+   cached.set(camp.field,field)
+   draw()
+  }catch(error){
+   // Keep the outline. Re-entering cannot fix access or quota refusals.
+   if(surveyRefused(error))attempts=2
+  }finally{pending=false}
+ }
  return {
   update(needed){
+   if(disposed)return
+   const entering=needed&&!visible
    model.update()
    visible=needed
    if(frame)frame.visible=needed
    if(needed)attachClaimed()
    for(const mesh of opaque){mesh.visible=needed;mesh.material.color.setScalar(1-.65*paint.night.value)}
    if(outline){outline.visible=needed;outline.material.color.set(paint.night.value>.5?0x8b9f9d:0x77827f)}
-   if(!needed||loading)return
-   loading=true
+   // One retry per view, only after leaving and returning to the wide view.
+   if(!entering||frame||pending||attempts>=2)return
    const saved=cached.get(camp.field)
    if(saved)attach(saved)
    // Generated worlds have no external geography. Extend their saved
@@ -105,12 +122,7 @@ export function scenery(camp,scene,paint,source,shades,load,draw,shore={}){
    else if(camp.generated)attach(generatedContext(camp))
    else{
     neutral()
-    if(load)load().then(field=>{
-     if(!field||disposed)return
-     attach(field)
-     cached.set(camp.field,field)
-     draw()
-    }).catch(()=>{/* Keep the schematic outline without atlas data. */})
+    if(load)request()
    }
   },
   dispose(){
