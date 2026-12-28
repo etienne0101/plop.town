@@ -697,7 +697,7 @@ async function restoreSelectedFile(file,privateGame){
   }finally{progress.close();progress.remove()}
   if(!next||controller.signal.aborted||reloading)return
   if(slot.stale){restoreFailure=saveError();alert(restoreFailure);return}
-  const summary=(english?'Day ':'Jour ')+next.day+' · '+next.names.map(name=>cityName({name})).join(', ')
+  const summary=(english?'Day ':'Jour ')+next.day+' · '+next.names.map(name=>cityName({name})).join(', ')+(privateGame&&next.resumeCamp!==null?'\n'+(english?'Opening town: ':'Ouverture de la cité : ')+cityName({name:next.names[next.resumeCamp]}):'')
   if(g.camps.length){
    if(!confirm(summary+'\n'+(english?'Replace this game? A copy of the current game will download first.':'Remplacer cette partie ? Une copie de la partie actuelle sera téléchargée avant.')))return
    await download()
