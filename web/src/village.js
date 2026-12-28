@@ -1791,7 +1791,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    {
     const walk=windowView?.active,eye=walk?windowView.camera?.position??controls.target:controls.target
     const away=depth*Math.sin(polar)||1
-    if(homes.look({x:eye.x,z:eye.z,y:eye.y,level,walk,cx:(camera.position.x-controls.target.x)/away,cz:(camera.position.z-controls.target.z)/away,...framing(camera.zoom,polar,camera.right,shift,depth)}))renderer.shadowMap.needsUpdate=true
+    if(homes.look({x:eye.x,z:eye.z,y:eye.y,level,walk,cx:(camera.position.x-controls.target.x)/away,cz:(camera.position.z-controls.target.z)/away,...framing(camera.zoom,polar,camera.right,shift,depth),...(preview?{deep:camera.far-depth}:{})}))renderer.shadowMap.needsUpdate=true
    }
    if(renderer.shadowMap.needsUpdate)objects.traverse(mesh=>{
     const d=mesh.userData.detail

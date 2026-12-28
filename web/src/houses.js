@@ -259,9 +259,13 @@ export function houses(scene,warp){
   const dx=x-v.x,dz=z-v.z,across=Math.abs(dx*v.cz-dz*v.cx),toward=dx*v.cx+dz*v.cz
   return across-half<v.right&&(roof-v.y)*v.sin-(toward-half)*v.cos>v.bottom&&(foot-v.y)*v.sin-(toward+half)*v.cos<v.top&&-(toward+half)*v.sin-(roof-v.y)*v.cos<v.deep
  }
- // Every corner of the box, on the lowest and the highest ground of the town.
+ // Every corner of the box between the lowest and the highest point of the town.
+ // Ground too low to show in front of the haze does not count, and the haze can
+ // meet the upper edge of the picture in between.
  function holds(outer,v){
-  for(const h of [lowest,highest])for(const edge of [v.bottom,v.top])for(const side of [-v.right,v.right]){
+  const floor=Math.max(lowest,v.y+v.bottom*v.sin-v.deep*v.cos),meet=v.y+v.top*v.sin-v.deep*v.cos
+  if(floor>highest)return true
+  for(const h of [floor,Math.max(floor,Math.min(highest,meet)),highest])for(const edge of [v.bottom,v.top])for(const side of [-v.right,v.right]){
    const up=h-v.y,toward=Math.max((up*v.sin-edge)/v.cos,-(v.deep+up*v.cos)/v.sin)
    if(!shows(outer,v.x+v.cx*toward+v.cz*side,v.z+v.cz*toward-v.cx*side,h,h,1e-6))return false
   }
@@ -287,8 +291,9 @@ export function houses(scene,warp){
   for(const b of buckets.values())b.near.length=b.off.length=0
   for(const part of [list,extra])for(const h of part){
    if(walk){const d=Math.hypot(h.x-x,h.z-z);bucket(h,d<11?0:d<34?1:2).near.push(h);continue}
-   // Roofs and chimneys rise above the walls, and a plot is about one unit wide.
-   if(shows(last,h.x,h.z,h.data[8],h.data[8]+h.data[9]*h.data[13]+1,.8))bucket(h,level).near.push(h)
+   // Roofs and chimneys rise above the walls, and a house reaches about
+   // one unit from the middle of its plot.
+   if(shows(last,h.x,h.z,h.data[8],h.data[8]+h.data[9]*h.data[13]+1,1.2))bucket(h,level).near.push(h)
    else bucket(h,2).off.push(h)
   }
   last.whole=!walk

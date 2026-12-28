@@ -30,7 +30,7 @@ const town=(n=21,step=5,relief=()=>0)=>{
   for(const h of list)if(Math.hypot(h.x-x,h.z-z)<=reach)assert.ok(seen.has(h.i),label+': home at '+h.x+', '+h.z+' is missing')
   return seen.size
  }
- return {view,check,drawn,list}
+ return {scene,view,check,drawn,list}
 }
 // Seen from right above, a picture of half that size each way.
 const look=(view,{reach,...v})=>view.look({...v,right:reach,top:reach,bottom:-reach})
@@ -74,6 +74,16 @@ test('Homes up and down the hills are drawn whenever their foot or roof is in th
   }
   view.dispose()
  }
+})
+test('A still view keeps its lists, high over the lowest homes too',()=>{
+ const {view,scene}=town(31,2.5,(x,z)=>-4+4*Math.sin(x/9))
+ const uploads=()=>scene.getObjectByName('houses').children.reduce((n,m)=>n+(m.geometry.attributes.plotA?.data.version??0),0)
+ for(const polar of [.02,.9,1.3,1.44,1.466])for(const zoom of [4,1.3,.7,.3]){
+  const box={x:3,z:2,y:0,cx:0,cz:1,level:0,...framing(zoom,polar,6.4,0,140)}
+  view.look(box);const before=uploads();view.look(box)
+  assert.equal(uploads(),before,'zoom '+zoom+', polar '+polar)
+ }
+ view.dispose()
 })
 test('Tiny pieces go last in a batch, whichever way it is put together',()=>{
  const shape=new T.BoxGeometry(),grid={lots:[{x:1,z:1},{x:2,z:1},{x:3,z:1}]},b=batches([shape],new T.MeshBasicMaterial(),null,grid)
