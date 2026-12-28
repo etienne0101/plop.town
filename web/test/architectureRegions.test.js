@@ -97,7 +97,7 @@ test('Settings affect future style only, preserve old inherited and explicit arc
  const untouched=structuredClone(old.cells)
  assert.equal(options(old.code,51.54,-.05,3)[0],'englandStock')
  assert.equal(options(old.code,51.54,-.05,2)[0],'england')
- assert.equal(era,4)
+ assert.equal(era,5)
  assert.equal(initialConstructionStyle(old),'england')
  assert.ok(defaultChoices(old).includes('england'))
  assert.equal(setChoices(old,[]),false)
@@ -198,4 +198,42 @@ test('Idle warmup fetches fine contours only; country fallback loads on a real m
  assert.deepEqual(requests,['architecture-regions.json'])
  assert.equal(await region([58.4,23.6],load),'OM')
  assert.deepEqual(requests,['architecture-regions.json','architecture-countries.json'])
+})
+
+test('New Galician towns start neutral while Brittany, Asturias and Québec keep their defaults',()=>{
+ for(const [x,y,code] of [[-8.644,42.431,'ES-PO'],[-8.41,43.36,'ES-C'],[-7.56,43.01,'ES-LU'],[-7.86,42.34,'ES-OR']]){
+  assert.equal(near(x,y),code)
+  const site={code,center:[x,y]}
+  assert.deepEqual(recommendedFor(site),['local','breton'])
+  assert.deepEqual(optionsOf(site),recommendedFor(site))
+  const town={...site,cells:{},era,style:optionsOf(site)[0]}
+  assert.equal(initialConstructionStyle(town),'local')
+  assert.equal(lookFor(town,{id:'home'}).standard.id,'local')
+  assert.equal(setChoices(town,['breton']),true)
+  assert.equal(initialConstructionStyle(town),'breton')
+  assert.equal(styleOf(town,{id:'home'}),'local')
+ }
+ for(const [x,y,code,first] of [[-4.33,48.092,'FR-29','breton'],[-5.85,43.36,'ES-O','breton'],[-71.2,46.81,'CA-QC','quebec']]){
+  assert.equal(near(x,y),code)
+  assert.equal(optionsOf({code,center:[x,y]})[0],first)
+ }
+})
+
+test('Import preserves inherited and manual styles in existing Galician towns',()=>{
+ const {game,c}=townFixture(3,2)
+ Object.assign(c,{name:'Pontevedra',center:[-8.644,42.431],code:'ES-PO',architectureChoices:['normand']})
+ delete c.style
+ const homes=Object.keys(c.cells).filter(i=>c.cells[i].id==='home')
+ c.cells[homes[1]].style='local'
+ for(const age of [1,2,3,4]){
+  c.era=age
+  const saved=JSON.stringify(game,(_,v)=>ArrayBuffer.isView(v)?[...v]:v)
+  for(const restored of [readSave(saved),parseLocalSave(saved)]){
+   const town=restored.camps[0]
+   assert.equal(lookFor(town,town.cells[homes[0]]).standard.id,'breton')
+   assert.equal(styleOf(town,town.cells[homes[1]]),'local')
+   assert.equal(initialConstructionStyle(town),'normand')
+   assert.deepEqual(town.cells,c.cells)
+  }
+ }
 })

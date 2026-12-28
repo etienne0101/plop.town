@@ -52,7 +52,7 @@ Two ways of building stand side by side. Longères and small houses are limewash
 
 ## Where
 
-Morbihan, Pontevedra, Ourense, Finistère, Ille-et-Vilaine, Côtes-d'Armor, A Coruña, Lugo, Asturias.
+Morbihan, Finistère, Ille-et-Vilaine, Côtes-d'Armor, Asturias.
 
 ## References
 
