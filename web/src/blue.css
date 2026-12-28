@@ -517,3 +517,16 @@ dialog.postcard a{background:var(--blue,#1e4fb8);color:#fff}
 }
 .rules .unlock{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
 .inside #dock .pick .tool-note{margin:4px 0 6px;font:500 12px/1.35 system-ui;color:#4b5d78}
+
+/* The compass belongs to the HUD, leaving terrain gestures untouched. */
+.inside .campbar button[data-act=neighbors]{flex:none;width:36px;height:36px;padding:0;justify-content:center;color:var(--blue)}
+.inside .campbar:has([data-act=neighbors]) .identity{overflow:hidden;grid-template-columns:minmax(0,1fr) auto}
+dialog.district-picker{width:min(440px,95vw);padding:12px;background:var(--paper);color:var(--ink);border:1px solid var(--rim);border-radius:16px}
+.district-title{display:flex;align-items:center;justify-content:space-between;font:700 20px Georgia;margin:0 0 8px 4px}
+.district-title button{width:40px;height:40px;padding:0;background:var(--tint);color:var(--blue)}
+.district-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.district-grid>*{min-height:clamp(52px,15dvh,90px);border-radius:9px;border:1px dashed var(--rim)}
+.district-grid :is(button,div){display:grid;align-content:center;gap:4px;padding:6px 3px;text-align:center;overflow-wrap:anywhere;white-space:normal;font-size:13px;line-height:1.2;border-style:solid}
+.district-grid button{background:var(--tint);color:var(--blue)}
+.district-grid button:hover,.district-grid [aria-current]{background:var(--blue);color:white}
+.district-grid span{font-weight:400}

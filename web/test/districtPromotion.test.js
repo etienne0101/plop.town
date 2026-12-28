@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {initial,defaults} from '../src/game.js'
 import {N,C,M,ids,X,Y,shape} from '../src/land.js'
-import {stageDistrict,districtOrigin,commitDistrict} from '../src/districtPromotion.js'
+import {stageDistrict,districtOrigin,commitDistrict,districtGrid} from '../src/districtPromotion.js'
 import {parseLocalSave,readSave} from '../src/saves.js'
 const field=()=>({h:new Float32Array(N*N),water:new Uint8Array(N*N),cover:new Uint8Array(N*N)})
 function fixture(direction='east'){
@@ -118,4 +118,21 @@ test('Private cloud import preserves district keys, paid stock and cloud IDs wit
  assert.deepEqual(restored.camps.map(c=>c.cloudId),['root-fixture','child-fixture'])
  assert.equal(restored.camps[0].stock[4],10)
  assert(restored.camps.every(c=>!c.broadcast))
+})
+
+test('District picker is north-up, local to the current root and read-only',async()=>{
+ const {game,c}=fixture()
+ assert.deepEqual(districtGrid(game,c).filter(Boolean),[])
+ const next=(await stageDistrict(game,c,'east',field)).game
+ const [home,east]=next.camps
+ const tile=(x,y)=>({district:{...home.district,x,y}})
+ const nw=tile(-1,-1),south=tile(0,1)
+ next.camps.push(nw,south,tile(2,0),{district:{...east.district,origin:[0,0],root:'0.000000000,0.000000000'}},c)
+ const before=save(next)
+ assert.deepEqual(districtGrid(next,home).map(n=>n?.index??null),[2,null,null,null,null,1,null,3,null])
+ assert.equal(districtGrid(next,east)[3].camp,home)
+ assert.equal(districtGrid(next,east)[6].camp,south)
+ assert.equal(save(next),before)
+ next.camps.push(tile(1,0))
+ assert.equal(districtGrid(next,home)[5],null)
 })

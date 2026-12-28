@@ -1,5 +1,5 @@
 import {saveOwnership} from './saveOwnership.js'
-import {candidate,stageDistrict,districtLoader,commitDistrict,adjacentDistricts} from './districtPromotion.js'
+import {candidate,stageDistrict,districtLoader,commitDistrict,adjacentDistricts,districtGrid} from './districtPromotion.js'
 import {isShop} from './commerce.js'
 import {commitFree,detached} from './drawing.js'
 import {dig,fillIn,isWaterway,navigable,waterways} from './waterways.js'
@@ -817,8 +817,9 @@ function render(){
  if(current){
   const c=current
   const works=Object.values(c.zones??{}).some(z=>z.done<z.days)
+  const nearby=c.district&&districtGrid(g,c).some(Boolean)?toolButton('neighbors',districtTitle(),'district'):''
   const identity=btn('campPanel','<b>'+esc(cityName(c))+'</b>'+'<small>'+icon('people',14)+c.pop+' / '+capacity(g,c)+(works?' · Travaux en cours':'')+'</small>','identity','title="'+label('Management')+'" aria-label="'+label('Management')+' · '+esc(cityName(c))+' · '+c.pop+' / '+capacity(g,c)+'"')
-  layer.innerHTML='<div class="campbar">'+toolButton('back',offline?(english?'Back to towns':'Retour aux cités'):'Retour au globe')+identity+'</div><div class="camp-actions">'+btn('post',icon('sail'),'tool transport','aria-label="'+label('Connections')+'" title="'+label('Connections')+'"')+toolButton('stats',label('Town stats'))+toolButton('studio',label('Workshop'))+'<section id="stock"></section></div>'
+  layer.innerHTML='<div class="campbar">'+toolButton('back',offline?(english?'Back to towns':'Retour aux cités'):'Retour au globe')+identity+nearby+'</div><div class="camp-actions">'+btn('post',icon('sail'),'tool transport','aria-label="'+label('Connections')+'" title="'+label('Connections')+'"')+toolButton('stats',label('Town stats'))+toolButton('studio',label('Workshop'))+'<section id="stock"></section></div>'
   totals()
   const extra=btn('extras','•••','extras','aria-label="Afficher les outils" aria-expanded="'+document.body.classList.contains('extras-open')+'"')
   const speeds=paces.map((v,i)=>v&&
@@ -1189,6 +1190,7 @@ document.addEventListener('click',async e=>{
   $('#stock .stock-toggle').focus({preventScroll:true})
   break
  case 'extras':document.body.classList.toggle('extras-open');render();break
+ case 'neighbors':return chooseDistrict()
  case 'campPanel':return manage()
  case 'houseStyle':
   if(!keepStyle(g,id,published)){say(label('Style could not be saved.'));break}
@@ -1240,11 +1242,7 @@ document.addEventListener('click',async e=>{
   break
  }
  case 'studio':return manage('workshop')
- case 'camp':{
-  const source=current?'switch':'open'
-  if(current){model.dispose();current=null}
-  world?.show();return enter(g.camps[id],source)
- }
+ case 'camp':return openCamp(g.camps[id])
  case 'drop':return confirmDrop(+id)
  case 'food':case 'stats':return manage(current?'city':'empire')
  case 'cancel':cancel();world?.reset();break
@@ -1524,6 +1522,42 @@ function manage(section='general'){
    }})
   }
  })
+}
+
+function openCamp(camp){
+ const source=current?'switch':'open'
+ if(current){model.dispose();current=null}
+ world?.show();return enter(camp,source)
+}
+
+function districtTitle(){return english?'Nearby districts':'Quartiers voisins'}
+function chooseDistrict(){
+ const owner=current
+ const ready=()=>owner&&current===owner&&!dragging&&!districtPending&&!changingSave&&!reloading
+ if(!ready()||document.querySelector('dialog[open]'))return
+ const grid=districtGrid(g,owner)
+ if(!grid.some(Boolean))return
+ const directions=english?['Northwest','North','Northeast','West','Here','East','Southwest','South','Southeast']:
+  ['Nord-ouest','Nord','Nord-est','Ouest','Ici','Est','Sud-ouest','Sud','Sud-est']
+ const picker=document.createElement('dialog')
+ picker.className='district-picker'
+ picker.setAttribute('aria-label',districtTitle())
+ picker.innerHTML='<form method="dialog"><div class="district-title"><strong>'+districtTitle()+'</strong>'+
+  '<button autofocus aria-label="'+(english?'Close':'Fermer')+'">'+icon('close')+'</button></div>'+
+  '<div class="district-grid">'+grid.map((n,i)=>{
+   if(!n&&i!==4)return '<span aria-hidden="true"></span>'
+   const name=esc(cityName(n?n.camp:owner))
+   const text='<b>'+directions[i]+'</b><span>'+name+'</span>'
+   return n?'<button value="'+i+'">'+text+'</button>':'<div aria-current="location">'+text+'</div>'
+  }).join('')+'</div></form>'
+ picker.onclose=()=>{
+  picker.remove()
+  const i=picker.returnValue,n=grid[i]
+  if(!n||!ready()||districtGrid(g,owner)[i]?.camp!==n.camp)return
+  model.mergeHomes();flushDays()
+  openCamp(n.camp)
+ }
+ document.body.append(picker);picker.showModal()
 }
 
 let districtPending=false

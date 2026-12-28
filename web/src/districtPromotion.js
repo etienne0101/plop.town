@@ -128,3 +128,14 @@ export function adjacentDistricts(game,source){
   return Math.abs(x)<=1&&Math.abs(y)<=1?[{camp,index,x,y}]:[]
  })
 }
+
+// North-up, relative to the active town. Never pick an arbitrary destination
+// for a duplicate coordinate in an imported save.
+export function districtGrid(game,source){
+ const cells=Array(9).fill(undefined)
+ for(const n of adjacentDistricts(game,source)){
+  const i=4+3*n.y+n.x
+  if(i!==4)cells[i]=cells[i]===undefined?n:null
+ }
+ return cells.map(n=>n??null)
+}
