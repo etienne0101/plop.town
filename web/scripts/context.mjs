@@ -108,8 +108,11 @@ try{
   await page.waitForTimeout(700)
   assert.equal(requests.length,2)
   before=await page.evaluateHandle(()=>JSON.stringify([mapzeroTest.camp.cells,mapzeroTest.camp.field,mapzeroTest.camp.site.mask]))
-  await page.evaluate(()=>mapzeroTest.look(0,0,.5,[0,1,.05]))
+  // Leave the context without switching to close-up building detail.
+  // Let the camera settle before starting the next atlas request.
+  await page.evaluate(()=>mapzeroTest.look(0,0,.16,[0,1,.05]))
   await page.waitForFunction(()=>mapzeroTest.scene.getObjectByName('context-outline')?.visible===false)
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
   assert.equal(requests.length,2)
   await page.evaluate(()=>mapzeroTest.look(0,0,.036,[0,1,.05]))
  }
