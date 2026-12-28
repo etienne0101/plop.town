@@ -257,7 +257,12 @@ export function houses(scene,warp){
  // view: {x,z,reach,level,walk}. Returns true when shadows changed level.
  function look(view){
   const {x,z,reach,level,walk}=view
-  if(!dirty&&last&&last.level===level&&!!last.walk===!!walk&&(level===2&&!walk||Math.hypot(last.x-x,last.z-z)<(walk?1.2:Math.max(.8,reach*.12))&&reach<=last.reach*1.02&&reach>last.reach*.55))return false
+  if(!dirty&&last&&last.level===level&&!!last.walk===!!walk){
+   const moved=Math.hypot(last.x-x,last.z-z)
+   // The lists still hold when the view stays inside the circle they cover, or
+   // when they already hold the whole town. A much closer view trims them.
+   if(walk?moved<1.2:(last.whole||moved+reach<=last.reach+.6)&&reach>last.reach*.55)return false
+  }
   const changed=!last||last.level!==level||dirty
   // A margin lets the camera drift before the lists are drawn up again.
   last={x,z,reach:reach*1.12,level,walk};dirty=false
@@ -269,7 +274,9 @@ export function houses(scene,warp){
    else if(d<r)bucket(h,level).near.push(h)
    else bucket(h,2).off.push(h)
   }
+  last.whole=!walk
   for(const [key,b] of buckets){
+   if(b.off.length)last.whole=false
    fill(b)
    if(!b.all&&(b.idle=(b.idle??0)+1)>6){root.remove(b.mesh);b.geo.dispose();buckets.delete(key)}
    else if(b.all)b.idle=0

@@ -15,7 +15,7 @@ export function opening(hit,grid,buildings,glass,ray,base,cell,camp){
  buildings.traverse(m=>{
   if(m.material!==glass||!m.isInstancedMesh||!ray.intersectsSphere(m.boundingSphere))return
   const ids=m.geometry.attributes.lotIndex.array,a=m.instanceMatrix.array
-  for(let j=0;j<m.count;j++){
+  for(let j=0;j<ids.length;j++){
    if(ids[j]!==i)continue
    const k=j*16,finish=Math.hypot(a[k+8],a[k+10])
    if(finish>.5)continue
