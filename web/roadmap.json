@@ -432,6 +432,17 @@
       "asked": "2026-12-26",
       "text": "Five English terrace families with Georgian fanlights, Victorian bays, painted fronts and white stucco.",
       "fr": "Cinq familles de maisons mitoyennes anglaises : impostes géorgiennes, oriels victoriens, façades peintes et hôtels particuliers à stuc blanc."
+    },
+    {
+      "id": "wide-view-rows",
+      "category": "play",
+      "status": "done",
+      "done": "2026-12-28",
+      "commit": "086ef84",
+      "asked": "2026-12-28",
+      "by": "player",
+      "text": "Rows of houses stay in view when you zoom far out, and wide views are lighter to draw.",
+      "fr": "Les rangées de maisons restent visibles quand on dézoome loin, et les vues larges sont plus légères à afficher."
     }
   ]
 }

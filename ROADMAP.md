@@ -49,6 +49,7 @@ _Optional online features for saving and sharing towns._
 
 | Date | Area | Change | Commit |
 |---|---|---|---|
+| 2026-12-28 | Play and interface | Rows of houses stay in view when you zoom far out, and wide views are lighter to draw. *Requested by a player.* | 086ef84 |
 | 2026-12-27 | Architecture and look | Five English terrace families with Georgian fanlights, Victorian bays, painted fronts and white stucco. *Requested by a player.* | edc7751 |
 | 2026-12-24 | Architecture and look | Houses and shops on wide plots gain bays at real size instead of being stretched. *Requested by a player.* | d99c7cc |
 | 2026-12-23 | Play and interface | Towns redraw after a graphics reset, with a reload button if the view stays stuck. *Requested by a player.* | a566369 |
