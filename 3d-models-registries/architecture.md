@@ -12,7 +12,7 @@ Every style and every region of Plop Town on one page: 73 styles, 808 regions, 4
 |---|---|---|---|
 | <a href="#paris"><img src="architecture/styles/paris/front.svg" width="220" alt=""></a> | **[Haussmannian](#paris)**<br>Haussmannien | bands, pediments, keystones, dormers | Paris, Hauts-de-Seine, Val-de-Marne, Seine-Saint-Denis |
 | <a href="#loire"><img src="architecture/styles/loire/front.svg" width="220" alt=""></a> | **[Limestone and slate](#loire)**<br>Tuffeau et ardoise | quoins, dormers, keystones, cornice | Hautes-Pyrénées, Vendée, Charente-Maritime, Territoire de Belfort, Val-d'Oise and 47 more |
-| <a href="#breton"><img src="architecture/styles/breton/front.svg" width="220" alt=""></a> | **[Breton granite and longères](#breton)**<br>Granit et longères bretonnes | chimneys, gablestack, dressed, quoins | Morbihan, Pontevedra, Ourense, Finistère, Ille-et-Vilaine and 4 more |
+| <a href="#breton"><img src="architecture/styles/breton/front.svg" width="220" alt=""></a> | **[Breton granite and longères](#breton)**<br>Granit et longères bretonnes | chimneys, gablestack, dressed, quoins | Morbihan, Finistère, Ille-et-Vilaine, Côtes-d'Armor, Asturias |
 | <a href="#normand"><img src="architecture/styles/normand/front.svg" width="220" alt=""></a> | **[Norman timber frame](#normand)**<br>Pans de bois normands | frame, jetty, dormers, chimneys | Calvados, Manche, Eure, Orne, Seine-Maritime |
 | <a href="#alsace"><img src="architecture/styles/alsace/front.svg" width="220" alt=""></a> | **[Alsatian timber frame](#alsace)**<br>Colombages alsaciens | frame, jetty, dormers, oriel | Haut-Rhin, Bas-Rhin |
 | <a href="#basque"><img src="architecture/styles/basque/front.svg" width="220" alt=""></a> | **[Basque house](#basque)**<br>Maison basque | frame, shutters, balcony, lintel | Navarre, Gipuzkoa, Biscay, Álava, Pyrénées-Atlantiques |
@@ -59,7 +59,7 @@ Every style and every region of Plop Town on one page: 73 styles, 808 regions, 4
 | <a href="#maghreb"><img src="architecture/styles/maghreb/front.svg" width="220" alt=""></a> | **[Limewash and horseshoe arches](#maghreb)**<br>Chaux et arcs outrepassés | tiles, oriel, lantern, whitewash | Egypt, Tunisia, Morocco, Algeria, Libya |
 | <a href="#savanna"><img src="architecture/styles/savanna/front.svg" width="220" alt=""></a> | **[Ochre earth and thatch](#savanna)**<br>Terre ocre et chaume | rounded, patterns, beams | African savannas, Guinea-Bissau, Gambia, Togo, Benin and 3 more |
 | <a href="#romanTile"><img src="architecture/styles/romanTile/front.svg" width="220" alt=""></a> | **[Roman tiles and render](#romanTile)**<br>Tuiles romanes et crépi | shutters, genoise, quoins, vine | Tarn-et-Garonne, Lot-et-Garonne, Tarn, Gers, Haute-Garonne and 3 more |
-| <a href="#local"><img src="architecture/styles/local/front.svg" width="220" alt=""></a> | **[Stone and wood](#local)**<br>Pierre et bois | quoins, shutters, chimneys, vine | Iran, Indonesia, Colombia, Türkiye, United Arab Emirates and 137 more |
+| <a href="#local"><img src="architecture/styles/local/front.svg" width="220" alt=""></a> | **[Stone and wood](#local)**<br>Pierre et bois | quoins, shutters, chimneys, vine | Iran, Indonesia, Colombia, Türkiye, United Arab Emirates and 141 more |
 | <a href="#porto"><img src="architecture/styles/porto/front.svg" width="220" alt=""></a> | **[Porto tiled house](#porto)**<br>Maison à azulejos de Porto | tiledfront, balcony, cornice, lintel | Porto, Aveiro, Coimbra, Lisbon |
 | <a href="#amsterdam"><img src="architecture/styles/amsterdam/front.svg" width="220" alt=""></a> | **[Amsterdam canal house](#amsterdam)**<br>Maison de canal d'Amsterdam | hoist, bands, brickart, cornice | Amsterdam, Haarlem, Leiden, Delft, Utrecht |
 | <a href="#brussels"><img src="architecture/styles/brussels/front.svg" width="220" alt=""></a> | **[Brussels Art Nouveau row](#brussels)**<br>Rangée Art nouveau de Bruxelles | oriel, bands, lace, sgraffito | Brussels |
@@ -158,7 +158,7 @@ Two ways of building stand side by side. Longères and small houses are limewash
 | **D** | `#b9afa0` | `#355772` | `#38414f` | `#445d62` | 2 | eaves | casement | arched | none | door |
 | **E** | `#efe9dd` lime | `#5f8a8c` | `#3a4654` | `#4d7578` | 2 | eaves | casement | panel | none | shop |
 
-**Where:** Morbihan, Pontevedra, Ourense, Finistère, Ille-et-Vilaine, Côtes-d'Armor, A Coruña, Lugo, Asturias.
+**Where:** Morbihan, Finistère, Ille-et-Vilaine, Côtes-d'Armor, Asturias.
 
 **Also offered there:** [Norman timber frame](#normand), [Limestone and slate](#loire).
 
@@ -1380,7 +1380,7 @@ A neutral village house used when no regional reference applies: rubble stone, o
 | **D** | `#e6d4b4` | `#4e5454` | `#86503d` | `#3a4e64` | 3 | eaves | casement | arched | step | shop |
 | **E** | `#d7bb94` | `#644734` | `#8b533d` | `#4f372a` | 2 | hip | casement | panel | step | door |
 
-**Where:** Iran, Indonesia, Colombia, Türkiye, United Arab Emirates, Bangladesh, Venezuela, Armenia, Brazil, Saudi Arabia, Sri Lanka, Guyana, Argentina, Mayotte, Réunion, Bhutan, French Guiana, Georgia, Jordan, Suriname, Nepal, Uruguay, Paraguay, Iraq, Kiribati, Australia, Tokelau, Fiji, Caribbean Netherlands, Cocos (Keeling) Islands, Marshall Islands, Tuvalu, Micronesia, Palau, French Polynesia, Nauru, Macao SAR China, St. Barthélemy, Cayman Islands, Maldives and 102 more on the map.
+**Where:** Iran, Indonesia, Colombia, Türkiye, United Arab Emirates, Bangladesh, Venezuela, Armenia, Brazil, Saudi Arabia, Sri Lanka, Guyana, Argentina, Mayotte, Réunion, Pontevedra, Ourense, A Coruña, Lugo, Bhutan, French Guiana, Georgia, Jordan, Suriname, Nepal, Uruguay, Paraguay, Iraq, Kiribati, Australia, Tokelau, Fiji, Caribbean Netherlands, Cocos (Keeling) Islands, Marshall Islands, Tuvalu, Micronesia, Palau, French Polynesia, Nauru and 106 more on the map.
 
 **Also offered there:** the styles of neighbouring regions.
 
@@ -4015,7 +4015,7 @@ Each region has ranked architecture suggestions, a climate and its trees. The [w
 
 | Region | Architecture | Also | Climate | Vegetation |
 |---|---|---|---|---|
-| A Coruña `ES-C` | [Breton granite and longères](#breton) | [Stone and wood](#local) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| A Coruña `ES-C` | [Stone and wood](#local) | [Breton granite and longères](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Álava `ES-VI` | [Basque house](#basque) | [Castilian earth](#castile), [Catalan farmhouse](#catalan) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Albacete `ES-AB` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan), [Basque house](#basque) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Alicante `ES-A` | [Ochre plaster and clay tile](#provence) | [Roman tiles and render](#romanTile), [Andalusian house](#south) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
@@ -4046,15 +4046,15 @@ Each region has ranked architecture suggestions, a climate and its trees. The [w
 | Las Palmas `ES-GC` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan), [Basque house](#basque) | [Hot desert](#climate-desert) | creosote, acacia, ghaf tree |
 | León `ES-LE` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan), [Basque house](#basque) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Lleida `ES-L` | [Catalan farmhouse](#catalan) | [Castilian earth](#castile), [Ochre plaster and clay tile](#provence), [Barcelona Modernisme](#barcelona), [Breton granite and longères](#breton) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
-| Lugo `ES-LU` | [Breton granite and longères](#breton) | [Stone and wood](#local) | [Temperate forest](#climate-temperate) | oak, beech, maple |
+| Lugo `ES-LU` | [Stone and wood](#local) | [Breton granite and longères](#breton) | [Temperate forest](#climate-temperate) | oak, beech, maple |
 | Madrid `ES-M` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan), [Basque house](#basque) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Málaga `ES-MA` | [Andalusian house](#south) | [Castilian earth](#castile), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Melilla `ES-ML` | [Andalusian house](#south) | [Castilian earth](#castile), [Catalan farmhouse](#catalan) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Murcia `ES-MU` | [Ochre plaster and clay tile](#provence) | [Roman tiles and render](#romanTile), [Andalusian house](#south) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Navarre `ES-NA` | [Basque house](#basque) | [Castilian earth](#castile), [Catalan farmhouse](#catalan) | [Temperate forest](#climate-temperate) | oak, beech, maple |
-| Ourense `ES-OR` | [Breton granite and longères](#breton) | [Stone and wood](#local) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
+| Ourense `ES-OR` | [Stone and wood](#local) | [Breton granite and longères](#breton) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Palencia `ES-P` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan), [Basque house](#basque) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
-| Pontevedra `ES-PO` | [Breton granite and longères](#breton) | [Stone and wood](#local) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
+| Pontevedra `ES-PO` | [Stone and wood](#local) | [Breton granite and longères](#breton) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Salamanca `ES-SA` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan), [Basque house](#basque) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |
 | Santa Cruz de Tenerife `ES-TF` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan), [Basque house](#basque) | [Hot desert](#climate-desert) | creosote, acacia, ghaf tree |
 | Segovia `ES-SG` | [Castilian earth](#castile) | [Andalusian house](#south), [Catalan farmhouse](#catalan), [Basque house](#basque) | [Mediterranean scrub](#climate-mediterranean) | olive, stone pine, holm oak |

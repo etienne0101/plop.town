@@ -44,7 +44,7 @@ export function locate([x,y],regions,tolerance=.055,legacy=false){
 }
 // Towns founded before the registry keep the reference they had: only newer
 // ones look up its cities and later styles.
-export const era=4
+export const era=5
 const book=(table,code,country)=>table[code]??table[country]??table[country+'-*']
 function nearby(lat,lon){
  let best,least=1
@@ -57,7 +57,7 @@ function nearby(lat,lon){
 // A site that is still a proposal has no cells yet and counts as new.
 export const optionsOf=c=>options(c.code,c.center?.[1],c.center?.[0],c.cells?c.era??1:era)
 export function options(code='',lat=0,lon,age=era){
- if(age>=4)return recommended(code,lat,lon)
+ if(age>=4)return recommended(code,lat,lon,age)
  const [country]=code.split('-')
  const legacy=book(areas.old,code,country),fresh=age>=2?(Number.isFinite(lon)?nearby(lat,lon):undefined)??book(areas.fresh,code,country):undefined
  const newest=age>=3?book(areas.third,code,country):undefined
@@ -89,7 +89,11 @@ function choicesFor(id,legacy,lat,country){
  // continent-blind defaults are never used as a fallback. The local model is
  // deliberately neutral when the catalogue has no adequate reference.
 export const regionalCountry=(code='')=>regionalTerritories[code]??code.split('-')[0]
-export function recommended(code='',lat=0,lon){
+export function recommended(code='',lat=0,lon,age=era){
+ // Galicia has no dedicated model. Keep Breton slate as an optional analogue,
+ // not the default for mixed roofing traditions (Xunta de Galicia, p. 48).
+ // https://ficheiros-web.xunta.gal/cultura/publicacions/guia_boas_practicas_actuacions_camino_santiago.pdf#page=48
+ if(age>=5&&['ES-PO','ES-C','ES-OR','ES-LU'].includes(code))return ['local','breton']
  const country=regionalCountry(code),rule=regionalSets[country]
  if(!rule){
   if(!country&&Number.isFinite(lon)&&lon>=-18&&lon<=45){
