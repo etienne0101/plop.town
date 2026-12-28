@@ -6,7 +6,7 @@ import {dig,fillIn,isWaterway,navigable,waterways} from './waterways.js'
 import {validShores} from './shores.js'
 import {saveSlot} from './saveSlot.js'
 import {replaced} from './release.js'
-import {preferences,readView,takeResume,viewKey} from './resume.js'
+import {preferences,readView,takeResume,viewKey,resumeTownUrl} from './resume.js'
 import {realStreets,nameStreets} from './streetNames.js'
 import {calendar,clockText} from './solar.js'
 import {paces} from './rhythm.js'
@@ -626,7 +626,7 @@ async function selectLocalCopy(compact){
   if(slot.resolveCompact(compact)){
    reloading=true;clearTimeout(saving)
    try{storage.removeItem(viewKey)}catch{}
-   location.reload();return
+   reloadAt(null);return
   }
  }catch{alert(english?'Not enough storage. Both copies are unchanged.':'Stockage insuffisant. Les deux copies restent intactes.');return}
  alert(conflict)
@@ -715,12 +715,9 @@ async function restoreSelectedFile(file,privateGame){
   // Optional view storage must never prevent reloading a committed game.
   const camp=privateGame?next.resumeCamp:next.names.length===1?0:null
   try{storage.removeItem(viewKey);if(camp!==null)storage.setItem(viewKey,JSON.stringify({camp}))}catch{}
-  if(privateGame&&camp!==null){
-   // A one-use local navigation hint survives even a full storage quota.
-   // Only an array index is carried, never town data or a cloud identity.
-   const url=new URL(location.href);url.searchParams.set('resumeTown',String(camp))
-   location.replace(url.href)
-  }else location.reload()
+  // Only an array index is carried, never town data or a cloud identity.
+  // Clear a previous checkpoint's hint when replacing a different save.
+  reloadAt(camp)
   return true
 }
 function leaveCamp(){
@@ -1753,6 +1750,11 @@ function settings(section,close){
 }
 // Where the player was: camp and camera, or the globe view. Restored after a
 // reload (also after an update of the game) instead of starting on the globe.
+let booting=true
+function reloadAt(camp){
+ const next=resumeTownUrl(location.href,camp)
+ if(next===location.href)location.reload();else location.replace(next)
+}
 function remember(){
  if(reloading||slot.stale)return
  try{
@@ -1767,7 +1769,7 @@ function remember(){
   }))}catch{}
   // If a restore had to carry a local view hint, retain only the latest
   // explicitly chosen town until the normal view store is writable.
-  if(url.searchParams.has('resumeTown')&&!busy){
+  if(url.searchParams.has('resumeTown')&&!busy&&(!booting||current)){
    const old=url.href
    if(written||camp===null)url.searchParams.delete('resumeTown')
    else url.searchParams.set('resumeTown',String(camp))
@@ -1782,7 +1784,8 @@ async function renew(camp){
  if(!await replaced()||!saveNow())return false
  remember()
  try{if(camp!==undefined)slot.writeView(JSON.stringify({...readView(storage),camp,camera:null}))}catch{}
- reloading=true;location.reload()
+ reloading=true
+ if(camp!==undefined)reloadAt(camp);else location.reload()
  return true
 }
 addEventListener('pagehide',()=>{saveNow();remember();metrics.flush()})
@@ -1914,7 +1917,7 @@ if(waitlist){
 // must reacquire ownership before it can write again.
 addEventListener('pagehide',()=>saveAccess.stop())
 addEventListener('pageshow',e=>{if(e.persisted)saveAccess.start()})
-export const initialView=saveAccess.ready.then(resume)
+export const initialView=saveAccess.ready.then(resume).finally(()=>{booting=false})
 initialView.then(async()=>{
  if(slot.stale)warnConflict()
  else if(!saveAccess.writable())say(readOnlyNotice())
