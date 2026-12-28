@@ -9,6 +9,8 @@ const base='http://127.0.0.1:'+(process.env.PORT||42967)
 const atlas='https://api.maptiler.com/'
 const baseline=process.env.BASELINE==='1',mobile=process.env.MOBILE==='1'
 const art=process.env.ART==='1',size=art?128:64
+const landscape=process.env.LANDSCAPE||'mountain'
+assert(['mountain','coast','flat'].includes(landscape))
 const lat=47*Math.PI/180,cx=(2+180)/360*2048,cy=(1-Math.asinh(Math.tan(lat))/Math.PI)*1024,metric=40075016.69*Math.cos(lat)/2048
 const crc=bytes=>{
  let n=0xffffffff
@@ -28,7 +30,8 @@ function dem(tx=0,ty=0){
   const u=((tx+(x+.5)/size-cx)*metric)/1000,w=((ty+(y+.5)/size-cy)*metric)/1000
   const ridge=(a,b,sx,sy)=>Math.exp(-(((u-a)/sx)**2+((w-b)/sy)**2))
   const height=75+700*ridge(-1.7,-1.5,.7,1.4)+550*ridge(1.8,-.6,.9,.55)+450*ridge(.1,2,.8,.7)+140*ridge(-2.2,1.2,.45,.8)+22*Math.sin(u*4)*Math.sin(w*3)
-  const v=100000+Math.round(art?10*height:400+4*x+2*y)
+  const elevation=landscape==='flat'?90+8*Math.sin(u)*Math.cos(w):landscape==='coast'?8+height*.18:height
+  const v=100000+Math.round(art?10*elevation:400+4*x+2*y)
   raw.set([v>>>16,v>>>8&255,v&255,255],i)
  }
  return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',h),chunk('IDAT',deflateSync(raw)),chunk('IEND',Buffer.alloc(0))])
@@ -42,6 +45,7 @@ function vector(tx,ty){
   ice:[[[-1.8,-1.95],[-1.55,-1.95],[-1.52,-1.65],[-1.77,-1.64]]],
   water:[[[-2.9,.08],[-1.8,.4],[-.5,.28],[.5,.38],[1.5,.05],[2.9,.42],[2.9,.78],[1.5,.42],[.5,.74],[-.5,.62],[-1.8,.74],[-2.9,.42]]]
  }
+ if(landscape==='coast')layers.water.push([[-3,1],[-1,1.4],[.4,1.1],[2.9,1.6],[2.9,3],[-3,3]])
  const zz=n=>(n<<1)^(n>>31),tile=new PbfWriter()
  for(const [name,polys] of Object.entries(layers))tile.writeMessage(3,(layer,p)=>{
   p.writeVarintField(15,2);p.writeStringField(1,layer);p.writeVarintField(5,4096)
@@ -141,8 +145,8 @@ try{
    mapzeroTest.look(0,0,contextMinZoom(r.width,r.height),[0,1,.05])
   })
   await page.waitForTimeout(800)
-  if(process.env.SHOT)await page.screenshot({path:process.env.SHOT})
-  if(process.env.OBLIQUE){await page.evaluate(()=>mapzeroTest.look(0,0,.018,[.6,.60,1]));await page.waitForTimeout(800);await page.screenshot({path:process.env.OBLIQUE})}
+  if(process.env.SHOT)await page.screenshot({path:process.env.SHOT,timeout:120000})
+  if(process.env.OBLIQUE){await page.evaluate(()=>mapzeroTest.look(0,0,.018,[.6,.60,1]));await page.waitForTimeout(800);await page.screenshot({path:process.env.OBLIQUE,timeout:120000})}
  }
  if(art&&mobile&&first.art){
   // Exercise the real climate controls and shared material uniforms.
@@ -158,5 +162,5 @@ try{
  }
  await page.evaluate(()=>mapzeroTest.look(0,0,.036,[0,1,.05]))
  assert.deepEqual(errors,[])
- console.log(JSON.stringify({baseline,mobile,fixture:count,requests,first,frameGapsMs:gaps,errors}))
+ console.log(JSON.stringify({baseline,mobile,landscape,fixture:count,requests,first,frameGapsMs:gaps,errors}))
 }finally{await browser.close()}

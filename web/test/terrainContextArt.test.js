@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {N,ids} from '../src/land.js'
-import {contextArtData,contextArtTexture} from '../src/terrainContextArt.js'
+import {N,ids,S} from '../src/land.js'
+import {contextArtData,contextArtTexture,terrainContextMaterial,CONTOUR_INTERVAL,INDEX_INTERVAL} from '../src/terrainContextArt.js'
 
 const fixture=()=>({h:new Float32Array(N*N).fill(150),water:new Uint8Array(N*N),ground:new Uint8Array(N*N)})
 const pixel=(data,i)=>Array.from(data.slice(i*4,i*4+4))
@@ -35,4 +35,14 @@ test('The raster shades true DEM slopes, without altering terrain or save data',
  assert.equal(tex.image.data.byteLength,84100)
  assert.equal(tex.image.width,N);assert.equal(tex.generateMipmaps,false)
  tex.dispose()
+})
+
+test('Contours use real world metres with a town datum and heavier index intervals',()=>{
+ const mat=terrainContextMaterial({wideShore:{value:null},night:{value:0}},null,71.6,214.8)
+ assert.equal(CONTOUR_INTERVAL,20);assert.equal(INDEX_INTERVAL,100)
+ assert.equal(mat.uniforms.datum.value,0)
+ assert(mat.fragmentShader.includes('spot.y*'+S.toFixed(1)+'+datum'))
+ assert(mat.fragmentShader.includes('elevation/20.0,major=elevation/100.0'))
+ assert(mat.fragmentShader.includes('slopeMask'))
+ mat.dispose()
 })

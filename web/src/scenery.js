@@ -86,6 +86,7 @@ export function scenery(camp,scene,paint,source,shades,load,draw,shore={}){
   paint.wideShore.value=texture
   art=contextArtTexture(field,camp.center[1])
   paint.wire.uniforms.contextArt.value=art
+  paint.wire.uniforms.datum.value=base
  }
  return {
   update(needed){
