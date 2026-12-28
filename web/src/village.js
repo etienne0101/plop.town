@@ -44,7 +44,7 @@ import {patio} from './patio.js'
 import {porchDraft,buildingDraft} from './freebuild.js'
 import {terrace,crossesStreet,outlineLot,terraceGroups,terraceFloor,furnishTerrace} from './roadside.js'
 import {summits} from './sky.js'
-import {mistStrength,skyline} from './mist.js'
+import {mistStrength,skyline,framing} from './mist.js'
 import {harbour} from './harbour.js'
 import {snapQuay} from './promenade.js'
 import {waterfront,freeWall,crossing,drawDeck,riverDeck,riverSpans,piers} from './waterfront.js'
@@ -60,7 +60,7 @@ import {gardenMaterial} from './gardens.js'
 import {approaches} from './traffic.js'
 import {life} from './life.js'
 import {houses,modelFor,FLOATS} from './houses.js'
-import {batches,tilesFor,releaseGroup,recycle,pickSectors} from './batches.js'
+import {batches,tilesFor,releaseGroup,recycle,pickSectors,gather} from './batches.js'
 import {landscapes} from './landmarks.js'
 import {isZone,zonePlan,zoneName,divisions,monumentSize} from './zones.js'
 import * as T from 'three'
@@ -578,7 +578,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  }
  // Keep the forest between edits. Only rebuild tiles affected by the
  // footprint of a new building, a removal, or a boulevard median.
- const woods=new Map(),treeTiles=new Map(),dirtyForest=new Set()
+ const woods=new Map(),groves=new Map(),treeTiles=new Map(),dirtyForest=new Set()
  for(const tree of trees){
   const key=Math.floor(tree.x/12)+100*Math.floor(tree.z/12)
   if(!woods.has(key))woods.set(key,{group:new T.Group(),list:[],switchZoom:.245+.12*rand(key),x:12*Math.floor(tree.x/12)+6,z:12*Math.floor(tree.z/12)+6,detailed:false})
@@ -624,18 +624,42 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    dirtyForest.add(tile)
   }
   if(!dirtyForest.size&&forestZoom===camera.zoom)return
+  // From here on most of the map is in view and every tile shows silhouettes.
+  const wide=camera.zoom<.16
   forestZoom=camera.zoom
   for(const tile of woods.values()){
    const coarse=!tile.detailed||forestZoom<tile.switchZoom+(tile.coarse?.012:-.012)
+   tile.group.visible=!wide
    if(!dirtyForest.has(tile)&&tile.coarse===coarse)continue
    tile.coarse=coarse
    if(dirtyForest.has(tile))buildTile(tile)
    for(const mesh of tile.group.children)mesh.visible=(mesh.userData.detail==='far')===coarse
   }
   dirtyForest.clear()
+  gatherForest(wide)
+ }
+ // The silhouettes of two by two tiles, joined by shape.
+ let regrown=true
+ function gatherForest(wide){
+  if(wide&&!groves.size)for(const tile of woods.values()){
+   const key=Math.floor(tile.x/24)+100*Math.floor(tile.z/24)
+   if(!groves.has(key)){const group=new T.Group();groves.set(key,{group,tiles:[],from:[]});forest.add(group)}
+   groves.get(key).tiles.push(tile)
+  }
+  for(const grove of groves.values()){
+   grove.group.visible=wide
+   if(!wide||!regrown)continue
+   const from=grove.tiles.flatMap(t=>t.group.children.filter(m=>m.userData.detail==='far'))
+   if(from.length===grove.from.length&&from.every((m,k)=>m===grove.from[k]))continue
+   grove.from=from;releaseGroup(grove.group)
+   const shapes=new Map()
+   for(const mesh of from){const id=mesh.geometry.index??mesh.geometry.attributes.position;shapes.get(id)?.push(mesh)??shapes.set(id,[mesh])}
+   for(const list of shapes.values())grove.group.add(gather(list))
+  }
+  if(wide)regrown=false
  }
  function buildTile({group,list,detailed,close}){
-  recycle(group)
+  recycle(group);regrown=true
   for(const {i,near,plants,tone} of list){
    if(occupied.has(i)||near.some(j=>occupied.get(j)==='port'||occupied.get(j)==='boulevard'||occupied.get(j)==='span'))continue
    let sways=false,grass=false
@@ -1696,7 +1720,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   shadow.updateProjectionMatrix()
   renderer.shadowMap.needsUpdate=true
  }
- let frame=0,far,fine
+ let frame=0,far,fine,sparse
  // While the camera moves on a loaded machine, render at a lower pixel
  // ratio; full sharpness comes back a quarter second after it stops.
  const sharp=renderer.getPixelRatio(),rough=Math.min(sharp,.86),seen=new T.Vector4()
@@ -1761,12 +1785,13 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     surroundings.update(reach+Math.max(Math.abs(controls.target.x),Math.abs(controls.target.z))>53)
    }
    forestWindow(distant)
-   if(far!==distant||fine!==(camera.zoom>1.12)){far=distant;fine=camera.zoom>1.12;renderer.shadowMap.needsUpdate=true}
+   const level=distant?2:camera.zoom>(light?1.25:.8)?0:camera.zoom>.34?1:2,high=level===2&&!windowView?.active
+   if(far!==distant||fine!==(camera.zoom>1.12)||sparse!==high){far=distant;fine=camera.zoom>1.12;sparse=high;renderer.shadowMap.needsUpdate=true}
    // Homes: the full model in the street, lighter ones from higher up.
    {
     const walk=windowView?.active,eye=walk?windowView.camera?.position??controls.target:controls.target
-    const reach=Math.hypot(camera.right,4/Math.max(.3,Math.cos(polar)))/camera.zoom
-    if(homes.look({x:eye.x,z:eye.z,reach,level:distant?2:camera.zoom>(light?1.25:.8)?0:camera.zoom>.34?1:2,walk}))renderer.shadowMap.needsUpdate=true
+    const away=depth*Math.sin(polar)||1
+    if(homes.look({x:eye.x,z:eye.z,y:eye.y,level,walk,cx:(camera.position.x-controls.target.x)/away,cz:(camera.position.z-controls.target.z)/away,...framing(camera.zoom,polar,camera.right,shift,depth),...(preview?{deep:camera.far-depth}:{})}))renderer.shadowMap.needsUpdate=true
    }
    if(renderer.shadowMap.needsUpdate)objects.traverse(mesh=>{
     const d=mesh.userData.detail
@@ -1776,7 +1801,9 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
     else if(d==='fine')mesh.visible=fine&&!light
     else if(d){
      const costly=mesh.geometry.getAttribute('position').count>=50
-     mesh.visible=!far&&(!light||!costly||mesh.parent===streets||mesh.parent===carriageway)
+     // Pieces of a few pixels go first, larger ones in the far view.
+     if(mesh.isInstancedMesh&&mesh.userData.bulk!=null)mesh.count=sparse?mesh.userData.bulk:mesh.geometry.getAttribute('lotIndex').count
+     mesh.visible=!far&&mesh.count!==0&&(!light||!costly||mesh.parent===streets||mesh.parent===carriageway)
     }
    })
    sun.castShadow=!far

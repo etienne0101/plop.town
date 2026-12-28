@@ -221,7 +221,7 @@ export function modelFor(spec,level){
 export function houses(scene,warp){
  const {mat,depth}=houseMaterial(warp),root=new T.Group(),buckets=new Map()
  root.name='houses';scene.add(root)
- let list=[],extra=[],dirty=true,last=null
+ let list=[],extra=[],dirty=true,last=null,lowest=0,highest=0
  function bucket(spec,level){
   const key=modelKey(spec,level)
   let b=buckets.get(key)
@@ -254,22 +254,51 @@ export function houses(scene,warp){
   b.data.clearUpdateRanges?.();b.data.addUpdateRange?.(0,k)
   b.data.needsUpdate=true;b.geo.instanceCount=n
  }
- // view: {x,z,reach,level,walk}. Returns true when shadows changed level.
+ // Does a box view show something at (x,z) between two heights, `half` wide?
+ function shows(v,x,z,foot,roof,half){
+  const dx=x-v.x,dz=z-v.z,across=Math.abs(dx*v.cz-dz*v.cx),toward=dx*v.cx+dz*v.cz
+  return across-half<v.right&&(roof-v.y)*v.sin-(toward-half)*v.cos>v.bottom&&(foot-v.y)*v.sin-(toward+half)*v.cos<v.top&&-(toward+half)*v.sin-(roof-v.y)*v.cos<v.deep
+ }
+ // Every corner of the box between the lowest and the highest point of the town.
+ // Ground too low to show in front of the haze does not count, and the haze can
+ // meet the upper edge of the picture in between.
+ function holds(outer,v){
+  const floor=Math.max(lowest,v.y+v.bottom*v.sin-v.deep*v.cos),meet=v.y+v.top*v.sin-v.deep*v.cos
+  if(floor>highest)return true
+  for(const h of [floor,Math.max(floor,Math.min(highest,meet)),highest])for(const edge of [v.bottom,v.top])for(const side of [-v.right,v.right]){
+   const up=h-v.y,toward=Math.max((up*v.sin-edge)/v.cos,-(v.deep+up*v.cos)/v.sin)
+   if(!shows(outer,v.x+v.cx*toward+v.cz*side,v.z+v.cz*toward-v.cx*side,h,h,1e-6))return false
+  }
+  return true
+ }
+ // view: the target {x,z,y}, the detail level, walk for a walk in the street,
+ // the horizontal way {cx,cz} to the camera and its box (see framing in
+ // mist.js). Returns true when shadows changed level.
  function look(view){
-  const {x,z,reach,level,walk}=view
-  if(!dirty&&last&&last.level===level&&!!last.walk===!!walk&&(level===2&&!walk||Math.hypot(last.x-x,last.z-z)<(walk?1.2:Math.max(.8,reach*.12))&&reach<=last.reach*1.02&&reach>last.reach*.55))return false
+  const {x,z,level,walk}=view={y:0,cx:0,cz:1,sin:0,cos:1,deep:1e6,...view}
+  // The lists still hold while the picture stays inside the wider box they were
+  // drawn up for, or when they hold the whole town. A closer view trims them.
+  if(!dirty&&last&&last.level===level&&!!last.walk===!!walk
+   &&(walk?Math.hypot(last.x-x,last.z-z)<1.2:view.right>last.shown*.55&&(last.whole||holds(last,view))))return false
   const changed=!last||last.level!==level||dirty
+  if(dirty){
+   lowest=Infinity;highest=-Infinity
+   for(const part of [list,extra])for(const {data} of part){lowest=Math.min(lowest,data[8]);highest=Math.max(highest,data[8]+data[9]*data[13])}
+  }
   // A margin lets the camera drift before the lists are drawn up again.
-  last={x,z,reach:reach*1.12,level,walk};dirty=false
-  const r=reach*1.12+1.6
+  const margin=.8+.2*view.right,rise=margin*Math.max(.35,view.cos)
+  last={...view,shown:view.right,right:view.right+margin,bottom:view.bottom-rise,top:view.top+rise,deep:view.deep+margin};dirty=false
   for(const b of buckets.values())b.near.length=b.off.length=0
   for(const part of [list,extra])for(const h of part){
-   const d=Math.hypot(h.x-x,h.z-z)
-   if(walk)bucket(h,d<11?0:d<34?1:2).near.push(h)
-   else if(d<r)bucket(h,level).near.push(h)
+   if(walk){const d=Math.hypot(h.x-x,h.z-z);bucket(h,d<11?0:d<34?1:2).near.push(h);continue}
+   // Roofs and chimneys rise above the walls, and a house reaches about
+   // one unit from the middle of its plot.
+   if(shows(last,h.x,h.z,h.data[8],h.data[8]+h.data[9]*h.data[13]+1,1.2))bucket(h,level).near.push(h)
    else bucket(h,2).off.push(h)
   }
+  last.whole=!walk
   for(const [key,b] of buckets){
+   if(b.off.length)last.whole=false
    fill(b)
    if(!b.all&&(b.idle=(b.idle??0)+1)>6){root.remove(b.mesh);b.geo.dispose();buckets.delete(key)}
    else if(b.all)b.idle=0

@@ -13,6 +13,12 @@ export function skyline(zoom,polar,depth){
  const far=440+(depth+reach-440)*low
  return {far,horizon:Math.min(1,.5+(far-depth)*zoom/(8*Math.max(.001,Math.tan(polar))))}
 }
+// The box of the town in the picture, measured from the target of the camera:
+// half its width, its lower and upper edge and its depth up to the haze. The
+// frustum is 8 units high before the zoom, and shifted up by `shift` after it.
+export function framing(zoom,polar,right,shift,depth){
+ return {right:right/zoom,bottom:shift-4/zoom,top:shift+4/zoom,deep:skyline(zoom,polar,depth).far-depth,sin:Math.sin(polar),cos:Math.cos(polar)}
+}
 export function cloudAmount(zoom,mode){
  const bad=mode==='storm'||mode==='rain'||mode==='snow'
  const rising=smooth((.56-zoom)/.49)

@@ -93,22 +93,45 @@ const emptyBox=()=>[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity]
 function grow(box,b){
  for(let k=0;k<3;k++){if(b[k]<box[k])box[k]=b[k];if(b[k+3]>box[k+3])box[k+3]=b[k+3]}
 }
-function pack(m,c,l){
- const n=l.length,matrices=new Float32Array(n*16)
- for(let i=0,a=0,b=0;i<n;i++,a+=16,b+=12){
-  matrices[a]=m[b];matrices[a+1]=m[b+1];matrices[a+2]=m[b+2]
-  matrices[a+4]=m[b+3];matrices[a+5]=m[b+4];matrices[a+6]=m[b+5]
-  matrices[a+8]=m[b+6];matrices[a+9]=m[b+7];matrices[a+10]=m[b+8]
-  matrices[a+12]=m[b+9];matrices[a+13]=m[b+10];matrices[a+14]=m[b+11];matrices[a+15]=1
+// Tiny pieces go last, so that a distant view can leave them out by drawing
+// only the first ones: `bulk` counts the others.
+function pack(m,c,l,tiny){
+ const n=l.length,matrices=new Float32Array(n*16),colors=new Float32Array(n*3),lots=new Float32Array(n)
+ let k=0,bulk=0
+ for(const last of [false,true]){
+  for(let i=0;i<n;i++)if(tiny[i]===last){
+   const a=k*16,b=i*12
+   matrices[a]=m[b];matrices[a+1]=m[b+1];matrices[a+2]=m[b+2]
+   matrices[a+4]=m[b+3];matrices[a+5]=m[b+4];matrices[a+6]=m[b+5]
+   matrices[a+8]=m[b+6];matrices[a+9]=m[b+7];matrices[a+10]=m[b+8]
+   matrices[a+12]=m[b+9];matrices[a+13]=m[b+10];matrices[a+14]=m[b+11];matrices[a+15]=1
+   colors[k*3]=c[i*3];colors[k*3+1]=c[i*3+1];colors[k*3+2]=c[i*3+2]
+   lots[k++]=l[i]
+  }
+  if(!last)bulk=k
  }
- return {matrices,colors:new Float32Array(c),lots:new Float32Array(l)}
+ return {matrices,colors,lots,bulk}
+}
+function join(parts){
+ const n=parts.reduce((n,p)=>n+p.lots.length,0)
+ const all={matrices:new Float32Array(n*16),colors:new Float32Array(n*3),lots:new Float32Array(n),bulk:0}
+ let k=0
+ for(const last of [false,true]){
+  for(const p of parts){
+   const a=last?p.bulk:0,b=last?p.lots.length:p.bulk
+   all.matrices.set(p.matrices.subarray(a*16,b*16),k*16);all.colors.set(p.colors.subarray(a*3,b*3),k*3);all.lots.set(p.lots.subarray(a,b),k)
+   k+=b-a
+  }
+  if(!last)all.bulk=k
+ }
+ return all
 }
 export function batches(shapes,material,depth,grid){
  const groups=new Map()
  let current=groups
  function entry(map,key,shape,detail){
   let g=map.get(key)
-  if(!g){g={shape,detail,box:emptyBox(),m:[],c:[],l:[],parts:[]};map.set(key,g)}
+  if(!g){g={shape,detail,box:emptyBox(),m:[],c:[],l:[],tiny:[],parts:[]};map.set(key,g)}
   return g
  }
  function add(shape,x,y,z,w,h,d,color,angle,roll,lot,detail){
@@ -122,6 +145,7 @@ export function batches(shapes,material,depth,grid){
   const [r,gr,b]=rgb(color)
   g.c.push(r,gr,b)
   g.l.push(lot)
+  g.tiny.push(detail===true&&Math.max(w,h,d)<.12)
   const s=l?1.5:Math.hypot(w,d)*.54,box=g.box
   if(u-s<box[0])box[0]=u-s
   if(y-.25<box[1])box[1]=y-.25
@@ -133,7 +157,7 @@ export function batches(shapes,material,depth,grid){
  function record(){current=new Map()}
  function stop(){
   const part=new Map()
-  for(const [key,{shape,detail,box,m,c,l}] of current)part.set(key,{shape,detail,box,...pack(m,c,l)})
+  for(const [key,{shape,detail,box,m,c,l,tiny}] of current)part.set(key,{shape,detail,box,...pack(m,c,l,tiny)})
   current=groups
   return part
  }
@@ -145,23 +169,13 @@ export function batches(shapes,material,depth,grid){
  }
  function flush(parent,ghost=false){
   const spare=parent.userData.spare
-  for(const [key,{shape,detail,box,m,c,l,parts}] of groups){
+  for(const [key,{shape,detail,box,m,c,l,tiny,parts}] of groups){
    const old=spare?.get(key)
    if(old&&!l.length&&parts.length&&parts.length===old.userData.parts?.length&&parts.every((p,k)=>p===old.userData.parts[k])){
     spare.delete(key);parent.add(old);continue
    }
-   const single=!l.length&&parts.length===1
-   let {matrices,colors,lots}=single?parts[0]:pack(m,c,l)
-   if(!single&&parts.length){
-    const n=l.length+parts.reduce((n,p)=>n+p.lots.length,0)
-    const all={matrices:new Float32Array(n*16),colors:new Float32Array(n*3),lots:new Float32Array(n)}
-    let k=0
-    for(const p of [{matrices,colors,lots},...parts]){
-     all.matrices.set(p.matrices,k*16);all.colors.set(p.colors,k*3);all.lots.set(p.lots,k)
-     k+=p.lots.length
-    }
-    ;({matrices,colors,lots}=all)
-   }
+   const all=l.length?[pack(m,c,l,tiny),...parts]:parts
+   const {matrices,colors,lots,bulk}=all.length===1?all[0]:join(all)
    if(old&&same(old.geometry.attributes.lotIndex.array,lots)&&same(old.instanceColor.array,colors)&&same(old.instanceMatrix.array,matrices)){
     old.userData.parts=parts
     spare.delete(key);parent.add(old);continue
@@ -175,7 +189,7 @@ export function batches(shapes,material,depth,grid){
    mesh.instanceMatrix.array=matrices
    mesh.instanceColor=new T.InstancedBufferAttribute(colors,3)
    mesh.boundingSphere=new T.Box3(new T.Vector3(box[0],box[1],box[2]),new T.Vector3(box[3],box[4],box[5])).getBoundingSphere(new T.Sphere())
-   mesh.userData.detail=detail;mesh.userData.key=key;mesh.userData.parts=parts
+   mesh.userData.detail=detail;mesh.userData.key=key;mesh.userData.parts=parts;mesh.userData.bulk=bulk
    mesh.customDepthMaterial=depth
    mesh.receiveShadow=!ghost;mesh.castShadow=!ghost&&!detail&&shape!==15
    if(ghost)mesh.renderOrder=5
@@ -202,4 +216,22 @@ export function releaseGroup(group){
  group.clear()
  const spare=group.userData.spare
  if(spare){for(const m of spare.values())release(m);spare.clear()}
+}
+// One batch for the same shape in several sectors: a view that takes in the
+// whole map then draws a few large batches instead of hundreds of small ones.
+export function gather(meshes){
+ const geo=new T.BufferGeometry(),[first]=meshes,base=first.geometry
+ const parts=meshes.map(m=>({matrices:m.instanceMatrix.array,colors:m.instanceColor.array,lots:m.geometry.attributes.lotIndex.array,bulk:m.instanceMatrix.count}))
+ const {matrices,colors,lots}=join(parts)
+ geo.index=base.index
+ for(const name of Object.keys(base.attributes))if(name!=='lotIndex')geo.attributes[name]=base.attributes[name]
+ geo.userData.base=true
+ geo.setAttribute('lotIndex',new T.InstancedBufferAttribute(lots,1))
+ const mesh=new T.InstancedMesh(geo,first.material,lots.length)
+ mesh.instanceMatrix.array=matrices
+ mesh.instanceColor=new T.InstancedBufferAttribute(colors,3)
+ mesh.boundingSphere=meshes.slice(1).reduce((s,m)=>s.union(m.boundingSphere),first.boundingSphere.clone())
+ mesh.customDepthMaterial=first.customDepthMaterial
+ mesh.receiveShadow=first.receiveShadow
+ return mesh
 }
