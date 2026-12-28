@@ -117,8 +117,24 @@ try{
   await mobile.page.waitForFunction(()=>!document.querySelector('[data-cloud-save]').disabled)
   assert.equal(JSON.parse(rows[0].payload).camps.length,count)
   assert.equal(JSON.parse(rows[0].payload).cloudResumeCamp,name.endsWith('2')?1:0)
-  await mobile.ctx.close()
   console.log('Mobile opened and saved:',name,'with distinct profile and forced view quota')
+  if(count===15){
+   // The previous cloud selection is still in the URL because view
+   // storage is deliberately blocked. Importing unrelated towns must
+   // not inherit index 1, even when that index exists in the new save.
+   assert.equal(new URL(mobile.page.url()).searchParams.get('resumeTown'),'1')
+   await mobile.page.locator('#tab-general').click()
+   const chooser=mobile.page.waitForEvent('filechooser')
+   await mobile.page.locator('.save-tools [data-act=restore]').click()
+   const next=mobile.page.waitForEvent('framenavigated',{predicate:f=>f===mobile.page.mainFrame(),timeout:90000})
+   await (await chooser).setFiles({name:'local.json',mimeType:'application/json',buffer:Buffer.from(historical(2))})
+   await next
+   await mobile.page.locator('.camp-list').waitFor()
+   assert.equal(new URL(mobile.page.url()).searchParams.has('resumeTown'),false)
+   assert.equal(await mobile.page.locator('.camp-list .camp').count(),2)
+   console.log('Unrelated local multi-town import clears stale cloud index')
+  }
+  await mobile.ctx.close()
  }
  assert.deepEqual(errors,[])
 }finally{await browser.close()}
