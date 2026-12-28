@@ -3,14 +3,17 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {houses,FLOATS} from '../src/houses.js'
 import {batches,gather,releaseGroup} from '../src/batches.js'
-import {groundView,skyline} from '../src/mist.js'
+import {framing,skyline} from '../src/mist.js'
 
-const homes=(n,step)=>Array.from({length:n*n},(_,i)=>{
+const homes=(n,step,relief)=>Array.from({length:n*n},(_,i)=>{
  const x=(i%n-(n-1)/2)*step,z=(Math.floor(i/n)-(n-1)/2)*step
- return {i,x,z,key:'one',style:{id:'breton'},k:0,options:{width:6,depth:9,storeys:2,sides:[true,true],rear:true},data:new Float32Array(FLOATS).fill(i)}
+ const data=new Float32Array(FLOATS).fill(i)
+ // Level of the door, scale of the height, then the height of the model.
+ data[8]=relief(x,z);data[9]=1;data[13]=2
+ return {i,x,z,key:'one',style:{id:'breton'},k:0,options:{width:6,depth:9,storeys:2,sides:[true,true],rear:true},data}
 })
-const town=(n=21,step=5)=>{
- const scene=new T.Scene(),view=houses(scene,{dark:{value:0},frost:{value:0}}),list=homes(n,step)
+const town=(n=21,step=5,relief=()=>0)=>{
+ const scene=new T.Scene(),view=houses(scene,{dark:{value:0},frost:{value:0}}),list=homes(n,step,relief)
  view.set(list)
  // Homes the next frame draws, read the way the renderer does.
  const drawn=()=>{
@@ -29,38 +32,47 @@ const town=(n=21,step=5)=>{
  }
  return {view,check,drawn,list}
 }
+// Seen from right above, a picture of half that size each way.
+const look=(view,{reach,...v})=>view.look({...v,right:reach,top:reach,bottom:-reach})
 test('Every home in the picture is drawn while the view zooms out, moves and comes back',()=>{
  const {view,check,drawn,list}=town()
  for(const level of [0,1,2]){
-  for(let reach=8;reach<90;reach*=1.07){view.look({x:0,z:0,reach,level});check(0,0,reach,'zoom out at level '+level)}
-  for(let x=0;x<60;x+=1.3){view.look({x,z:-x/2,reach:12,level});check(x,-x/2,12,'move at level '+level)}
-  for(let k=0;k<40;k++){const x=k*.9,reach=12*1.04**k;view.look({x,z:0,reach,level});check(x,0,reach,'zoom and move at level '+level)}
+  for(let reach=8;reach<90;reach*=1.07){look(view,{x:0,z:0,reach,level});check(0,0,reach,'zoom out at level '+level)}
+  for(let x=0;x<60;x+=1.3){look(view,{x,z:-x/2,reach:12,level});check(x,-x/2,12,'move at level '+level)}
+  for(let k=0;k<40;k++){const x=k*.9,reach=12*1.04**k;look(view,{x,z:0,reach,level});check(x,0,reach,'zoom and move at level '+level)}
  }
- view.look({x:0,z:0,reach:200,level:2})
+ look(view,{x:0,z:0,reach:200,level:2})
  assert.equal(drawn().size,list.length)
  view.dispose()
 })
 test('A close view leaves distant homes out and a whole town is listed once',()=>{
  const {view,check,drawn,list}=town()
- view.look({x:0,z:0,reach:14,level:2})
+ look(view,{x:0,z:0,reach:14,level:2})
  assert.ok(check(0,0,14,'close')<list.length/4)
- view.look({x:0,z:0,reach:100,level:2})
+ look(view,{x:0,z:0,reach:100,level:2})
  const before=drawn()
- for(const reach of [130,200,300])assert.equal(view.look({x:20,z:9,reach,level:2}),false)
+ for(const reach of [130,200,300])assert.equal(look(view,{x:20,z:9,reach,level:2}),false)
  assert.deepEqual(drawn(),before)
  view.dispose()
 })
-test('The ground in the picture fits the circle, seen from above or along the streets',()=>{
- for(const zoom of [.04,.1,.24,.34,.8,1.3,3])for(let polar=.05;polar<=1.466;polar+=.02){
-  const right=6.4,low=Math.max(0,Math.min(1,(polar-1.26)/.185)),lift=1.3*low*low*(3-2*low),shift=lift/zoom
-  const {reach,ahead}=groundView(zoom,polar,right,shift),tilt=Math.cos(polar)
-  const {far}=skyline(zoom,polar,140),deepest=(far-140)/Math.sin(polar)
-  for(const x of [-right,right])for(const y of [-4+shift,0,4+shift]){
-   // Distance along the ground from the target, away from the camera.
-   const along=y/zoom/tilt
-   if(along>Math.min(deepest,4/Math.max(.3,tilt)/zoom))continue
-   assert.ok(Math.hypot(x/zoom,along+ahead)<=reach+1e-6,'zoom '+zoom+', polar '+polar.toFixed(2)+', y '+y)
+test('Homes up and down the hills are drawn whenever their foot or roof is in the picture',()=>{
+ const relief=(x,z)=>4*Math.sin(x/9)+3*Math.cos(z/7),depth=140,point=new T.Vector3()
+ for(const polar of [.02,.4,.95,1.2,1.3,1.44,1.466]){
+  const {view,drawn,list}=town(31,2.5,relief)
+  for(const zoom of [1.6,.8,.5,.3,.12])for(let k=0;k<30;k++){
+   // The view turns and moves while the height of the target stays the same.
+   const turn=k*.09,x=k*.5-8,z=6-k*.3,y=relief(-8,6),cx=Math.sin(turn),cz=Math.cos(turn),low=Math.max(0,Math.min(1,(polar-1.26)/.185))
+   const shift=1.3*low*low*(3-2*low)/zoom,camera=new T.OrthographicCamera(-6.4,6.4,4+shift,-4+shift,-190,skyline(zoom,polar,depth).far)
+   camera.zoom=zoom;camera.position.set(x+cx*depth*Math.sin(polar),y+depth*Math.cos(polar),z+cz*depth*Math.sin(polar))
+   camera.lookAt(x,y,z);camera.updateProjectionMatrix();camera.updateMatrixWorld()
+   view.look({x,z,y,cx,cz,level:zoom>.8?0:zoom>.34?1:2,...framing(zoom,polar,6.4,shift,depth)})
+   const seen=drawn()
+   for(const h of list)for(const up of [0,2]){
+    const p=point.set(h.x,h.data[8]+up,h.z).project(camera)
+    if(Math.abs(p.x)<1&&Math.abs(p.y)<1&&p.z<1)assert.ok(seen.has(h.i),'zoom '+zoom+', polar '+polar+', step '+k+': home at '+h.x+', '+h.z+' is missing')
+   }
   }
+  view.dispose()
  }
 })
 test('Tiny pieces go last in a batch, whichever way it is put together',()=>{

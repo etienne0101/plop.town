@@ -25,7 +25,7 @@ const placementMs=Math.round(performance.now()-start),hub=grid.lots[grid.hubs[0]
 renderer.set(specs)
 function measure(name,x,z,reach,level,walk=false){
  const before=performance.now()
- renderer.look({x,z,reach,level,walk})
+ renderer.look({x,z,right:reach,top:reach,bottom:-reach,level,walk})
  const ms=Math.round((performance.now()-before)*10)/10
  const buckets=scene.getObjectByName('houses').children.filter(m=>m.visible),buffers=new Set()
  for(const m of buckets){

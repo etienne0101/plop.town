@@ -44,7 +44,7 @@ import {patio} from './patio.js'
 import {porchDraft,buildingDraft} from './freebuild.js'
 import {terrace,crossesStreet,outlineLot,terraceGroups,terraceFloor,furnishTerrace} from './roadside.js'
 import {summits} from './sky.js'
-import {mistStrength,skyline,groundView} from './mist.js'
+import {mistStrength,skyline,framing} from './mist.js'
 import {harbour} from './harbour.js'
 import {snapQuay} from './promenade.js'
 import {waterfront,freeWall,crossing,drawDeck,riverDeck,riverSpans,piers} from './waterfront.js'
@@ -639,6 +639,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   gatherForest(wide)
  }
  // The silhouettes of two by two tiles, joined by shape.
+ let regrown=true
  function gatherForest(wide){
   if(wide&&!groves.size)for(const tile of woods.values()){
    const key=Math.floor(tile.x/24)+100*Math.floor(tile.z/24)
@@ -647,7 +648,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   }
   for(const grove of groves.values()){
    grove.group.visible=wide
-   if(!wide)continue
+   if(!wide||!regrown)continue
    const from=grove.tiles.flatMap(t=>t.group.children.filter(m=>m.userData.detail==='far'))
    if(from.length===grove.from.length&&from.every((m,k)=>m===grove.from[k]))continue
    grove.from=from;releaseGroup(grove.group)
@@ -655,9 +656,10 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    for(const mesh of from){const id=mesh.geometry.index??mesh.geometry.attributes.position;shapes.get(id)?.push(mesh)??shapes.set(id,[mesh])}
    for(const list of shapes.values())grove.group.add(gather(list))
   }
+  if(wide)regrown=false
  }
  function buildTile({group,list,detailed,close}){
-  recycle(group)
+  recycle(group);regrown=true
   for(const {i,near,plants,tone} of list){
    if(occupied.has(i)||near.some(j=>occupied.get(j)==='port'||occupied.get(j)==='boulevard'||occupied.get(j)==='span'))continue
    let sways=false,grass=false
@@ -1788,8 +1790,8 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
    // Homes: the full model in the street, lighter ones from higher up.
    {
     const walk=windowView?.active,eye=walk?windowView.camera?.position??controls.target:controls.target
-    const {reach,ahead}=groundView(camera.zoom,polar,camera.right,shift),toward=walk?0:ahead/(depth*Math.sin(polar)||1)
-    if(homes.look({x:eye.x+(camera.position.x-controls.target.x)*toward,z:eye.z+(camera.position.z-controls.target.z)*toward,reach,level,walk}))renderer.shadowMap.needsUpdate=true
+    const away=depth*Math.sin(polar)||1
+    if(homes.look({x:eye.x,z:eye.z,y:eye.y,level,walk,cx:(camera.position.x-controls.target.x)/away,cz:(camera.position.z-controls.target.z)/away,...framing(camera.zoom,polar,camera.right,shift,depth)}))renderer.shadowMap.needsUpdate=true
    }
    if(renderer.shadowMap.needsUpdate)objects.traverse(mesh=>{
     const d=mesh.userData.detail
