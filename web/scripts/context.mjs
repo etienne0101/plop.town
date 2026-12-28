@@ -29,7 +29,10 @@ function dem(tx=0,ty=0){
   const i=y*(1+size*4)+1+x*4
   const u=((tx+(x+.5)/size-cx)*metric)/1000,w=((ty+(y+.5)/size-cy)*metric)/1000
   const ridge=(a,b,sx,sy)=>Math.exp(-(((u-a)/sx)**2+((w-b)/sy)**2))
-  const height=75+700*ridge(-1.7,-1.5,.7,1.4)+550*ridge(1.8,-.6,.9,.55)+450*ridge(.1,2,.8,.7)+140*ridge(-2.2,1.2,.45,.8)+22*Math.sin(u*4)*Math.sin(w*3)
+  const oblique=(a,b,sx,sy,angle)=>{const dx=u-a,dy=w-b,c=Math.cos(angle),s=Math.sin(angle);return Math.exp(-(((dx*c+dy*s)/sx)**2+((dy*c-dx*s)/sy)**2))}
+  const ridgeLine=720*oblique(-1.5,-1.5,1.15,.38,.63)+440*oblique(-.9,-1.8,.58,.28,-.55)+620*oblique(1.6,-.7,1.1,.24,-.42)+430*oblique(.2,1.8,.92,.4,.5)
+  const detail=(40*Math.sin(u*9+w*3)+24*Math.sin(u*14-w*8)+18*Math.cos(w*12))*Math.min(1,ridgeLine/400)
+  const height=75+ridgeLine+140*ridge(-2.2,1.2,.45,.8)+detail
   const elevation=landscape==='flat'?90+8*Math.sin(u)*Math.cos(w):landscape==='coast'?8+height*.18:height
   const v=100000+Math.round(art?10*elevation:400+4*x+2*y)
   raw.set([v>>>16,v>>>8&255,v&255,255],i)

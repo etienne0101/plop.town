@@ -46,3 +46,20 @@ test('Contours use real world metres with a town datum and heavier index interva
  assert(mat.fragmentShader.includes('slopeMask'))
  mat.dispose()
 })
+
+test('Matte cover transitions soften locally without tinting surveyed water or ice',()=>{
+ const f=fixture(),k=72*N+72
+ f.ground.fill(1)
+ const forest=pixel(contextArtData(f,47),k)
+ f.ground[k+1]=7
+ const mixed=pixel(contextArtData(f,47),k)
+ assert(mixed[0]>forest[0]&&mixed[1]>=forest[1])
+ f.water[k]=1
+ const sea=pixel(contextArtData(f,47),k)
+ f.ground[k+1]=2
+ assert.deepEqual(pixel(contextArtData(f,47),k),sea)
+ f.water[k]=0;f.ground[k]=8
+ const ice=pixel(contextArtData(f,47),k)
+ f.ground[k+1]=3
+ assert.deepEqual(pixel(contextArtData(f,47),k).slice(0,3),ice.slice(0,3))
+})

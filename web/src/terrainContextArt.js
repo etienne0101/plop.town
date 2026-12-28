@@ -11,6 +11,8 @@ const alpine=new T.Color(0xd1c6ad), exposed=new T.Color(0xe8deca)
 const light=new T.Vector3(-.62,.64,-.45).normalize()
 const lerp=T.MathUtils.lerp,smooth=T.MathUtils.smoothstep
 const shadeColor=new T.Color()
+const coverAt=(field,i)=>field.ground?.[i]??[0,1,2,4][field.cover?.[i]??0]??0
+const landColor=cover=>palette[cover===9?0:cover]??palette[0]
 // Elevation spacing in actual metres, independent of the current town datum.
 export const CONTOUR_INTERVAL=20,INDEX_INTERVAL=100
 
@@ -29,8 +31,22 @@ export function contextArtData(field,latitude){
   // surrounding heights are genuine survey samples, not decorative noise.
   const surrounding=(height(x-2,y)+height(x+2,y)+height(x,y-2)+height(x,y+2))*.25
   const hollow=smooth(surrounding-h[i],0,120)
-  const cover=field.ground?.[i]??[0,1,2,4][field.cover?.[i]??0]??0
-  shadeColor.copy(palette[water[i]?9:cover===9?0:cover]??palette[0])
+  const cover=coverAt(field,i)
+  shadeColor.copy(water[i]?palette[9]:landColor(cover))
+  // Soften coarse atlas cover transitions just once, at the survey scale.
+  // Protect ice, coastlines and water so their actual boundaries survive.
+  if(!water[i]&&cover!==8){
+   let weight=1
+   for(let direction=0;direction<4;direction++){
+    const j=direction===0?(x>0?i-1:-1):direction===1?(x<N-1?i+1:-1):direction===2?(y>0?i-N:-1):(y<N-1?i+N:-1)
+    if(j<0||water[j])continue
+    const near=coverAt(field,j)
+    if(near===8||near===9)continue
+    const c=landColor(near),w=.10
+    shadeColor.r+=c.r*w;shadeColor.g+=c.g*w;shadeColor.b+=c.b*w;weight+=w
+   }
+   shadeColor.multiplyScalar(1/weight)
+  }
   // Elevation gradually dries/desaturates vegetation; never infer a
   // glacier from altitude. Only the surveyed ice class is permanent white.
   if(!water[i]&&cover!==8){
@@ -67,14 +83,14 @@ export function terrainContextMaterial(paint,shore,half,outer){
     vec3 n=normalize(up);
     float hill=clamp(.60+.56*dot(n,normalize(vec3(-.62,.64,-.45))),.42,1.10);
     // Stronger directional embossing, preserved in an oblique view.
-    float shade=mix(hill,mix(.19,1.48,art.a),edge*.83);
+    float shade=mix(hill,mix(.12,1.50,art.a),edge*.88);
     vec3 paper=vec3(.94,.92,.83);
     vec3 land=art.rgb;
     // Seasonal snow uses the same climate state as the town. Water stays
     // blue regardless of season; rock and treeline alone are not ice.
     float wintry=clamp(snow*.92+frost*.16,0.,1.);
     land=mix(land,vec3(.88,.92,.93),wintry*smoothstep(.15,.83,n.y));
-    land=mix(land*shade,paper,.045);
+    land=mix(land*shade,paper,.025);
     // Real metric elevation contours with pronounced 100 m index lines.
     // Suppress marks on flat plateaus and blend out subpixel spacing.
     float elevation=spot.y*${S.toFixed(1)}+datum;
@@ -82,10 +98,10 @@ export function terrainContextMaterial(paint,shore,half,outer){
     float mw=max(fwidth(minor),.0001),iw=max(fwidth(major),.0001);
     float slope=1.-n.y;
     float slopeMask=smoothstep(.0004,.009,slope);
-    float fine=(1.-smoothstep(.26*mw,1.05*mw,abs(fract(minor+.5)-.5)))*(1.-smoothstep(.23,.58,mw));
-    float index=(1.-smoothstep(.40*iw,1.40*iw,abs(fract(major+.5)-.5)))*(1.-smoothstep(.28,.62,iw));
-    land=mix(land,land*vec3(.55,.43,.31),fine*.62*slopeMask);
-    land=mix(land,land*vec3(.42,.30,.20),index*.83*slopeMask);
+    float fine=(1.-smoothstep(.08*mw,.64*mw,abs(fract(minor+.5)-.5)))*(1.-smoothstep(.23,.58,mw));
+    float index=(1.-smoothstep(.18*iw,.88*iw,abs(fract(major+.5)-.5)))*(1.-smoothstep(.28,.62,iw));
+    land=mix(land,land*vec3(.64,.50,.34),fine*.42*slopeMask);
+    land=mix(land,land*vec3(.52,.40,.28),index*.66*slopeMask);
     // Flat water and a delicate engraved shoreline.
     vec3 blue=mix(vec3(.19,.43,.59),vec3(.39,.65,.75),1.-water);
     vec3 ink=mix(land,blue,water);
@@ -97,13 +113,13 @@ export function terrainContextMaterial(paint,shore,half,outer){
     ink+=grain*.040*(1.-smoothstep(.35,1.12,max(fwidth(p.x),fwidth(p.y))*3.));
     // A subdued white veil leaves the geography visible but distinguishes
     // every non-playable tile from the town.
-    ink=mix(ink,paper,.045);
+    ink=mix(ink,paper,.025);
     vec2 grid=p/${(2*half).toFixed(2)}+.5;
     vec2 delta=abs(fract(grid+.5)-.5)/max(fwidth(grid),vec2(1.e-5));
     float line=1.-smoothstep(.10,1.05,min(delta.x,delta.y));
     ink=mix(ink,vec3(.66,.68,.58),line*.12);
     ink=mix(ink,ink*vec3(.28,.39,.52)+vec3(.015,.019,.03),night*.85);
-    float alpha=.91*(1.-smoothstep(${(outer-17).toFixed(2)},${outer.toFixed(2)},radius));
+    float alpha=.93*(1.-smoothstep(${(outer-17).toFixed(2)},${outer.toFixed(2)},radius));
     if(alpha<.012)discard;
     gl_FragColor=vec4(ink,alpha);
     #include <tonemapping_fragment>
