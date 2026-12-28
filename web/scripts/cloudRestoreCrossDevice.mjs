@@ -124,6 +124,9 @@ try{
    // not inherit index 1, even when that index exists in the new save.
    assert.equal(new URL(mobile.page.url()).searchParams.get('resumeTown'),'1')
    await mobile.page.locator('#tab-general').click()
+   const backup=mobile.page.locator('details').filter({has:mobile.page.locator('.save-tools')})
+   await backup.waitFor()
+   if(!await backup.evaluate(el=>el.open))await backup.locator('summary').click()
    const chooser=mobile.page.waitForEvent('filechooser')
    await mobile.page.locator('.save-tools [data-act=restore]').click()
    const next=mobile.page.waitForEvent('framenavigated',{predicate:f=>f===mobile.page.mainFrame(),timeout:90000})
