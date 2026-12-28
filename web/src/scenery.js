@@ -2,6 +2,7 @@ import * as T from 'three'
 import {ids,X,Y,S} from './land.js'
 import {raster,sample} from './mesh.js'
 import {shoreline} from './coast.js'
+import {surveyRefused} from './tiles.js'
 import {landscape} from './biomes.js'
 import {contextArtTexture} from './terrainContextArt.js'
 import {diorama,HALF} from './diorama.js'
@@ -99,7 +100,7 @@ export function scenery(camp,scene,paint,source,shades,load,draw,shore={}){
    draw()
   }catch(error){
    // Keep the outline. Re-entering cannot fix access or quota refusals.
-   if([401,402,403,429].includes(error?.status))attempts=2
+   if(surveyRefused(error))attempts=2
   }finally{pending=false}
  }
  return {
