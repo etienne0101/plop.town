@@ -1757,11 +1757,22 @@ function remember(){
  if(reloading||slot.stale)return
  try{
   const map=world?.overviewActive?null:world?.map
-  slot.writeView(JSON.stringify({
-   camp:current?g.camps.indexOf(current):null,
+  const camp=current?g.camps.indexOf(current):null
+  const url=new URL(location.href)
+  let written=false
+  try{written=slot.writeView(JSON.stringify({
+   camp,
    camera:current?model?.view?.():null,
    globe:map?{center:map.getCenter().toArray(),zoom:map.getZoom()}:readView(storage).globe
-  }))
+  }))}catch{}
+  // If a restore had to carry a local view hint, retain only the latest
+  // explicitly chosen town until the normal view store is writable.
+  if(url.searchParams.has('resumeTown')&&!busy){
+   const old=url.href
+   if(written||camp===null)url.searchParams.delete('resumeTown')
+   else url.searchParams.set('resumeTown',String(camp))
+   if(url.href!==old)history.replaceState(history.state,'',url)
+  }
  }catch{}
 }
 const lastView=readView(storage)
@@ -1867,11 +1878,7 @@ async function resume(){
  const camp=restored??lastView.camp
  if(g.camps[camp]){
   await enter(g.camps[camp],'restore')
-  if(current&&restored!==null){
-   remember()
-   // Keep the harmless local setup hint if even view metadata cannot fit.
-   if(readView(storage).camp===restored){hint.searchParams.delete('resumeTown');try{history.replaceState(history.state,'',hint)}catch{}}
-  }
+  if(current&&restored!==null)remember()
   if(current&&restored===null&&lastView.camera)model.setView(lastView.camera)
   if(current&&context){
    ;({selected,tab,folded,picked=false,variant}=context)
