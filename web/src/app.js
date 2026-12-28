@@ -6,7 +6,7 @@ import {dig,fillIn,isWaterway,navigable,waterways} from './waterways.js'
 import {validShores} from './shores.js'
 import {saveSlot} from './saveSlot.js'
 import {replaced} from './release.js'
-import {preferences,readView,takeResume,viewKey} from './resume.js'
+import {preferences,readView,takeResume,viewKey,resumeTownUrl} from './resume.js'
 import {realStreets,nameStreets} from './streetNames.js'
 import {calendar,clockText} from './solar.js'
 import {paces} from './rhythm.js'
@@ -626,7 +626,7 @@ async function selectLocalCopy(compact){
   if(slot.resolveCompact(compact)){
    reloading=true;clearTimeout(saving)
    try{storage.removeItem(viewKey)}catch{}
-   location.reload();return
+   reloadAt(null);return
   }
  }catch{alert(english?'Not enough storage. Both copies are unchanged.':'Stockage insuffisant. Les deux copies restent intactes.');return}
  alert(conflict)
@@ -688,15 +688,16 @@ async function restoreSelectedFile(file,privateGame){
   let next
   try{
    next=await checkImport(file,controller.signal,privateGame)
-  }catch{
+  }catch(error){
    if(controller.signal.aborted)return
    metrics.track('save_import_failed',{reason:'invalid'})
-   alert(english?'Invalid or incompatible Plop Town save. Your game is unchanged.':'Sauvegarde Plop Town invalide ou incompatible. Ta partie reste intacte.')
+   restoreFailure=error?.message==='Import timed out'?(english?'Save verification timed out. Your game and cloud versions are unchanged.':'La vérification a dépassé le délai. Ta partie et les versions cloud restent intactes.'):(english?'Invalid or incompatible Plop Town save. Your game is unchanged.':'Sauvegarde Plop Town invalide ou incompatible. Ta partie reste intacte.')
+   alert(restoreFailure)
    return
   }finally{progress.close();progress.remove()}
   if(!next||controller.signal.aborted||reloading)return
   if(slot.stale){restoreFailure=saveError();alert(restoreFailure);return}
-  const summary=(english?'Day ':'Jour ')+next.day+' · '+next.names.map(name=>cityName({name})).join(', ')
+  const summary=(english?'Day ':'Jour ')+next.day+' · '+next.names.map(name=>cityName({name})).join(', ')+(privateGame&&next.resumeCamp!==null?'\n'+(english?'Opening town: ':'Ouverture de la cité : ')+cityName({name:next.names[next.resumeCamp]}):'')
   if(g.camps.length){
    if(!confirm(summary+'\n'+(english?'Replace this game? A copy of the current game will download first.':'Remplacer cette partie ? Une copie de la partie actuelle sera téléchargée avant.')))return
    await download()
@@ -711,10 +712,12 @@ async function restoreSelectedFile(file,privateGame){
   catch(error){metrics.track('save_import_failed',{reason:'storage'});restoreFailure=slot.retainedSidecar&&(error?.name==='QuotaExceededError'||error?.name==='NS_ERROR_DOM_QUOTA_REACHED')?retainedQuota():(english?'Not enough storage. Your game is unchanged.':'Stockage insuffisant. Ta partie reste intacte.');alert(restoreFailure);return}
   metrics.track('save_imported')
   reloading=true;clearTimeout(saving)
-  storage.removeItem(viewKey)
-  // The game may fill the quota. A missing view still opens the camp list.
-  try{if(next.names.length===1)storage.setItem(viewKey,JSON.stringify({camp:0}))}catch{}
-  location.reload()
+  // Optional view storage must never prevent reloading a committed game.
+  const camp=privateGame?next.resumeCamp:next.names.length===1?0:null
+  try{storage.removeItem(viewKey);if(camp!==null)storage.setItem(viewKey,JSON.stringify({camp}))}catch{}
+  // Only an array index is carried, never town data or a cloud identity.
+  // Clear a previous checkpoint's hint when replacing a different save.
+  reloadAt(camp)
   return true
 }
 function leaveCamp(){
@@ -1454,7 +1457,12 @@ function manage(section='general'){
  management(dialog,g,current,section,{
   saveNow,saveError,esc,num,metrics,download,guide,guideLink,settings,nextDay,
   hasTowns:()=>g.camps.length>0,
-  checkpoint:()=>!changingSave&&!reloading&&g.camps.length&&saveNow()?slot.text:null,
+  checkpoint:()=>{
+   if(changingSave||reloading||!g.camps.length||!saveNow())return null
+   const snapshot=JSON.parse(slot.text),selected=g.camps.indexOf(current)
+   snapshot.cloudResumeCamp=selected>=0?selected:0
+   return JSON.stringify(snapshot)
+  },
   restoreError:()=>restoreFailure,
   resumeDamagedLocal:slot.damagePaused?resumeDamagedLocal:null,
   restoreCloud:text=>restoreFile(new File([text],'cloud.json'),true),
@@ -1742,15 +1750,31 @@ function settings(section,close){
 }
 // Where the player was: camp and camera, or the globe view. Restored after a
 // reload (also after an update of the game) instead of starting on the globe.
+let booting=true
+function reloadAt(camp){
+ const next=resumeTownUrl(location.href,camp)
+ if(next===location.href)location.reload();else location.replace(next)
+}
 function remember(){
  if(reloading||slot.stale)return
  try{
   const map=world?.overviewActive?null:world?.map
-  slot.writeView(JSON.stringify({
-   camp:current?g.camps.indexOf(current):null,
+  const camp=current?g.camps.indexOf(current):null
+  const url=new URL(location.href)
+  let written=false
+  try{written=slot.writeView(JSON.stringify({
+   camp,
    camera:current?model?.view?.():null,
    globe:map?{center:map.getCenter().toArray(),zoom:map.getZoom()}:readView(storage).globe
-  }))
+  }))}catch{}
+  // If a restore had to carry a local view hint, retain only the latest
+  // explicitly chosen town until the normal view store is writable.
+  if(url.searchParams.has('resumeTown')&&!busy&&(!booting||current)){
+   const old=url.href
+   if(written||camp===null)url.searchParams.delete('resumeTown')
+   else url.searchParams.set('resumeTown',String(camp))
+   if(url.href!==old)history.replaceState(history.state,'',url)
+  }
  }catch{}
 }
 const lastView=readView(storage)
@@ -1760,7 +1784,8 @@ async function renew(camp){
  if(!await replaced()||!saveNow())return false
  remember()
  try{if(camp!==undefined)slot.writeView(JSON.stringify({...readView(storage),camp,camera:null}))}catch{}
- reloading=true;location.reload()
+ reloading=true
+ if(camp!==undefined)reloadAt(camp);else location.reload()
  return true
 }
 addEventListener('pagehide',()=>{saveNow();remember();metrics.flush()})
@@ -1849,10 +1874,15 @@ async function startInBrittany(){
 }
 async function resume(){
  const context=takeResume(preferences,categories,g.catalog,places)
+ const hint=new URL(location.href),index=hint.searchParams.get('resumeTown')
+ const restored=index!==null&&/^\d+$/.test(index)&&g.camps[Number(index)]?Number(index):null
+ if(index!==null&&restored===null){hint.searchParams.delete('resumeTown');try{history.replaceState(history.state,'',hint)}catch{}}
  if(!savedGame&&!offline)return startInBrittany()
- if(g.camps[lastView.camp]){
-  await enter(g.camps[lastView.camp],'restore')
-  if(current&&lastView.camera)model.setView(lastView.camera)
+ const camp=restored??lastView.camp
+ if(g.camps[camp]){
+  await enter(g.camps[camp],'restore')
+  if(current&&restored!==null)remember()
+  if(current&&restored===null&&lastView.camera)model.setView(lastView.camera)
   if(current&&context){
    ;({selected,tab,folded,picked=false,variant}=context)
    const weather=$('#village .weather select')
@@ -1887,7 +1917,7 @@ if(waitlist){
 // must reacquire ownership before it can write again.
 addEventListener('pagehide',()=>saveAccess.stop())
 addEventListener('pageshow',e=>{if(e.persisted)saveAccess.start()})
-export const initialView=saveAccess.ready.then(resume)
+export const initialView=saveAccess.ready.then(resume).finally(()=>{booting=false})
 initialView.then(async()=>{
  if(slot.stale)warnConflict()
  else if(!saveAccess.writable())say(readOnlyNotice())

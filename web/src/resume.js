@@ -51,3 +51,12 @@ export function takeResume(storage,categories,catalog,places){
  if(center!=null&&(!vector(center,2)||Math.abs(center[1])>90))return null
  return context
 }
+
+// A local-only navigation hint for a committed replacement. A new game
+// must never inherit the index of a previously restored cloud checkpoint.
+export function resumeTownUrl(href,camp=null){
+ const url=new URL(href)
+ if(Number.isSafeInteger(camp)&&camp>=0)url.searchParams.set('resumeTown',String(camp))
+ else url.searchParams.delete('resumeTown')
+ return url.href
+}

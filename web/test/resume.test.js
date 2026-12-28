@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readView,takeResume,tabPreferences,viewKey} from '../src/resume.js'
+import {readView,takeResume,tabPreferences,viewKey,resumeTownUrl} from '../src/resume.js'
 
 function storage(view,resume){
  const data=new Map([[viewKey,view],['plop.resume',resume],['mapzero.solo.1','saved town']])
@@ -61,4 +61,15 @@ test('A full tab can still switch to offline play and clear the old status',()=>
  assert.equal(prefs.getItem('mapzero.offline'),'1')
  prefs.removeItem('mapzero.status')
  assert.equal(prefs.getItem('mapzero.status'),null)
+})
+
+test('Replacement and renew navigation cannot inherit the previous cloud town hint',()=>{
+ const from='https://example.invalid/?local&resumeTown=8#anchor'
+ for(const camp of [null,undefined,-1,NaN,1.5]){
+  const next=new URL(resumeTownUrl(from,camp))
+  assert.equal(next.searchParams.has('resumeTown'),false)
+  assert.equal(next.searchParams.has('local'),true)
+  assert.equal(next.hash,'#anchor')
+ }
+ for(const camp of [0,1,8])assert.equal(new URL(resumeTownUrl(from,camp)).searchParams.get('resumeTown'),String(camp))
 })
