@@ -688,10 +688,11 @@ async function restoreSelectedFile(file,privateGame){
   let next
   try{
    next=await checkImport(file,controller.signal,privateGame)
-  }catch{
+  }catch(error){
    if(controller.signal.aborted)return
    metrics.track('save_import_failed',{reason:'invalid'})
-   alert(english?'Invalid or incompatible Plop Town save. Your game is unchanged.':'Sauvegarde Plop Town invalide ou incompatible. Ta partie reste intacte.')
+   restoreFailure=error?.message==='Import timed out'?(english?'Save verification timed out. Your game and cloud versions are unchanged.':'La vérification a dépassé le délai. Ta partie et les versions cloud restent intactes.'):(english?'Invalid or incompatible Plop Town save. Your game is unchanged.':'Sauvegarde Plop Town invalide ou incompatible. Ta partie reste intacte.')
+   alert(restoreFailure)
    return
   }finally{progress.close();progress.remove()}
   if(!next||controller.signal.aborted||reloading)return
@@ -711,10 +712,15 @@ async function restoreSelectedFile(file,privateGame){
   catch(error){metrics.track('save_import_failed',{reason:'storage'});restoreFailure=slot.retainedSidecar&&(error?.name==='QuotaExceededError'||error?.name==='NS_ERROR_DOM_QUOTA_REACHED')?retainedQuota():(english?'Not enough storage. Your game is unchanged.':'Stockage insuffisant. Ta partie reste intacte.');alert(restoreFailure);return}
   metrics.track('save_imported')
   reloading=true;clearTimeout(saving)
-  storage.removeItem(viewKey)
-  // The game may fill the quota. A missing view still opens the camp list.
-  try{if(next.names.length===1)storage.setItem(viewKey,JSON.stringify({camp:0}))}catch{}
-  location.reload()
+  // Optional view storage must never prevent reloading a committed game.
+  const camp=privateGame?next.resumeCamp:next.names.length===1?0:null
+  try{storage.removeItem(viewKey);if(camp!==null)storage.setItem(viewKey,JSON.stringify({camp}))}catch{}
+  if(privateGame&&camp!==null){
+   // A one-use local navigation hint survives even a full storage quota.
+   // Only an array index is carried, never town data or a cloud identity.
+   const url=new URL(location.href);url.searchParams.set('resumeTown',String(camp))
+   location.replace(url.href)
+  }else location.reload()
   return true
 }
 function leaveCamp(){
@@ -1454,7 +1460,12 @@ function manage(section='general'){
  management(dialog,g,current,section,{
   saveNow,saveError,esc,num,metrics,download,guide,guideLink,settings,nextDay,
   hasTowns:()=>g.camps.length>0,
-  checkpoint:()=>!changingSave&&!reloading&&g.camps.length&&saveNow()?slot.text:null,
+  checkpoint:()=>{
+   if(changingSave||reloading||!g.camps.length||!saveNow())return null
+   const snapshot=JSON.parse(slot.text),selected=g.camps.indexOf(current)
+   snapshot.cloudResumeCamp=selected>=0?selected:0
+   return JSON.stringify(snapshot)
+  },
   restoreError:()=>restoreFailure,
   resumeDamagedLocal:slot.damagePaused?resumeDamagedLocal:null,
   restoreCloud:text=>restoreFile(new File([text],'cloud.json'),true),
@@ -1849,10 +1860,19 @@ async function startInBrittany(){
 }
 async function resume(){
  const context=takeResume(preferences,categories,g.catalog,places)
+ const hint=new URL(location.href),index=hint.searchParams.get('resumeTown')
+ const restored=index!==null&&/^\d+$/.test(index)&&g.camps[Number(index)]?Number(index):null
+ if(index!==null&&restored===null){hint.searchParams.delete('resumeTown');try{history.replaceState(history.state,'',hint)}catch{}}
  if(!savedGame&&!offline)return startInBrittany()
- if(g.camps[lastView.camp]){
-  await enter(g.camps[lastView.camp],'restore')
-  if(current&&lastView.camera)model.setView(lastView.camera)
+ const camp=restored??lastView.camp
+ if(g.camps[camp]){
+  await enter(g.camps[camp],'restore')
+  if(current&&restored!==null){
+   remember()
+   // Keep the harmless local setup hint if even view metadata cannot fit.
+   if(readView(storage).camp===restored){hint.searchParams.delete('resumeTown');try{history.replaceState(history.state,'',hint)}catch{}}
+  }
+  if(current&&restored===null&&lastView.camera)model.setView(lastView.camera)
   if(current&&context){
    ;({selected,tab,folded,picked=false,variant}=context)
    const weather=$('#village .weather select')
