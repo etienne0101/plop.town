@@ -76,3 +76,15 @@ test('Private restore retains the town handle for revocation without resuming br
  assert.equal(restored.broadcast,undefined)
  assert.equal(JSON.parse((await prepareImport(file)).text).camps[0].cloudId,undefined)
 })
+
+test('Cloud preview uses the selected valid town or the first for a legacy checkpoint',async()=>{
+ const game=fixture()
+ game.camps.push({...structuredClone(game.camps[0]),name:'Town 2'})
+ for(const [marker,expected] of [[1,1],[9,0],[-1,0],[undefined,0]]){
+  const input={...game,cloudResumeCamp:marker}
+  const result=await prepareImport(new File([JSON.stringify(input)],'cloud.json'),true)
+  assert.equal(result.resumeCamp,expected)
+  assert.equal(JSON.parse(result.text).cloudResumeCamp,undefined)
+  assert.equal((await prepareImport(new File([JSON.stringify(input)],'town.json'))).resumeCamp,null)
+ }
+})
