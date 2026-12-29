@@ -13,7 +13,7 @@ The source of truth for what Plop Town draws. Change a file here, run one comman
 
 ## Catalogue of styles
 
-Open a drawing for the full fiche: street, yard, roofs, section, details, a house on its own land, a PDF plate and a map.
+Open a drawing for the full design: street, yard, roofs, section, details, a house on its own land, a PDF plate and a map.
 
 <table>
 <tr><td width="33%"><a href="architecture/styles/paris/README.md"><img src="architecture/styles/paris/front.svg" alt="Haussmannian apartment house"></a><br><b>Haussmannian</b><br>Haussmannien</td><td width="33%"><a href="architecture/styles/loire/README.md"><img src="architecture/styles/loire/front.svg" alt="Tuffeau stone and slate"></a><br><b>Limestone and slate</b><br>Tuffeau et ardoise</td><td width="33%"><a href="architecture/styles/breton/README.md"><img src="architecture/styles/breton/front.svg" alt="Breton granite and white longères"></a><br><b>Breton granite and longères</b><br>Granit et longères bretonnes</td></tr>
