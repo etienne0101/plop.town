@@ -19,8 +19,11 @@ renders it opaque using its actual saved height and water samples. The
 active tile remains the only detailed construction mesh; the peripheral
 opaque tile is a non-picking overview. A player chooses another
 district in Management to construct there. The next 3×3 overview is
-centered on the selected district. Roads and building tools do not yet
-cross the cut. Simulation and inventories are per district.
+centered on the selected district. A single-width street that reaches
+the edge is paved up to the cut, and the neighbouring district shows a
+faint start where it can continue; once both sides have one, they meet on
+the seam. Each district keeps its own lots, so buildings stay on one side.
+Simulation and inventories are per district.
 
 The original 145×145 grid, terrain, cell indices, structures, bridge
 landings and mask are unchanged. Only optional version-1 district
@@ -57,7 +60,7 @@ at the antimeridian use a positive local remainder.
 
 ## Verification
 
-Run from web: `node --test test/districtPromotion.test.js test/terrainContext.test.js`.
+Run from web: `node --test test/districtPromotion.test.js test/seam.test.js test/terrainContext.test.js`.
 The browser script `scripts/districtPromotion.mjs` uses actual local
 game controls with synthetic atlas responses, without a real API key.
 Start Vite, set PORT, CHROMIUM, and optionally MOBILE=1 and SHOT.
@@ -73,8 +76,8 @@ real-world location, nor is emulation a physical phone benchmark.
 
 ## Remaining scope
 
-Issue #29 stays open. Continuous cross-boundary construction, shared
-roads and an integrated simulation/inventory model remain distinct work.
+Shared simulation, inventories and trade along a seam street are not
+part of this. Towns can still be linked by an ordinary road between towns.
 A production real-world coastline and device check remains necessary,
 including steep relief and opposing sea edges. The current separate
 active district approach is explicitly described in the game UI.

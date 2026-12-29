@@ -10,6 +10,7 @@ import {shops,isShop,usableFloors,clearance} from './commerce.js'
 import {work,clearZone} from './zones.js'
 import {appendEdge,eraseEdge,planEdge,isLine,hasEdge} from './lines.js'
 import {footprint,isStreet} from './streets.js'
+import {validSeam} from './seam.js'
 export const keys=['Bois','Pierre','Briques','Fer','Or']
 const ofResource=k=>['de bois','de pierre','de briques','de fer','d’or'][k]
 export const factors={
@@ -326,6 +327,8 @@ export function migrate(g){
  if(!n&&g.day===1&&['36,30,0,0,0','192,108,0,0,0','768,432,0,0,0'].includes(g.stock?.join(',')))g.stock=[...startingStock]
  g.camps.forEach((c,i)=>{
   c.stock??=g.stock.map(v=>Math.floor(v/n)+Number(i<v%n))
+  // A district's street ends at its edge are a summary rebuilt on each visit.
+  if(c.seam!==undefined&&!validSeam(c.seam))delete c.seam
   c.books??=0;c.plans??=[]
   // Towns founded before the more generous start get a small reserve of
   // wood, stone and bricks once, during their first year only.
