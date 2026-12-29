@@ -1569,7 +1569,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  }
  function redraw(change,homeLot,projectChanged=false,proposal){
   const merging=change==='merge'
-  if(change!=='day')seams?.schedule(draw)
+  seams?.schedule(draw)
   if(proposal?.good?.length&&!proposal.remove?.size)edited=proposal.good.at(-1)[0]
   if(change!=='day'&&!preview){if(courtMenu&&!trial){courtMenu.remove();courtMenu=null}clearTimeout(yardTimer);yardTimer=setTimeout(refreshYards,change==='merge'?70:160)}
   if(change!=='day'&&change!=='merge'){

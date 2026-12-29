@@ -27,7 +27,7 @@ export function seamOf(grid,cells){
   for(const [s,[dx,dy]] of Object.entries(sides)){
    const depth=dx*l.x+dy*l.z
    if(depth<BAND)continue
-   const inward=l.neighbors.some(j=>j>=0&&seamStreets.includes(cells[j]?.id)&&dx*grid.lots[j].x+dy*grid.lots[j].z<depth-.4)
+   const inward=l.neighbors.some(j=>j>=0&&grid.lots[j]&&seamStreets.includes(cells[j]?.id)&&dx*grid.lots[j].x+dy*grid.lots[j].z<depth-.4)
    if(inward)out.push({s,t:Math.round(100*(dx?l.z:l.x))/100,id:cell.id,x:l.x,z:l.z,depth})
   }
  }

@@ -54,11 +54,19 @@ export function seamOverlay(scene,camp,grid,cells,sample,neighbours,material){
   for(const m of group.children)m.geometry.dispose()
   group.clear()
  }
- function refresh(){
+ // The saved summary follows every edit at once, before the next save.
+ function summarise(){
   const mine=seamOf(grid,cells)
   if(validDistrict(camp.district))camp.seam=saved(mine)
+  return mine
+ }
+ function refresh(){
+  const mine=summarise()
   const links=seamLinks(mine,neighbours)
-  const key=JSON.stringify(links.map(l=>[l.side,l.joined.map(j=>[j.mine.x,j.mine.z,j.t,j.mine.id]),l.arrivals.map(a=>[a.t,a.id])]))
+  // Heights are part of the key, so earthworks at the edge move the strips.
+  const y=(x,z)=>Math.round(100*height(x,z))
+  const key=JSON.stringify(links.map(l=>[l.side,l.joined.map(j=>[j.mine.x,j.mine.z,j.t,j.mine.id,y(j.mine.x,j.mine.z),y(...at(l.side,j.t,edge))]),
+   l.arrivals.map(a=>[a.t,a.id,y(...at(l.side,a.t,edge))])]))
   if(key===last)return false
   last=key;clear()
   const road3=[[],[],[]],hint3=[[],[],[]]
@@ -74,7 +82,7 @@ export function seamOverlay(scene,camp,grid,cells,sample,neighbours,material){
   refresh,
   links:()=>seamLinks(seamOf(grid,cells),neighbours),
   // Coalesce a burst of edits into one cheap pass over the town's cells.
-  schedule(draw){clearTimeout(timer);timer=setTimeout(()=>{if(refresh())draw?.()},180)},
+  schedule(draw){summarise();clearTimeout(timer);timer=setTimeout(()=>{if(refresh())draw?.()},180)},
   dispose(){clearTimeout(timer);clear();scene.remove(group);hint.dispose()}
  }
 }
