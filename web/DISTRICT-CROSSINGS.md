@@ -28,17 +28,25 @@ few points is the smallest step that keeps every address stable.
    street type. A save without the list is valid and behaves as today.
    `removeCamp` filters and renumbers it like `roads`, and linked
    districts already cannot be deleted one by one.
-2. **Validation on import.** Both camps share a district root and are
-   cardinal neighbours. Both lots exist, lie on the facing edge, hold a
-   street of type `id` and sit at most a few metres apart along the edge.
-   An entry that fails is dropped with a notice, never the whole save.
+2. **Validation.** Both camps share a district root and are cardinal
+   neighbours. Both lots exist, lie on the facing edge, hold a street of
+   type `id` and sit at most a few metres apart along the edge. `readSave`
+   checks the list's shape like `roads`. The per-entry checks run in
+   `migrate`, which every load goes through, including the local slot that
+   skips full validation: an entry that fails is dropped with a notice,
+   never the whole save.
 3. **Drawing.** When the street tool ends on an edge lot that faces a
    claimed neighbour, the game looks up the nearest edge lot on the other
    side, checks that it is in the neighbour's playable mask, dry and empty
    or already the same street, and previews the join. Confirming writes
    one street cell into the neighbour's `cells`, one `crossings` entry
    and, if there is none yet, one entry in `roads` between the two camps.
-   Undo removes all three together. Cost is the usual street cost on each
+   That entry is a real road: its `path` runs from one street end to the
+   other in longitude and latitude and `km` is the seam length, because
+   `gatesFor` in traffic.js, `fare` and `days` read both. The entry is
+   marked as made by a crossing. Undo removes the street cell and the
+   crossing, and removes the `roads` entry only if this crossing made it
+   and no other crossing joins the same two districts. Cost is the usual street cost on each
    side, paid from each district's own stock.
 4. **Display.** The roughly 40 m seam between the two surveys gets a
    short ribbon of the street type, drawn with the existing non-picking
@@ -48,6 +56,13 @@ few points is the smallest step that keeps every address stable.
    The `roads` link reuses the existing exchanges between towns, so the
    crossing has a gameplay effect without a shared simulation. Walkers
    and vehicles turn back at the edge for now.
+
+## Older clients
+
+A client from before this change ignores `crossings`. It still loads the
+save, but if it deletes an unrelated town it does not renumber the list.
+The new client's per-entry checks in `migrate` then drop the entries that
+no longer match, so the risk is a lost join, never a broken save.
 
 ## Buildings
 
