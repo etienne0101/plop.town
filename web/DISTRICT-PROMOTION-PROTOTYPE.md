@@ -75,6 +75,8 @@ real-world location, nor is emulation a physical phone benchmark.
 
 Issue #29 stays open. Continuous cross-boundary construction, shared
 roads and an integrated simulation/inventory model remain distinct work.
+The proposed first step, street crossings at the seam, is described in
+[DISTRICT-CROSSINGS.md](DISTRICT-CROSSINGS.md).
 A production real-world coastline and device check remains necessary,
 including steep relief and opposing sea edges. The current separate
 active district approach is explicitly described in the game UI.
