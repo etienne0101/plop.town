@@ -35,6 +35,7 @@ import {streetLabels} from './streetNames.js'
 import {squareKey,squareRadius,squareNodes,roundabout} from './streetNet.js'
 import {network,inJunction,aprons} from './junctions.js'
 import {liftOf} from './junctionView.js'
+import {seamOverlay} from './seamView.js'
 import {crossings,spatial} from './footprints.js'
 import {automaticCrossing,boulevardCrossing,overpass,drawOverpass} from './overpass.js'
 import {textiles} from './festoons.js'
@@ -862,6 +863,9 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   exposed(shader,paint,'yardPoint','.25')
  }
  const deckGhost=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,opacity:.78})
+ // Streets that continue into a claimed neighbouring district.
+ const seams=!preview&&camp.district&&play?.districts?.length?seamOverlay(scene,camp,grid,cells,sample,play.districts,deckMat):null
+ seams?.refresh()
  const names=preview?null:streetLabels(root)
  // Gardens follow the houses after each change, and a small garden button
  // in each block lets the player choose lanes, touching gardens or a court.
@@ -1565,6 +1569,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
  }
  function redraw(change,homeLot,projectChanged=false,proposal){
   const merging=change==='merge'
+  if(change!=='day')seams?.schedule(draw)
   if(proposal?.good?.length&&!proposal.remove?.size)edited=proposal.good.at(-1)[0]
   if(change!=='day'&&!preview){if(courtMenu&&!trial){courtMenu.remove();courtMenu=null}clearTimeout(yardTimer);yardTimer=setTimeout(refreshYards,change==='merge'?70:160)}
   if(change!=='day'&&change!=='merge'){
@@ -3003,6 +3008,7 @@ export function village(root,camp,onBuild,preview=false,tool=()=>({}),play){
   homes.dispose();volumePreview.dispose();padPreview.dispose();outlinePreview.dispose();ro.disconnect();controls.dispose();guideMat.dispose();warp.dispose();depth.dispose();pickMaterial.dispose();for(const m of [...walls,...roofs])m.geometry.dispose();paint.dispose()
   objects.children.forEach(releaseGroup);releaseGroup(ghosts);forest.children.forEach(releaseGroup)
   if(surroundings)surroundings.dispose()
+  seams?.dispose()
   ground.forEach(m=>m.geometry.dispose())
   for(const obj of [mat,lawn,futureLawn,ghostMat,roofMat,...shapes,geometry,...(edging?[edging]:[]),terrain,border.geometry,border.material])obj.dispose()
   cloth?.geometry.dispose();clothMat.dispose()

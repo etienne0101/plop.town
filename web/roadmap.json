@@ -443,6 +443,14 @@
       "by": "player",
       "text": "Rows of houses stay in view when you zoom far out, and wide views are lighter to draw.",
       "fr": "Les rangées de maisons restent visibles quand on dézoome loin, et les vues larges sont plus légères à afficher."
+    },
+    {
+      "id": "district-streets",
+      "category": "play",
+      "status": "doing",
+      "asked": "2026-12-29",
+      "text": "Streets continue into a neighbouring district you have unlocked.",
+      "fr": "Les rues se prolongent dans un quartier voisin que vous avez débloqué."
     }
   ]
 }
